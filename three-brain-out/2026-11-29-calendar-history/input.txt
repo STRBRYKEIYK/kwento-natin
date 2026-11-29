@@ -1,0 +1,3 @@
+User reports missing past date days and confirms: Restore access to all existing dates first.
+Live source evidence: 11 dated PETSA albums (August6,13; September4,11,22; October1,9,17,20,29; November17, all2026). Two saved confirmed plans are November17 and28. Albums remain intact; the calendar lacked a cross-month history view and only loaded uploaded entries in addition to static album metadata. No new date claims or database writes are authorized by this correction.
+Implement the functional history integration using existing Antigravity calendar controls/styles. Independently review with Claude; test, push and deploy under standing project authorization. Keep concurrent letter-page revision out of the release while it remains held.
