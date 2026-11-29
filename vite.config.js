@@ -6,7 +6,9 @@ export default defineConfig({
   build: { outDir: 'dist', emptyOutDir: true },
   publicDir: false,
   plugins: [firebaseMediaPlugin(), react()],
+  resolve: { dedupe: ['react', 'react-dom'] },
   test: {
+    server: { deps: { inline: ['framer-motion'] } },
     include: ['src/**/*.test.{js,jsx}'],
     environment: 'jsdom',
     setupFiles: ['./src/letter/test/setup.js'],

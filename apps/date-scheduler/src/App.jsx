@@ -4,6 +4,7 @@ import { CATEGORIES, TIMES, ALL_PLACES, TIERS, ZONES, BUDGET_NOTE, CHECK_NOTE, f
 import { PHOTOS } from "./photos.js";
 import { googleCalendarUrl, icsFile, mapsUrl, directionsUrl } from "./calendar.js";
 import { acceptDate, cancelDate, entryFrom, forgetPlanKey, getRole, isCancelled, loadDates, newPlanId, planKey, saveDate, sendAlert, slot, statusOf } from "./saved.js";
+import { manilaToday, calendarDaysUntil, calendarLinkContext, libraryReturnUrl, schedulerLink, validPlanDate } from '../../../functions/src/shared/calendar-state.js';
 
 const STEPS = ["Vibe", "Place", "Date & time", "Your say"];
 const EMPTY = { catId: "", catTitle: "", place: "", area: "", pid: "", customPlace: false, date: "", time: "", note: "" };
@@ -22,10 +23,10 @@ const shortDate = (iso) => (iso ? parseISO(iso).toLocaleDateString("en-US", { we
 const dayLabel = (iso) => {
   const d = parseISO(iso);
   const long = d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
-  return d.getFullYear() === new Date().getFullYear() ? long : `${long}, ${d.getFullYear()}`;
+  return d.getFullYear() === Number(manilaToday().slice(0, 4)) ? long : `${long}, ${d.getFullYear()}`;
 };
-const todayISO = () => { const t = new Date(); return toISO(t.getFullYear(), t.getMonth(), t.getDate()); };
-const daysUntil = (iso) => Math.round((parseISO(iso) - parseISO(todayISO())) / 86400000);
+const todayISO = () => manilaToday();
+const daysUntil = (iso) => calendarDaysUntil(iso);
 const countdown = (iso) => {
   const n = daysUntil(iso);
   return n === 0 ? "NGAYON NA!" : n === 1 ? "BUKAS NA!" : n > 1 ? `${n} ARAW NA LANG` : "";
@@ -574,7 +575,7 @@ function PlaceStep({ nav, sel, patch, role, filters, setFilters, surprise, onSur
 
 /* ---------- step 3: day and time ---------- */
 function Calendar({ value, onChange }) {
-  const today = useMemo(() => { const t = new Date(); t.setHours(0, 0, 0, 0); return t; }, []);
+  const today = parseISO(todayISO());
   const [view, setView] = useState(() => {
     const b = value ? parseISO(value) : today;
     return new Date(b.getFullYear(), b.getMonth(), 1);
@@ -995,12 +996,12 @@ function SaveRow({ e }) {
   );
 }
 
-function DateCard({ e, role, busy, asked, onAsk, onAccept, onChange, onCancel, past }) {
+function DateCard({ e, role, busy, asked, onAsk, onAccept, onChange, onCancel, past, highlighted }) {
   const waiting = statusOf(e) === "proposed" && role === "chica";
   const cd = past ? "" : countdown(e.date);
   const btn = "inline-flex min-h-11 items-center justify-center rounded-full border-[1.5px] px-4 text-[11px] font-bold uppercase tracking-[0.14em] disabled:opacity-40";
   return (
-    <li className={`rounded-lg border-[1.5px] bg-card text-ink ${waiting ? "border-red" : "border-ink"}`}>
+    <li data-plan-id={e.id} tabIndex={highlighted ? -1 : undefined} aria-label={highlighted ? 'Planong pinili sa kalendaryo' : undefined} className={`rounded-lg border-[1.5px] bg-card text-ink ${waiting || highlighted ? "border-red" : "border-ink"} ${highlighted ? 'ring-2 ring-red ring-offset-4 ring-offset-paper' : ''}`}>
       <div className="px-5 pt-4">
         <div className="flex items-start justify-between gap-3">
           <p className={`${LABEL} min-w-0 pt-1 ${waiting ? "text-red" : "text-mute"}`}>{past ? "Nakaraan" : statusLine(e, role)}</p>
@@ -1036,18 +1037,36 @@ function DateCard({ e, role, busy, asked, onAsk, onAccept, onChange, onCancel, p
   );
 }
 
-function MyDates({ role, onBack, onNew, onEdit }) {
+function MyDates({ role, onBack, onNew, onEdit, selectedId = '' }) {
   const [state, setState] = useState({ loading: true, all: [] });
   const [busy, setBusy] = useState("");
   const [asked, setAsked] = useState("");
   const [msg, setMsg] = useState("");
-  const refresh = useCallback(async () => { const r = await loadDates(); setState({ loading: false, all: r.all }); }, []);
-  useEffect(() => { refresh(); }, [refresh]);
+  const focusedId = useRef('');
+  const mounted = useRef(false);
+  const refresh = useCallback(async () => { const r = await loadDates(); if (mounted.current) setState({ loading: false, all: r.all, sync: r.state, pending: r.pending, durable: r.durable }); }, []);
+  useEffect(() => {
+    let active = true;
+    mounted.current = true;
+    const update = async () => { const r = await loadDates(); if (active) setState({ loading: false, all: r.all, sync: r.state, pending: r.pending, durable: r.durable }); };
+    const visible = () => { if (!document.hidden) void update(); };
+    void update();
+    window.addEventListener('online', update); document.addEventListener('visibilitychange', visible);
+    const timer = setInterval(visible, 45000);
+    return () => { active = false; mounted.current = false; window.removeEventListener('online', update); document.removeEventListener('visibilitychange', visible); clearInterval(timer); };
+  }, []);
 
   const today = todayISO();
   const live = state.all.filter((x) => !isCancelled(x));
   const upcoming = live.filter((x) => x.date >= today).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
-  const past = live.filter((x) => x.date < today).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 5);
+  const allPast = live.filter((x) => x.date < today).sort((a, b) => (a.date < b.date ? 1 : -1));
+  const past = allPast.filter((x, index) => index < 5 || x.id === selectedId);
+  const selected = live.find(x => x.id === selectedId);
+  useEffect(() => {
+    if (state.loading || !selected || focusedId.current === selectedId) return;
+    const card = Array.from(document.querySelectorAll('[data-plan-id]')).find(el => el.getAttribute('data-plan-id') === selectedId);
+    if (card) { card.focus({ preventScroll: true }); card.scrollIntoView?.({ block: 'center' }); focusedId.current = selectedId; }
+  }, [state.loading, state.all, selectedId, selected]);
 
   const run = async (e, job, done) => {
     setBusy(e.id); setAsked("");
@@ -1070,6 +1089,11 @@ function MyDates({ role, onBack, onNew, onEdit }) {
         <Title eyebrow="Mga date natin" sub={upcoming.length ? "Palitan o i-cancel kung kailangan." : ""}>Our dates</Title>
 
         <p role="status" className="min-h-5 text-[12px] font-bold uppercase leading-relaxed tracking-wide text-red">{msg}</p>
+        {!state.loading && <div className="my-3 flex flex-wrap items-center gap-3 text-[11px] font-bold uppercase tracking-wide text-mute" role="status">
+          <span>{state.pending && state.durable === false ? 'Hindi ma-save sa phone. Panatilihing bukas habang nag-sa-sync.' : state.sync === 'offline' ? 'Hindi ma-sync. Maaaring hindi pa bago ang mga plano.' : state.pending ? 'May planong hinihintay ma-sync.' : 'Na-sync na ang mga plano.'}</span>
+          {(state.sync === 'offline' || state.pending > 0) && <button className="min-h-11 underline decoration-red underline-offset-4" onClick={refresh}>Subukan ulit</button>}
+        </div>}
+        {!state.loading && selectedId && !selected && <p role="status" className="my-4 border border-red p-4 text-[13px] font-bold">Hindi makita ang piniling plano. Maaaring nakansela, nabago, o hindi pa na-sync. Subukan ulit o bumalik sa kalendaryo.</p>}
 
         {state.loading && <p className={`${LABEL} mt-4 text-mute`}>Sandali lang...</p>}
         {!state.loading && !upcoming.length && (
@@ -1079,6 +1103,7 @@ function MyDates({ role, onBack, onNew, onEdit }) {
           {upcoming.map((e) => (
             <DateCard
               key={e.id} e={e} role={role} busy={busy === e.id} asked={asked === e.id} onAsk={setAsked}
+              highlighted={e.id === selectedId}
               onAccept={() => accept(e)} onChange={() => onEdit(e)} onCancel={() => cancel(e)}
             />
           ))}
@@ -1093,7 +1118,7 @@ function MyDates({ role, onBack, onNew, onEdit }) {
           <>
             <p className={`${LABEL} mt-10 text-mute`}>Mga nakaraan</p>
             <ul className="mt-3 grid gap-3">
-              {past.map((e) => <DateCard key={e.id} e={e} role={role} past />)}
+              {past.map((e) => <DateCard key={e.id} e={e} role={role} past highlighted={e.id === selectedId} />)}
             </ul>
           </>
         )}
@@ -1107,6 +1132,7 @@ function MyDates({ role, onBack, onNew, onEdit }) {
 // steps: 0 welcome, 1 vibe, 2 place, 3 day and time, 4 her say, 5 the ticket, 6 our dates
 export default function App() {
   const role = useMemo(() => getRole(), []);
+  const calendarContext = useMemo(() => calendarLinkContext(location.search), []);
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
   const [sel, setSel] = useState(EMPTY);
@@ -1125,6 +1151,9 @@ export default function App() {
       if (p) { setSel(p); setFromLink(true); setStep(5); return; }
     }
     if (new URLSearchParams(location.search).get("open") === "dates") setStep(6);
+    else if (calendarContext.date && calendarContext.date >= todayISO()) {
+      setSel({ ...EMPTY, date: calendarContext.date }); setStep(1);
+    }
   }, []);
 
   // what is already planned, for the welcome screen
@@ -1136,7 +1165,7 @@ export default function App() {
 
   const canNext =
     (step === 2 && sel.place.trim().length >= 2) ||
-    (step === 3 && !!sel.date && !!sel.time) ||
+    (step === 3 && validPlanDate(sel.date) && sel.date >= todayISO() && !!sel.time) ||
     step === 4;
 
   const hint =
@@ -1161,8 +1190,8 @@ export default function App() {
   };
 
   const fresh = () => {
-    forgetPlanKey(); history.replaceState(null, "", location.pathname);
-    setSel(EMPTY); setReplacing(null); setFromLink(false); setSurprise(""); setFilters(NO_FILTER);
+    forgetPlanKey(); history.replaceState(null, "", calendarContext.fromCalendar ? schedulerLink({ date: calendarContext.date, month: calendarContext.month }) : location.pathname);
+    setSel({ ...EMPTY, date: calendarContext.date >= todayISO() ? calendarContext.date : '' }); setReplacing(null); setFromLink(false); setSurprise(""); setFilters(NO_FILTER);
   };
 
   // change a saved date: start from what it was, at the day and time
@@ -1179,11 +1208,12 @@ export default function App() {
   };
 
   const waiting = role === "chica" && dates.some((x) => statusOf(x) === "proposed" && byOf(x) === "chico");
+  const calendarReturn = sel.date && (step === 5 || replacing) && sel.date !== calendarContext.date ? { ...calendarContext, date: sel.date, month: sel.date.slice(0, 7) } : calendarContext;
   const nav = { step, sel, canNext, hint, noNext: step === 1, nextLabel: step === 4 ? "See our plan" : "Continue", back: () => go(step - 1), next: () => go(step + 1), jump: go };
 
   let body;
   if (step === 0) body = <Welcome role={role} onStart={() => { fresh(); go(1); }} mine={dates.length} waiting={waiting} next={dates[0]} onDates={() => go(6)} />;
-  else if (step === 6) body = <MyDates role={role} onBack={() => go(0)} onNew={() => { fresh(); go(1); }} onEdit={startEdit} />;
+  else if (step === 6) body = <MyDates role={role} selectedId={calendarContext.id} onBack={() => go(0)} onNew={() => { fresh(); go(1); }} onEdit={startEdit} />;
   else if (step === 5) body = <Confirm role={role} sel={sel} replacing={replacing} readOnly={fromLink} onEdit={() => { setFromLink(false); go(4); }} onRestart={() => { fresh(); go(1); }} />;
   else if (step === 1) body = <CategoryStep nav={nav} sel={sel} onPick={pickCategory} filters={filters} setFilters={setFilters} onSurprise={surpriseMe} />;
   else if (step === 2) body = <PlaceStep nav={nav} sel={sel} patch={patch} role={role} filters={filters} setFilters={setFilters} surprise={surprise} onSurprise={surpriseMe} />;
@@ -1192,6 +1222,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      {calendarContext.fromCalendar && <div className="bg-paper px-6 pt-3 text-ink"><a className="mx-auto flex min-h-11 max-w-xl items-center text-[11px] font-bold uppercase tracking-widest underline decoration-red underline-offset-4" href={libraryReturnUrl(calendarReturn)}>← Balik sa kalendaryo</a></div>}
       <AnimatePresence mode="wait" custom={dir}>
         <motion.div key={step} custom={dir} variants={variants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.24, ease: "easeOut" }}>
           {body}

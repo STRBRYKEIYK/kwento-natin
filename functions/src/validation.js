@@ -1,13 +1,7 @@
 export const PHOTO_KEY = /^m-[A-Za-z0-9_-]{16,32}\.jpg$/;
-export const PLAN_ID = /^[A-Za-z0-9_-]{1,40}$/;
+import { PLAN_ID, manilaToday, validPlanDate as validDate } from './shared/calendar-state.js';
+export { PLAN_ID, manilaToday, validDate };
 export const clean = (value, max) => typeof value === 'string' ? value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim().slice(0, max) : '';
-export const manilaToday = (now = Date.now()) => new Date(now + 8 * 3600 * 1000).toISOString().slice(0, 10);
-export function validDate(value) {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const [y, mo, day] = value.split('-').map(Number);
-  const date = new Date(Date.UTC(y, mo - 1, day));
-  return y >= 2025 && y <= 2040 && date.getUTCFullYear() === y && date.getUTCMonth() === mo - 1 && date.getUTCDate() === day;
-}
 export function sanitizePlan(body, now = Date.now()) {
   if (!body || typeof body !== 'object' || !PLAN_ID.test(body.id) || !validDate(body.date)) return null;
   return { id: body.id, date: body.date, time: clean(body.time, 10), place: clean(body.place, 140), area: clean(body.area, 80),

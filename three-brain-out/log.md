@@ -8,3 +8,5 @@
 [2026-11-26] route=consolidation-review Claude=session-limit Gemini=unsupported-client; independent review unavailable, automated migration checks used.
 [2026-11-27 22:32] route=camera-rescue target=biyahe result=lock-correct; static-preview-title warning rejected because verifier checks build-time invitation HTML, not client document.title.
 [2026-11-28 Asia/Manila] route=kwintas target=/kwintas Claude=Opus grounding+integration-review Antigravity=UI Codex=integration. Images=permanent-showcase GLB=12.14MB original-preserved.
+[2026-11-29 Asia/Manila] route=calendar-assessment Codex=source+adjudication Claude=independent-review Gemini=Antigravity-UX; standaloneGemini=unsupported; applicationChanges=none; report=2026-11-29-calendar/recommendations.md
+[2026-11-29 Asia/Manila] route=calendar-first-release Antigravity=design-direction Codex=integration Claude=review+test-rescue+final-sync-review; frontend=114-pass focused=17-pass backend=7-pass Firebase-build/checks=pass; browser=stopped-Escape; deployed=false; report=2026-11-29-calendar/implementation.md

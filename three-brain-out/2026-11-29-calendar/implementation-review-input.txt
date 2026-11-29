@@ -1,0 +1,1317 @@
+Independent Claude review. Review ONLY the supplied calendar changes for concrete correctness bugs. You are one reviewer, do not simulate other brains. User approved first release: stable month navigation, selected day/exact-plan links + return context, proposal vs confirmed countdown, truthful sync with durable offline retries and shared PH date policy. UI follows earlier Antigravity design. Do not modify anything, use tools, read other files or execute commands. All context is below. Return at most 8 actionable findings with severity, path:line and failing scenario. Explicitly say no blockers if appropriate. Do not claim UTC ICS needs VTIMEZONE. Prioritize lost data, cancellation resurrection, concurrent edits, fake sync success, focus/draft loss, and deep-link regressions. Tests are provided for context. Keep under900words.
+diff --git a/apps/date-scheduler/src/App.jsx b/apps/date-scheduler/src/App.jsx
+index b090fbb..4b43621 100644
+--- a/apps/date-scheduler/src/App.jsx
++++ b/apps/date-scheduler/src/App.jsx
+@@ -4,6 +4,7 @@ import { CATEGORIES, TIMES, ALL_PLACES, TIERS, ZONES, BUDGET_NOTE, CHECK_NOTE, f
+ import { PHOTOS } from "./photos.js";
+ import { googleCalendarUrl, icsFile, mapsUrl, directionsUrl } from "./calendar.js";
+ import { acceptDate, cancelDate, entryFrom, forgetPlanKey, getRole, isCancelled, loadDates, newPlanId, planKey, saveDate, sendAlert, slot, statusOf } from "./saved.js";
++import { manilaToday, calendarDaysUntil, calendarLinkContext, libraryReturnUrl, schedulerLink } from '../../../functions/src/shared/calendar-state.js';
+ 
+ const STEPS = ["Vibe", "Place", "Date & time", "Your say"];
+ const EMPTY = { catId: "", catTitle: "", place: "", area: "", pid: "", customPlace: false, date: "", time: "", note: "" };
+@@ -22,10 +23,10 @@ const shortDate = (iso) => (iso ? parseISO(iso).toLocaleDateString("en-US", { we
+ const dayLabel = (iso) => {
+   const d = parseISO(iso);
+   const long = d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+-  return d.getFullYear() === new Date().getFullYear() ? long : `${long}, ${d.getFullYear()}`;
++  return d.getFullYear() === Number(manilaToday().slice(0, 4)) ? long : `${long}, ${d.getFullYear()}`;
+ };
+-const todayISO = () => { const t = new Date(); return toISO(t.getFullYear(), t.getMonth(), t.getDate()); };
+-const daysUntil = (iso) => Math.round((parseISO(iso) - parseISO(todayISO())) / 86400000);
++const todayISO = () => manilaToday();
++const daysUntil = (iso) => calendarDaysUntil(iso);
+ const countdown = (iso) => {
+   const n = daysUntil(iso);
+   return n === 0 ? "NGAYON NA!" : n === 1 ? "BUKAS NA!" : n > 1 ? `${n} ARAW NA LANG` : "";
+@@ -574,7 +575,7 @@ function PlaceStep({ nav, sel, patch, role, filters, setFilters, surprise, onSur
+ 
+ /* ---------- step 3: day and time ---------- */
+ function Calendar({ value, onChange }) {
+-  const today = useMemo(() => { const t = new Date(); t.setHours(0, 0, 0, 0); return t; }, []);
++  const today = parseISO(todayISO());
+   const [view, setView] = useState(() => {
+     const b = value ? parseISO(value) : today;
+     return new Date(b.getFullYear(), b.getMonth(), 1);
+@@ -995,12 +996,12 @@ function SaveRow({ e }) {
+   );
+ }
+ 
+-function DateCard({ e, role, busy, asked, onAsk, onAccept, onChange, onCancel, past }) {
++function DateCard({ e, role, busy, asked, onAsk, onAccept, onChange, onCancel, past, highlighted }) {
+   const waiting = statusOf(e) === "proposed" && role === "chica";
+   const cd = past ? "" : countdown(e.date);
+   const btn = "inline-flex min-h-11 items-center justify-center rounded-full border-[1.5px] px-4 text-[11px] font-bold uppercase tracking-[0.14em] disabled:opacity-40";
+   return (
+-    <li className={`rounded-lg border-[1.5px] bg-card text-ink ${waiting ? "border-red" : "border-ink"}`}>
++    <li data-plan-id={e.id} tabIndex={highlighted ? -1 : undefined} aria-label={highlighted ? 'Planong pinili sa kalendaryo' : undefined} className={`rounded-lg border-[1.5px] bg-card text-ink ${waiting || highlighted ? "border-red" : "border-ink"} ${highlighted ? 'ring-2 ring-red ring-offset-4 ring-offset-paper' : ''}`}>
+       <div className="px-5 pt-4">
+         <div className="flex items-start justify-between gap-3">
+           <p className={`${LABEL} min-w-0 pt-1 ${waiting ? "text-red" : "text-mute"}`}>{past ? "Nakaraan" : statusLine(e, role)}</p>
+@@ -1036,18 +1037,34 @@ function DateCard({ e, role, busy, asked, onAsk, onAccept, onChange, onCancel, p
+   );
+ }
+ 
+-function MyDates({ role, onBack, onNew, onEdit }) {
++function MyDates({ role, onBack, onNew, onEdit, selectedId = '' }) {
+   const [state, setState] = useState({ loading: true, all: [] });
+   const [busy, setBusy] = useState("");
+   const [asked, setAsked] = useState("");
+   const [msg, setMsg] = useState("");
+-  const refresh = useCallback(async () => { const r = await loadDates(); setState({ loading: false, all: r.all }); }, []);
+-  useEffect(() => { refresh(); }, [refresh]);
++  const focusedId = useRef('');
++  const refresh = useCallback(async () => { const r = await loadDates(); setState({ loading: false, all: r.all, sync: r.state, pending: r.pending }); }, []);
++  useEffect(() => {
++    let active = true;
++    const update = async () => { const r = await loadDates(); if (active) setState({ loading: false, all: r.all, sync: r.state, pending: r.pending }); };
++    const visible = () => { if (!document.hidden) void update(); };
++    void update();
++    window.addEventListener('online', update); document.addEventListener('visibilitychange', visible);
++    const timer = setInterval(visible, 45000);
++    return () => { active = false; window.removeEventListener('online', update); document.removeEventListener('visibilitychange', visible); clearInterval(timer); };
++  }, []);
+ 
+   const today = todayISO();
+   const live = state.all.filter((x) => !isCancelled(x));
+   const upcoming = live.filter((x) => x.date >= today).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+-  const past = live.filter((x) => x.date < today).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 5);
++  const allPast = live.filter((x) => x.date < today).sort((a, b) => (a.date < b.date ? 1 : -1));
++  const past = allPast.filter((x, index) => index < 5 || x.id === selectedId);
++  const selected = live.find(x => x.id === selectedId);
++  useEffect(() => {
++    if (state.loading || !selected || focusedId.current === selectedId) return;
++    const card = Array.from(document.querySelectorAll('[data-plan-id]')).find(el => el.getAttribute('data-plan-id') === selectedId);
++    if (card) { card.focus({ preventScroll: true }); card.scrollIntoView?.({ block: 'center' }); focusedId.current = selectedId; }
++  }, [state.loading, state.all, selectedId, selected]);
+ 
+   const run = async (e, job, done) => {
+     setBusy(e.id); setAsked("");
+@@ -1070,6 +1087,11 @@ function MyDates({ role, onBack, onNew, onEdit }) {
+         <Title eyebrow="Mga date natin" sub={upcoming.length ? "Palitan o i-cancel kung kailangan." : ""}>Our dates</Title>
+ 
+         <p role="status" className="min-h-5 text-[12px] font-bold uppercase leading-relaxed tracking-wide text-red">{msg}</p>
++        {!state.loading && <div className="my-3 flex flex-wrap items-center gap-3 text-[11px] font-bold uppercase tracking-wide text-mute" role="status">
++          <span>{state.sync === 'offline' ? 'Hindi ma-sync. Maaaring hindi pa bago ang mga plano.' : state.pending ? 'May planong hinihintay ma-sync.' : 'Na-sync na ang mga plano.'}</span>
++          {(state.sync === 'offline' || state.pending > 0) && <button className="min-h-11 underline decoration-red underline-offset-4" onClick={refresh}>Subukan ulit</button>}
++        </div>}
++        {!state.loading && selectedId && !selected && <p role="status" className="my-4 border border-red p-4 text-[13px] font-bold">Hindi makita ang piniling plano. Maaaring nakansela, nabago, o hindi pa na-sync. Subukan ulit o bumalik sa kalendaryo.</p>}
+ 
+         {state.loading && <p className={`${LABEL} mt-4 text-mute`}>Sandali lang...</p>}
+         {!state.loading && !upcoming.length && (
+@@ -1079,6 +1101,7 @@ function MyDates({ role, onBack, onNew, onEdit }) {
+           {upcoming.map((e) => (
+             <DateCard
+               key={e.id} e={e} role={role} busy={busy === e.id} asked={asked === e.id} onAsk={setAsked}
++              highlighted={e.id === selectedId}
+               onAccept={() => accept(e)} onChange={() => onEdit(e)} onCancel={() => cancel(e)}
+             />
+           ))}
+@@ -1093,7 +1116,7 @@ function MyDates({ role, onBack, onNew, onEdit }) {
+           <>
+             <p className={`${LABEL} mt-10 text-mute`}>Mga nakaraan</p>
+             <ul className="mt-3 grid gap-3">
+-              {past.map((e) => <DateCard key={e.id} e={e} role={role} past />)}
++              {past.map((e) => <DateCard key={e.id} e={e} role={role} past highlighted={e.id === selectedId} />)}
+             </ul>
+           </>
+         )}
+@@ -1107,6 +1130,7 @@ function MyDates({ role, onBack, onNew, onEdit }) {
+ // steps: 0 welcome, 1 vibe, 2 place, 3 day and time, 4 her say, 5 the ticket, 6 our dates
+ export default function App() {
+   const role = useMemo(() => getRole(), []);
++  const calendarContext = useMemo(() => calendarLinkContext(location.search), []);
+   const [step, setStep] = useState(0);
+   const [dir, setDir] = useState(1);
+   const [sel, setSel] = useState(EMPTY);
+@@ -1125,6 +1149,9 @@ export default function App() {
+       if (p) { setSel(p); setFromLink(true); setStep(5); return; }
+     }
+     if (new URLSearchParams(location.search).get("open") === "dates") setStep(6);
++    else if (calendarContext.date && calendarContext.date >= todayISO()) {
++      setSel({ ...EMPTY, date: calendarContext.date }); setStep(1);
++    }
+   }, []);
+ 
+   // what is already planned, for the welcome screen
+@@ -1161,8 +1188,8 @@ export default function App() {
+   };
+ 
+   const fresh = () => {
+-    forgetPlanKey(); history.replaceState(null, "", location.pathname);
+-    setSel(EMPTY); setReplacing(null); setFromLink(false); setSurprise(""); setFilters(NO_FILTER);
++    forgetPlanKey(); history.replaceState(null, "", calendarContext.fromCalendar ? schedulerLink({ date: calendarContext.date, month: calendarContext.month }) : location.pathname);
++    setSel({ ...EMPTY, date: calendarContext.date >= todayISO() ? calendarContext.date : '' }); setReplacing(null); setFromLink(false); setSurprise(""); setFilters(NO_FILTER);
+   };
+ 
+   // change a saved date: start from what it was, at the day and time
+@@ -1183,7 +1210,7 @@ export default function App() {
+ 
+   let body;
+   if (step === 0) body = <Welcome role={role} onStart={() => { fresh(); go(1); }} mine={dates.length} waiting={waiting} next={dates[0]} onDates={() => go(6)} />;
+-  else if (step === 6) body = <MyDates role={role} onBack={() => go(0)} onNew={() => { fresh(); go(1); }} onEdit={startEdit} />;
++  else if (step === 6) body = <MyDates role={role} selectedId={calendarContext.id} onBack={() => go(0)} onNew={() => { fresh(); go(1); }} onEdit={startEdit} />;
+   else if (step === 5) body = <Confirm role={role} sel={sel} replacing={replacing} readOnly={fromLink} onEdit={() => { setFromLink(false); go(4); }} onRestart={() => { fresh(); go(1); }} />;
+   else if (step === 1) body = <CategoryStep nav={nav} sel={sel} onPick={pickCategory} filters={filters} setFilters={setFilters} onSurprise={surpriseMe} />;
+   else if (step === 2) body = <PlaceStep nav={nav} sel={sel} patch={patch} role={role} filters={filters} setFilters={setFilters} surprise={surprise} onSurprise={surpriseMe} />;
+@@ -1192,6 +1219,7 @@ export default function App() {
+ 
+   return (
+     <MotionConfig reducedMotion="user">
++      {calendarContext.fromCalendar && <div className="bg-paper px-6 pt-3 text-ink"><a className="mx-auto flex min-h-11 max-w-xl items-center text-[11px] font-bold uppercase tracking-widest underline decoration-red underline-offset-4" href={libraryReturnUrl(calendarContext)}>← Balik sa kalendaryo</a></div>}
+       <AnimatePresence mode="wait" custom={dir}>
+         <motion.div key={step} custom={dir} variants={variants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.24, ease: "easeOut" }}>
+           {body}
+diff --git a/apps/date-scheduler/src/saved.js b/apps/date-scheduler/src/saved.js
+index d0942dc..72a6838 100644
+--- a/apps/date-scheduler/src/saved.js
++++ b/apps/date-scheduler/src/saved.js
+@@ -1,13 +1,13 @@
+ // Dates are kept on her device so the Library calendar (same origin, chica.keicodes.dev) can mark them with a heart,
+ // and on the server (api/dates) so every device sees them. The rules for what counts as "the same date", what a cancel
+ // does and how copies merge live in dates-core.js.
+-import { slot, slotId, upsert, mergeLists, tombstone, isCancelled, statusOf, byOf, visible, MAX_ENTRIES } from "./dates-core.js";
++import { slot, slotId, upsert, tombstone, isCancelled, statusOf, byOf, visible, MAX_ENTRIES } from "./dates-core.js";
++import { enqueueDate, readLocalDates, syncDates } from '../../../functions/src/shared/date-sync.js';
++import { validCalendarDate } from '../../../functions/src/shared/calendar-state.js';
+ 
+ const KEY = "chica.dates.v1";
+-const SERVER_CACHE = "chica.dates.srv";
+ const PLAN = "chica.plan";
+ const ROLE = "chica.role";
+-const ISO = /^\d{4}-\d{2}-\d{2}$/;
+ const API = () => `${import.meta.env.BASE_URL}api`;
+ 
+ /* ---------- who is using this: Chica by default, Chico on the link with ?as=chico ---------- */
+@@ -23,12 +23,7 @@ export function getRole() {
+ 
+ /* ---------- this device ---------- */
+ export function readDates() {
+-  try {
+-    const a = JSON.parse(localStorage.getItem(KEY) || "[]");
+-    return Array.isArray(a) ? a : [];
+-  } catch {
+-    return [];
+-  }
++  return readLocalDates();
+ }
+ 
+ function writeDates(list) {
+@@ -52,31 +47,15 @@ export function forgetPlanKey() {
+ export const newPlanId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+ 
+ /* ---------- the server ---------- */
+-// Best effort: if it fails, the date is still on this device and the Library page sends it up later.
++// The outbox is persisted before the request; retries never send notifications.
+ function remember(entry) {
+-  try {
+-    const { savedAt, mem, ...body } = entry; // the server stamps its own time and only the memory endpoint writes mem
+-    fetch(`${API()}/dates`, {
+-      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), keepalive: true
+-    }).catch(() => {});
+-  } catch { /* offline or blocked */ }
++  enqueueDate(entry);
++  void syncDates({ url: `${API()}/dates` });
+ }
+ 
+ // This phone's dates merged with the server's (cached for the Library page too). Cancelled ones are included.
+ export async function loadDates() {
+-  let server = [], enabled = false;
+-  try {
+-    const r = await fetch(`${API()}/dates`, { cache: "no-store" });
+-    const j = r.ok ? await r.json() : null;
+-    if (j && j.ok === true && Array.isArray(j.dates)) {
+-      server = j.dates; enabled = j.enabled === true;
+-      try { localStorage.setItem(SERVER_CACHE, JSON.stringify(server)); } catch { /* storage blocked */ }
+-    }
+-  } catch { /* offline: this phone's list is still good */ }
+-  if (!server.length) {
+-    try { const c = JSON.parse(localStorage.getItem(SERVER_CACHE) || "[]"); if (Array.isArray(c)) server = c; } catch { /* ignore */ }
+-  }
+-  return { all: mergeLists(readDates(), server), enabled };
++  return syncDates({ url: `${API()}/dates` });
+ }
+ 
+ /* ---------- save, change, cancel, answer ---------- */
+@@ -92,12 +71,13 @@ export function entryFrom(id, sel, sent, role = getRole()) {
+ 
+ function store(entry) {
+   const now = Date.now();
+-  writeDates(upsert(readDates(), { ...entry, savedAt: now }));
+-  remember(entry);
++  const dated = { ...entry, savedAt: now };
++  writeDates(upsert(readDates(), dated));
++  remember(dated);
+ }
+ 
+ export function saveDate(id, sel, sent) {
+-  if (!ISO.test(sel.date || "")) return null;
++  if (!validCalendarDate(sel.date)) return null;
+   const entry = entryFrom(id, sel, sent);
+   const prev = readDates().find((x) => x && x.id === id);
+   // this plan moved to another day or place: close the old one so an old copy of it cannot come back
+diff --git a/src/pages/LibraryPage.css b/src/pages/LibraryPage.css
+index 6a4efe9..dde11fd 100644
+--- a/src/pages/LibraryPage.css
++++ b/src/pages/LibraryPage.css
+@@ -226,6 +226,27 @@
+ 
+ /* calendar list items */
+ .lib-page .cal-list { display: grid; gap: 8px; width: 100%; margin-top: 2px; }
++.lib-page .cal-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 8px 10px 0; }
++.lib-page .cal-controls button { min-width: 44px; min-height: 44px; border: 1px solid var(--line); font-weight: 700; font-size: 22px; }
++.lib-page .cal-controls .cal-today { padding: 0 10px; font-size: 10px; letter-spacing: .08em; color: var(--red); }
++.lib-page .cal-month-label { flex: 1; min-width: 135px; }
++.lib-page .cal-month-label input { width: 100%; min-height: 44px; padding: 4px; border: 1px solid var(--line); color: var(--ink); background: var(--card); font: inherit; font-size: 12px; }
++.lib-page .cal-grid .d { min-height: 44px; height: 44px; }
++.lib-page .cal-grid .d[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: -3px; }
++.lib-page .cal-grid .d.past { opacity: .65; }
++.lib-page .cal-controls :focus-visible, .lib-page .cal-list button:focus-visible, .lib-page .cal-sync button:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
++.lib-page .cal-invite { width: 100%; min-height: 48px; padding: 12px; border: 1.5px dashed var(--red); color: var(--red); background: var(--card); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-align: left; }
++.lib-page .cal-sync { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; padding: 10px 0; font-size: 9px; font-weight: 700; letter-spacing: .06em; line-height: 1.6; color: var(--mute); }
++.lib-page .cal-sync p { flex: 1; min-width: 160px; }
++.lib-page .cal-sync button, .lib-page .cal-scope, .lib-page .cal-more { min-height: 44px; padding: 8px; font-size: 10px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
++.lib-page .panel .cal-sync { color: var(--paper); }
++.lib-page .cal-agenda-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; }
++.lib-page .cal-agenda-head .cal-sub { max-width: 24ch; margin: 0; line-height: 1.5; }
++.lib-page .cal-scope { color: var(--red); padding-inline: 0; }
++.lib-page .panel .cal-scope, .lib-page .panel .cal-more { color: var(--paper); }
++.lib-page .cal-agenda-item { display: block; width: 100%; padding: 12px; min-height: 64px; text-align: left; border: 1.5px solid var(--ink); background: var(--card); color: var(--ink); }
++.lib-page .cal-more { width: 100%; color: var(--ink); }
++.lib-page .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+ .lib-page .cal-item { display: block; width: 100%; padding: 0; text-align: left; font: inherit; }
+ .lib-page .cal-item .ci-main {
+   display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start;
+diff --git a/src/pages/LibraryPage.jsx b/src/pages/LibraryPage.jsx
+index 32649bf..294f763 100644
+--- a/src/pages/LibraryPage.jsx
++++ b/src/pages/LibraryPage.jsx
+@@ -9,18 +9,20 @@ import {
+   SERVER, MEMORY, PHOTO_API, CALAPI, DKEY, SKEY,
+ } from './libraryData.js';
+ import { DATES as PETSA_HARDCODED } from './petsaData.js';
++import { statusOf, isCancelled, slot as slotOf, mergeLists } from '../../functions/src/shared/dates-core.js';
++import { manilaToday, calendarDaysUntil, validCalendarDate, schedulerLink, calendarLinkContext } from '../../functions/src/shared/calendar-state.js';
++import { readLocalDates, pendingDateCount, syncDates, SYNC_EVENT, OUTBOX_KEY } from '../../functions/src/shared/date-sync.js';
+ import './LibraryPage.css';
+ 
+-const DAY_MS = 864e5;
+ const SVGNS = 'http://www.w3.org/2000/svg';
+ 
+ function pad(n) { return n < 10 ? '0' + n : '' + n; }
+ function mk(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+ function txt(tag, cls, t) { const e = mk(tag, cls); e.textContent = t; return e; }
+ function isoOf(y, mo, d) { return y + '-' + pad(mo + 1) + '-' + pad(d); }
+-function todayIso() { const t = new Date(); return isoOf(t.getFullYear(), t.getMonth(), t.getDate()); }
++function todayIso() { return manilaToday(); }
+ function dateOf(iso) { return new Date(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)); }
+-function daysTo(iso) { const t = new Date(), a = dateOf(iso), b = new Date(t.getFullYear(), t.getMonth(), t.getDate()); return Math.round((a - b) / DAY_MS); }
++function daysTo(iso) { return calendarDaysUntil(iso); }
+ function cdWord(n) { return n === 0 ? 'NGAYON NA!' : n === 1 ? 'BUKAS NA!' : n + ' ARAW NA LANG'; }
+ function when(iso) { const d = dateOf(iso); return DAYS[d.getDay()] + ' · ' + MONTHS[d.getMonth()].slice(0, 3) + ' ' + d.getDate(); }
+ function monthCells(y, mo) {
+@@ -30,29 +32,9 @@ function monthCells(y, mo) {
+   while (cells.length % 7) cells.push(0);
+   return cells;
+ }
+-function statusOf(x) { return x && (x.status === 'proposed' || x.status === 'cancelled') ? x.status : 'confirmed'; }
+-function isCancelled(x) { return statusOf(x) === 'cancelled'; }
+ function validEntry(x) { return x && typeof x === 'object' && typeof x.date === 'string'; }
+-function slotOf(x) { return x.date + '|' + String(x.place || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+-function mergePair(a, b) {
+-  const win = (b.savedAt || 0) >= (a.savedAt || 0) ? b : a, lose = win === b ? a : b, gone = isCancelled(win);
+-  const out = Object.assign({}, win, { sent: gone ? !!win.sent : [a, b].some(e => e.sent && !isCancelled(e)) });
+-  if (!gone && !out.mem && lose.mem && !isCancelled(lose)) out.mem = lose.mem;
+-  return out;
+-}
+-function dedupeList(list) {
+-  const by = {}, order = [];
+-  list.forEach(x => { if (!validEntry(x)) return; const k = slotOf(x); if (by[k]) by[k] = mergePair(by[k], x); else { by[k] = x; order.push(k); } });
+-  return order.map(k => by[k]);
+-}
+ function mergeAll(lists) {
+-  const byIdm = {}, ids = [];
+-  lists.forEach(l => (Array.isArray(l) ? l : []).forEach(x => {
+-    if (!validEntry(x)) return;
+-    const k = x.id || slotOf(x);
+-    if (byIdm[k]) byIdm[k] = mergePair(byIdm[k], x); else { byIdm[k] = x; ids.push(k); }
+-  }));
+-  return dedupeList(ids.map(k => byIdm[k]));
++  return mergeLists(...lists);
+ }
+ function mapQ(x) {
+   const place = String(x.place || '').trim();
+@@ -63,9 +45,7 @@ function mapQ(x) {
+ function mapUrl(x) { const q = mapQ(x); return q ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) : ''; }
+ function dirUrl(x) { const q = mapQ(x); return q ? 'https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=' + encodeURIComponent(q) : ''; }
+ function statusText(x) {
+-  if (statusOf(x) === 'proposed') return 'PLANO NI CHICO · SAGUTIN SA DATE TAYO';
+-  if (x.by === 'chico') return 'NAKATAKDA NA';
+-  return x.sent ? 'NAIPADALA NA KAY CHICO' : 'NAKATAKDA';
++  return statusOf(x) === 'proposed' ? 'YAYA PA LANG · HINIHINTAY ANG SAGOT' : 'KUMPIRMADO';
+ }
+ function specialsFor(iso) {
+   const y = +iso.slice(0, 4), m = +iso.slice(5, 7) - 1, d = +iso.slice(8, 10), out = [];
+@@ -80,7 +60,7 @@ function specialsFor(iso) {
+   return out;
+ }
+ function upcomingSpecials(count) {
+-  const out = [], t = new Date();
++  const out = [], t = dateOf(todayIso());
+   for (let i = 0; i < 400 && out.length < count; i++) {
+     const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i);
+     const iso = isoOf(d.getFullYear(), d.getMonth(), d.getDate());
+@@ -150,7 +130,7 @@ export default function LibraryPage() {
+   const stateRef = useRef({
+     cur: null, busy: 0, closing: false, panel: null,
+     spines: {}, calAll: [], calSet: [], calMap: {}, calRaw: null, calHome: null, calViews: [], calRemote: [], calRemoteRaw: '',
+-    ac: null, pulling: false, lastPull: 0, healed: {}, PL: null, plP: null, ddToken: 0,
++    ac: null, pulling: false, lastPull: 0, syncState: 'loading', pending: 0, lastSyncedAt: 0, selectedIso: '', activeMonth: '', PL: null, plP: null, ddToken: 0,
+   });
+ 
+   const tickerItems = useMemo(() => {
+@@ -166,6 +146,8 @@ export default function LibraryPage() {
+   const initRef = useCallback(() => {
+     const S = stateRef.current;
+     S.calViews = [];
++    S.panel = null;
++    [calWrapRef.current, csBodyRef.current].forEach(host => { if (host) host.textContent = ''; });
+     try { const cached = JSON.parse(localStorage.getItem(SKEY) || '[]'); if (Array.isArray(cached)) { S.calRemote = cached; S.calRemoteRaw = JSON.stringify(cached); } } catch {}
+ 
+     function rustle() {
+@@ -590,7 +572,7 @@ export default function LibraryPage() {
+       try { raw = localStorage.getItem(DKEY); } catch {}
+       if (track) S.calRaw = raw;
+       if (raw) { try { arr = JSON.parse(raw); } catch { arr = []; } }
+-      return Array.isArray(arr) ? arr : [];
++      return readLocalDates();
+     }
+     function serverEntryFor(x) {
+       const s = slotOf(x);
+@@ -612,14 +594,14 @@ export default function LibraryPage() {
+       });
+     }
+     function homeMonth() {
+-      const t = new Date(), ty = t.getFullYear(), tm = t.getMonth(), ti = todayIso(), head = ti.slice(0, 7);
++      const t = dateOf(todayIso()), ty = t.getFullYear(), tm = t.getMonth(), ti = todayIso(), head = ti.slice(0, 7);
+       for (const x of S.calSet) if (x.date.slice(0, 7) === head) return { y: ty, m: tm };
+       for (const x of S.calSet) if (x.date >= ti) return { y: +x.date.slice(0, 4), m: +x.date.slice(5, 7) - 1 };
+       return { y: ty, m: tm };
+     }
+     function nextUp() {
+       const ti = todayIso(); let best = null;
+-      for (const x of S.calSet) if (x.date >= ti) { best = { iso: x.date, x }; break; }
++      for (const x of S.calSet) if (x.date >= ti && statusOf(x) === 'confirmed') { best = { iso: x.date, x }; break; }
+       const sp = upcomingSpecials(1)[0];
+       if (sp && (!best || sp.iso < best.iso)) best = { iso: sp.iso, sp };
+       return best;
+@@ -670,12 +652,7 @@ export default function LibraryPage() {
+     }
+ 
+     function refreshRemote() {
+-      return fetch(SERVER, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
+-        if (!j || j.ok !== true || !Array.isArray(j.dates)) return;
+-        S.calRemote = j.dates; S.calRemoteRaw = JSON.stringify(j.dates);
+-        try { localStorage.setItem(SKEY, S.calRemoteRaw); } catch {}
+-        renderCalendars();
+-      }).catch(() => {});
++      return pullRemote(true);
+     }
+ 
+     function applyMemory(entry) {
+@@ -717,7 +694,7 @@ export default function LibraryPage() {
+       ta.addEventListener('input', () => { count.textContent = ta.value.length + ' / 300'; });
+       const save = txt('button', 'dd-btn red', 'I-SAVE ANG ALAALA'); save.type = 'button';
+       let photoData = '';
+-      if (!srv) { save.disabled = true; status.textContent = 'SANDALI LANG, NAG-SA-SYNC PA ANG DATE NATIN. SUBUKAN ULIT MAMAYA.'; }
++      if (!srv) status.textContent = 'NASA PHONE PA ANG DATE. SUSUBUKAN MULING I-SYNC KAPAG NAG-SAVE KA.';
+       fi.addEventListener('change', () => {
+         const f = fi.files?.[0]; if (!f) return;
+         status.textContent = 'SANDALI LANG...';
+@@ -726,16 +703,19 @@ export default function LibraryPage() {
+       });
+       const row = mk('div', 'dd-links'); row.appendChild(pick); form.appendChild(row); form.appendChild(prev); form.appendChild(ta); form.appendChild(count);
+       const sr = mk('div', 'dd-links'); sr.appendChild(save); form.appendChild(sr);
+-      save.addEventListener('click', () => {
++      save.addEventListener('click', async () => {
+         const note = ta.value.trim();
+-        if (!srv || (!photoData && !note)) { status.textContent = 'MAGLAGAY KA NG LITRATO O KAHIT ISANG LINYA.'; return; }
++        if (!photoData && !note) { status.textContent = 'MAGLAGAY KA NG LITRATO O KAHIT ISANG LINYA.'; return; }
+         save.disabled = true; status.textContent = 'SINESAVE...';
++        if (!serverEntryFor(x)) await refreshRemote();
++        const currentServer = serverEntryFor(x);
++        if (!currentServer) { save.disabled = false; status.textContent = 'HINDI PA MA-SYNC ANG DATE. NANDITO PA ANG SINULAT MO; SUBUKAN ULIT.'; return; }
+         function post(id) {
+           const body = { id }; if (photoData) body.photo = photoData; if (note) body.note = note;
+           return fetch(MEMORY, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+             .then(r => r.json().catch(() => ({})).then(j => ({ status: r.status, j })));
+         }
+-        post(srv.id)
++        post(currentServer.id)
+           .then(res => { if (res.status !== 404) return res; return refreshRemote().then(() => { const s2 = serverEntryFor(x); return s2 && s2.id !== srv.id ? post(s2.id) : res; }); })
+           .then(res => {
+             if (res.j?.ok === true && res.j.entry) { applyMemory(res.j.entry); buildDay(x.date, 'NAI-SAVE NA ANG ALAALA NATIN.'); ddBodyRef.current?.querySelector('.mem-h')?.focus({ preventScroll: true }); return; }
+@@ -753,7 +733,7 @@ export default function LibraryPage() {
+       const s = section(); s.appendChild(txt('p', 'dd-place', sp.sub));
+       if (n >= 0 && !planned) {
+         s.appendChild(txt('p', 'dd-note', 'WALA PA TAYONG DATE SA ARAW NA ITO. GUSTO MO BANG PLANUHIN?'));
+-        const row = mk('div', 'dd-links'); row.appendChild(btnLink('DATE TAYO', '/date', 'red')); s.appendChild(row);
++        const row = mk('div', 'dd-links'); row.appendChild(btnLink('MAG-YAYA NG DATE', schedulerLink({ date: iso, month: S.activeMonth }), 'red')); s.appendChild(row);
+       }
+       card.appendChild(s); return card;
+     }
+@@ -785,13 +765,13 @@ export default function LibraryPage() {
+       });
+       if (!past) {
+         const srv = serverEntryFor(x), rem = section('PAALALA');
+-        rem.appendChild(txt('p', 'dd-note', srv ? 'I-SAVE SA CALENDAR PARA MAY ALARM: 1 ARAW AT 2 ORAS BAGO ANG DATE.' : 'I-SAVE SA CALENDAR SA DATE TAYO PARA MAY ALARM: 1 ARAW AT 2 ORAS BAGO ANG DATE.'));
++        rem.appendChild(txt('p', 'dd-note', 'MAGDAGDAG NG KOPYA SA CALENDAR MO. MAY PAALALA ANG APPLE / OUTLOOK FILE; I-CHECK ANG ALARMS SA CALENDAR APP. KAPAG NAGBAGO ANG PLANO, I-UPDATE RIN ANG KOPYA MO.'));
+         const cr = mk('div', 'dd-links');
+         if (srv) { cr.appendChild(btnLink('GOOGLE CALENDAR', CALAPI + '?id=' + encodeURIComponent(srv.id) + '&f=google', '', true)); cr.appendChild(btnLink('APPLE / OUTLOOK', CALAPI + '?id=' + encodeURIComponent(srv.id) + '&f=ics', '')); }
+-        else cr.appendChild(btnLink('BUKSAN ANG DATE TAYO', '/date/?open=dates', ''));
++        else cr.appendChild(btnLink('BUKSAN ANG DATE TAYO', schedulerLink({ id: x.id, date: x.date, month: S.activeMonth }), ''));
+         rem.appendChild(cr); card.appendChild(rem);
+         const ch = section(), chr = mk('div', 'dd-links');
+-        chr.appendChild(btnLink(proposed ? 'SAGUTIN SA DATE TAYO' : 'PALITAN O I-CANCEL', '/date/?open=dates', proposed ? 'red' : ''));
++        chr.appendChild(btnLink(proposed ? 'SAGUTIN ANG YAYA' : 'BAGUHIN ANG PLANONG ITO', schedulerLink({ id: serverEntryFor(x)?.id || x.id, date: x.date, month: S.activeMonth }), proposed ? 'red' : ''));
+         ch.appendChild(chr); card.appendChild(ch);
+       } else if (statusOf(x) === 'confirmed') {
+         card.appendChild(memorySection(x, flash));
+@@ -817,12 +797,20 @@ export default function LibraryPage() {
+       if (pd) body.appendChild(petsaCard(pd));
+       sps.forEach(sp => body.appendChild(specialCard(iso, sp, n, items.length > 0)));
+       items.forEach(x => body.appendChild(dateCard(x, n, flash)));
+-      if (!sps.length && !items.length && !pd) body.appendChild(txt('p', 'cal-empty', 'WALA PANG LAMAN ANG ARAW NA ITO.'));
++      if (!sps.length && !items.length && !pd) {
++        const card = mk('section', 'dd'), fd = fullDay(iso);
++        card.appendChild(cardTop('ARAW NATIN', fd.big, fd.sub, n));
++        const sec = section(); sec.appendChild(txt('p', 'dd-note', n >= 0 ? 'WALA PA TAYONG PLANO. MAG-YAYA KA?' : 'WALANG NAKATALANG PLANO SA ARAW NA ITO.'));
++        if (n >= 0) { const links = mk('div', 'dd-links'); links.appendChild(btnLink('MAG-YAYA NG DATE', schedulerLink({ date: iso, month: S.activeMonth }), 'red')); sec.appendChild(links); }
++        card.appendChild(sec); body.appendChild(card);
++      }
+     }
+ 
+     function openDay(iso, origin) {
+       const prev = S.panel;
+       if (prev && (prev.el.id !== 'lib-calSheet' || prev.closing)) return;
++      S.selectedIso = iso;
++      [calWrapRef.current, csBodyRef.current].forEach(host => host?.querySelectorAll('button.d').forEach(d => d.setAttribute('aria-pressed', String(d.getAttribute('data-iso') === iso))));
+       buildDay(iso);
+       const el = dateSheetRef.current; if (!el) return;
+       ddBodyRef.current.scrollTop = 0;
+@@ -838,111 +826,130 @@ export default function LibraryPage() {
+     // calendar builder
+     function makeCal(host, o) {
+       if (!host) return;
+-      const view = { y: 0, m: 0 }, card = mk('div', 'cal'), listEl = o.list ? mk('div', 'cal-list') : null;
++      const initial = calendarLinkContext(location.search);
++      const view = { y: null, m: null, scope: 'month', limit: o.list };
++      const card = mk('div', 'cal'), listEl = mk('div', 'cal-list');
+       card.innerHTML =
+-        '<div class="cal-top"><i class="ring r1"></i><i class="ring r2"></i><span class="cal-m"></span>' +
+-        '<span class="cal-r"><span class="cal-y"></span><span class="cal-nav" hidden>' +
+-        '<button type="button" data-d="-1" aria-label="Nakaraang buwan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>' +
+-        '<button type="button" data-d="1" aria-label="Susunod na buwan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>' +
+-        '</span></span></div>' +
+-        '<div class="cal-body"><div class="cal-wd" aria-hidden="true"><span>LIN</span><span>LUN</span><span>MAR</span><span>MIY</span><span>HUW</span><span>BIY</span><span>SAB</span></div><div class="cal-grid"></div>' +
+-        '<p class="cal-key" aria-hidden="true"><span>' + HEART_SVG + 'DATE NATIN</span><span><i></i>ESPESYAL NA ARAW</span><span><b class="dm-key"></b>NAGKITA TAYO</span></p></div>' +
+-        '<a class="cal-cta" href="/date" aria-label="Date Tayo: pumili ka ng araw"><span class="cta-t">DATE TAYO · PUMILI KA NG ARAW</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>';
++        '<div class="cal-top"><i class="ring r1"></i><i class="ring r2"></i><span class="cal-m"></span><span class="cal-y"></span></div>' +
++        '<div class="cal-controls"><button type="button" data-prev aria-label="Nakaraang buwan">&#8249;</button>' +
++        '<label class="cal-month-label"><span class="sr-only">Pumili ng buwan at taon</span><input type="month" min="1900-01" max="2200-12" aria-label="Pumili ng buwan at taon"></label>' +
++        '<button type="button" data-next aria-label="Susunod na buwan">&#8250;</button><button type="button" class="cal-today">NGAYON</button></div>' +
++        '<div class="cal-body"><div class="cal-wd" aria-hidden="true"><span>LIN</span><span>LUN</span><span>MAR</span><span>MIY</span><span>HUW</span><span>BIY</span><span>SAB</span></div><div class="cal-grid" role="group" aria-label="Mga araw ng buwan"></div>' +
++        '<p class="cal-key"><span>' + HEART_SVG + 'KUMPIRMADO</span><span>? YAYA PA LANG</span><span><i></i>ESPESYAL</span><span><b class="dm-key"></b>ALAALA</span></p></div>' +
++        '<a class="cal-cta" href="/date/"><span class="cta-t">MAG-YAYA NG DATE</span>' + ARROW_SVG + '</a>';
+       host.appendChild(card);
+-      if (listEl) host.appendChild(listEl);
+-      const mEl = card.querySelector('.cal-m'), yEl = card.querySelector('.cal-y'), nav = card.querySelector('.cal-nav'), grid = card.querySelector('.cal-grid');
+-      function go(delta) { const d = new Date(view.y, view.m + delta, 1); view.y = d.getFullYear(); view.m = d.getMonth(); drawGrid(); }
+-      nav.querySelectorAll('button').forEach(b => b.addEventListener('click', () => go(+b.getAttribute('data-d'))));
+-      grid.addEventListener('click', e => { const c = e.target.closest?.('button.d'); if (c) openDay(c.getAttribute('data-iso'), c); });
+-
++      const syncEl = mk('div', 'cal-sync'); host.appendChild(syncEl); host.appendChild(listEl);
++      const grid = card.querySelector('.cal-grid'), picker = card.querySelector('input'), mEl = card.querySelector('.cal-m'), yEl = card.querySelector('.cal-y');
++      const monthKey = () => isoOf(view.y, view.m, 1).slice(0, 7);
++      function focusKey() { return host.contains(document.activeElement) ? document.activeElement.getAttribute('data-focus-key') : null; }
++      function restore(key) { if (key) Array.from(host.querySelectorAll('[data-focus-key]')).find(el => el.getAttribute('data-focus-key') === key)?.focus({ preventScroll: true }); }
++      function setMonth(y, m) {
++        const d = new Date(y, m, 1);
++        if (d.getFullYear() < 1900 || d.getFullYear() > 2200) return;
++        view.y = d.getFullYear(); view.m = d.getMonth(); view.limit = o.list;
++        S.activeMonth = monthKey(); draw();
++      }
++      card.querySelector('[data-prev]').addEventListener('click', () => setMonth(view.y, view.m - 1));
++      card.querySelector('[data-next]').addEventListener('click', () => setMonth(view.y, view.m + 1));
++      card.querySelector('.cal-today').addEventListener('click', () => { const t = dateOf(todayIso()); setMonth(t.getFullYear(), t.getMonth()); });
++      picker.addEventListener('change', () => { if (/^(19|20|21|22)\d{2}-(0[1-9]|1[0-2])$/.test(picker.value)) setMonth(+picker.value.slice(0,4), +picker.value.slice(5,7)-1); });
++      grid.addEventListener('click', e => {
++        const cell = e.target.closest?.('button.d'); if (!cell) return;
++        S.activeMonth = monthKey(); openDay(cell.getAttribute('data-iso'), cell);
++      });
+       function drawGrid() {
+         const ti = todayIso(), cells = monthCells(view.y, view.m); let k = 0;
+-        mEl.textContent = MONTHS[view.m]; yEl.textContent = String(view.y); nav.hidden = false;
++        mEl.textContent = MONTHS[view.m]; yEl.textContent = String(view.y); picker.value = monthKey();
++        card.querySelector('[data-prev]').disabled = monthKey() === '1900-01';
++        card.querySelector('[data-next]').disabled = monthKey() === '2200-12';
++        card.querySelector('.cal-cta').href = schedulerLink({ month: monthKey() });
+         grid.textContent = '';
+         for (let i = 0; i < cells.length; i += 7) {
+           const wk = mk('div', 'wk');
+           for (let j = 0; j < 7; j++) {
+-            const n = cells[i + j], iso = n ? isoOf(view.y, view.m, n) : '', c = iso ? S.calMap[iso] : null, sp = iso ? specialsFor(iso) : [], pd = iso ? PETSA_MAP[iso] : null;
+-            const d = mk(c || sp.length || pd ? 'button' : 'span', 'd');
+-            if (c || sp.length || pd) {
+-              d.type = 'button'; d.setAttribute('data-iso', iso); d.classList.add('tap');
+-              d.setAttribute('aria-label', when(iso) + ', ' + [pd ? 'nagkita tayo' : '', c ? 'may date tayo' : '', sp.length ? sp[0].title : ''].filter(Boolean).join(', ') + '. Buksan ang detalye');
+-            } else d.setAttribute('aria-hidden', 'true');
++            const n = cells[i+j], iso = n ? isoOf(view.y, view.m, n) : '';
++            const c = S.calMap[iso], sp = iso ? specialsFor(iso) : [], pd = PETSA_MAP[iso];
++            const d = mk(n ? 'button' : 'span', 'd');
+             if (n) {
+-              d.textContent = n;
++              d.type = 'button'; d.classList.add('tap'); d.textContent = n;
++              d.setAttribute('data-iso', iso); d.setAttribute('data-focus-key', 'day-' + iso);
++              d.setAttribute('aria-pressed', String(S.selectedIso === iso));
++              if (iso === ti) d.setAttribute('aria-current', 'date');
++              d.setAttribute('aria-label', when(iso) + ', ' + view.y + ', ' + [c ? c.proposed ? 'yaya pa lang' : 'kumpirmadong date' : '', sp.map(x => x.title).join(', '), pd ? 'may alaala' : ''].filter(Boolean).join(', ') + '. Buksan ang araw');
+               if (j === 0) d.classList.add('sun');
+               if (iso < ti && !pd) d.classList.add('past');
+               if (iso === ti) d.classList.add('today');
+               if (c) { d.classList.add('set'); d.appendChild(heartMark(c, k++)); }
+               if (sp.length) { d.classList.add('sp'); d.appendChild(spDot(sp)); }
+-              if (pd) { d.classList.add('done'); d.appendChild(mk('span', 'dm', '<svg viewBox="0 0 24 24"><path d="M9.5 4h5l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3L9.5 4z"/><circle cx="12" cy="12.5" r="3.5"/></svg>')); }
+-            }
++              if (pd) { d.classList.add('done'); d.appendChild(mk('span', 'dm', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4h5l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3L9.5 4z"/><circle cx="12" cy="12.5" r="3.5"/></svg>')); }
++            } else d.setAttribute('aria-hidden', 'true');
+             wk.appendChild(d);
+           }
+           grid.appendChild(wk);
+         }
+       }
+-
+-      function item(opts) {
+-        const it = mk('div', 'cal-item'), main = mk('button', 'ci-main'); main.type = 'button';
+-        main.appendChild(mk('span', 'ci-h' + (opts.ring ? ' ring' : ''), opts.ring ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/></svg>' : HEART_SVG));
+-        const tx = mk('span', 'ci-t');
+-        tx.appendChild(txt('b', '', opts.title));
+-        if (opts.line) tx.appendChild(txt('span', '', opts.line));
+-        (opts.tags || []).forEach(t => tx.appendChild(txt('em', '', t)));
+-        main.appendChild(tx);
+-        main.addEventListener('click', () => {
+-          if (view.y !== +opts.iso.slice(0, 4) || view.m !== +opts.iso.slice(5, 7) - 1) { view.y = +opts.iso.slice(0, 4); view.m = +opts.iso.slice(5, 7) - 1; drawGrid(); }
+-          openDay(opts.iso, main);
+-        });
+-        it.appendChild(main);
+-        return it;
++      function dayButton(cls, iso, label, key) {
++        const b = txt('button', cls, label); b.type = 'button'; b.setAttribute('data-focus-key', key);
++        b.addEventListener('click', () => { S.activeMonth = monthKey(); openDay(iso, b); });
++        return b;
+       }
+-
+       function drawList() {
+-        if (!listEl) return;
+-        const ti = todayIso(), nx = nextUp();
+         listEl.textContent = '';
++        const nx = nextUp(), ti = todayIso();
+         if (nx) {
+-          const n = daysTo(nx.iso), nb = mk('button', 'cal-next' + (n <= 1 ? ' soon' : '')); nb.type = 'button';
+-          const big = n === 0 ? 'NGAYON' : n === 1 ? 'BUKAS' : String(n);
+-          const cn = mk('span', 'cn-n'); cn.appendChild(txt('b', '', big)); if (n > 1) cn.appendChild(txt('small', '', 'ARAW'));
+-          nb.appendChild(cn);
+-          const ct = mk('span', 'cn-t');
+-          ct.appendChild(txt('em', '', nx.sp ? 'SUSUNOD NA ESPESYAL NA ARAW' : 'SUSUNOD NA DATE NATIN'));
+-          ct.appendChild(txt('b', '', nx.sp ? nx.sp.title : (nx.x.place || 'DATE NATIN').toUpperCase()));
+-          ct.appendChild(txt('span', '', nx.sp ? when(nx.iso) + ' · ' + nx.sp.sub : when(nx.iso) + (nx.x.time ? ' · ' + nx.x.time : '')));
+-          nb.appendChild(ct);
+-          nb.addEventListener('click', () => openDay(nx.iso, nb));
+-          listEl.appendChild(nb);
++          const n = daysTo(nx.iso), b = dayButton('cal-next' + (n <= 1 ? ' soon' : ''), nx.iso, '', 'next');
++          const count = mk('span', 'cn-n'); count.appendChild(txt('b', '', n === 0 ? 'NGAYON' : n === 1 ? 'BUKAS' : String(n))); if (n > 1) count.appendChild(txt('small', '', 'ARAW'));
++          const text = mk('span', 'cn-t'); text.appendChild(txt('em', '', nx.sp ? 'SUSUNOD NA ESPESYAL NA ARAW' : 'SUSUNOD NA KUMPIRMADONG DATE'));
++          text.appendChild(txt('b', '', nx.sp ? nx.sp.title : nx.x.place || 'DATE NATIN')); text.appendChild(txt('span', '', when(nx.iso) + (nx.x?.time ? ' ? ' + nx.x.time : '')));
++          b.appendChild(count); b.appendChild(text); listEl.appendChild(b);
+         }
+-        if (!S.calSet.length) {
+-          if (o.empty) listEl.appendChild(txt('p', 'cal-empty', 'WALA PA TAYONG NAKATAKDANG DATE.\nPUMILI KA NA SA DATE TAYO!'));
+-        } else {
+-          const up = S.calSet.filter(x => x.date >= ti), past = S.calSet.filter(x => x.date < ti).reverse();
+-          up.concat(past).slice(0, o.list).forEach(x => {
+-            const isPast = x.date < ti, tags = [statusText(x)];
+-            if (isPast && statusOf(x) === 'confirmed') tags.length = 0, tags.push(x.mem ? 'MAY ALAALA NA' : 'DAGDAGAN NG ALAALA');
+-            const it = item({ iso: x.date, title: when(x.date), line: [x.place, x.time].filter(Boolean).join(' · '), tags });
+-            const mu = mapUrl(x);
+-            if (mu) {
+-              const ma = txt('a', 'ci-map', 'TINGNAN SA MAPA'); ma.href = mu; ma.target = '_blank'; ma.rel = 'noopener';
+-              it.appendChild(ma);
+-            }
+-            listEl.appendChild(it);
+-          });
++        const proposals = S.calSet.filter(x => x.date >= ti && statusOf(x) === 'proposed');
++        if (proposals.length) listEl.appendChild(dayButton('cal-invite', proposals[0].date, '? MAY BAGONG YAYA ? ' + proposals.length + ' ? TINGNAN', 'invite'));
++        const heading = mk('div', 'cal-agenda-head'); heading.appendChild(txt('p', 'cal-sub', view.scope === 'month' ? 'MGA LAKAD SA ' + MONTHS[view.m] : 'LAHAT NG PAPARATING'));
++        const toggle = txt('button', 'cal-scope', view.scope === 'month' ? 'LAHAT NG PAPARATING' : 'BUWANG ITO'); toggle.type = 'button'; toggle.setAttribute('data-focus-key', 'scope');
++        toggle.addEventListener('click', () => { view.scope = view.scope === 'month' ? 'upcoming' : 'month'; view.limit = o.list; draw(); host.querySelector('.cal-scope')?.focus({ preventScroll: true }); });
++        heading.appendChild(toggle); listEl.appendChild(heading);
++        const includes = iso => view.scope === 'month' ? iso.startsWith(monthKey()) : iso >= ti;
++        const rows = S.calSet.filter(x => includes(x.date)).map(x => ({ iso: x.date, key: 'plan-' + x.id, title: x.place || 'DATE NATIN', line: [x.time, statusText(x)].filter(Boolean).join(' ? ') }));
++        if (view.scope === 'month') {
++          for (let d = 1; d <= new Date(view.y, view.m+1, 0).getDate(); d++) {
++            const iso = isoOf(view.y, view.m, d);
++            specialsFor(iso).forEach(sp => rows.push({ iso, key: 'special-' + iso + sp.kind, title: sp.title, line: sp.sub }));
++          }
++          Object.values(PETSA_MAP).filter(pd => includes(pd.iso)).forEach(pd => rows.push({ iso: pd.iso, key: 'memory-' + pd.iso, title: pd.label || 'ALAALA NATIN', line: 'MAY LITRATO AT ALAALA' }));
++        } else upcomingSpecials(3).forEach(sp => rows.push({ iso: sp.iso, key: 'special-' + sp.iso + sp.kind, title: sp.title, line: sp.sub }));
++        rows.sort((a,b) => a.iso.localeCompare(b.iso));
++        rows.slice(0, view.limit).forEach(row => {
++          const b = dayButton('ci-main cal-agenda-item', row.iso, '', row.key);
++          const text = mk('span', 'ci-t'); text.appendChild(txt('b', '', when(row.iso))); text.appendChild(txt('span', '', row.title)); text.appendChild(txt('em', '', row.line)); b.appendChild(text); listEl.appendChild(b);
++        });
++        if (!rows.length) listEl.appendChild(txt('p', 'cal-empty', view.scope === 'month' ? 'WALA PANG NAKATALA SA BUWANG ITO. PUMILI NG ARAW SA ITAAS.' : 'WALA PANG PAPARATING NA PLANO. MAG-YAYA NG DATE!'));
++        if (rows.length > view.limit) {
++          const more = txt('button', 'cal-more', 'TINGNAN PA ? ' + (rows.length-view.limit)); more.type = 'button'; more.setAttribute('data-focus-key','more');
++          more.addEventListener('click', () => { view.limit += o.list; draw(); host.querySelector('.cal-more')?.focus({ preventScroll: true }); }); listEl.appendChild(more);
+         }
+-        const sps = upcomingSpecials(3).filter(s => !(nx?.sp && nx.iso === s.iso && nx.sp.kind === s.kind)).slice(0, 2);
+-        if (sps.length) {
+-          listEl.appendChild(txt('p', 'cal-sub', 'MGA ESPESYAL NA ARAW'));
+-          sps.forEach(s => listEl.appendChild(item({ iso: s.iso, ring: s.kind === 'ms', title: when(s.iso), line: s.title, tags: [cdWord(daysTo(s.iso))] })));
++      }
++      function drawSync() {
++        syncEl.textContent = '';
++        const state = S.syncState, pending = S.pending || pendingDateCount();
++        const label = state === 'loading' ? 'TINITINGNAN ANG MGA PLANO?' : state === 'offline' ? 'HINDI MA-SYNC ? MAAARING HINDI PA BAGO ANG MGA PLANO' : pending ? pending + ' PLANO ANG HINIHINTAY MA-SYNC' : 'NA-SYNC NA ANG MGA PLANO';
++        const status = txt('p', '', label); status.setAttribute('role','status'); syncEl.appendChild(status);
++        if (state === 'offline' || pending) {
++          const retry = txt('button', '', 'SUBUKAN ULIT'); retry.type = 'button'; retry.setAttribute('data-focus-key','retry'); retry.addEventListener('click', () => pullRemote(true)); syncEl.appendChild(retry);
+         }
+       }
+-
+-      function draw() { drawGrid(); drawList(); }
+-      const api = { reset() { view.y = S.calHome.y; view.m = S.calHome.m; draw(); } };
+-      S.calViews.push(api);
+-      return api;
++      function draw() {
++        const key = focusKey(); drawGrid(); drawList(); drawSync(); restore(key);
++      }
++      const api = { update() {
++        if (view.y === null) {
++          const ym = initial.month || isoOf(S.calHome.y, S.calHome.m, 1).slice(0,7);
++          view.y = +ym.slice(0,4); view.m = +ym.slice(5,7)-1;
++          S.activeMonth ||= ym;
++        }
++        draw();
++      } };
++      S.calViews.push(api); return api;
+     }
+ 
+     // mini calendar
+@@ -984,7 +991,7 @@ export default function LibraryPage() {
+     function renderCalendars() {
+       readSet();
+       S.calHome = homeMonth();
+-      S.calViews.forEach(v => v.reset());
++      S.calViews.forEach(v => v.update());
+       drawMini();
+     }
+ 
+@@ -1015,44 +1022,45 @@ export default function LibraryPage() {
+       openPanel(calSheetRef.current, miniRef.current);
+     }
+ 
++    function applySync(result) {
++      S.calRemote = result.remote; S.calRemoteRaw = JSON.stringify(result.remote);
++      S.syncState = result.state; S.pending = result.pending; S.lastSyncedAt = result.lastSyncedAt;
++      renderCalendars();
++    }
+     function pullRemote(force) {
+       const now = Date.now();
+-      if (S.pulling || (!force && now - S.lastPull < 12000)) return;
+-      S.pulling = true; S.lastPull = now;
+-      fetch(SERVER, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
+-        S.pulling = false;
+-        if (!j || j.ok !== true || !Array.isArray(j.dates)) return;
+-        const raw = JSON.stringify(j.dates);
+-        if (raw !== S.calRemoteRaw) { S.calRemoteRaw = raw; S.calRemote = j.dates; try { localStorage.setItem(SKEY, raw); } catch {} renderCalendars(); }
+-        if (!j.enabled) return;
+-        const srv = {};
+-        j.dates.forEach(x => { if (validEntry(x)) srv[slotOf(x)] = x; });
+-        const send = localList().filter(x => {
+-          if (!validEntry(x) || typeof x.id !== 'string') return false;
+-          const s = slotOf(x), k = srv[s];
+-          if (S.healed[s]) return false;
+-          if (isCancelled(x)) return !!k && !isCancelled(k) && (x.savedAt || 0) > (k.savedAt || 0);
+-          if (!k) return true;
+-          return !isCancelled(k) && !!x.sent && !k.sent;
+-        });
+-        send.slice(0, 10).forEach(x => {
+-          const s = slotOf(x); if (S.healed[s]) return; S.healed[s] = 1;
+-          try { fetch(SERVER, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(x) }).then(() => { S.lastPull = 0; }); } catch {}
+-        });
+-      }).catch(() => { S.pulling = false; });
++      if (S.syncPromise) return S.syncPromise;
++      if (!force && now - S.lastPull < 12000) return Promise.resolve();
++      S.lastPull = now;
++      S.syncPromise = syncDates({ url: SERVER }).then(result => { if (!disposed) applySync(result); return result; }).finally(() => { S.syncPromise = null; });
++      return S.syncPromise;
+     }
+-
+-    function refreshCalendars() {
+-      let raw = null; try { raw = localStorage.getItem(DKEY); } catch {}
+-      if (raw !== S.calRaw) renderCalendars();
+-      pullRemote();
++    function refreshCalendars() { renderCalendars(); void pullRemote(); }
++    function onVisible() { if (!document.hidden) refreshCalendars(); }
++    function onStorage(e) { if (!e.key || [DKEY, SKEY, OUTBOX_KEY].includes(e.key)) refreshCalendars(); }
++    function onOnline() { void pullRemote(true); }
++    function onSync(e) {
++      if (disposed) return;
++      if (Array.isArray(e.detail?.remote)) applySync(e.detail);
++      else { S.syncState = 'pending'; S.pending = pendingDateCount(); renderCalendars(); }
+     }
++    let disposed = false;
+     window.addEventListener('pageshow', refreshCalendars);
+     window.addEventListener('focus', refreshCalendars);
+-    window.addEventListener('storage', e => { if (e.key === DKEY || e.key === null) refreshCalendars(); });
+-    document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshCalendars(); });
+-    const interval = setInterval(() => { if (!document.hidden) pullRemote(); }, 45000);
+-    pullRemote(true);
++    window.addEventListener('online', onOnline);
++    window.addEventListener('storage', onStorage);
++    window.addEventListener(SYNC_EVENT, onSync);
++    document.addEventListener('visibilitychange', onVisible);
++    const interval = setInterval(() => { if (!document.hidden) { renderCalendars(); void pullRemote(); } }, 45000);
++    void pullRemote(true);
++    const returnContext = calendarLinkContext(location.search);
++    if (returnContext.date && new URLSearchParams(location.search).has('calendar')) {
++      const origin = calWrapRef.current?.querySelector('[data-iso="' + returnContext.date + '"]');
++      if (window.matchMedia?.('(max-width: 819px)').matches) {
++        openPanel(calSheetRef.current, miniRef.current);
++        openDay(returnContext.date, csBodyRef.current?.querySelector('[data-iso="' + returnContext.date + '"]'));
++      } else openDay(returnContext.date, origin);
++    }
+ 
+     const m = /^#([a-z]+)-(\d+)$/.exec(location.hash || '');
+     if (m && LIB_BY_ID[m[1]]) {
+@@ -1065,8 +1073,14 @@ export default function LibraryPage() {
+       window.removeEventListener('pointermove', onMove);
+       window.removeEventListener('pointerup', endDrag);
+       window.removeEventListener('pageshow', refreshCalendars);
++      disposed = true;
+       window.removeEventListener('focus', refreshCalendars);
++      window.removeEventListener('online', onOnline);
++      window.removeEventListener('storage', onStorage);
++      window.removeEventListener(SYNC_EVENT, onSync);
++      document.removeEventListener('visibilitychange', onVisible);
+       clearInterval(interval);
++      document.documentElement.style.overflow = '';
+     };
+   }, [totalPages]);
+ 
+SOURCE: functions/src/shared/calendar-state.js
+1: const DAY = 86400000;
+2: const PH = 8 * 3600000;
+3: const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+4: const ID = /^[a-zA-Z0-9_-]{1,100}$/;
+5: 
+6: export function manilaToday(now = Date.now()) {
+7:   return new Date(Number(now) + PH).toISOString().slice(0, 10);
+8: }
+9: 
+10: export function validCalendarDate(iso) {
+11:   if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+12:   const d = new Date(`${iso}T00:00:00Z`);
+13:   return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === iso;
+14: }
+15: 
+16: export function calendarDaysUntil(iso, now = Date.now()) {
+17:   if (!validCalendarDate(iso)) return NaN;
+18:   return (Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${manilaToday(now)}T00:00:00Z`)) / DAY;
+19: }
+20: 
+21: export function calendarLinkContext(search = '') {
+22:   const q = new URLSearchParams(search);
+23:   const date = q.get('date') || q.get('calendar') || '';
+24:   const month = q.get('month') || '';
+25:   const id = q.get('id') || '';
+26:   return {
+27:     date: validCalendarDate(date) ? date : '',
+28:     month: MONTH.test(month) ? month : validCalendarDate(date) ? date.slice(0, 7) : '',
+29:     id: ID.test(id) ? id : '',
+30:     fromCalendar: q.get('from') === 'calendar',
+31:   };
+32: }
+33: 
+34: export function schedulerLink({ date = '', id = '', month = '' } = {}) {
+35:   const q = new URLSearchParams();
+36:   if (ID.test(id)) { q.set('open', 'dates'); q.set('id', id); }
+37:   if (validCalendarDate(date)) q.set('date', date);
+38:   if (MONTH.test(month)) q.set('month', month);
+39:   q.set('from', 'calendar');
+40:   return `/date/?${q}`;
+41: }
+42: 
+43: export function libraryReturnUrl({ date = '', month = '' } = {}) {
+44:   const q = new URLSearchParams();
+45:   if (validCalendarDate(date)) q.set('calendar', date);
+46:   if (MONTH.test(month)) q.set('month', month);
+47:   return q.size ? `/?${q}` : '/';
+48: }
+SOURCE: functions/src/shared/date-sync.js
+1: import { mergeLists, slot, statusOf, isCancelled } from './dates-core.js';
+2: 
+3: export const DATE_KEY = 'chica.dates.v1';
+4: export const SERVER_CACHE_KEY = 'chica.dates.srv';
+5: export const OUTBOX_KEY = 'chica.dates.pending.v1';
+6: export const SYNC_EVENT = 'chica:dates-sync';
+7: const LAST_SYNC_KEY = 'chica.dates.synced-at';
+8: const active = new WeakMap();
+9: const transient = new Map();
+10: const fallbackStorage = { getItem: key => transient.get(key) || null, setItem: (key, value) => transient.set(key, value) };
+11: const fields = ['id', 'date', 'time', 'place', 'area', 'vibe', 'pid', 'by', 'status', 'note', 'sent'];
+12: const valid = x => x && typeof x.id === 'string' && typeof x.date === 'string';
+13: const storageOf = storage => { try { return storage || globalThis.localStorage || fallbackStorage; } catch { return fallbackStorage; } };
+14: 
+15: function read(key, storage) {
+16:   try { const a = JSON.parse(storageOf(storage).getItem(key) || '[]'); return Array.isArray(a) ? a.filter(valid) : []; } catch { return []; }
+17: }
+18: function write(key, value, storage) {
+19:   try { storageOf(storage).setItem(key, JSON.stringify(value)); return true; } catch { return false; }
+20: }
+21: function announce(detail) {
+22:   if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail }));
+23: }
+24: function fingerprint(x) {
+25:   return JSON.stringify(fields.map(k => k === 'status' ? statusOf(x) : k === 'sent' ? !!x[k] : String(x[k] || '')));
+26: }
+27: function samePlan(a, b) {
+28:   return !!a && !!b && fingerprint({ ...a, id: b.id }) === fingerprint(b);
+29: }
+30: export const readServerDates = storage => read(SERVER_CACHE_KEY, storage);
+31: export const pendingDateCount = storage => read(OUTBOX_KEY, storage).length;
+32: export const readLocalDates = storage => mergeLists(read(DATE_KEY, storage), read(OUTBOX_KEY, storage));
+33: 
+34: export function enqueueDate(entry, storage) {
+35:   const pending = read(OUTBOX_KEY, storage).filter(x => x.id !== entry.id);
+36:   const saved = write(OUTBOX_KEY, [...pending, entry], storage);
+37:   announce({ state: 'pending', pending: pending.length + 1 });
+38:   return saved;
+39: }
+40: 
+41: function acknowledge(entry, storage) {
+42:   const queue = read(OUTBOX_KEY, storage);
+43:   // An edit made while this request was running remains queued.
+44:   write(OUTBOX_KEY, queue.filter(x => x.id !== entry.id || fingerprint(x) !== fingerprint(entry) || x.savedAt !== entry.savedAt), storage);
+45: }
+46: 
+47: function remoteFor(entry, remote) {
+48:   const matches = remote.filter(x => x.id === entry.id || slot(x) === slot(entry));
+49:   return matches.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0))[0];
+50: }
+51: 
+52: export function syncDates({ url = '/date/api/dates', storage, fetcher = globalThis.fetch, now = Date.now } = {}) {
+53:   const target = storageOf(storage);
+54:   if (!active.has(target)) active.set(target, new Map());
+55:   const jobs = active.get(target);
+56:   if (jobs.has(url)) return jobs.get(url);
+57:   const job = performSync({ url, storage: target, fetcher, now }).finally(() => jobs.delete(url));
+58:   jobs.set(url, job);
+59:   return job;
+60: }
+61: 
+62: async function performSync({ url, storage, fetcher, now }) {
+63:   let remote = readServerDates(storage), enabled = false, failed = false;
+64:   let lastSyncedAt = 0;
+65:   try { lastSyncedAt = Number(storage.getItem(LAST_SYNC_KEY) || 0); } catch {}
+66:   async function request(options) {
+67:     const controller = new AbortController();
+68:     const timer = setTimeout(() => controller.abort(), 15000);
+69:     try { return await fetcher(url, { ...options, signal: controller.signal }); } finally { clearTimeout(timer); }
+70:   }
+71:   async function pull() {
+72:     const response = await request({ cache: 'no-store' });
+73:     const body = response.ok ? await response.json() : null;
+74:     if (!body?.ok || !Array.isArray(body.dates)) throw new Error('date-sync-read');
+75:     remote = body.dates.filter(valid); enabled = body.enabled === true;
+76:     write(SERVER_CACHE_KEY, remote, storage);
+77:     lastSyncedAt = now();
+78:     try { storage.setItem(LAST_SYNC_KEY, String(lastSyncedAt)); } catch {}
+79:   }
+80:   try {
+81:     await pull();
+82:     if (enabled) {
+83:       // Recover pre-outbox local saves without reviving a server cancellation.
+84:       const queued = new Set(read(OUTBOX_KEY, storage).map(x => x.id));
+85:       for (const entry of read(DATE_KEY, storage)) {
+86:         if (queued.has(entry.id)) continue;
+87:         const server = remoteFor(entry, remote);
+88:         if (!server || (isCancelled(entry) && !isCancelled(server) && (entry.savedAt || 0) > (server.savedAt || 0)) || (!isCancelled(entry) && !isCancelled(server) && entry.sent && !server.sent && (entry.savedAt || 0) >= (server.savedAt || 0))) enqueueDate(entry, storage);
+89:       }
+90:       let changed = false;
+91:       // Bound network work, never discard unacknowledged records.
+92:       for (const entry of read(OUTBOX_KEY, storage).slice(0, 20)) {
+93:         const current = read(OUTBOX_KEY, storage).find(x => x.id === entry.id);
+94:         if (!current || fingerprint(current) !== fingerprint(entry) || current.savedAt !== entry.savedAt) continue;
+95:         const server = remoteFor(entry, remote);
+96:         if (samePlan(entry, server) || (server && (server.savedAt || 0) > (entry.savedAt || 0))) {
+97:           acknowledge(entry, storage);
+98:           continue;
+99:         }
+100:         const { savedAt, mem, ...payload } = entry;
+101:         const response = await request({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), keepalive: true });
+102:         const result = response.ok ? await response.json() : null;
+103:         if (!result?.ok) { failed = true; continue; }
+104:         acknowledge(entry, storage); changed = true;
+105:       }
+106:       if (changed) await pull();
+107:     }
+108:   } catch { failed = true; }
+109:   const pending = pendingDateCount(storage);
+110:   const result = { all: mergeLists(readLocalDates(storage), remote), remote, enabled, pending, state: failed || !enabled ? 'offline' : pending ? 'pending' : 'synced', lastSyncedAt };
+111:   announce(result);
+112:   return result;
+113: }
+SOURCE: functions/src/shared/dates-core.js
+1: // The rules for a saved date, shared by the server (api/_dates.js) and the page (src/saved.js).
+2: // No imports, so it bundles for the browser and runs in the function. The Library menu has its own copy of
+3: // slot / mergePair / mergeLists in menu/index.html (kwento-natin), so keep the three in step.
+4: //
+5: // An entry: { id, date: "YYYY-MM-DD", time, place, area, vibe, pid, by, status, note, sent, savedAt, mem? }
+6: //   status  "confirmed" (default) | "proposed" (Chico suggested it, waiting for Chica) | "cancelled" (kept as a tombstone)
+7: //   by      "chica" (default) | "chico"
+8: //   mem     { note, photo, at }  the memory added after the date
+9: 
+10: export const MAX_ENTRIES = 200;
+11: export const STATUSES = ["confirmed", "proposed", "cancelled"];
+12: 
+13: export const statusOf = (x) => (x && STATUSES.includes(x.status) ? x.status : "confirmed");
+14: export const byOf = (x) => (x && x.by === "chico" ? "chico" : "chica");
+15: export const isCancelled = (x) => statusOf(x) === "cancelled";
+16: 
+17: // The same day at the same place is one date, whichever plan id saved it. Case and spacing do not matter.
+18: export const slot = (x) => `${x.date}|${String(x.place || "").toLowerCase().replace(/\s+/g, " ").trim()}`;
+19: 
+20: // A short stable id for the tombstone of a slot that a plan moved away from.
+21: export function slotId(x) {
+22:   let h = 5381;
+23:   const s = slot(x);
+24:   for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+25:   return `x${h.toString(36)}`;
+26: }
+27: 
+28: const valid = (x) => x && typeof x === "object" && typeof x.date === "string";
+29: const bySavedAt = (a, b) => (a.savedAt || 0) - (b.savedAt || 0);
+30: 
+31: // Two copies of the same date: the newer one wins. "Sent" and the memory carry over, but only from copies
+32: // that are not cancelled, so a re-planned date never inherits "sent" from a cancelled one.
+33: export function mergePair(a, b) {
+34:   const win = (b.savedAt || 0) >= (a.savedAt || 0) ? b : a;
+35:   const lose = win === b ? a : b;
+36:   const cancelled = isCancelled(win);
+37:   const out = { ...win, sent: cancelled ? Boolean(win.sent) : [a, b].some((e) => e.sent && !isCancelled(e)) };
+38:   if (!cancelled && !out.mem && lose.mem && !isCancelled(lose)) out.mem = lose.mem;
+39:   return out;
+40: }
+41: 
+42: // One entry per date + place.
+43: export function dedupe(list) {
+44:   const by = new Map();
+45:   for (const x of Array.isArray(list) ? list : []) {
+46:     if (!valid(x)) continue;
+47:     const k = slot(x);
+48:     by.set(k, by.has(k) ? mergePair(by.get(k), x) : x);
+49:   }
+50:   return [...by.values()].sort(bySavedAt);
+51: }
+52: 
+53: // Several lists (this phone, the server) into one: first by plan id (a plan that moved day keeps only its newest
+54: // day), then by date + place.
+55: export function mergeLists(...lists) {
+56:   const byId = new Map();
+57:   for (const l of lists) {
+58:     for (const x of Array.isArray(l) ? l : []) {
+59:       if (!valid(x)) continue;
+60:       const k = x.id || slot(x);
+61:       byId.set(k, byId.has(k) ? mergePair(byId.get(k), x) : x);
+62:     }
+63:   }
+64:   return dedupe([...byId.values()]);
+65: }
+66: 
+67: // Add or change one entry. Anything with the same id or the same date + place is folded into it.
+68: export function upsert(list, entry, max = MAX_ENTRIES) {
+69:   const hit = (x) => valid(x) && (x.id === entry.id || slot(x) === slot(entry));
+70:   let next = entry;
+71:   for (const o of list.filter(hit)) next = mergePair(o, next);
+72:   return dedupe(list.filter((x) => !hit(x)).concat(next)).slice(-max);
+73: }
+74: 
+75: // The entry that closes a slot a plan moved away from, so an old copy of that date cannot come back.
+76: export function tombstone(old, now = Date.now()) {
+77:   return { id: slotId(old), date: old.date, time: old.time || "", place: old.place || "", area: old.area || "", vibe: old.vibe || "", pid: old.pid || "", by: byOf(old), status: "cancelled", note: "", sent: false, savedAt: now };
+78: }
+79: 
+80: export const visible = (list) => dedupe(list).filter((x) => !isCancelled(x));
+SOURCE: functions/src/api.js
+1: import { randomBytes } from 'node:crypto';
+2: import { upsert, dedupe, isCancelled } from './shared/dates-core.js';
+3: import { googleCalendarUrl, icsFile } from './shared/calendar.js';
+4: import { messages } from './shared/date-messages.js';
+5: import { clean, validDate, sanitizePlan, manilaToday, jpegBuffer, PLAN_ID, PHOTO_KEY } from './validation.js';
+6: import { mediaPath, mediaUrl } from './shared/media.js';
+7: 
+8: class HttpError extends Error { constructor(status, reason) { super(reason || 'Request failed'); this.status = status; this.reason = reason; } }
+9: const VOUCHERS = { 1: 'ISANG KANTA PARA SAYO', 2: 'ISANG TAWAG MULA SA AKIN', 3: 'ISANG MAHIGPIT NA YAKAP', 4: 'TAKOYAKI O CHEESECAKE', 5: 'ISANG DATE, IKAW ANG BAHALA', 6: 'ISANG SURPRISE', 7: 'UNLIMITED NA I LOVE YOU', 8: 'SURPRISE: AKO. HABAMBUHAY. (NAKUSKOS NA)' };
+10: 
+11: export function createApi({ store, notifyDate, notifyVoucher, channels, now = Date.now, photoKey = () => `m-${randomBytes(12).toString('base64url')}.jpg`, reportError = error => console.error('Chica API failed:', error.name) }) {
+12:   return async function api(req, res) {
+13:     res.setHeader('Cache-Control', 'no-store');
+14:     const url = new URL(req.originalUrl || req.url || '/', 'https://chica.keicodes.dev');
+15:     const path = url.pathname;
+16:     const host = String(req.headers?.host || '').split(':')[0];
+17:     const legacyPath = /^chica-keicodes-dev-original\.(?:web\.app|firebaseapp\.com)$/.test(host) ? path.replace(/^\/ilychicaaa\//, '/ilychicaaa-original/') : path;
+18:     if (mediaPath(legacyPath)) {
+19:       if (!['GET','HEAD'].includes(req.method)) { res.setHeader('Allow','GET, HEAD'); return res.status(405).end(); }
+20:       res.setHeader('Location',mediaUrl(legacyPath));
+21:       res.setHeader('Cache-Control','public, max-age=3600');
+22:       return res.status(302).end();
+23:     }
+24:     const action = ({ '/api/dates': 'dates', '/api/memory': 'memory', '/api/photo': 'photo', '/api/cal': 'cal', '/api/date': 'send', '/api/redeem': 'redeem' })[path] || (/^\/date\/api\/(dates|memory|photo|cal|send|albums)$/.exec(path)?.[1]) || (path === '/vouchers/api/redeem' ? 'redeem' : '');
+25:     const methods = { albums:['GET'], dates: ['GET', 'POST'], memory: ['POST'], photo: ['GET'], cal: ['GET'], send: ['GET', 'POST'], redeem: ['POST'] };
+26:     if (!methods[action]) return res.status(404).json({ ok: false });
+27:     if (!methods[action].includes(req.method)) { res.setHeader('Allow', methods[action].join(', ')); return res.status(405).json({ ok: false }); }
+28:     if (req.rawBody?.length > 2_150_000) return res.status(413).json({ ok: false });
+29:     const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
+30:     try {
+31:       if (action === 'albums') return res.status(200).json({ok:true,albums:await store.readAlbums()});
+32:       if (action === 'dates') {
+33:         if (req.method === 'GET') return res.status(200).json({ ok: true, enabled: true, dates: dedupe(await store.readDates()) });
+34:         const entry = sanitizePlan(body, now());
+35:         if (!entry) throw new HttpError(400);
+36:         await store.updateDates(list => upsert(list, entry));
+37:         return res.status(200).json({ ok: true, enabled: true });
+38:       }
+39:       if (action === 'memory') {
+40:         const id = typeof body.id === 'string' ? body.id : '';
+41:         const note = clean(body.note, 300);
+42:         const photo = typeof body.photo === 'string' ? body.photo : '';
+43:         if (!PLAN_ID.test(id) || (!note && !photo)) throw new HttpError(400);
+44:         const buffer = photo ? jpegBuffer(photo) : null;
+45:         if (photo && !buffer) throw new HttpError(400, 'photo');
+46:         const current = (await store.readDates()).find(entry => entry.id === id);
+47:         if (!current || isCancelled(current)) throw new HttpError(404);
+48:         if (current.date > manilaToday(now())) throw new HttpError(409, 'not-yet');
+49:         const key = buffer ? photoKey() : '';
+50:         if (buffer) { if (!PHOTO_KEY.test(key)) throw new Error('Invalid photo key'); await store.putPhoto(key, buffer); }
+51:         let saved;
+52:         let oldKey;
+53:         try {
+54:           await store.updateDates(list => {
+55:             const latest = list.find(entry => entry.id === id);
+56:             if (!latest || isCancelled(latest)) throw new HttpError(404);
+57:             if (latest.date > manilaToday(now())) throw new HttpError(409, 'not-yet');
+58:             oldKey = latest.mem?.photo || '';
+59:             saved = { ...latest, mem: { note: note || latest.mem?.note || '', photo: key || oldKey, at: now() }, savedAt: now() };
+60:             return upsert(list, saved);
+61:           });
+62:         } catch (error) { if (key) await store.deletePhoto(key).catch(() => {}); throw error; }
+63:         if (key && oldKey && key !== oldKey) await store.deletePhoto(oldKey).catch(() => {});
+64:         return res.status(200).json({ ok: true, entry: saved });
+65:       }
+66:       if (action === 'photo') {
+67:         const key = url.searchParams.get('k') || '';
+68:         if (!PHOTO_KEY.test(key)) throw new HttpError(404);
+69:         const buffer = await store.getPhoto(key);
+70:         if (!buffer) throw new HttpError(404);
+71:         res.setHeader('Content-Type', 'image/jpeg');
+72:         res.setHeader('Cache-Control', 'private, max-age=86400');
+73:         res.setHeader('X-Content-Type-Options', 'nosniff');
+74:         return res.status(200).send(buffer);
+75:       }
+76:       if (action === 'cal') {
+77:         const id = url.searchParams.get('id') || '';
+78:         if (!PLAN_ID.test(id)) throw new HttpError(404);
+79:         const entry = (await store.readDates()).find(item => item.id === id && !isCancelled(item));
+80:         if (!entry) throw new HttpError(404);
+81:         const plan = { ...entry, catTitle: entry.vibe };
+82:         if (url.searchParams.get('f') === 'google') {
+83:           const target = googleCalendarUrl(plan);
+84:           if (!target) throw new HttpError(404);
+85:           res.setHeader('Location', target);
+86:           return res.status(302).end();
+87:         }
+88:         const calendar = icsFile(plan);
+89:         if (!calendar) throw new HttpError(404);
+90:         res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
+91:         res.setHeader('Content-Disposition', 'attachment; filename="Chico-and-Chica-date.ics"');
+92:         return res.status(200).send(calendar);
+93:       }
+94:       if (action === 'send') {
+95:         if (req.method === 'GET') return res.status(200).json({ ok: true, channels: channels() });
+96:         const kind = ['new', 'change', 'cancel', 'accept', 'decline'].includes(body.kind) ? body.kind : 'new';
+97:         const actor = body.actor === 'chico' ? 'chico' : 'chica';
+98:         const plan = { vibe: clean(body.catTitle, 80), place: clean(body.place, 140), area: clean(body.area, 80), date: clean(body.date, 10), time: clean(body.time, 10), note: clean(body.note, 800), customPlace: body.customPlace === true };
+99:         if (!plan.place || !validDate(plan.date) || !plan.time) throw new HttpError(400);
+100:         const from = body.from && clean(body.from.place, 140) ? { place: clean(body.from.place, 140), area: clean(body.from.area, 80), date: clean(body.from.date, 10), time: clean(body.from.time, 10) } : null;
+101:         const message = messages({ kind, actor, p: plan, from });
+102:         if (!message) throw new HttpError(400);
+103:         const calendarUrl = kind === 'cancel' || kind === 'decline' ? '' : googleCalendarUrl({ ...plan, catTitle: plan.vibe });
+104:         return res.status(200).json(await notifyDate({ ...message, calendarUrl, to: actor === 'chico' ? 'chica' : 'keith' }));
+105:       }
+106:       const number = Number(body.n);
+107:       if (!Number.isInteger(number) || !VOUCHERS[number]) throw new HttpError(400);
+108:       const when = new Date(now()).toLocaleString('en-PH', { timeZone: 'Asia/Manila', dateStyle: 'medium', timeStyle: 'short' });
+109:       return res.status(200).json(await notifyVoucher(`CHICAAAAA REDEEMED VOUCHER #${number}: ${VOUCHERS[number]} (${when} PHT)`, `Voucher #${number} redeemed`));
+110:     } catch (error) {
+111:       if (!error.status) reportError(error);
+112:       return res.status(error.status || 500).json({ ok: false, ...(error.reason ? { why: error.reason } : {}) });
+113:     }
+114:   };
+115: }
+SOURCE: src/pages/dateSync.test.js
+1: import { describe, expect, it, vi } from 'vitest';
+2: import { DATE_KEY, OUTBOX_KEY, enqueueDate, pendingDateCount, readLocalDates, syncDates } from '../../functions/src/shared/date-sync.js';
+3: 
+4: function storage() { const values = new Map(); return { getItem: k => values.get(k) || null, setItem: (k,v) => values.set(k,v) }; }
+5: const plan = (extra = {}) => ({ id: 'date-one', date: '2026-12-06', place: 'Cafe', time: '1:00 PM', status: 'proposed', by: 'chico', savedAt: 100, ...extra });
+6: const response = value => ({ ok: true, json: async () => value });
+7: function server(initial = []) {
+8:   let dates = initial;
+9:   const fetcher = vi.fn(async (_url, options) => {
+10:     if (options.method === 'POST') { const entry = { ...JSON.parse(options.body), savedAt: 200 }; dates = dates.filter(x => x.id !== entry.id).concat(entry); return response({ ok: true }); }
+11:     return response({ ok: true, enabled: true, dates });
+12:   });
+13:   return fetcher;
+14: }
+15: 
+16: describe('durable date synchronization', () => {
+17:   it('keeps an offline cancellation across reload and sends it on reconnect without notifications', async () => {
+18:     const local = storage(); enqueueDate(plan({ status: 'cancelled' }), local);
+19:     const offline = await syncDates({ storage: local, fetcher: vi.fn().mockRejectedValue(new Error('offline')) });
+20:     expect(offline.state).toBe('offline'); expect(offline.pending).toBe(1);
+21:     expect(readLocalDates(local)[0].status).toBe('cancelled');
+22:     const fetcher = server([plan({ savedAt: 90 })]);
+23:     const online = await syncDates({ storage: local, fetcher });
+24:     expect(online.state).toBe('synced'); expect(online.pending).toBe(0);
+25:     expect(online.remote[0].status).toBe('cancelled');
+26:     expect(fetcher.mock.calls.every(([url]) => url === '/date/api/dates')).toBe(true);
+27:   });
+28:   it('does not acknowledge HTTP errors or revive a newer remote cancellation', async () => {
+29:     const local = storage(); enqueueDate(plan(), local);
+30:     const fetcher = vi.fn(async (_url, o) => o.method === 'POST' ? { ok: false } : response({ ok:true, enabled:true, dates:[] }));
+31:     const failed = await syncDates({ storage: local, fetcher });
+32:     expect(failed.state).toBe('offline'); expect(pendingDateCount(local)).toBe(1);
+33:     const resolved = await syncDates({ storage: local, fetcher: server([plan({ status:'cancelled', savedAt:300 })]) });
+34:     expect(resolved.pending).toBe(0); expect(resolved.all[0].status).toBe('cancelled');
+35:   });
+36:   it('preserves a newer local edit while the old revision is in flight', async () => {
+37:     const local = storage(); enqueueDate(plan({ note:'first' }), local);
+38:     let release, posted;
+39:     const fetcher = vi.fn(async (_url, options) => {
+40:       if (options.method === 'POST') { posted = JSON.parse(options.body); await new Promise(resolve => { release = resolve; }); return response({ ok:true }); }
+41:       return response({ ok:true, enabled:true, dates: posted ? [{...posted, savedAt:200}] : [] });
+42:     });
+43:     const syncing = syncDates({ storage:local, fetcher });
+44:     await vi.waitFor(() => expect(release).toBeTypeOf('function'));
+45:     enqueueDate(plan({ note:'new draft', savedAt:300 }), local); release();
+46:     const result = await syncing;
+47:     expect(result.state).toBe('pending'); expect(result.pending).toBe(1);
+48:     expect(readLocalDates(local)[0].note).toBe('new draft');
+49:   });
+50:   it('serializes simultaneous refreshes and recovers missing legacy saves', async () => {
+51:     const local = storage(); local.setItem(DATE_KEY, JSON.stringify([plan()]));
+52:     const fetcher = server();
+53:     const a = syncDates({ storage:local, fetcher }); const b = syncDates({ storage:local, fetcher });
+54:     expect(a).toBe(b);
+55:     await a;
+56:     expect(fetcher.mock.calls.filter(([,o]) => o.method === 'POST')).toHaveLength(1);
+57:     expect(pendingDateCount(local)).toBe(0);
+58:   });
+59:   it('never drops unsent plans when a batch limit is reached', async () => {
+60:     const local = storage();
+61:     for (let i=0;i<23;i++) enqueueDate(plan({ id:`plan-${i}`, place:`Cafe ${i}` }),local);
+62:     const result = await syncDates({ storage:local, fetcher:server() });
+63:     expect(result.pending).toBe(3);
+64:     expect(JSON.parse(local.getItem(OUTBOX_KEY))).toHaveLength(3);
+65:   });
+66: });
+SOURCE: src/pages/LibraryCalendar.test.jsx
+1: import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+2: import { beforeEach, describe, expect, it, vi } from 'vitest';
+3: import LibraryPage from './LibraryPage.jsx';
+4: import { DATE_KEY, SYNC_EVENT } from '../../functions/src/shared/date-sync.js';
+5: 
+6: vi.mock('../firebase.js', () => ({ db: {} }));
+7: vi.mock('firebase/firestore', () => ({ collection: vi.fn(), orderBy: vi.fn(), query: vi.fn(), getDocs: vi.fn(async () => ({ forEach() {} })) }));
+8: vi.mock('../library/LibraryLayout.jsx', () => ({ LibraryLayout: ({ children }) => children }));
+9: vi.mock('../library/Ticker.jsx', () => ({ Ticker: () => null }));
+10: 
+11: const entry = (extra = {}) => ({ id:'plan-one', date:'2026-12-02', place:'Confirmed cafe', time:'1:00 PM', status:'confirmed', savedAt:100, ...extra });
+12: const ok = value => ({ ok:true, json:async () => value });
+13: let remote;
+14: beforeEach(() => {
+15:   vi.useFakeTimers({ toFake:['Date'] }); vi.setSystemTime(new Date('2026-11-29T04:00:00Z'));
+16:   history.replaceState(null,'','/'); remote = [];
+17:   vi.stubGlobal('fetch', vi.fn(async (_url, options = {}) => {
+18:     if (options.method === 'POST') return ok({ ok:true });
+19:     return ok({ ok:true, enabled:true, dates:remote });
+20:   }));
+21: });
+22: import { afterEach } from 'vitest';
+23: afterEach(() => { vi.useRealTimers(); history.replaceState(null,'','/'); });
+24: 
+25: describe('Library calendar interactions', () => {
+26:   it('separates proposals from the countdown and retains month, agenda and focus on refresh', async () => {
+27:     remote = [entry(), entry({ id:'proposal', date:'2026-11-30', place:'Pending cafe', status:'proposed' })];
+28:     const { container } = render(<LibraryPage />);
+29:     const host = container.querySelector('.calwrap');
+30:     await waitFor(() => expect(host.querySelector('.cal-next')).toHaveTextContent('Confirmed cafe'));
+31:     expect(host.querySelector('.cal-invite')).toHaveTextContent('MAY BAGONG YAYA');
+32:     const picker = within(host).getByLabelText('Pumili ng buwan at taon');
+33:     fireEvent.change(picker, { target:{ value:'2026-12' } });
+34:     expect(host.querySelector('.cal-agenda-head')).toHaveTextContent('DISYEMBRE');
+35:     expect(host.querySelector('.cal-list')).not.toHaveTextContent('Pending cafe');
+36:     const day = host.querySelector('[data-iso="2026-12-08"]'); day.focus();
+37:     act(() => window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail:{ remote, pending:0, state:'synced', lastSyncedAt:1 } })));
+38:     expect(picker.value).toBe('2026-12');
+39:     expect(document.activeElement).toHaveAttribute('data-iso','2026-12-08');
+40:     fireEvent.click(within(host).getByRole('button',{ name:'NGAYON' }));
+41:     expect(picker.value).toBe('2026-11');
+42:   });
+43: 
+44:   it('opens an empty day with its planning context and links saved plans by exact id', async () => {
+45:     remote = [entry()]; const {container} = render(<LibraryPage />); const host = container.querySelector('.calwrap');
+46:     await waitFor(() => expect(host.querySelector('.cal-next')).toHaveTextContent('Confirmed cafe'));
+47:     fireEvent.change(within(host).getByLabelText('Pumili ng buwan at taon'),{target:{value:'2026-12'}});
+48:     fireEvent.click(host.querySelector('[data-iso="2026-12-08"]'));
+49:     let dialog = screen.getByRole('dialog',{name:'Detalye ng araw'});
+50:     expect(within(dialog).getByRole('link',{name:'MAG-YAYA NG DATE'})).toHaveAttribute('href','/date/?date=2026-12-08&month=2026-12&from=calendar');
+51:     fireEvent.click(within(dialog).getByRole('button',{name:'BALIK'}));
+52:     fireEvent.click(host.querySelector('[data-iso="2026-12-02"]'));
+53:     dialog = screen.getByRole('dialog',{name:'Detalye ng araw'});
+54:     expect(within(dialog).getByRole('link',{name:'BAGUHIN ANG PLANONG ITO'}).getAttribute('href')).toContain('open=dates&id=plan-one&date=2026-12-02');
+55:   });
+56: 
+57:   it('preserves a memory draft while syncing and restores calendar return context', async () => {
+58:     remote = [entry({ date:'2026-11-27' })];
+59:     history.replaceState(null,'','/?calendar=2026-11-27&month=2026-11');
+60:     localStorage.setItem(DATE_KEY,JSON.stringify(remote));
+61:     render(<LibraryPage />);
+62:     const dialog = screen.getByRole('dialog',{name:'Detalye ng araw'});
+63:     const note = within(dialog).getByRole('textbox',{name:'Isulat ang alaala ng date natin'});
+64:     fireEvent.change(note,{target:{value:'Keep this unfinished memory'}}); note.focus();
+65:     act(() => window.dispatchEvent(new CustomEvent(SYNC_EVENT,{detail:{ remote, pending:0,state:'synced',lastSyncedAt:1 }})));
+66:     expect(note).toHaveValue('Keep this unfinished memory'); expect(note).toHaveFocus();
+67:     await waitFor(() => expect(fetch).toHaveBeenCalled());
+68:   });
+69: 
+70:   it('does not duplicate calendar controls under React strict effects', async () => {
+71:     const { StrictMode } = await import('react');
+72:     const { container } = render(<StrictMode><LibraryPage /></StrictMode>);
+73:     await waitFor(() => expect(container.querySelector('.calwrap .cal-sync')).toHaveTextContent('NA-SYNC'));
+74:     expect(container.querySelectorAll('.calwrap .cal')).toHaveLength(1);
+75:   });
+76: });

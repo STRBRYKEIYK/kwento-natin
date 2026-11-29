@@ -1,13 +1,13 @@
 // Dates are kept on her device so the Library calendar (same origin, chica.keicodes.dev) can mark them with a heart,
 // and on the server (api/dates) so every device sees them. The rules for what counts as "the same date", what a cancel
 // does and how copies merge live in dates-core.js.
-import { slot, slotId, upsert, mergeLists, tombstone, isCancelled, statusOf, byOf, visible, MAX_ENTRIES } from "./dates-core.js";
+import { slot, slotId, upsert, tombstone, isCancelled, statusOf, byOf, visible, MAX_ENTRIES } from "./dates-core.js";
+import { enqueueDate, readLocalDates, syncDates } from '../../../functions/src/shared/date-sync.js';
+import { validPlanDate } from '../../../functions/src/shared/calendar-state.js';
 
 const KEY = "chica.dates.v1";
-const SERVER_CACHE = "chica.dates.srv";
 const PLAN = "chica.plan";
 const ROLE = "chica.role";
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const API = () => `${import.meta.env.BASE_URL}api`;
 
 /* ---------- who is using this: Chica by default, Chico on the link with ?as=chico ---------- */
@@ -23,12 +23,7 @@ export function getRole() {
 
 /* ---------- this device ---------- */
 export function readDates() {
-  try {
-    const a = JSON.parse(localStorage.getItem(KEY) || "[]");
-    return Array.isArray(a) ? a : [];
-  } catch {
-    return [];
-  }
+  return readLocalDates();
 }
 
 function writeDates(list) {
@@ -52,31 +47,15 @@ export function forgetPlanKey() {
 export const newPlanId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 /* ---------- the server ---------- */
-// Best effort: if it fails, the date is still on this device and the Library page sends it up later.
+// The outbox is persisted before the request; retries never send notifications.
 function remember(entry) {
-  try {
-    const { savedAt, mem, ...body } = entry; // the server stamps its own time and only the memory endpoint writes mem
-    fetch(`${API()}/dates`, {
-      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), keepalive: true
-    }).catch(() => {});
-  } catch { /* offline or blocked */ }
+  enqueueDate(entry);
+  void syncDates({ url: `${API()}/dates` });
 }
 
 // This phone's dates merged with the server's (cached for the Library page too). Cancelled ones are included.
 export async function loadDates() {
-  let server = [], enabled = false;
-  try {
-    const r = await fetch(`${API()}/dates`, { cache: "no-store" });
-    const j = r.ok ? await r.json() : null;
-    if (j && j.ok === true && Array.isArray(j.dates)) {
-      server = j.dates; enabled = j.enabled === true;
-      try { localStorage.setItem(SERVER_CACHE, JSON.stringify(server)); } catch { /* storage blocked */ }
-    }
-  } catch { /* offline: this phone's list is still good */ }
-  if (!server.length) {
-    try { const c = JSON.parse(localStorage.getItem(SERVER_CACHE) || "[]"); if (Array.isArray(c)) server = c; } catch { /* ignore */ }
-  }
-  return { all: mergeLists(readDates(), server), enabled };
+  return syncDates({ url: `${API()}/dates` });
 }
 
 /* ---------- save, change, cancel, answer ---------- */
@@ -92,12 +71,13 @@ export function entryFrom(id, sel, sent, role = getRole()) {
 
 function store(entry) {
   const now = Date.now();
-  writeDates(upsert(readDates(), { ...entry, savedAt: now }));
-  remember(entry);
+  const dated = { ...entry, savedAt: now };
+  writeDates(upsert(readDates(), dated));
+  remember(dated);
 }
 
 export function saveDate(id, sel, sent) {
-  if (!ISO.test(sel.date || "")) return null;
+  if (!validPlanDate(sel.date)) return null;
   const entry = entryFrom(id, sel, sent);
   const prev = readDates().find((x) => x && x.id === id);
   // this plan moved to another day or place: close the old one so an old copy of it cannot come back

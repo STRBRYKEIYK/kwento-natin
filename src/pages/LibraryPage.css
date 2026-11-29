@@ -226,6 +226,28 @@
 
 /* calendar list items */
 .lib-page .cal-list { display: grid; gap: 8px; width: 100%; margin-top: 2px; }
+.lib-page .cal-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 8px 10px 0; }
+.lib-page .cal-controls button { min-width: 44px; min-height: 44px; border: 1px solid var(--line); font-weight: 700; font-size: 22px; }
+.lib-page .cal-controls .cal-today { padding: 0 10px; font-size: 10px; letter-spacing: .08em; color: var(--red); }
+.lib-page .cal-month-label { flex: 1; min-width: 135px; }
+.lib-page .cal-month-label input { width: 100%; min-height: 44px; padding: 4px; border: 1px solid var(--line); color: var(--ink); background: var(--card); font: inherit; font-size: 12px; }
+.lib-page .cal-grid .d { min-height: 44px; height: 44px; }
+.lib-page .cal-grid .d[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: -3px; }
+.lib-page .cal-grid .d.past { opacity: .65; }
+.lib-page .cal-controls :focus-visible, .lib-page .cal-list button:focus-visible, .lib-page .cal-sync button:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.lib-page .cal-invite { width: 100%; min-height: 48px; padding: 12px; border: 1.5px dashed var(--red); color: var(--red); background: var(--card); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-align: left; }
+.lib-page .cal-sync { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; padding: 10px 0; font-size: 9px; font-weight: 700; letter-spacing: .06em; line-height: 1.6; color: var(--mute); }
+.lib-page .cal-sync p { flex: 1; min-width: 160px; }
+.lib-page .cal-sync button, .lib-page .cal-scope, .lib-page .cal-more { min-height: 44px; padding: 8px; font-size: 10px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.lib-page .panel .cal-sync { color: var(--paper); }
+.lib-page .panel .cal-sync { width: 100%; max-width: 380px; }
+.lib-page .cal-agenda-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; }
+.lib-page .cal-agenda-head .cal-sub { max-width: 24ch; margin: 0; line-height: 1.5; }
+.lib-page .cal-scope { color: var(--red); padding-inline: 0; }
+.lib-page .panel .cal-scope, .lib-page .panel .cal-more { color: var(--paper); }
+.lib-page .cal-agenda-item { display: block; width: 100%; padding: 12px; min-height: 64px; text-align: left; border: 1.5px solid var(--ink); background: var(--card); color: var(--ink); }
+.lib-page .cal-more { width: 100%; color: var(--ink); }
+.lib-page .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 .lib-page .cal-item { display: block; width: 100%; padding: 0; text-align: left; font: inherit; }
 .lib-page .cal-item .ci-main {
   display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start;

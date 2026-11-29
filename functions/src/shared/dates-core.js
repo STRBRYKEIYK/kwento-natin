@@ -1,6 +1,6 @@
 // The rules for a saved date, shared by the server (api/_dates.js) and the page (src/saved.js).
-// No imports, so it bundles for the browser and runs in the function. The Library menu has its own copy of
-// slot / mergePair / mergeLists in menu/index.html (kwento-natin), so keep the three in step.
+// No imports, so it bundles for the React Library, scheduler and server.
+// The retired static menu/index.html retains its legacy copy for historical reference.
 //
 // An entry: { id, date: "YYYY-MM-DD", time, place, area, vibe, pid, by, status, note, sent, savedAt, mem? }
 //   status  "confirmed" (default) | "proposed" (Chico suggested it, waiting for Chica) | "cancelled" (kept as a tombstone)

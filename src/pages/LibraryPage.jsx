@@ -9,18 +9,20 @@ import {
   SERVER, MEMORY, PHOTO_API, CALAPI, DKEY, SKEY,
 } from './libraryData.js';
 import { DATES as PETSA_HARDCODED } from './petsaData.js';
+import { statusOf, isCancelled, slot as slotOf, mergeLists } from '../../functions/src/shared/dates-core.js';
+import { manilaToday, calendarDaysUntil, schedulerLink, calendarLinkContext } from '../../functions/src/shared/calendar-state.js';
+import { readLocalDates, pendingDateCount, syncDates, SYNC_EVENT, OUTBOX_KEY } from '../../functions/src/shared/date-sync.js';
 import './LibraryPage.css';
 
-const DAY_MS = 864e5;
 const SVGNS = 'http://www.w3.org/2000/svg';
 
 function pad(n) { return n < 10 ? '0' + n : '' + n; }
 function mk(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 function txt(tag, cls, t) { const e = mk(tag, cls); e.textContent = t; return e; }
 function isoOf(y, mo, d) { return y + '-' + pad(mo + 1) + '-' + pad(d); }
-function todayIso() { const t = new Date(); return isoOf(t.getFullYear(), t.getMonth(), t.getDate()); }
+function todayIso() { return manilaToday(); }
 function dateOf(iso) { return new Date(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)); }
-function daysTo(iso) { const t = new Date(), a = dateOf(iso), b = new Date(t.getFullYear(), t.getMonth(), t.getDate()); return Math.round((a - b) / DAY_MS); }
+function daysTo(iso) { return calendarDaysUntil(iso); }
 function cdWord(n) { return n === 0 ? 'NGAYON NA!' : n === 1 ? 'BUKAS NA!' : n + ' ARAW NA LANG'; }
 function when(iso) { const d = dateOf(iso); return DAYS[d.getDay()] + ' · ' + MONTHS[d.getMonth()].slice(0, 3) + ' ' + d.getDate(); }
 function monthCells(y, mo) {
@@ -30,29 +32,9 @@ function monthCells(y, mo) {
   while (cells.length % 7) cells.push(0);
   return cells;
 }
-function statusOf(x) { return x && (x.status === 'proposed' || x.status === 'cancelled') ? x.status : 'confirmed'; }
-function isCancelled(x) { return statusOf(x) === 'cancelled'; }
 function validEntry(x) { return x && typeof x === 'object' && typeof x.date === 'string'; }
-function slotOf(x) { return x.date + '|' + String(x.place || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
-function mergePair(a, b) {
-  const win = (b.savedAt || 0) >= (a.savedAt || 0) ? b : a, lose = win === b ? a : b, gone = isCancelled(win);
-  const out = Object.assign({}, win, { sent: gone ? !!win.sent : [a, b].some(e => e.sent && !isCancelled(e)) });
-  if (!gone && !out.mem && lose.mem && !isCancelled(lose)) out.mem = lose.mem;
-  return out;
-}
-function dedupeList(list) {
-  const by = {}, order = [];
-  list.forEach(x => { if (!validEntry(x)) return; const k = slotOf(x); if (by[k]) by[k] = mergePair(by[k], x); else { by[k] = x; order.push(k); } });
-  return order.map(k => by[k]);
-}
 function mergeAll(lists) {
-  const byIdm = {}, ids = [];
-  lists.forEach(l => (Array.isArray(l) ? l : []).forEach(x => {
-    if (!validEntry(x)) return;
-    const k = x.id || slotOf(x);
-    if (byIdm[k]) byIdm[k] = mergePair(byIdm[k], x); else { byIdm[k] = x; ids.push(k); }
-  }));
-  return dedupeList(ids.map(k => byIdm[k]));
+  return mergeLists(...lists);
 }
 function mapQ(x) {
   const place = String(x.place || '').trim();
@@ -63,9 +45,7 @@ function mapQ(x) {
 function mapUrl(x) { const q = mapQ(x); return q ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) : ''; }
 function dirUrl(x) { const q = mapQ(x); return q ? 'https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=' + encodeURIComponent(q) : ''; }
 function statusText(x) {
-  if (statusOf(x) === 'proposed') return 'PLANO NI CHICO · SAGUTIN SA DATE TAYO';
-  if (x.by === 'chico') return 'NAKATAKDA NA';
-  return x.sent ? 'NAIPADALA NA KAY CHICO' : 'NAKATAKDA';
+  return statusOf(x) === 'proposed' ? 'YAYA PA LANG · HINIHINTAY ANG SAGOT' : 'KUMPIRMADO';
 }
 function specialsFor(iso) {
   const y = +iso.slice(0, 4), m = +iso.slice(5, 7) - 1, d = +iso.slice(8, 10), out = [];
@@ -80,7 +60,7 @@ function specialsFor(iso) {
   return out;
 }
 function upcomingSpecials(count) {
-  const out = [], t = new Date();
+  const out = [], t = dateOf(todayIso());
   for (let i = 0; i < 400 && out.length < count; i++) {
     const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i);
     const iso = isoOf(d.getFullYear(), d.getMonth(), d.getDate());
@@ -150,7 +130,7 @@ export default function LibraryPage() {
   const stateRef = useRef({
     cur: null, busy: 0, closing: false, panel: null,
     spines: {}, calAll: [], calSet: [], calMap: {}, calRaw: null, calHome: null, calViews: [], calRemote: [], calRemoteRaw: '',
-    ac: null, pulling: false, lastPull: 0, healed: {}, PL: null, plP: null, ddToken: 0,
+    ac: null, pulling: false, lastPull: 0, syncState: 'loading', pending: 0, lastSyncedAt: 0, selectedIso: '', activeMonth: '', PL: null, plP: null, ddToken: 0,
   });
 
   const tickerItems = useMemo(() => {
@@ -166,6 +146,8 @@ export default function LibraryPage() {
   const initRef = useCallback(() => {
     const S = stateRef.current;
     S.calViews = [];
+    S.panel = null;
+    [calWrapRef.current, csBodyRef.current].forEach(host => { if (host) host.textContent = ''; });
     try { const cached = JSON.parse(localStorage.getItem(SKEY) || '[]'); if (Array.isArray(cached)) { S.calRemote = cached; S.calRemoteRaw = JSON.stringify(cached); } } catch {}
 
     function rustle() {
@@ -518,7 +500,7 @@ export default function LibraryPage() {
     function openPanel(el, origin) {
       if (S.panel) return;
       clearAnimsOn(el);
-      S.panel = { el, origin: origin || null, fromReader: !!S.cur, closing: false };
+      S.panel = { el, origin: origin || null, originKey: origin?.getAttribute('data-focus-key'), originHost: calWrapRef.current?.contains(origin) ? calWrapRef.current : csBodyRef.current, fromReader: !!S.cur, closing: false };
       el.hidden = false;
       mainRef.current?.setAttribute('inert', '');
       if (S.cur) reader.setAttribute('inert', '');
@@ -548,13 +530,15 @@ export default function LibraryPage() {
           const bk = pn.back; bk.closing = false; S.panel = bk;
           clearAnimsOn(bk.el); bk.el.hidden = false;
           if (!reduce.current) bk.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
-          const tg = pn.opener?.isConnected ? pn.opener : bk.el.querySelector('[data-close]');
+          const replacement = pn.openerKey ? Array.from(bk.el.querySelectorAll('[data-focus-key]')).find(el => el.getAttribute('data-focus-key') === pn.openerKey) : null;
+          const tg = pn.opener?.isConnected ? pn.opener : replacement || bk.el.querySelector('[data-close]');
           try { tg?.focus({ preventScroll: true }); } catch {}
           return;
         }
         if (pn.fromReader) reader.removeAttribute('inert');
         else { mainRef.current?.removeAttribute('inert'); document.documentElement.style.overflow = ''; }
-        try { pn.origin?.focus({ preventScroll: true }); } catch {}
+        const replacement = pn.originKey ? Array.from(pn.originHost?.querySelectorAll('[data-focus-key]') || []).find(el => el.getAttribute('data-focus-key') === pn.originKey) : null;
+        try { (pn.origin?.isConnected ? pn.origin : replacement)?.focus({ preventScroll: true }); } catch {}
         S.panel = null;
       }
       if (reduce.current) { finish(); return; }
@@ -586,11 +570,8 @@ export default function LibraryPage() {
 
     // calendar data
     function localList(track) {
-      let raw = null, arr = [];
-      try { raw = localStorage.getItem(DKEY); } catch {}
-      if (track) S.calRaw = raw;
-      if (raw) { try { arr = JSON.parse(raw); } catch { arr = []; } }
-      return Array.isArray(arr) ? arr : [];
+      if (track) { try { S.calRaw = localStorage.getItem(DKEY); } catch { S.calRaw = null; } }
+      return readLocalDates();
     }
     function serverEntryFor(x) {
       const s = slotOf(x);
@@ -612,14 +593,14 @@ export default function LibraryPage() {
       });
     }
     function homeMonth() {
-      const t = new Date(), ty = t.getFullYear(), tm = t.getMonth(), ti = todayIso(), head = ti.slice(0, 7);
+      const t = dateOf(todayIso()), ty = t.getFullYear(), tm = t.getMonth(), ti = todayIso(), head = ti.slice(0, 7);
       for (const x of S.calSet) if (x.date.slice(0, 7) === head) return { y: ty, m: tm };
       for (const x of S.calSet) if (x.date >= ti) return { y: +x.date.slice(0, 4), m: +x.date.slice(5, 7) - 1 };
       return { y: ty, m: tm };
     }
     function nextUp() {
       const ti = todayIso(); let best = null;
-      for (const x of S.calSet) if (x.date >= ti) { best = { iso: x.date, x }; break; }
+      for (const x of S.calSet) if (x.date >= ti && statusOf(x) === 'confirmed') { best = { iso: x.date, x }; break; }
       const sp = upcomingSpecials(1)[0];
       if (sp && (!best || sp.iso < best.iso)) best = { iso: sp.iso, sp };
       return best;
@@ -670,12 +651,7 @@ export default function LibraryPage() {
     }
 
     function refreshRemote() {
-      return fetch(SERVER, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
-        if (!j || j.ok !== true || !Array.isArray(j.dates)) return;
-        S.calRemote = j.dates; S.calRemoteRaw = JSON.stringify(j.dates);
-        try { localStorage.setItem(SKEY, S.calRemoteRaw); } catch {}
-        renderCalendars();
-      }).catch(() => {});
+      return pullRemote(true);
     }
 
     function applyMemory(entry) {
@@ -717,7 +693,7 @@ export default function LibraryPage() {
       ta.addEventListener('input', () => { count.textContent = ta.value.length + ' / 300'; });
       const save = txt('button', 'dd-btn red', 'I-SAVE ANG ALAALA'); save.type = 'button';
       let photoData = '';
-      if (!srv) { save.disabled = true; status.textContent = 'SANDALI LANG, NAG-SA-SYNC PA ANG DATE NATIN. SUBUKAN ULIT MAMAYA.'; }
+      if (!srv) status.textContent = 'NASA PHONE PA ANG DATE. SUSUBUKAN MULING I-SYNC KAPAG NAG-SAVE KA.';
       fi.addEventListener('change', () => {
         const f = fi.files?.[0]; if (!f) return;
         status.textContent = 'SANDALI LANG...';
@@ -726,19 +702,27 @@ export default function LibraryPage() {
       });
       const row = mk('div', 'dd-links'); row.appendChild(pick); form.appendChild(row); form.appendChild(prev); form.appendChild(ta); form.appendChild(count);
       const sr = mk('div', 'dd-links'); sr.appendChild(save); form.appendChild(sr);
-      save.addEventListener('click', () => {
+      save.addEventListener('click', async () => {
+        const memoryToken = S.ddToken;
         const note = ta.value.trim();
-        if (!srv || (!photoData && !note)) { status.textContent = 'MAGLAGAY KA NG LITRATO O KAHIT ISANG LINYA.'; return; }
+        if (!photoData && !note) { status.textContent = 'MAGLAGAY KA NG LITRATO O KAHIT ISANG LINYA.'; return; }
         save.disabled = true; status.textContent = 'SINESAVE...';
+        if (!serverEntryFor(x)) await refreshRemote();
+        const currentServer = serverEntryFor(x);
+        if (!currentServer) { save.disabled = false; status.textContent = 'HINDI PA MA-SYNC ANG DATE. NANDITO PA ANG SINULAT MO; SUBUKAN ULIT.'; return; }
         function post(id) {
           const body = { id }; if (photoData) body.photo = photoData; if (note) body.note = note;
           return fetch(MEMORY, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
             .then(r => r.json().catch(() => ({})).then(j => ({ status: r.status, j })));
         }
-        post(srv.id)
-          .then(res => { if (res.status !== 404) return res; return refreshRemote().then(() => { const s2 = serverEntryFor(x); return s2 && s2.id !== srv.id ? post(s2.id) : res; }); })
+        post(currentServer.id)
+          .then(res => { if (res.status !== 404) return res; return refreshRemote().then(() => { const s2 = serverEntryFor(x); return s2 && s2.id !== currentServer.id ? post(s2.id) : res; }); })
           .then(res => {
-            if (res.j?.ok === true && res.j.entry) { applyMemory(res.j.entry); buildDay(x.date, 'NAI-SAVE NA ANG ALAALA NATIN.'); ddBodyRef.current?.querySelector('.mem-h')?.focus({ preventScroll: true }); return; }
+            if (res.j?.ok === true && res.j.entry) {
+              applyMemory(res.j.entry);
+              if (!disposed && memoryToken === S.ddToken && S.selectedIso === x.date) { buildDay(x.date, 'NAI-SAVE NA ANG ALAALA NATIN.'); ddBodyRef.current?.querySelector('.mem-h')?.focus({ preventScroll: true }); }
+              return;
+            }
             save.disabled = false;
             status.textContent = res.status === 409 ? 'MAGAGAWA LANG ITO PAGKATAPOS NG DATE.' : res.status === 400 && res.j?.why === 'photo' ? 'HINDI GUMANA ANG LITRATO. SUBUKAN ANG IBA.' : 'HINDI NAI-SAVE. SUBUKAN ULIT MAMAYA.';
           }).catch(() => { save.disabled = false; status.textContent = 'HINDI NAI-SAVE. SUBUKAN ULIT MAMAYA.'; });
@@ -753,7 +737,7 @@ export default function LibraryPage() {
       const s = section(); s.appendChild(txt('p', 'dd-place', sp.sub));
       if (n >= 0 && !planned) {
         s.appendChild(txt('p', 'dd-note', 'WALA PA TAYONG DATE SA ARAW NA ITO. GUSTO MO BANG PLANUHIN?'));
-        const row = mk('div', 'dd-links'); row.appendChild(btnLink('DATE TAYO', '/date', 'red')); s.appendChild(row);
+        const row = mk('div', 'dd-links'); row.appendChild(btnLink('MAG-YAYA NG DATE', schedulerLink({ date: iso, month: S.activeMonth }), 'red')); s.appendChild(row);
       }
       card.appendChild(s); return card;
     }
@@ -785,13 +769,13 @@ export default function LibraryPage() {
       });
       if (!past) {
         const srv = serverEntryFor(x), rem = section('PAALALA');
-        rem.appendChild(txt('p', 'dd-note', srv ? 'I-SAVE SA CALENDAR PARA MAY ALARM: 1 ARAW AT 2 ORAS BAGO ANG DATE.' : 'I-SAVE SA CALENDAR SA DATE TAYO PARA MAY ALARM: 1 ARAW AT 2 ORAS BAGO ANG DATE.'));
+        rem.appendChild(txt('p', 'dd-note', 'MAGDAGDAG NG KOPYA SA CALENDAR MO. MAY PAALALA ANG APPLE / OUTLOOK FILE; I-CHECK ANG ALARMS SA CALENDAR APP. KAPAG NAGBAGO ANG PLANO, I-UPDATE RIN ANG KOPYA MO.'));
         const cr = mk('div', 'dd-links');
         if (srv) { cr.appendChild(btnLink('GOOGLE CALENDAR', CALAPI + '?id=' + encodeURIComponent(srv.id) + '&f=google', '', true)); cr.appendChild(btnLink('APPLE / OUTLOOK', CALAPI + '?id=' + encodeURIComponent(srv.id) + '&f=ics', '')); }
-        else cr.appendChild(btnLink('BUKSAN ANG DATE TAYO', '/date/?open=dates', ''));
+        else cr.appendChild(btnLink('BUKSAN ANG DATE TAYO', schedulerLink({ id: x.id, date: x.date, month: S.activeMonth }), ''));
         rem.appendChild(cr); card.appendChild(rem);
         const ch = section(), chr = mk('div', 'dd-links');
-        chr.appendChild(btnLink(proposed ? 'SAGUTIN SA DATE TAYO' : 'PALITAN O I-CANCEL', '/date/?open=dates', proposed ? 'red' : ''));
+        chr.appendChild(btnLink(proposed ? 'SAGUTIN ANG YAYA' : 'BAGUHIN ANG PLANONG ITO', schedulerLink({ id: serverEntryFor(x)?.id || x.id, date: x.date, month: S.activeMonth }), proposed ? 'red' : ''));
         ch.appendChild(chr); card.appendChild(ch);
       } else if (statusOf(x) === 'confirmed') {
         card.appendChild(memorySection(x, flash));
@@ -817,19 +801,27 @@ export default function LibraryPage() {
       if (pd) body.appendChild(petsaCard(pd));
       sps.forEach(sp => body.appendChild(specialCard(iso, sp, n, items.length > 0)));
       items.forEach(x => body.appendChild(dateCard(x, n, flash)));
-      if (!sps.length && !items.length && !pd) body.appendChild(txt('p', 'cal-empty', 'WALA PANG LAMAN ANG ARAW NA ITO.'));
+      if (!sps.length && !items.length && !pd) {
+        const card = mk('section', 'dd'), fd = fullDay(iso);
+        card.appendChild(cardTop('ARAW NATIN', fd.big, fd.sub, n));
+        const sec = section(); sec.appendChild(txt('p', 'dd-note', n >= 0 ? 'WALA PA TAYONG PLANO. MAG-YAYA KA?' : 'WALANG NAKATALANG PLANO SA ARAW NA ITO.'));
+        if (n >= 0) { const links = mk('div', 'dd-links'); links.appendChild(btnLink('MAG-YAYA NG DATE', schedulerLink({ date: iso, month: S.activeMonth }), 'red')); sec.appendChild(links); }
+        card.appendChild(sec); body.appendChild(card);
+      }
     }
 
     function openDay(iso, origin) {
       const prev = S.panel;
       if (prev && (prev.el.id !== 'lib-calSheet' || prev.closing)) return;
+      S.selectedIso = iso;
+      [calWrapRef.current, csBodyRef.current].forEach(host => host?.querySelectorAll('button.d').forEach(d => d.setAttribute('aria-pressed', String(d.getAttribute('data-iso') === iso))));
       buildDay(iso);
       const el = dateSheetRef.current; if (!el) return;
       ddBodyRef.current.scrollTop = 0;
       if (!prev) { openPanel(el, origin); return; }
       clearAnimsOn(prev.el); prev.el.hidden = true;
       clearAnimsOn(el);
-      S.panel = { el, origin: null, opener: origin || null, fromReader: prev.fromReader, closing: false, back: prev };
+      S.panel = { el, origin: null, opener: origin || null, openerKey: origin?.getAttribute('data-focus-key'), fromReader: prev.fromReader, closing: false, back: prev };
       el.hidden = false;
       if (!reduce.current) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
       el.querySelector('[data-close]')?.focus({ preventScroll: true });
@@ -838,111 +830,130 @@ export default function LibraryPage() {
     // calendar builder
     function makeCal(host, o) {
       if (!host) return;
-      const view = { y: 0, m: 0 }, card = mk('div', 'cal'), listEl = o.list ? mk('div', 'cal-list') : null;
+      const initial = calendarLinkContext(location.search);
+      const view = { y: null, m: null, scope: 'month', limit: o.list };
+      const card = mk('div', 'cal'), listEl = mk('div', 'cal-list');
       card.innerHTML =
-        '<div class="cal-top"><i class="ring r1"></i><i class="ring r2"></i><span class="cal-m"></span>' +
-        '<span class="cal-r"><span class="cal-y"></span><span class="cal-nav" hidden>' +
-        '<button type="button" data-d="-1" aria-label="Nakaraang buwan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>' +
-        '<button type="button" data-d="1" aria-label="Susunod na buwan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>' +
-        '</span></span></div>' +
-        '<div class="cal-body"><div class="cal-wd" aria-hidden="true"><span>LIN</span><span>LUN</span><span>MAR</span><span>MIY</span><span>HUW</span><span>BIY</span><span>SAB</span></div><div class="cal-grid"></div>' +
-        '<p class="cal-key" aria-hidden="true"><span>' + HEART_SVG + 'DATE NATIN</span><span><i></i>ESPESYAL NA ARAW</span><span><b class="dm-key"></b>NAGKITA TAYO</span></p></div>' +
-        '<a class="cal-cta" href="/date" aria-label="Date Tayo: pumili ka ng araw"><span class="cta-t">DATE TAYO · PUMILI KA NG ARAW</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>';
+        '<div class="cal-top"><i class="ring r1"></i><i class="ring r2"></i><span class="cal-m"></span><span class="cal-y"></span></div>' +
+        '<div class="cal-controls"><button type="button" data-prev aria-label="Nakaraang buwan">&#8249;</button>' +
+        '<label class="cal-month-label"><span class="sr-only">Pumili ng buwan at taon</span><input type="month" min="2025-01" max="2040-12" aria-label="Pumili ng buwan at taon"></label>' +
+        '<button type="button" data-next aria-label="Susunod na buwan">&#8250;</button><button type="button" class="cal-today">NGAYON</button></div>' +
+        '<div class="cal-body"><div class="cal-wd" aria-hidden="true"><span>LIN</span><span>LUN</span><span>MAR</span><span>MIY</span><span>HUW</span><span>BIY</span><span>SAB</span></div><div class="cal-grid" role="group" aria-label="Mga araw ng buwan"></div>' +
+        '<p class="cal-key"><span>' + HEART_SVG + 'KUMPIRMADO</span><span>♡ YAYA PA LANG</span><span><i></i>ESPESYAL</span><span><b class="dm-key"></b>ALAALA</span></p></div>' +
+        '<a class="cal-cta" href="/date/"><span class="cta-t">MAG-YAYA NG DATE</span>' + ARROW_SVG + '</a>';
       host.appendChild(card);
-      if (listEl) host.appendChild(listEl);
-      const mEl = card.querySelector('.cal-m'), yEl = card.querySelector('.cal-y'), nav = card.querySelector('.cal-nav'), grid = card.querySelector('.cal-grid');
-      function go(delta) { const d = new Date(view.y, view.m + delta, 1); view.y = d.getFullYear(); view.m = d.getMonth(); drawGrid(); }
-      nav.querySelectorAll('button').forEach(b => b.addEventListener('click', () => go(+b.getAttribute('data-d'))));
-      grid.addEventListener('click', e => { const c = e.target.closest?.('button.d'); if (c) openDay(c.getAttribute('data-iso'), c); });
-
+      const syncEl = mk('div', 'cal-sync'); host.appendChild(syncEl); host.appendChild(listEl);
+      const grid = card.querySelector('.cal-grid'), picker = card.querySelector('input'), mEl = card.querySelector('.cal-m'), yEl = card.querySelector('.cal-y');
+      const monthKey = () => isoOf(view.y, view.m, 1).slice(0, 7);
+      function focusKey() { return host.contains(document.activeElement) ? document.activeElement.getAttribute('data-focus-key') : null; }
+      function restore(key) { if (key) Array.from(host.querySelectorAll('[data-focus-key]')).find(el => el.getAttribute('data-focus-key') === key)?.focus({ preventScroll: true }); }
+      function setMonth(y, m) {
+        const d = new Date(y, m, 1);
+        if (d.getFullYear() < 2025 || d.getFullYear() > 2040) return;
+        view.y = d.getFullYear(); view.m = d.getMonth(); view.limit = o.list;
+        S.activeMonth = monthKey(); draw();
+      }
+      card.querySelector('[data-prev]').addEventListener('click', () => setMonth(view.y, view.m - 1));
+      card.querySelector('[data-next]').addEventListener('click', () => setMonth(view.y, view.m + 1));
+      card.querySelector('.cal-today').addEventListener('click', () => { const t = dateOf(todayIso()); setMonth(t.getFullYear(), t.getMonth()); });
+      picker.addEventListener('change', () => { if (/^(19|20|21|22)\d{2}-(0[1-9]|1[0-2])$/.test(picker.value)) setMonth(+picker.value.slice(0,4), +picker.value.slice(5,7)-1); });
+      grid.addEventListener('click', e => {
+        const cell = e.target.closest?.('button.d'); if (!cell) return;
+        S.activeMonth = monthKey(); openDay(cell.getAttribute('data-iso'), cell);
+      });
       function drawGrid() {
         const ti = todayIso(), cells = monthCells(view.y, view.m); let k = 0;
-        mEl.textContent = MONTHS[view.m]; yEl.textContent = String(view.y); nav.hidden = false;
+        mEl.textContent = MONTHS[view.m]; yEl.textContent = String(view.y); picker.value = monthKey();
+        card.querySelector('[data-prev]').disabled = monthKey() === '2025-01';
+        card.querySelector('[data-next]').disabled = monthKey() === '2040-12';
+        card.querySelector('.cal-cta').href = schedulerLink({ month: monthKey() });
         grid.textContent = '';
         for (let i = 0; i < cells.length; i += 7) {
           const wk = mk('div', 'wk');
           for (let j = 0; j < 7; j++) {
-            const n = cells[i + j], iso = n ? isoOf(view.y, view.m, n) : '', c = iso ? S.calMap[iso] : null, sp = iso ? specialsFor(iso) : [], pd = iso ? PETSA_MAP[iso] : null;
-            const d = mk(c || sp.length || pd ? 'button' : 'span', 'd');
-            if (c || sp.length || pd) {
-              d.type = 'button'; d.setAttribute('data-iso', iso); d.classList.add('tap');
-              d.setAttribute('aria-label', when(iso) + ', ' + [pd ? 'nagkita tayo' : '', c ? 'may date tayo' : '', sp.length ? sp[0].title : ''].filter(Boolean).join(', ') + '. Buksan ang detalye');
-            } else d.setAttribute('aria-hidden', 'true');
+            const n = cells[i+j], iso = n ? isoOf(view.y, view.m, n) : '';
+            const c = S.calMap[iso], sp = iso ? specialsFor(iso) : [], pd = PETSA_MAP[iso];
+            const d = mk(n ? 'button' : 'span', 'd');
             if (n) {
-              d.textContent = n;
+              d.type = 'button'; d.classList.add('tap'); d.textContent = n;
+              d.setAttribute('data-iso', iso); d.setAttribute('data-focus-key', 'day-' + iso);
+              d.setAttribute('aria-pressed', String(S.selectedIso === iso));
+              if (iso === ti) d.setAttribute('aria-current', 'date');
+              d.setAttribute('aria-label', when(iso) + ', ' + view.y + ', ' + [c ? c.proposed ? 'yaya pa lang' : 'kumpirmadong date' : '', sp.map(x => x.title).join(', '), pd ? 'may alaala' : ''].filter(Boolean).join(', ') + '. Buksan ang araw');
               if (j === 0) d.classList.add('sun');
               if (iso < ti && !pd) d.classList.add('past');
               if (iso === ti) d.classList.add('today');
               if (c) { d.classList.add('set'); d.appendChild(heartMark(c, k++)); }
               if (sp.length) { d.classList.add('sp'); d.appendChild(spDot(sp)); }
-              if (pd) { d.classList.add('done'); d.appendChild(mk('span', 'dm', '<svg viewBox="0 0 24 24"><path d="M9.5 4h5l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3L9.5 4z"/><circle cx="12" cy="12.5" r="3.5"/></svg>')); }
-            }
+              if (pd) { d.classList.add('done'); d.appendChild(mk('span', 'dm', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4h5l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3L9.5 4z"/><circle cx="12" cy="12.5" r="3.5"/></svg>')); }
+            } else d.setAttribute('aria-hidden', 'true');
             wk.appendChild(d);
           }
           grid.appendChild(wk);
         }
       }
-
-      function item(opts) {
-        const it = mk('div', 'cal-item'), main = mk('button', 'ci-main'); main.type = 'button';
-        main.appendChild(mk('span', 'ci-h' + (opts.ring ? ' ring' : ''), opts.ring ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/></svg>' : HEART_SVG));
-        const tx = mk('span', 'ci-t');
-        tx.appendChild(txt('b', '', opts.title));
-        if (opts.line) tx.appendChild(txt('span', '', opts.line));
-        (opts.tags || []).forEach(t => tx.appendChild(txt('em', '', t)));
-        main.appendChild(tx);
-        main.addEventListener('click', () => {
-          if (view.y !== +opts.iso.slice(0, 4) || view.m !== +opts.iso.slice(5, 7) - 1) { view.y = +opts.iso.slice(0, 4); view.m = +opts.iso.slice(5, 7) - 1; drawGrid(); }
-          openDay(opts.iso, main);
-        });
-        it.appendChild(main);
-        return it;
+      function dayButton(cls, iso, label, key) {
+        const b = txt('button', cls, label); b.type = 'button'; b.setAttribute('data-focus-key', key);
+        b.addEventListener('click', () => { S.activeMonth = monthKey(); openDay(iso, b); });
+        return b;
       }
-
       function drawList() {
-        if (!listEl) return;
-        const ti = todayIso(), nx = nextUp();
         listEl.textContent = '';
+        const nx = nextUp(), ti = todayIso();
         if (nx) {
-          const n = daysTo(nx.iso), nb = mk('button', 'cal-next' + (n <= 1 ? ' soon' : '')); nb.type = 'button';
-          const big = n === 0 ? 'NGAYON' : n === 1 ? 'BUKAS' : String(n);
-          const cn = mk('span', 'cn-n'); cn.appendChild(txt('b', '', big)); if (n > 1) cn.appendChild(txt('small', '', 'ARAW'));
-          nb.appendChild(cn);
-          const ct = mk('span', 'cn-t');
-          ct.appendChild(txt('em', '', nx.sp ? 'SUSUNOD NA ESPESYAL NA ARAW' : 'SUSUNOD NA DATE NATIN'));
-          ct.appendChild(txt('b', '', nx.sp ? nx.sp.title : (nx.x.place || 'DATE NATIN').toUpperCase()));
-          ct.appendChild(txt('span', '', nx.sp ? when(nx.iso) + ' · ' + nx.sp.sub : when(nx.iso) + (nx.x.time ? ' · ' + nx.x.time : '')));
-          nb.appendChild(ct);
-          nb.addEventListener('click', () => openDay(nx.iso, nb));
-          listEl.appendChild(nb);
+          const n = daysTo(nx.iso), b = dayButton('cal-next' + (n <= 1 ? ' soon' : ''), nx.iso, '', 'next');
+          const count = mk('span', 'cn-n'); count.appendChild(txt('b', '', n === 0 ? 'NGAYON' : n === 1 ? 'BUKAS' : String(n))); if (n > 1) count.appendChild(txt('small', '', 'ARAW'));
+          const text = mk('span', 'cn-t'); text.appendChild(txt('em', '', nx.sp ? 'SUSUNOD NA ESPESYAL NA ARAW' : 'SUSUNOD NA KUMPIRMADONG DATE'));
+          text.appendChild(txt('b', '', nx.sp ? nx.sp.title : nx.x.place || 'DATE NATIN')); text.appendChild(txt('span', '', when(nx.iso) + (nx.x?.time ? ' · ' + nx.x.time : '')));
+          b.appendChild(count); b.appendChild(text); listEl.appendChild(b);
         }
-        if (!S.calSet.length) {
-          if (o.empty) listEl.appendChild(txt('p', 'cal-empty', 'WALA PA TAYONG NAKATAKDANG DATE.\nPUMILI KA NA SA DATE TAYO!'));
-        } else {
-          const up = S.calSet.filter(x => x.date >= ti), past = S.calSet.filter(x => x.date < ti).reverse();
-          up.concat(past).slice(0, o.list).forEach(x => {
-            const isPast = x.date < ti, tags = [statusText(x)];
-            if (isPast && statusOf(x) === 'confirmed') tags.length = 0, tags.push(x.mem ? 'MAY ALAALA NA' : 'DAGDAGAN NG ALAALA');
-            const it = item({ iso: x.date, title: when(x.date), line: [x.place, x.time].filter(Boolean).join(' · '), tags });
-            const mu = mapUrl(x);
-            if (mu) {
-              const ma = txt('a', 'ci-map', 'TINGNAN SA MAPA'); ma.href = mu; ma.target = '_blank'; ma.rel = 'noopener';
-              it.appendChild(ma);
-            }
-            listEl.appendChild(it);
-          });
-        }
-        const sps = upcomingSpecials(3).filter(s => !(nx?.sp && nx.iso === s.iso && nx.sp.kind === s.kind)).slice(0, 2);
-        if (sps.length) {
-          listEl.appendChild(txt('p', 'cal-sub', 'MGA ESPESYAL NA ARAW'));
-          sps.forEach(s => listEl.appendChild(item({ iso: s.iso, ring: s.kind === 'ms', title: when(s.iso), line: s.title, tags: [cdWord(daysTo(s.iso))] })));
+        const proposals = S.calSet.filter(x => x.date >= ti && statusOf(x) === 'proposed');
+        if (proposals.length) listEl.appendChild(dayButton('cal-invite', proposals[0].date, '♡ MAY BAGONG YAYA · ' + proposals.length + ' · TINGNAN', 'invite'));
+        const heading = mk('div', 'cal-agenda-head'); heading.appendChild(txt('p', 'cal-sub', view.scope === 'month' ? 'MGA LAKAD SA ' + MONTHS[view.m] : 'LAHAT NG PAPARATING'));
+        const toggle = txt('button', 'cal-scope', view.scope === 'month' ? 'LAHAT NG PAPARATING' : 'BUWANG ITO'); toggle.type = 'button'; toggle.setAttribute('data-focus-key', 'scope');
+        toggle.addEventListener('click', () => { view.scope = view.scope === 'month' ? 'upcoming' : 'month'; view.limit = o.list; draw(); host.querySelector('.cal-scope')?.focus({ preventScroll: true }); });
+        heading.appendChild(toggle); listEl.appendChild(heading);
+        const includes = iso => view.scope === 'month' ? iso.startsWith(monthKey()) : iso >= ti;
+        const rows = S.calSet.filter(x => includes(x.date)).map(x => ({ iso: x.date, key: 'plan-' + x.id, title: x.place || 'DATE NATIN', line: [x.time, statusText(x)].filter(Boolean).join(' · ') }));
+        if (view.scope === 'month') {
+          for (let d = 1; d <= new Date(view.y, view.m+1, 0).getDate(); d++) {
+            const iso = isoOf(view.y, view.m, d);
+            specialsFor(iso).forEach(sp => rows.push({ iso, key: 'special-' + iso + sp.kind, title: sp.title, line: sp.sub }));
+          }
+          Object.values(PETSA_MAP).filter(pd => includes(pd.iso)).forEach(pd => rows.push({ iso: pd.iso, key: 'memory-' + pd.iso, title: pd.label || 'ALAALA NATIN', line: 'MAY LITRATO AT ALAALA' }));
+        } else upcomingSpecials(3).forEach(sp => rows.push({ iso: sp.iso, key: 'special-' + sp.iso + sp.kind, title: sp.title, line: sp.sub }));
+        rows.sort((a,b) => a.iso.localeCompare(b.iso));
+        rows.slice(0, view.limit).forEach(row => {
+          const b = dayButton('ci-main cal-agenda-item', row.iso, '', row.key);
+          const text = mk('span', 'ci-t'); text.appendChild(txt('b', '', when(row.iso))); text.appendChild(txt('span', '', row.title)); text.appendChild(txt('em', '', row.line)); b.appendChild(text); listEl.appendChild(b);
+        });
+        if (!rows.length) listEl.appendChild(txt('p', 'cal-empty', view.scope === 'month' ? 'WALA PANG NAKATALA SA BUWANG ITO. PUMILI NG ARAW SA ITAAS.' : 'WALA PANG PAPARATING NA PLANO. MAG-YAYA NG DATE!'));
+        if (rows.length > view.limit) {
+          const more = txt('button', 'cal-more', 'TINGNAN PA · ' + (rows.length-view.limit)); more.type = 'button'; more.setAttribute('data-focus-key','more');
+          more.addEventListener('click', () => { const nextKey = rows[view.limit]?.key; view.limit += o.list; draw(); restore(nextKey); }); listEl.appendChild(more);
         }
       }
-
-      function draw() { drawGrid(); drawList(); }
-      const api = { reset() { view.y = S.calHome.y; view.m = S.calHome.m; draw(); } };
-      S.calViews.push(api);
-      return api;
+      function drawSync() {
+        syncEl.textContent = '';
+        const state = S.syncState, pending = S.pending || pendingDateCount();
+        const label = pending && S.durable === false ? 'HINDI MA-SAVE SA PHONE. PANATILIHING BUKAS HABANG NAG-SA-SYNC.' : state === 'loading' ? 'TINITINGNAN ANG MGA PLANO…' : state === 'offline' ? 'HINDI MA-SYNC · MAAARING HINDI PA BAGO ANG MGA PLANO' : pending ? pending + ' PLANO ANG HINIHINTAY MA-SYNC' : 'NA-SYNC NA ANG MGA PLANO';
+        const status = txt('p', '', label); status.setAttribute('role','status'); syncEl.appendChild(status);
+        if (state === 'offline' || pending) {
+          const retry = txt('button', '', 'SUBUKAN ULIT'); retry.type = 'button'; retry.setAttribute('data-focus-key','retry'); retry.addEventListener('click', () => pullRemote(true)); syncEl.appendChild(retry);
+        }
+      }
+      function draw() {
+        const key = focusKey(); drawGrid(); drawList(); drawSync(); restore(key);
+      }
+      const api = { update() {
+        if (view.y === null) {
+          const ym = initial.month || isoOf(S.calHome.y, S.calHome.m, 1).slice(0,7);
+          view.y = +ym.slice(0,4); view.m = +ym.slice(5,7)-1;
+          S.activeMonth ||= ym;
+        }
+        draw();
+      } };
+      S.calViews.push(api); return api;
     }
 
     // mini calendar
@@ -984,7 +995,7 @@ export default function LibraryPage() {
     function renderCalendars() {
       readSet();
       S.calHome = homeMonth();
-      S.calViews.forEach(v => v.reset());
+      S.calViews.forEach(v => v.update());
       drawMini();
     }
 
@@ -995,6 +1006,7 @@ export default function LibraryPage() {
     // Fetch Firestore entries and merge into PETSA_MAP for calendar camera icons
     const existingDates = new Set(PETSA_HARDCODED.map(d => d.date));
     getDocs(query(collection(db, 'entries'), orderBy('date', 'asc'))).then(snap => {
+      if (disposed) return;
       let added = false;
       snap.forEach(doc => {
         const d = doc.data();
@@ -1015,44 +1027,46 @@ export default function LibraryPage() {
       openPanel(calSheetRef.current, miniRef.current);
     }
 
+    function applySync(result) {
+      S.calRemote = result.remote; S.calRemoteRaw = JSON.stringify(result.remote);
+      S.syncState = result.state; S.pending = result.pending; S.lastSyncedAt = result.lastSyncedAt;
+      S.durable = result.durable;
+      renderCalendars();
+    }
     function pullRemote(force) {
       const now = Date.now();
-      if (S.pulling || (!force && now - S.lastPull < 12000)) return;
-      S.pulling = true; S.lastPull = now;
-      fetch(SERVER, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
-        S.pulling = false;
-        if (!j || j.ok !== true || !Array.isArray(j.dates)) return;
-        const raw = JSON.stringify(j.dates);
-        if (raw !== S.calRemoteRaw) { S.calRemoteRaw = raw; S.calRemote = j.dates; try { localStorage.setItem(SKEY, raw); } catch {} renderCalendars(); }
-        if (!j.enabled) return;
-        const srv = {};
-        j.dates.forEach(x => { if (validEntry(x)) srv[slotOf(x)] = x; });
-        const send = localList().filter(x => {
-          if (!validEntry(x) || typeof x.id !== 'string') return false;
-          const s = slotOf(x), k = srv[s];
-          if (S.healed[s]) return false;
-          if (isCancelled(x)) return !!k && !isCancelled(k) && (x.savedAt || 0) > (k.savedAt || 0);
-          if (!k) return true;
-          return !isCancelled(k) && !!x.sent && !k.sent;
-        });
-        send.slice(0, 10).forEach(x => {
-          const s = slotOf(x); if (S.healed[s]) return; S.healed[s] = 1;
-          try { fetch(SERVER, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(x) }).then(() => { S.lastPull = 0; }); } catch {}
-        });
-      }).catch(() => { S.pulling = false; });
+      if (S.syncPromise) return S.syncPromise;
+      if (!force && now - S.lastPull < 12000) return Promise.resolve();
+      S.lastPull = now;
+      S.syncPromise = syncDates({ url: SERVER }).then(result => { if (!disposed) applySync(result); return result; }).finally(() => { S.syncPromise = null; });
+      return S.syncPromise;
     }
-
-    function refreshCalendars() {
-      let raw = null; try { raw = localStorage.getItem(DKEY); } catch {}
-      if (raw !== S.calRaw) renderCalendars();
-      pullRemote();
+    function refreshCalendars() { renderCalendars(); void pullRemote(); }
+    function onVisible() { if (!document.hidden) refreshCalendars(); }
+    function onStorage(e) { if (!e.key || [DKEY, SKEY, OUTBOX_KEY].includes(e.key)) refreshCalendars(); }
+    function onOnline() { void pullRemote(true); }
+    function onSync(e) {
+      if (disposed) return;
+      if (Array.isArray(e.detail?.remote)) applySync(e.detail);
+      else { S.syncState = 'pending'; S.pending = pendingDateCount(); renderCalendars(); }
     }
+    let disposed = false;
     window.addEventListener('pageshow', refreshCalendars);
     window.addEventListener('focus', refreshCalendars);
-    window.addEventListener('storage', e => { if (e.key === DKEY || e.key === null) refreshCalendars(); });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshCalendars(); });
-    const interval = setInterval(() => { if (!document.hidden) pullRemote(); }, 45000);
-    pullRemote(true);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('storage', onStorage);
+    window.addEventListener(SYNC_EVENT, onSync);
+    document.addEventListener('visibilitychange', onVisible);
+    const interval = setInterval(() => { if (!document.hidden) { renderCalendars(); void pullRemote(); } }, 45000);
+    void pullRemote(true);
+    const returnContext = calendarLinkContext(location.search);
+    if (returnContext.date && new URLSearchParams(location.search).has('calendar')) {
+      const origin = calWrapRef.current?.querySelector('[data-iso="' + returnContext.date + '"]');
+      if (window.matchMedia?.('(max-width: 819px)').matches) {
+        openPanel(calSheetRef.current, miniRef.current);
+        openDay(returnContext.date, csBodyRef.current?.querySelector('[data-iso="' + returnContext.date + '"]'));
+      } else openDay(returnContext.date, origin);
+    }
 
     const m = /^#([a-z]+)-(\d+)$/.exec(location.hash || '');
     if (m && LIB_BY_ID[m[1]]) {
@@ -1065,8 +1079,14 @@ export default function LibraryPage() {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', endDrag);
       window.removeEventListener('pageshow', refreshCalendars);
+      disposed = true;
       window.removeEventListener('focus', refreshCalendars);
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener(SYNC_EVENT, onSync);
+      document.removeEventListener('visibilitychange', onVisible);
       clearInterval(interval);
+      document.documentElement.style.overflow = '';
     };
   }, [totalPages]);
 
