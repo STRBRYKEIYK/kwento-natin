@@ -6,4 +6,6 @@ Assumptions: browser-local pin persistence is sufficient; the user requested no 
 
 Confidence: high on asset mapping and routing after media hashes and Library integration tests; interaction and visual confidence depend on the completed Antigravity implementation and browser checks.
 
+User rejection supersedes the initial dashboard: interaction must be on the physical letter artifact rather than a large photograph with duplicate control panels. The board is located at the head of the bed and must be absent until both pins are set. Antigravity received docs/letters-interaction-refinement.txt after the user's correction. Prior passing tests are insufficient for acceptance of the revised flow.
+
 Tests required: both letters through every stage; close/back/return; stage-preserving enlargement; independent pins across reload; malformed and blocked storage; focus trap, Escape, unmount cleanup; responsive desktop/mobile; exact supplied message; invitation metadata and live chunk/media hashes.
