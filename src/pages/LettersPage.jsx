@@ -19,30 +19,53 @@ const ZOOM_STEPS = [1, 1.5, 2.25];
 
 const VALID_LETTER_IDS = new Set(LETTERS.map((letter) => letter.id));
 
-const LETTER_META = {
+/* Exact object crops inside each 2560x1920 (4:3) photograph so only the real physical paper artifact sits on linen,
+   with zero distortion and zero cropped handwriting. Full 2560x1920 originals remain intact in the reading lightbox. */
+const ARTIFACT_CROPS = {
   flower: {
-    index: '01',
-    kind: 'Sobre na may bulaklak',
-    shortDesc: 'Kraft envelope na may puting bulaklak, munting avocado, at buong liham ng monthsary.',
+    closed: { x1: 0.333, y1: 0.35, x2: 0.68, y2: 0.672 },
+    back: { x1: 0.293, y1: 0.305, x2: 0.698, y2: 0.687 },
+    'stage-0': { x1: 0.326, y1: 0.184, x2: 0.701, y2: 0.762 },
+    'stage-1': { x1: 0.332, y1: 0.336, x2: 0.708, y2: 0.922 },
+    'stage-2': { x1: 0.308, y1: 0.068, x2: 0.688, y2: 0.946 },
+  },
+  scrapbook: {
+    closed: { x1: 0.399, y1: 0.229, x2: 0.634, y2: 0.873 },
+    'stage-0': { x1: 0.134, y1: 0.184, x2: 0.616, y2: 0.871 },
+    'stage-1': { x1: 0.1, y1: 0.198, x2: 0.832, y2: 0.888 },
+  },
+};
+
+const LETTER_COPY = {
+  flower: {
     closedLabel: 'Nakasara · Harap',
-    closedNote: 'Ang kraft na sobre na may puting papel na bulaklak at munting tala sa ibaba.',
+    closedPrompt: 'Pindutin ang bulaklak sa takip ng sobre para buksan.',
+    closedNote: 'Kraft na sobre na may puting papel na bulaklak at munting tala sa ibaba.',
     backLabel: 'Likod ng sobre',
+    backPrompt: 'Likod ng sobre — pindutin ang papel o “Harap” para ibalik.',
     backNote: 'Ang likod ng sobre kung saan nakasulat ang mga pangalan natin.',
+    stagePrompts: [
+      'Bukas na ang takip — pindutin o hilahin pataas ang sumisilip na papel.',
+      'Pindutin o hilahin ang munting avocado para buklatin ang buong liham.',
+      'Ang buong liham — pindutin ang sulat para basahin nang malapitan.',
+    ],
     stageNotes: [
-      'Bukas na ang takip ng sobre at bahagyang sumisilip ang nakatago sa loob.',
-      'Ang nakatuping kraft na papel na may munting sticker ng avocado at puso.',
-      'Ang buong liham ng monthsary — nakaladlad nang buo para basahin ang bawat sulat-kamay.',
+      'Bukas na ang takip ng sobre at sumisilip ang nakatagong munting avocado sa loob.',
+      'Ang nakatuping papel na may nakangiting sticker ng avocado at puso.',
+      'Ang buong liham ng monthsary — kumpleto ang bawat sulat-kamay at litrato.',
     ],
   },
   scrapbook: {
-    index: '02',
-    kind: 'Munting kraft scrapbook',
-    shortDesc: 'Matangkad na nakatuping kraft scrapbook na may puso, 11:11, mga litrato, at buong liham.',
     closedLabel: 'Nakasara · Pabalat',
+    closedPrompt: 'Pindutin ang pabalat para buklatin ang unang pahina.',
     closedNote: 'Ang pabalat ng munting kraft scrapbook na may puso at mga pangalan natin.',
+    stagePrompts: [
+      'Pindutin ang kanang tupi para buksan nang buo ang scrapbook.',
+      'Buklat na nang buo — pindutin ang pahina para basahin nang malapitan.',
+    ],
     stageNotes: [
       'Unang buklat — mga litrato natin at ang munting 11:11 sa kaliwang pahina.',
-      'Buong pagkakabuklat — tatlong bahagi na may mga litrato, buong liham sa gitna, at kalendaryo ng Agosto.',
+      'Tatlong bahaging buklat na may mga litrato, buong sulat-kamay sa gitna, at kalendaryo ng Agosto.',
     ],
   },
 };
@@ -60,33 +83,54 @@ function resolveLetterMedia(path) {
   return resolved;
 }
 
-function getLetterMeta(letter) {
+function getCropGeometry(letterId, viewKey) {
+  const crop = ARTIFACT_CROPS[letterId]?.[viewKey];
+  if (!crop) {
+    return {
+      frameStyle: { aspectRatio: '4 / 3' },
+      imgStyle: { width: '100%', height: 'auto', left: '0%', top: '0%' },
+    };
+  }
+  const cw = crop.x2 - crop.x1;
+  const ch = crop.y2 - crop.y1;
+  const aspect = ((cw * 4) / (ch * 3)).toFixed(4);
+  return {
+    frameStyle: { aspectRatio: aspect, '--thumb-ar': aspect },
+    imgStyle: {
+      width: `${(100 / cw).toFixed(3)}%`,
+      left: `${((-crop.x1 / cw) * 100).toFixed(3)}%`,
+      top: `${((-crop.y1 / ch) * 100).toFixed(3)}%`,
+    },
+  };
+}
+
+function getLetterCopy(letter) {
   return (
-    LETTER_META[letter.id] || {
-      index: '01',
-      kind: 'Liham na papel',
-      shortDesc: letter.title,
+    LETTER_COPY[letter.id] || {
       closedLabel: 'Nakasara',
+      closedPrompt: 'Pindutin ang liham para buksan.',
       closedNote: letter.title,
       backLabel: 'Likod',
+      backPrompt: 'Pindutin para ibalik sa harap.',
       backNote: `Likod ng ${letter.title}`,
+      stagePrompts: letter.labels,
       stageNotes: letter.labels,
     }
   );
 }
 
 function getLetterViews(letter) {
-  const meta = getLetterMeta(letter);
+  const copy = getLetterCopy(letter);
   const views = [
     {
       key: 'closed',
       view: 'closed',
       stageIndex: -1,
-      shortLabel: 'Nakasara',
-      label: meta.closedLabel,
+      label: copy.closedLabel,
+      prompt: copy.closedPrompt,
+      note: copy.closedNote,
       src: letter.closed,
-      note: meta.closedNote,
-      alt: `${letter.title} — ${meta.closedLabel}`,
+      alt: `${letter.title} — ${copy.closedLabel}`,
     },
   ];
 
@@ -95,11 +139,11 @@ function getLetterViews(letter) {
       key: 'back',
       view: 'back',
       stageIndex: -1,
-      shortLabel: 'Likod',
-      label: meta.backLabel,
+      label: copy.backLabel,
+      prompt: copy.backPrompt,
+      note: copy.backNote,
       src: letter.back,
-      note: meta.backNote,
-      alt: `${letter.title} — ${meta.backLabel}`,
+      alt: `${letter.title} — ${copy.backLabel}`,
     });
   }
 
@@ -109,11 +153,10 @@ function getLetterViews(letter) {
       key: `stage-${index}`,
       view: 'stage',
       stageIndex: index,
-      shortLabel: `${index + 1}. ${stageLabel}`,
-      label: `Yugto ${index + 1} ng ${letter.stages.length} · ${stageLabel}`,
-      stageLabel,
+      label: stageLabel,
+      prompt: copy.stagePrompts[index] || stageLabel,
+      note: copy.stageNotes[index] || stageLabel,
       src,
-      note: meta.stageNotes[index] || stageLabel,
       alt: `${letter.title} — ${stageLabel}`,
     });
   });
@@ -182,23 +225,17 @@ function writePinnedStorage(ids) {
   }
 }
 
-function getStorageStatusCopy(status, pinnedCount) {
+function getStorageWarningCopy(status) {
   switch (status) {
-    case 'saved':
-      return pinnedCount > 0
-        ? 'Naka-save sa browser na ito lang.'
-        : 'Naka-save ang bakanteng corkboard sa browser na ito lang.';
     case 'malformed':
-      return 'Hindi mabasa ang lumang tala sa browser; nagsimula nang malinis ang corkboard.';
-    case 'sanitized':
-      return 'Inayos ang lumang tala sa browser at ibinalik ang mga wastong nakadikit.';
+      return 'Hindi mabasa ang lumang tala sa browser kaya nagsimula nang malinis.';
     case 'blocked':
     case 'unavailable':
-      return 'Hindi ma-access ang browser storage — pansamantala lang sa sesyong ito ang mga nakadikit.';
+      return 'Hindi ma-access ang browser storage — pansamantala lang sa sesyong ito ang nakadikit.';
     case 'write-failed':
-      return 'Na-update ang corkboard sa sesyong ito, pero hindi ma-save sa browser storage.';
+      return 'Na-update sa sesyong ito, pero hindi ma-save sa browser storage.';
     default:
-      return 'Ang mga ididikit mo ay naka-save sa browser na ito lang.';
+      return '';
   }
 }
 
@@ -216,26 +253,18 @@ function BackArrowIcon() {
   );
 }
 
-function EnvelopeFlowerEmblem({ className = '' }) {
+function EnvelopeMark({ className = '' }) {
   return (
-    <svg className={className} viewBox="0 0 38 28" fill="none" aria-hidden="true">
-      <rect
-        x="2"
-        y="4"
-        width="34"
-        height="20"
-        rx="3"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
+    <svg className={className} viewBox="0 0 34 24" fill="none" aria-hidden="true">
+      <rect x="2" y="3" width="30" height="18" rx="2.5" stroke="currentColor" strokeWidth="1.4" />
       <path
-        d="M3 6L19 16.5L35 6"
+        d="M3 5L17 14L31 5"
         stroke="currentColor"
-        strokeWidth="1.4"
+        strokeWidth="1.35"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="19" cy="15.5" r="3" fill="currentColor" fillOpacity="0.22" stroke="currentColor" strokeWidth="1.2" />
+      <circle cx="17" cy="13.5" r="2.6" fill="currentColor" fillOpacity="0.2" stroke="currentColor" strokeWidth="1.1" />
     </svg>
   );
 }
@@ -250,7 +279,7 @@ function PushpinIcon({ pinned = false }) {
         strokeLinecap="round"
         strokeLinejoin="round"
         fill={pinned ? 'currentColor' : 'none'}
-        fillOpacity={pinned ? '0.22' : '0'}
+        fillOpacity={pinned ? '0.24' : '0'}
       />
     </svg>
   );
@@ -295,70 +324,69 @@ export default function LettersPage() {
   const [activeLetterId, setActiveLetterId] = useState(LETTERS[0]?.id || 'flower');
   const [letterStates, setLetterStates] = useState(createInitialLetterStates);
   const [pinStore, setPinStore] = useState(() => readPinnedStorage());
-  const [transitionTone, setTransitionTone] = useState('settle');
+  const [motionTone, setMotionTone] = useState('rest');
   const [lightboxState, setLightboxState] = useState(null);
   const [zoomIndex, setZoomIndex] = useState(0);
 
   const pinnedIds = pinStore.ids;
   const storageStatus = pinStore.status;
+  const bothPinned =
+    LETTERS.length > 0 && LETTERS.every((letter) => pinnedIds.includes(letter.id));
 
   const shellRef = useRef(null);
-  const deskSectionRef = useRef(null);
-  const deskHeadingRef = useRef(null);
+  const tableSectionRef = useRef(null);
+  const artifactHeadingRef = useRef(null);
   const boardSectionRef = useRef(null);
-  const letterSectionRef = useRef(null);
   const lightboxDialogRef = useRef(null);
   const lightboxViewportRef = useRef(null);
   const lightboxCloseRef = useRef(null);
   const lastLightboxTriggerRef = useRef(null);
+  const pullStartYRef = useRef(null);
+  const pullConsumedRef = useRef(false);
+  const prevBothPinnedRef = useRef(bothPinned);
 
   const activeLetter = LETTERS.find((letter) => letter.id === activeLetterId) || LETTERS[0];
-  const activeMeta = getLetterMeta(activeLetter);
   const activeState = letterStates[activeLetter.id] || { view: 'closed', stageIndex: 0 };
-  const activeViews = getLetterViews(activeLetter);
   const currentView = getActiveView(activeLetter, activeState);
   const isActivePinned = pinnedIds.includes(activeLetter.id);
 
+  const isClosed = currentView.view === 'closed';
   const isBack = currentView.view === 'back';
   const isOpenStage = currentView.view === 'stage';
-  const hasPrevStage = isOpenStage && currentView.stageIndex > 0;
-  const hasNextStage = isOpenStage && currentView.stageIndex < activeLetter.stages.length - 1;
-  const nextStageLabel = hasNextStage
-    ? activeLetter.labels[currentView.stageIndex + 1]
-    : activeLetter.labels[0];
+  const isFinalStage = isOpenStage && currentView.stageIndex === activeLetter.stages.length - 1;
 
   const isLightboxOpen = lightboxState !== null;
   const zoomScale = ZOOM_STEPS[zoomIndex] || 1;
-  const isStorageWarning =
-    storageStatus === 'blocked' ||
-    storageStatus === 'unavailable' ||
-    storageStatus === 'write-failed' ||
-    storageStatus === 'malformed';
+  const storageWarning = getStorageWarningCopy(storageStatus);
+
+  const cropGeometry = getCropGeometry(activeLetter.id, currentView.key);
 
   const lightboxPayload = (() => {
     if (!lightboxState) return null;
     if (lightboxState.kind === 'board') {
       return {
         kind: 'board',
-        kicker: 'AKTWAL NA KUHA · CORKBOARD NI CHICO',
-        title: 'Ang aktwal na corkboard sa harap ng desk',
+        kicker: 'AKTWAL NA KUHA · ULUNAN NG HIGAAN',
+        title: 'Ang corkboard sa ulunan ng higaan ko',
         caption:
-          'Kuha ng totoong corkboard kung saan nakadikit ang parehong sulat-kamay — ang sobre na may bulaklak at ang nakabuklat na kraft scrapbook.',
+          'Totoong kuha ng corkboard sa ulunan ng higaan ko kung saan nakadikit ang sobre na may bulaklak at ang nakabuklat na kraft scrapbook.',
         src: BOARD_PHOTO,
-        alt: 'Aktwal na litrato ng corkboard ni Chico kung saan nakadikit ang nakabuklat na kraft scrapbook at ang kraft na sobreng may puting bulaklak.',
+        alt: 'Aktwal na litrato ng corkboard sa ulunan ng higaan ni Chico kung saan nakadikit ang dalawang sulat-kamay mula kay Chica.',
       };
     }
     const letter = LETTERS.find((item) => item.id === lightboxState.letterId) || activeLetter;
-    const views = getLetterViews(letter);
-    const viewPos = Math.max(0, Math.min(lightboxState.viewPos ?? 0, views.length - 1));
-    const view = views[viewPos] || views[0];
+    const allViews = getLetterViews(letter);
+    const stageViews = allViews.filter((v) => v.view === 'stage');
+    const browseViews = stageViews.length > 0 ? stageViews : allViews;
+    const viewPos = Math.max(0, Math.min(lightboxState.viewPos ?? 0, browseViews.length - 1));
+    const view = browseViews[viewPos] || allViews[0];
     return {
       kind: 'letter',
       letter,
-      views,
+      views: browseViews,
       view,
       viewPos,
-      kicker: `${getLetterMeta(letter).index} · ${letter.title}`,
+      kicker: letter.title,
       title: `${letter.title} — ${view.label}`,
       caption: view.note,
       src: view.src,
@@ -373,6 +401,17 @@ export default function LettersPage() {
       document.title = previousTitle;
     };
   }, []);
+
+  useEffect(() => {
+    if (bothPinned && !prevBothPinnedRef.current) {
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      boardSectionRef.current?.scrollIntoView?.({
+        block: 'start',
+        behavior: reduced ? 'instant' : 'smooth',
+      });
+    }
+    prevBothPinnedRef.current = bothPinned;
+  }, [bothPinned]);
 
   useEffect(() => {
     if (!isLightboxOpen) return;
@@ -450,23 +489,24 @@ export default function LettersPage() {
       const triggerEl = lastLightboxTriggerRef.current;
       if (triggerEl && triggerEl.isConnected) {
         triggerEl.focus({ preventScroll: true });
+      } else if (artifactHeadingRef.current) {
+        artifactHeadingRef.current.focus({ preventScroll: true });
       }
     };
   }, [isLightboxOpen]);
 
-  function scrollToSection(ref) {
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    ref.current?.scrollIntoView?.({
-      block: 'start',
-      behavior: reduced ? 'instant' : 'smooth',
-    });
+  function resetLightboxScroll() {
+    if (lightboxViewportRef.current) {
+      lightboxViewportRef.current.scrollTop = 0;
+      lightboxViewportRef.current.scrollLeft = 0;
+    }
   }
 
   function updateLetterState(letterId, nextState, tone = 'unfold') {
     const targetLetter = LETTERS.find((item) => item.id === letterId);
     if (!targetLetter) return;
     if (nextState.view === 'back' && !targetLetter.back) return;
-    setTransitionTone(tone);
+    setMotionTone(tone);
     setLetterStates((current) => ({
       ...current,
       [letterId]: nextState,
@@ -474,38 +514,48 @@ export default function LettersPage() {
   }
 
   function selectLetter(letterId) {
-    setTransitionTone('settle');
+    setMotionTone('rest');
     setActiveLetterId(letterId);
   }
 
-  function openOrAdvanceActiveLetter() {
-    if (!isOpenStage) {
-      updateLetterState(activeLetter.id, { view: 'stage', stageIndex: 0 }, 'unfold');
+  function advanceActiveLetter() {
+    if (isBack) {
+      updateLetterState(activeLetter.id, { view: 'closed', stageIndex: 0 }, 'flip');
       return;
     }
-    if (hasNextStage) {
-      updateLetterState(
-        activeLetter.id,
-        { view: 'stage', stageIndex: currentView.stageIndex + 1 },
-        'unfold'
-      );
+    if (isClosed) {
+      const tone = activeLetter.id === 'flower' ? 'flap-open' : 'panel-open';
+      updateLetterState(activeLetter.id, { view: 'stage', stageIndex: 0 }, tone);
+      return;
+    }
+    if (isOpenStage && currentView.stageIndex < activeLetter.stages.length - 1) {
+      const nextIndex = currentView.stageIndex + 1;
+      const tone =
+        activeLetter.id === 'flower'
+          ? nextIndex === 1
+            ? 'note-pull'
+            : 'note-unfold'
+          : 'panel-open';
+      updateLetterState(activeLetter.id, { view: 'stage', stageIndex: nextIndex }, tone);
     }
   }
 
-  function stepBackActiveLetter() {
-    if (hasPrevStage) {
+  function foldBackOneStep() {
+    if (isOpenStage && currentView.stageIndex > 0) {
       updateLetterState(
         activeLetter.id,
         { view: 'stage', stageIndex: currentView.stageIndex - 1 },
         'fold'
       );
-    } else if (isOpenStage || isBack) {
-      updateLetterState(activeLetter.id, { view: 'closed', stageIndex: 0 }, 'fold');
+      return;
+    }
+    if (isOpenStage || isBack) {
+      updateLetterState(activeLetter.id, { view: 'closed', stageIndex: 0 }, isBack ? 'flip' : 'fold');
     }
   }
 
   function closeActiveLetter() {
-    updateLetterState(activeLetter.id, { view: 'closed', stageIndex: 0 }, 'fold');
+    updateLetterState(activeLetter.id, { view: 'closed', stageIndex: 0 }, isBack ? 'flip' : 'fold');
   }
 
   function toggleBackView() {
@@ -517,61 +567,37 @@ export default function LettersPage() {
     }
   }
 
-  function selectDirectView(viewItem) {
-    if (viewItem.view === 'back' && !activeLetter.back) return;
-    const tone =
-      viewItem.view === 'back' || currentView.view === 'back'
-        ? 'flip'
-        : viewItem.view === 'closed'
-          ? 'fold'
-          : 'unfold';
-    updateLetterState(
-      activeLetter.id,
-      {
-        view: viewItem.view,
-        stageIndex: viewItem.view === 'stage' ? viewItem.stageIndex : 0,
-      },
-      tone
-    );
-  }
-
-  function togglePinLetter(letterId) {
+  function togglePinLetter(letterId, { fromBoard = false } = {}) {
     if (!VALID_LETTER_IDS.has(letterId)) return;
     const nextPinned = pinnedIds.includes(letterId)
       ? pinnedIds.filter((id) => id !== letterId)
       : [...pinnedIds, letterId];
     const writeResult = writePinnedStorage(nextPinned);
     setPinStore({ ids: nextPinned, status: writeResult });
+    if (fromBoard && nextPinned.length < LETTERS.length) {
+      artifactHeadingRef.current?.focus({ preventScroll: true });
+    }
   }
 
   function reopenFromBoard(letterId) {
     setActiveLetterId(letterId);
-    setTransitionTone('unfold');
-    setLetterStates((current) => {
-      const existing = current[letterId] || { view: 'closed', stageIndex: 0 };
-      if (existing.view === 'stage') return current;
-      return {
-        ...current,
-        [letterId]: { view: 'stage', stageIndex: 0 },
-      };
+    setMotionTone('rest');
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    tableSectionRef.current?.scrollIntoView?.({
+      block: 'start',
+      behavior: reduced ? 'instant' : 'smooth',
     });
-    scrollToSection(deskSectionRef);
-    deskHeadingRef.current?.focus({ preventScroll: true });
-  }
-
-  function resetLightboxScroll() {
-    if (lightboxViewportRef.current) {
-      lightboxViewportRef.current.scrollTop = 0;
-      lightboxViewportRef.current.scrollLeft = 0;
-    }
+    artifactHeadingRef.current?.focus({ preventScroll: true });
   }
 
   function openLetterLightbox(letterId, triggerEl) {
     const letter = LETTERS.find((item) => item.id === letterId) || activeLetter;
     const state = letterStates[letter.id] || { view: 'closed', stageIndex: 0 };
-    const views = getLetterViews(letter);
+    const allViews = getLetterViews(letter);
+    const stageViews = allViews.filter((v) => v.view === 'stage');
+    const browseViews = stageViews.length > 0 ? stageViews : allViews;
     const view = getActiveView(letter, state);
-    const viewPos = Math.max(0, views.findIndex((item) => item.key === view.key));
+    const viewPos = Math.max(0, browseViews.findIndex((item) => item.key === view.key));
     lastLightboxTriggerRef.current = triggerEl || null;
     setZoomIndex(0);
     setLightboxState({ kind: 'letter', letterId: letter.id, viewPos });
@@ -600,6 +626,107 @@ export default function LettersPage() {
     );
   }
 
+  /* Optional tactile upward pull on emerging note / avocado insert, with full tap & keyboard parity */
+  function handlePullPointerDown(event) {
+    pullStartYRef.current = event.clientY;
+    pullConsumedRef.current = false;
+  }
+
+  function handlePullPointerUp(event) {
+    if (pullStartYRef.current === null) return;
+    const deltaY = pullStartYRef.current - event.clientY;
+    pullStartYRef.current = null;
+    if (deltaY >= 26) {
+      pullConsumedRef.current = true;
+      advanceActiveLetter();
+    }
+  }
+
+  function handlePullClick() {
+    if (pullConsumedRef.current) {
+      pullConsumedRef.current = false;
+      return;
+    }
+    advanceActiveLetter();
+  }
+
+  /* Direct on-object primary interaction descriptor */
+  const primaryHotspot = (() => {
+    if (activeLetter.id === 'flower') {
+      if (isClosed) {
+        return {
+          className: 'lt-hotspot lt-hotspot-flap',
+          ariaLabel: 'Buksan ang takip ng sobre',
+          cue: 'Buksan ang sobre',
+          onClick: advanceActiveLetter,
+          pullable: false,
+        };
+      }
+      if (isBack) {
+        return {
+          className: 'lt-hotspot lt-hotspot-full',
+          ariaLabel: 'Ibalik sa harap ng sobre',
+          cue: 'Harap ng sobre',
+          onClick: toggleBackView,
+          pullable: false,
+        };
+      }
+      if (currentView.stageIndex === 0) {
+        return {
+          className: 'lt-hotspot lt-hotspot-peek',
+          ariaLabel: 'Hilain palabas ang munting avocado',
+          cue: 'Hilain ang papel',
+          onClick: handlePullClick,
+          pullable: true,
+        };
+      }
+      if (currentView.stageIndex === 1) {
+        return {
+          className: 'lt-hotspot lt-hotspot-insert',
+          ariaLabel: 'Buklatin ang buong liham',
+          cue: 'Buklatin ang liham',
+          onClick: handlePullClick,
+          pullable: true,
+        };
+      }
+      return {
+        className: 'lt-hotspot lt-hotspot-letter',
+        ariaLabel: `Basahin nang malapitan: ${activeLetter.title}`,
+        cue: 'Basahin nang malapitan',
+        onClick: (event) => openLetterLightbox(activeLetter.id, event.currentTarget),
+        pullable: false,
+      };
+    }
+
+    /* scrapbook */
+    if (isClosed) {
+      return {
+        className: 'lt-hotspot lt-hotspot-cover',
+        ariaLabel: 'Buklatin ang unang pahina ng scrapbook',
+        cue: 'Buklatin',
+        onClick: advanceActiveLetter,
+        pullable: false,
+      };
+    }
+    if (currentView.stageIndex === 0) {
+      return {
+        className: 'lt-hotspot lt-hotspot-right-flap',
+        ariaLabel: 'Buksan ang buong scrapbook',
+        cue: 'Buksan nang buo',
+        onClick: advanceActiveLetter,
+        pullable: false,
+      };
+    }
+    return {
+      className: 'lt-hotspot lt-hotspot-full',
+      ariaLabel: `Basahin nang malapitan: ${activeLetter.title}`,
+      cue: 'Basahin nang malapitan',
+      onClick: (event) => openLetterLightbox(activeLetter.id, event.currentTarget),
+      pullable: false,
+    };
+  })();
+
+  const artifactShapeClass = `lt-artifact-${activeLetter.id} lt-state-${currentView.key}`;
   const salutation = LETTER_PARAGRAPHS[0] || '';
   const bodyParagraphs = LETTER_PARAGRAPHS.slice(1, -1);
   const closingLine = LETTER_PARAGRAPHS[LETTER_PARAGRAPHS.length - 1] || '';
@@ -618,488 +745,301 @@ export default function LettersPage() {
             </span>
           </Link>
 
-          <span className="lt-nav-center">SULAT · THE LETTERS I NEVER PUT AWAY</span>
-
           <span className="lt-nav-time" aria-label="11:11 PM">
-            11:11 PM <EnvelopeFlowerEmblem />
+            11:11 PM <EnvelopeMark />
           </span>
         </header>
 
         <main>
-          {/* EDITORIAL INTRO HEADER */}
-          <section className="lt-hero" aria-labelledby="lt-hero-title">
-            <div className="lt-hero-copy">
-              <p className="lt-eyebrow">
-                <span className="lt-eyebrow-rule" aria-hidden="true" />
-                11:11 PM · MULA SA MESA HANGGANG CORKBOARD
-              </p>
-              <h1 id="lt-hero-title" className="lt-title">
-                The Letters <em>I Never Put Away.</em>
-              </h1>
-              <p className="lt-lede">
-                Dalawang sulat-kamay na ibinigay mo sa akin — dating nakalagay lang sa mesa, ngayo’y
-                nakadikit sa corkboard sa harap ko para sa bawat sulyap, may munting paalala agad ng
-                pagmamahal mo.
-              </p>
-
-              <div className="lt-hero-actions">
-                <button
-                  type="button"
-                  className="lt-primary-btn"
-                  onClick={() => scrollToSection(deskSectionRef)}
-                >
-                  <EnvelopeFlowerEmblem />
-                  Buksan ang mga liham
-                </button>
-                <button
-                  type="button"
-                  className="lt-ghost-btn"
-                  onClick={() => scrollToSection(boardSectionRef)}
-                >
-                  Corkboard ({pinnedIds.length}/{LETTERS.length})
-                </button>
-                <button
-                  type="button"
-                  className="lt-ghost-btn"
-                  onClick={() => scrollToSection(letterSectionRef)}
-                >
-                  Basahin ang 11:11 sulat
-                </button>
-              </div>
-            </div>
-
-            <aside className="lt-postmark-card" aria-label="11:11 keepsake note">
-              <div className="lt-postmark-stamp" aria-hidden="true">
-                <span>11:11</span>
-                <small>PM</small>
-              </div>
-              <div className="lt-postmark-body">
-                <span className="lt-postmark-kicker">KEEPSAKE ARCHIVE · SULAT-KAMAY</span>
-                <p>
-                  Bawat tupi, sticker, at sulat-kamay — nakatago nang buo, hindi tinatabi sa kahon,
-                  kundi laging nakikita.
-                </p>
-                <div className="lt-postmark-meta">
-                  <span>{LETTERS.length} TOTOONG LIHAM</span>
-                  <span>1 CORKBOARD</span>
-                </div>
-              </div>
-            </aside>
+          {/* QUIET INTIMATE INTRO */}
+          <section className="lt-intro" aria-labelledby="lt-hero-title">
+            <p className="lt-eyebrow">11:11 PM · SULAT-KAMAY</p>
+            <h1 id="lt-hero-title" className="lt-title">
+              The Letters <em>I Never Put Away.</em>
+            </h1>
+            <p className="lt-lede">
+              Dalawang sulat-kamay na hindi ko itinago sa kahon — hawakan, buklatin nang
+              dahan-dahan, at idikit kapag handa ka na.
+            </p>
           </section>
 
-          {/* SECTION 1: INTERACTIVE KEEPSAKE READING DESK */}
+          {/* SECTION 1: SINGLE-ARTIFACT TACTILE PAPER TABLE */}
           <section
-            ref={deskSectionRef}
-            id="lt-desk"
-            className="lt-desk-section"
-            aria-labelledby="lt-desk-heading"
+            ref={tableSectionRef}
+            id="lt-table"
+            className="lt-table-section"
+            aria-labelledby="lt-active-letter-title"
           >
-            <div className="lt-section-head">
-              <div>
-                <p className="lt-section-kicker">MESA NG MGA LIHAM · BUKLATIN ISA-ISA</p>
-                <h2
-                  id="lt-desk-heading"
-                  ref={deskHeadingRef}
-                  tabIndex={-1}
-                  className="lt-section-title"
-                >
-                  Pumili ng liham at <em>buksan nang dahan-dahan.</em>
-                </h2>
-              </div>
-              <p className="lt-section-note">
-                Pindutin ang bawat yugto para buklatin, isara, silipin ang likod ng sobre, o
-                palakihin ang larawan para mabasa ang sulat-kamay.
-              </p>
-            </div>
-
-            {/* LETTER SELECTOR TRAY */}
-            <div className="lt-selector-grid" role="group" aria-label="Pumili ng liham">
+            {/* QUIET TWO-LETTER SWITCHER */}
+            <nav className="lt-switcher" aria-label="Pumili ng liham">
               {LETTERS.map((letter) => {
-                const meta = getLetterMeta(letter);
-                const state = letterStates[letter.id] || { view: 'closed', stageIndex: 0 };
-                const view = getActiveView(letter, state);
                 const selected = letter.id === activeLetter.id;
                 const pinned = pinnedIds.includes(letter.id);
-
                 return (
                   <button
                     key={letter.id}
                     type="button"
-                    className={`lt-selector-card${selected ? ' is-selected' : ''}`}
+                    className={`lt-switch-tab${selected ? ' is-selected' : ''}`}
                     aria-pressed={selected}
                     onClick={() => selectLetter(letter.id)}
                   >
-                    <span className="lt-selector-thumb">
-                      <img
-                        src={resolveLetterMedia(letter.closed)}
-                        alt={letter.title}
-                        decoding="async"
-                      />
-                    </span>
-                    <span className="lt-selector-copy">
-                      <span className="lt-selector-top">
-                        <span className="lt-selector-num">LIHAM {meta.index}</span>
-                        <span className={`lt-selector-badge${pinned ? ' is-pinned' : ''}`}>
-                          {pinned ? 'Nakadikit sa board' : 'Nasa mesa'}
-                        </span>
-                      </span>
-                      <strong className="lt-selector-title">{letter.title}</strong>
-                      <span className="lt-selector-kind">
-                        {meta.kind} · {letter.stages.length} yugto
-                        {letter.back ? ' + likod' : ''}
-                      </span>
-                      <span className="lt-selector-state">Kasalukuyan: {view.label}</span>
-                    </span>
+                    <span className="lt-switch-title">{letter.title}</span>
+                    {pinned && (
+                      <span className="lt-switch-pin-dot" aria-label="Nakadikit" title="Nakadikit" />
+                    )}
                   </button>
                 );
               })}
-            </div>
+            </nav>
 
-            {/* ACTIVE LETTER READING STAGE */}
-            <article className="lt-stage-card" aria-label={activeLetter.title}>
-              <div className="lt-stage-topbar">
-                <div className="lt-stage-identity">
-                  <span className="lt-stage-index">LIHAM {activeMeta.index}</span>
-                  <h3>{activeLetter.title}</h3>
-                </div>
-
-                <div className="lt-stage-top-actions">
-                  <span className="lt-stage-status-pill" role="status" aria-live="polite">
-                    {currentView.label}
-                  </span>
-
-                  <button
-                    type="button"
-                    className={`lt-pin-btn${isActivePinned ? ' is-pinned' : ''}`}
-                    aria-pressed={isActivePinned}
-                    onClick={() => togglePinLetter(activeLetter.id)}
-                  >
-                    <PushpinIcon pinned={isActivePinned} />
-                    {isActivePinned ? 'Nakadikit sa corkboard' : 'Idikit sa corkboard'}
-                  </button>
-                </div>
+            {/* LINEN SURFACE HOLDING ONE CONTINUOUS PHYSICAL ARTIFACT */}
+            <article className="lt-linen-stage" aria-labelledby="lt-active-letter-title">
+              <div className="lt-stage-header">
+                <h2
+                  id="lt-active-letter-title"
+                  ref={artifactHeadingRef}
+                  tabIndex={-1}
+                  className="lt-artifact-title"
+                >
+                  {activeLetter.title}
+                </h2>
+                <span className="lt-stage-whisper">{currentView.label}</span>
               </div>
 
-              <div className="lt-stage-body">
-                <div className="lt-stage-mat">
-                  <button
-                    type="button"
-                    className="lt-photo-trigger"
-                    onClick={(event) => openLetterLightbox(activeLetter.id, event.currentTarget)}
-                    aria-label={`Palakihin para basahin: ${activeLetter.title} — ${currentView.label}`}
+              <div className={`lt-artifact-canvas ${artifactShapeClass}`}>
+                <div className="lt-artifact-shadow-wrap">
+                  <div
+                    className={`lt-artifact-paper lt-cutout-${activeLetter.id}-${currentView.key}`}
+                    style={cropGeometry.frameStyle}
                   >
-                    <span
+                    <div
                       key={`${activeLetter.id}-${currentView.key}`}
-                      className={`lt-photo-frame lt-tone-${transitionTone}`}
+                      className={`lt-artifact-media lt-motion-${motionTone}`}
                     >
                       <img
                         src={resolveLetterMedia(currentView.src)}
                         alt={currentView.alt}
+                        style={cropGeometry.imgStyle}
                         loading="eager"
                         decoding="async"
+                        draggable={false}
                       />
-                    </span>
-                    <span className="lt-zoom-pill" aria-hidden="true">
-                      <ZoomIcon />
-                      Palakihin para basahin
-                    </span>
-                  </button>
-
-                  <div className="lt-stage-caption">
-                    <p>{currentView.note}</p>
-                    <span>
-                      {isOpenStage
-                        ? `Yugto ${currentView.stageIndex + 1} sa ${activeLetter.stages.length}`
-                        : isBack
-                          ? 'Likod ng sobre'
-                          : 'Nakasara'}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="lt-stage-sidebar">
-                  <div className="lt-control-group">
-                    <span className="lt-control-label">GALAW NG LIHAM</span>
-
-                    <div className="lt-primary-controls">
-                      {!isOpenStage ? (
-                        <button
-                          type="button"
-                          className="lt-action-primary"
-                          onClick={openOrAdvanceActiveLetter}
-                        >
-                          Buksan ang liham →
-                        </button>
-                      ) : hasNextStage ? (
-                        <button
-                          type="button"
-                          className="lt-action-primary"
-                          onClick={openOrAdvanceActiveLetter}
-                        >
-                          Susunod: {nextStageLabel} →
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          className="lt-action-primary"
-                          onClick={(event) =>
-                            openLetterLightbox(activeLetter.id, event.currentTarget)
-                          }
-                        >
-                          <ZoomIcon />
-                          Basahin nang malapitan
-                        </button>
-                      )}
-
-                      <div className="lt-secondary-controls">
-                        {isOpenStage && (
-                          <button
-                            type="button"
-                            className="lt-action-btn"
-                            onClick={stepBackActiveLetter}
-                          >
-                            {hasPrevStage ? '← Naunang yugto' : '← Itiklop pabalik'}
-                          </button>
-                        )}
-
-                        {(isOpenStage || isBack) && (
-                          <button
-                            type="button"
-                            className="lt-action-btn"
-                            onClick={closeActiveLetter}
-                          >
-                            Isara ang liham
-                          </button>
-                        )}
-
-                        {activeLetter.back && (
-                          <button
-                            type="button"
-                            className={`lt-action-btn${isBack ? ' is-active' : ''}`}
-                            aria-pressed={isBack}
-                            onClick={toggleBackView}
-                          >
-                            <FlipIcon />
-                            {isBack ? 'Balik sa harap' : 'Tingnan ang likod'}
-                          </button>
-                        )}
-
-                        <button
-                          type="button"
-                          className="lt-action-btn"
-                          onClick={(event) =>
-                            openLetterLightbox(activeLetter.id, event.currentTarget)
-                          }
-                        >
-                          <ZoomIcon />
-                          Palakihin ang larawan
-                        </button>
-                      </div>
                     </div>
-                  </div>
 
-                  <div className="lt-control-group">
-                    <span className="lt-control-label">LAHAT NG YUGTO NG LIHAM NA ITO</span>
-                    <div
-                      className="lt-stepper"
-                      role="group"
-                      aria-label={`Mga yugto ng ${activeLetter.title}`}
+                    {/* DIRECT ON-PAPER INTERACTION HOTSPOT */}
+                    <button
+                      type="button"
+                      className={primaryHotspot.className}
+                      aria-label={primaryHotspot.ariaLabel}
+                      onClick={primaryHotspot.onClick}
+                      onPointerDown={primaryHotspot.pullable ? handlePullPointerDown : undefined}
+                      onPointerUp={primaryHotspot.pullable ? handlePullPointerUp : undefined}
+                      onPointerCancel={
+                        primaryHotspot.pullable
+                          ? () => {
+                              pullStartYRef.current = null;
+                            }
+                          : undefined
+                      }
                     >
-                      {activeViews.map((viewItem) => {
-                        const isCurrent = viewItem.key === currentView.key;
-                        return (
-                          <button
-                            key={viewItem.key}
-                            type="button"
-                            className={`lt-step-btn${isCurrent ? ' is-current' : ''}`}
-                            aria-pressed={isCurrent}
-                            onClick={() => selectDirectView(viewItem)}
-                          >
-                            <span className="lt-step-dot" aria-hidden="true" />
-                            <span>{viewItem.shortLabel}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                      <span className="lt-hotspot-cue" aria-hidden="true">
+                        {primaryHotspot.cue}
+                      </span>
+                    </button>
 
-                  <p className="lt-stage-hint">{activeMeta.shortDesc}</p>
+                    {/* ON-OBJECT TUCK-BACK EDGE ON FULLY EXTENDED FLOWER LETTER */}
+                    {activeLetter.id === 'flower' && isFinalStage && (
+                      <button
+                        type="button"
+                        className="lt-hotspot lt-hotspot-pocket-tuck"
+                        aria-label="Itiklop pabalik sa munting avocado"
+                        onClick={foldBackOneStep}
+                      >
+                        <span className="lt-hotspot-cue lt-hotspot-cue-subtle" aria-hidden="true">
+                          Itiklop pabalik
+                        </span>
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
+
+              {/* ONE CONTEXTUAL PROMPT */}
+              <p className="lt-context-prompt" role="status" aria-live="polite">
+                {currentView.prompt}
+              </p>
+
+              {/* QUIET UTILITY ACTIONS (CLOSE, BACK FOR LETTER 1 ONLY, READ CLOSER, PIN) */}
+              <div className="lt-utility-bar">
+                {!isClosed && (
+                  <button
+                    type="button"
+                    className="lt-utility-btn"
+                    onClick={closeActiveLetter}
+                  >
+                    Isara
+                  </button>
+                )}
+
+                {activeLetter.back && (
+                  <button
+                    type="button"
+                    className={`lt-utility-btn${isBack ? ' is-active' : ''}`}
+                    aria-pressed={isBack}
+                    onClick={toggleBackView}
+                  >
+                    <FlipIcon />
+                    {isBack ? 'Harap' : 'Likod'}
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  className="lt-utility-btn"
+                  onClick={(event) => openLetterLightbox(activeLetter.id, event.currentTarget)}
+                >
+                  <ZoomIcon />
+                  Basahin nang malapitan
+                </button>
+
+                <button
+                  type="button"
+                  className={`lt-utility-btn lt-utility-pin${isActivePinned ? ' is-pinned' : ''}`}
+                  aria-pressed={isActivePinned}
+                  onClick={() => togglePinLetter(activeLetter.id)}
+                >
+                  <PushpinIcon pinned={isActivePinned} />
+                  {isActivePinned ? 'Nakadikit' : 'Idikit'}
+                </button>
+              </div>
+
+              {/* SUBTLE PIN COUNT / STORAGE NOTICE — NO CORK TEXTURE OR EMPTY BOARD */}
+              {(pinnedIds.length > 0 || storageWarning) && (
+                <div className="lt-quiet-status" role="status" aria-live="polite">
+                  {pinnedIds.length === 1 && (
+                    <span>1 sa {LETTERS.length} liham ang nakadikit — idikit ang isa pa.</span>
+                  )}
+                  {bothPinned && (
+                    <span>Parehong liham ay nakadikit na sa ulunan ng higaan.</span>
+                  )}
+                  {storageWarning && <span className="is-warning">{storageWarning}</span>}
+                </div>
+              )}
             </article>
           </section>
 
-          {/* SECTION 2: THE CORKBOARD */}
-          <section
-            ref={boardSectionRef}
-            id="lt-corkboard"
-            className="lt-board-section"
-            aria-labelledby="lt-board-heading"
-          >
-            <div className="lt-section-head">
-              <div>
-                <p className="lt-section-kicker">SA HARAP NG COMPUTER · CORKBOARD</p>
-                <h2 id="lt-board-heading" className="lt-section-title">
-                  Nasa corkboard na <em>para laging kita.</em>
+          {/* SECTION 2: CORKBOARD AT HEAD OF BED — COMPLETELY ABSENT UNTIL BOTH LETTERS ARE PINNED */}
+          {bothPinned && (
+            <section
+              ref={boardSectionRef}
+              id="lt-corkboard"
+              className="lt-board-section lt-board-reveal"
+              aria-labelledby="lt-board-heading"
+            >
+              <div className="lt-board-head">
+                <p className="lt-eyebrow">ULUNAN NG HIGAAN · 11:11 PM</p>
+                <h2 id="lt-board-heading" className="lt-board-title">
+                  Ang corkboard sa <em>ulunan ng higaan ko.</em>
                 </h2>
+                <p className="lt-board-sub">
+                  Pareho nang nakadikit — sa tuwing gising o pahinga, isang tingala lang at nariyan
+                  agad ang mga sulat-kamay mo.
+                </p>
               </div>
 
-              <div className="lt-board-status-box" role="status" aria-live="polite">
-                <strong>
-                  {pinnedIds.length === LETTERS.length
-                    ? `Lahat ng ${LETTERS.length} liham ay nakadikit sa corkboard.`
-                    : `${pinnedIds.length} sa ${LETTERS.length} liham ang nakadikit sa corkboard`}
-                </strong>
-                <span className={isStorageWarning ? 'is-warning' : undefined}>
-                  {getStorageStatusCopy(storageStatus, pinnedIds.length)}
-                </span>
-              </div>
-            </div>
+              <div className="lt-cork-frame">
+                <div className="lt-cork-surface">
+                  <figure className="lt-board-photo-card">
+                    <span className="lt-tape lt-tape-left" aria-hidden="true" />
+                    <span className="lt-tape lt-tape-right" aria-hidden="true" />
 
-            <div className="lt-corkboard-frame">
-              <div className="lt-corkboard-surface">
-                <div className="lt-board-grid">
-                  {/* LEFT/MAIN ZONE: PINNED LETTERS ON THE BOARD */}
-                  <div className="lt-board-pins">
-                    <div className="lt-board-zone-head">
-                      <span>MGA LIHAM SA BOARD</span>
-                      <span>PINDUTIN PARA IDIKIT O BUKSAN ULIT</span>
-                    </div>
+                    <button
+                      type="button"
+                      className="lt-board-photo-btn"
+                      onClick={(event) => openBoardLightbox(event.currentTarget)}
+                      aria-label="Palakihin ang aktwal na litrato ng corkboard sa ulunan ng higaan"
+                    >
+                      <img
+                        src={resolveLetterMedia(BOARD_PHOTO)}
+                        alt="Aktwal na litrato ng corkboard sa ulunan ng higaan ni Chico kung saan nakadikit ang dalawang sulat-kamay mula kay Chica."
+                        decoding="async"
+                      />
+                      <span className="lt-photo-pill" aria-hidden="true">
+                        <ZoomIcon />
+                        Tingnan nang malapitan
+                      </span>
+                    </button>
 
-                    <div className="lt-pin-slots">
-                      {LETTERS.map((letter, idx) => {
-                        const isPinned = pinnedIds.includes(letter.id);
-                        const state = letterStates[letter.id] || { view: 'closed', stageIndex: 0 };
-                        const view = getActiveView(letter, state);
-                        const meta = getLetterMeta(letter);
+                    <figcaption>
+                      <strong>Ang aktwal na corkboard sa ulunan ng higaan ko</strong>
+                      <span>
+                        Dati nakalagay lang sa mesa, ngayo’y nakadikit na para laging kita.
+                      </span>
+                    </figcaption>
+                  </figure>
 
-                        if (!isPinned) {
-                          return (
-                            <article key={letter.id} className="lt-pin-slot">
-                              <span className="lt-slot-pin-mark" aria-hidden="true" />
-                              <span className="lt-slot-kicker">BAKANTENG PWESTO · {meta.index}</span>
-                              <h3>{letter.title}</h3>
-                              <p>
-                                Nasa mesa pa ang liham na ito. Idikit sa corkboard para laging
-                                nakikita sa isang sulyap.
-                              </p>
-                              <button
-                                type="button"
-                                className="lt-slot-pin-btn"
-                                aria-pressed={false}
-                                onClick={() => togglePinLetter(letter.id)}
-                              >
-                                <PushpinIcon pinned={false} />
-                                Idikit sa corkboard
-                              </button>
-                            </article>
-                          );
-                        }
+                  <div className="lt-pinned-row">
+                    {LETTERS.map((letter, idx) => {
+                      const state = letterStates[letter.id] || { view: 'closed', stageIndex: 0 };
+                      const view = getActiveView(letter, state);
+                      const thumbCrop = getCropGeometry(letter.id, view.key);
+                      return (
+                        <article
+                          key={letter.id}
+                          className={`lt-pinned-mini${idx % 2 === 1 ? ' lt-pinned-mini-alt' : ''}`}
+                        >
+                          <span
+                            className={`lt-pushpin${idx % 2 === 1 ? ' lt-pushpin-moss' : ''}`}
+                            aria-hidden="true"
+                          />
 
-                        return (
-                          <article
-                            key={letter.id}
-                            className={`lt-pin-card${idx % 2 === 1 ? ' lt-pin-card-alt' : ''}`}
+                          <button
+                            type="button"
+                            className="lt-pinned-mini-photo"
+                            onClick={(event) => openLetterLightbox(letter.id, event.currentTarget)}
+                            aria-label={`Palakihin ang nakadikit na liham: ${letter.title}`}
                           >
-                            <span
-                              className={`lt-pushpin${idx % 2 === 1 ? ' lt-pushpin-moss' : ''}`}
-                              aria-hidden="true"
-                            />
-
-                            <button
-                              type="button"
-                              className="lt-pin-thumb-btn"
-                              onClick={(event) =>
-                                openLetterLightbox(letter.id, event.currentTarget)
-                              }
-                              aria-label={`Palakihin ang nakadikit na liham: ${letter.title} (${view.label})`}
-                            >
+                            <span className="lt-mini-crop-box" style={thumbCrop.frameStyle}>
                               <img
                                 src={resolveLetterMedia(view.src)}
                                 alt={`Nakadikit sa corkboard: ${view.alt}`}
+                                style={thumbCrop.imgStyle}
                                 decoding="async"
                               />
-                              <span className="lt-pin-thumb-pill" aria-hidden="true">
-                                Palakihin
-                              </span>
-                            </button>
+                            </span>
+                          </button>
 
-                            <div className="lt-pin-card-body">
-                              <div className="lt-pin-card-meta">
-                                <span>LIHAM {meta.index}</span>
-                                <span>{view.shortLabel}</span>
-                              </div>
-                              <h3>{letter.title}</h3>
-
-                              <div className="lt-pin-actions">
-                                <button
-                                  type="button"
-                                  className="lt-pin-reopen-btn"
-                                  onClick={() => reopenFromBoard(letter.id)}
-                                >
-                                  Buksan ulit sa mesa
-                                </button>
-                                <button
-                                  type="button"
-                                  className="lt-pin-remove-btn"
-                                  aria-pressed={true}
-                                  onClick={() => togglePinLetter(letter.id)}
-                                >
-                                  Alisin sa board
-                                </button>
-                              </div>
+                          <div className="lt-pinned-mini-info">
+                            <h3>{letter.title}</h3>
+                            <div className="lt-pinned-mini-actions">
+                              <button
+                                type="button"
+                                className="lt-mini-open-btn"
+                                onClick={() => reopenFromBoard(letter.id)}
+                              >
+                                Buksan ulit
+                              </button>
+                              <button
+                                type="button"
+                                className="lt-mini-unpin-btn"
+                                aria-pressed={true}
+                                onClick={() => togglePinLetter(letter.id, { fromBoard: true })}
+                              >
+                                Alisin
+                              </button>
                             </div>
-                          </article>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* RIGHT ZONE: ACTUAL CORKBOARD MEMORY PHOTOGRAPH */}
-                  <div className="lt-board-memory">
-                    <div className="lt-board-zone-head">
-                      <span>AKTWAL NA ALAALA</span>
-                      <span>TOTOONG KUHA NG CORKBOARD</span>
-                    </div>
-
-                    <figure className="lt-memory-print">
-                      <span className="lt-tape lt-tape-left" aria-hidden="true" />
-                      <span className="lt-tape lt-tape-right" aria-hidden="true" />
-
-                      <button
-                        type="button"
-                        className="lt-memory-trigger"
-                        onClick={(event) => openBoardLightbox(event.currentTarget)}
-                        aria-label="Palakihin ang aktwal na litrato ng corkboard ni Chico"
-                      >
-                        <img
-                          src={resolveLetterMedia(BOARD_PHOTO)}
-                          alt="Aktwal na litrato ng corkboard ni Chico kung saan nakadikit ang dalawang sulat-kamay mula kay Chica."
-                          decoding="async"
-                        />
-                        <span className="lt-zoom-pill" aria-hidden="true">
-                          <ZoomIcon />
-                          Palakihin ang kuha
-                        </span>
-                      </button>
-
-                      <figcaption className="lt-memory-caption">
-                        <strong>Ang totoong corkboard sa harap ng computer</strong>
-                        <span>
-                          Dating simpleng lugar lang para sa mga paalala — ngayon, may mga paalala
-                          na rin kung gaano kasarap mahalin ng ikaw.
-                        </span>
-                      </figcaption>
-                    </figure>
+                          </div>
+                        </article>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
-            </div>
-          </section>
+            </section>
+          )}
 
-          {/* SECTION 3: READABLE PAPER LETTER (VERBATIM FROM LETTER_PARAGRAPHS) */}
+          {/* SECTION 3: VERBATIM 11:11 PAPER LETTER */}
           <section
-            ref={letterSectionRef}
             id="lt-letter"
             className="lt-letter-section"
             aria-labelledby="lt-letter-heading"
@@ -1108,10 +1048,7 @@ export default function LettersPage() {
               <div className="lt-letter-margin-rule" aria-hidden="true" />
 
               <header className="lt-letter-header">
-                <div className="lt-letter-meta">
-                  <span>11:11 PM · SULAT MULA SA CHICOOO MO</span>
-                  <span>PARA SA AKING PERSONAL LOVE LETTER WRITER</span>
-                </div>
+                <span>11:11 PM · SULAT MULA SA CHICOOO MO</span>
                 <span className="lt-letter-time-badge" aria-hidden="true">
                   11:11
                 </span>
@@ -1136,7 +1073,7 @@ export default function LettersPage() {
             </article>
           </section>
 
-          {/* SECTION 4: FUTURE MEMORY WALL & QUIET 11:11 SENTIMENT */}
+          {/* SECTION 4: QUIET 11:11 & FUTURE MEMORY-WALL CLOSING */}
           <section className="lt-memory-wall" aria-labelledby="lt-wall-heading">
             <div className="lt-wall-clock" aria-hidden="true">
               <span>11</span>
@@ -1144,22 +1081,15 @@ export default function LettersPage() {
               <span>11</span>
             </div>
 
-            <p className="lt-section-kicker">BALANG ARAW · MEMORY WALL SA TAHANAN NATIN</p>
+            <p className="lt-eyebrow">BALANG ARAW · MEMORY WALL SA TAHANAN NATIN</p>
             <h2 id="lt-wall-heading" className="lt-wall-title">
               Hanggang sa manilaw ang papel at kumupas ang tinta — buhay na buhay pa rin ang
               pagmamahal na nakasulat diyan.
             </h2>
             <p className="lt-wall-copy">
-              Someday, magkakaroon tayo ng sariling memory wall sa tahanan natin: kasama ang bawat
-              sulat-kamay mo, ang mga litrato natin, at maliliit na bagay na may kwento tungkol sa
-              ating dalawa.
+              Kasama ang mga sulat-kamay mo, ang mga litrato natin, at maliliit na bagay na may
+              kwento tungkol sa ating dalawa.
             </p>
-
-            <div className="lt-wall-tokens" aria-label="Mga ilalagay sa future memory wall">
-              <span>Mga sulat mo</span>
-              <span>Mga litrato natin</span>
-              <span>Maliliit na alaala nating dalawa</span>
-            </div>
           </section>
         </main>
 
@@ -1168,11 +1098,11 @@ export default function LettersPage() {
             ← BALIK SA SULAT
           </Link>
           <span className="lt-footer-center">11:11 PM · THE LETTERS I NEVER PUT AWAY</span>
-          <span className="lt-footer-sign">NASA CORKBOARD NA · LAGING KITA</span>
+          <span className="lt-footer-sign">SA ULUNAN NG HIGAAN · HANGGANG SA TAHANAN NATIN</span>
         </footer>
       </div>
 
-      {/* ACCESSIBLE ZOOMABLE READING LIGHTBOX */}
+      {/* ORIGINAL-PHOTO ZOOMABLE READING LIGHTBOX */}
       {lightboxPayload && (
         <div
           className="lt-lightbox"
