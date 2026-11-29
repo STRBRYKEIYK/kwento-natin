@@ -1,8 +1,9 @@
 import { describe,it,expect,vi,afterEach } from 'vitest';
-import { render,screen,waitFor,cleanup } from '@testing-library/react';
+import { act,render,screen,waitFor,cleanup } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import PetsaPage from './PetsaPage.jsx';
+import { DATES } from './petsaData.js';
 vi.mock('../firebase.js',()=>({db:{},storage:{}}));
 vi.mock('firebase/firestore',()=>({collection:vi.fn(),addDoc:vi.fn(),orderBy:vi.fn(),query:vi.fn(),serverTimestamp:vi.fn(),getDocs:vi.fn(async()=>({forEach(){}}))}));
 afterEach(()=>{cleanup();vi.unstubAllGlobals();});
@@ -20,5 +21,15 @@ describe('Firestore album playback',()=>{
     await waitFor(()=>expect(container.querySelector('video')).toHaveAttribute('src',video.url));
     expect(container.querySelector('video')).toHaveAttribute('poster',video.thumbnailUrl);
     expect(container.querySelector('video')).toHaveAttribute('controls');
+  });
+  it('keeps a date link on the correct album when the cloud list reorders without changing length',async()=>{
+    let finish;
+    vi.stubGlobal('fetch',vi.fn(()=>new Promise(resolve=>{finish=resolve;})));
+    render(<MemoryRouter initialEntries={['/menu/petsa?date=2026-08-06']}><PetsaPage/></MemoryRouter>);
+    expect(screen.getByRole('heading',{name:'Agosto 6'})).toBeInTheDocument();
+    const albums=[...DATES].reverse().map(day=>({date:day.date,label:day.date==='2026-08-06'?'Cloud first date':'Cloud '+day.date,place:'',desc:'',media:[]}));
+    await act(async()=>finish({ok:true,json:async()=>({ok:true,albums})}));
+    await screen.findByRole('heading',{name:'Cloud first date'});
+    expect(screen.queryByRole('heading',{name:'Cloud 2026-11-17'})).not.toBeInTheDocument();
   });
 });

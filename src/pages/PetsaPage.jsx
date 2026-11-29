@@ -7,6 +7,7 @@ import { LibraryLayout } from '../library/LibraryLayout.jsx';
 import { Ticker } from '../library/Ticker.jsx';
 import { BackLink } from '../library/BackLink.jsx';
 import { DATES, imgSrc, thumbSrc, videoSrc, videoThumbSrc, getMedia } from './petsaData.js';
+import { petsaIndexFromSearch } from './calendarHistory.js';
 import './PetsaPage.css';
 
 const HASH_CHICA = '87e4e4a0ef9f70519b544309fe8b04dbac53b1f20803140d8ee6b60c11c33b23';
@@ -332,12 +333,10 @@ export default function PetsaPage() {
   }, []);
 
   useEffect(() => {
-    const dParam = searchParams.get('d');
-    if (dParam !== null) {
-      const di = parseInt(dParam, 10);
-      if (di >= 0 && di < allDates.length) setGalleryIdx(di);
-    }
-  }, [searchParams, allDates.length]);
+    if (!searchParams.has('date') && !searchParams.has('d')) return;
+    const index = petsaIndexFromSearch(allDates, searchParams);
+    setGalleryIdx(index >= 0 ? index : null);
+  }, [searchParams, allDates]);
 
   useEffect(() => {
     if (galleryIdx !== null) document.documentElement.style.overflow = 'hidden';
@@ -353,7 +352,7 @@ export default function PetsaPage() {
   }, [galleryIdx, lbIdx]);
 
   const closeGallery = useCallback(() => {
-    if (searchParams.get('d') !== null) { history.back(); return; }
+    if (searchParams.has('d') || searchParams.has('date')) { history.back(); return; }
     setGalleryIdx(null);
   }, [searchParams]);
 

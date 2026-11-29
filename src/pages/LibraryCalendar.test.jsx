@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import LibraryPage from './LibraryPage.jsx';
 import { DATE_KEY, SYNC_EVENT } from '../../functions/src/shared/date-sync.js';
+import { PETSA_DATES } from './libraryData.js';
+import { getDocs } from 'firebase/firestore';
 
 vi.mock('../firebase.js', () => ({ db: {} }));
 vi.mock('firebase/firestore', () => ({ collection: vi.fn(), orderBy: vi.fn(), query: vi.fn(), getDocs: vi.fn(async () => ({ forEach() {} })) }));
@@ -99,5 +101,36 @@ describe('Library calendar interactions', () => {
     await within(dialog).findByText('NAI-SAVE NA ANG ALAALA NATIN.');
     expect(posts).toBe(2);
     expect(within(dialog).getByText('My note survives the retry')).toBeInTheDocument();
+  });
+
+  it('shows every existing photo-album date in history even offline and opens the exact memory', async () => {
+    fetch.mockRejectedValue(new Error('offline'));
+    const {container} = render(<LibraryPage />); const host = container.querySelector('.calwrap');
+    fireEvent.click(within(host).getByRole('button',{name:'MGA NAKARAAN'}));
+    expect(host.querySelector('.cal-agenda-head')).toHaveTextContent('11 ARAW');
+    while (host.querySelector('.cal-more')) fireEvent.click(host.querySelector('.cal-more'));
+    const keys = [...host.querySelectorAll('.cal-agenda-item')].map(button => button.getAttribute('data-focus-key'));
+    expect(keys).toEqual(PETSA_DATES.map(day => 'history-'+day.iso).sort().reverse());
+    fireEvent.click(host.querySelector('[data-focus-key="history-2026-08-06"]'));
+    const dialog = screen.getByRole('dialog',{name:'Detalye ng araw'});
+    expect(within(dialog).getByRole('link',{name:'TINGNAN ANG MGA LITRATO'})).toHaveAttribute('href','/menu/petsa?date=2026-08-06');
+    expect(host.querySelector('.cal-m')).toHaveTextContent('AGOSTO');
+    await waitFor(() => expect(fetch).toHaveBeenCalled());
+    expect(fetch.mock.calls.some(([,options]) => options?.method === 'POST')).toBe(false);
+  });
+
+  it('includes cloud-only albums and uploads and deduplicates a day also stored as a plan', async () => {
+    remote = [entry({date:'2026-11-17'}),entry({id:'recent',date:'2026-11-28'}),entry({id:'unaccepted',date:'2026-11-16',status:'proposed'})];
+    vi.mocked(getDocs).mockResolvedValueOnce({forEach: callback => callback({data:() => ({date:'2026-11-20',label:'Uploaded memory'})})});
+    fetch.mockImplementation(async url => url === '/date/api/albums' ? ok({ok:true,albums:[{date:'2026-08-20',label:'Cloud memory'}]}) : ok({ok:true,enabled:true,dates:remote}));
+    const {container} = render(<LibraryPage />); const host = container.querySelector('.calwrap');
+    fireEvent.click(within(host).getByRole('button',{name:'MGA NAKARAAN'}));
+    await waitFor(() => expect(host.querySelector('.cal-agenda-head')).toHaveTextContent('14 ARAW'));
+    while (host.querySelector('.cal-more')) fireEvent.click(host.querySelector('.cal-more'));
+    expect(host.querySelectorAll('[data-focus-key="history-2026-11-17"]')).toHaveLength(1);
+    expect(host.querySelector('[data-focus-key="history-2026-08-20"]')).toHaveTextContent('Cloud memory');
+    expect(host.querySelector('[data-focus-key="history-2026-11-20"]')).toHaveTextContent('Uploaded memory');
+    expect(host.querySelector('[data-focus-key="history-2026-11-28"]')).toHaveTextContent('NAKARAANG PLANO');
+    expect(host.querySelector('[data-focus-key="history-2026-11-16"]')).toBeNull();
   });
 });

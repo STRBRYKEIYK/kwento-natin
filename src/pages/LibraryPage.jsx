@@ -4,11 +4,11 @@ import { db } from '../firebase.js';
 import { LibraryLayout } from '../library/LibraryLayout.jsx';
 import { Ticker } from '../library/Ticker.jsx';
 import {
-  LIB, LIB_BY_ID, SHELVES, PHOTOS, MONTHS, DAYS, PETSA_MAP, PETSA_DATES,
+  LIB, LIB_BY_ID, SHELVES, PHOTOS, MONTHS, DAYS, PETSA_DATES,
   HEART_SVG, ARROW_SVG, HEART_D,
   SERVER, MEMORY, PHOTO_API, CALAPI, DKEY, SKEY,
 } from './libraryData.js';
-import { DATES as PETSA_HARDCODED } from './petsaData.js';
+import { mergeCalendarMemories, pastCalendarDays } from './calendarHistory.js';
 import { statusOf, isCancelled, slot as slotOf, mergeLists } from '../../functions/src/shared/dates-core.js';
 import { manilaToday, calendarDaysUntil, schedulerLink, calendarLinkContext } from '../../functions/src/shared/calendar-state.js';
 import { readLocalDates, pendingDateCount, syncDates, SYNC_EVENT, OUTBOX_KEY } from '../../functions/src/shared/date-sync.js';
@@ -146,6 +146,7 @@ export default function LibraryPage() {
   const initRef = useCallback(() => {
     const S = stateRef.current;
     S.calViews = [];
+    S.petsaMap = mergeCalendarMemories(PETSA_DATES);
     S.panel = null;
     [calWrapRef.current, csBodyRef.current].forEach(host => { if (host) host.textContent = ''; });
     try { const cached = JSON.parse(localStorage.getItem(SKEY) || '[]'); if (Array.isArray(cached)) { S.calRemote = cached; S.calRemoteRaw = JSON.stringify(cached); } } catch {}
@@ -788,14 +789,14 @@ export default function LibraryPage() {
       card.appendChild(cardTop('NAGKITA TAYO', fd.big, fd.sub, -1));
       const s = section(); s.appendChild(txt('p', 'dd-place', pd.blurb || 'DATE NATIN'));
       s.appendChild(txt('p', 'dd-stat', 'NANGYARI NA — MAY LITRATO AT ALAALA'));
-      const href = pd.d >= 0 ? '/menu/petsa?d=' + pd.d : '/menu/petsa';
+      const href = pd.href;
       const row = mk('div', 'dd-links'); row.appendChild(btnLink('TINGNAN ANG MGA LITRATO', href, 'red'));
       s.appendChild(row); card.appendChild(s); return card;
     }
 
     function buildDay(iso, flash) {
       const body = ddBodyRef.current; if (!body) return;
-      const n = daysTo(iso), sps = specialsFor(iso), items = S.calSet.filter(x => x.date === iso), pd = PETSA_MAP[iso];
+      const n = daysTo(iso), sps = specialsFor(iso), items = S.calSet.filter(x => x.date === iso), pd = S.petsaMap[iso];
       S.ddToken++;
       body.textContent = '';
       if (pd) body.appendChild(petsaCard(pd));
@@ -872,7 +873,7 @@ export default function LibraryPage() {
           const wk = mk('div', 'wk');
           for (let j = 0; j < 7; j++) {
             const n = cells[i+j], iso = n ? isoOf(view.y, view.m, n) : '';
-            const c = S.calMap[iso], sp = iso ? specialsFor(iso) : [], pd = PETSA_MAP[iso];
+            const c = S.calMap[iso], sp = iso ? specialsFor(iso) : [], pd = S.petsaMap[iso];
             const d = mk(n ? 'button' : 'span', 'd');
             if (n) {
               d.type = 'button'; d.classList.add('tap'); d.textContent = n;
@@ -894,7 +895,10 @@ export default function LibraryPage() {
       }
       function dayButton(cls, iso, label, key) {
         const b = txt('button', cls, label); b.type = 'button'; b.setAttribute('data-focus-key', key);
-        b.addEventListener('click', () => { S.activeMonth = monthKey(); openDay(iso, b); });
+        b.addEventListener('click', () => {
+          if (iso.slice(0, 7) !== monthKey()) { const date = dateOf(iso); view.y = date.getFullYear(); view.m = date.getMonth(); drawGrid(); }
+          S.activeMonth = monthKey(); openDay(iso, b);
+        });
         return b;
       }
       function drawList() {
@@ -909,25 +913,28 @@ export default function LibraryPage() {
         }
         const proposals = S.calSet.filter(x => x.date >= ti && statusOf(x) === 'proposed');
         if (proposals.length) listEl.appendChild(dayButton('cal-invite', proposals[0].date, '♡ MAY BAGONG YAYA · ' + proposals.length + ' · TINGNAN', 'invite'));
-        const heading = mk('div', 'cal-agenda-head'); heading.appendChild(txt('p', 'cal-sub', view.scope === 'month' ? 'MGA LAKAD SA ' + MONTHS[view.m] : 'LAHAT NG PAPARATING'));
-        const toggle = txt('button', 'cal-scope', view.scope === 'month' ? 'LAHAT NG PAPARATING' : 'BUWANG ITO'); toggle.type = 'button'; toggle.setAttribute('data-focus-key', 'scope');
-        toggle.addEventListener('click', () => { view.scope = view.scope === 'month' ? 'upcoming' : 'month'; view.limit = o.list; draw(); host.querySelector('.cal-scope')?.focus({ preventScroll: true }); });
-        heading.appendChild(toggle); listEl.appendChild(heading);
+        const history = pastCalendarDays(S.calSet, S.petsaMap, ti);
+        const heading = mk('div', 'cal-agenda-head'); heading.appendChild(txt('p', 'cal-sub', view.scope === 'month' ? 'MGA LAKAD SA ' + MONTHS[view.m] : view.scope === 'past' ? 'MGA NAKARAAN · ' + history.length + ' ARAW' : 'LAHAT NG PAPARATING'));
+        for (const [scope, label] of [['month', 'BUWANG ITO'], ['upcoming', 'PAPARATING'], ['past', 'MGA NAKARAAN']]) {
+          const toggle = txt('button', 'cal-scope', label); toggle.type = 'button'; toggle.setAttribute('data-focus-key', 'scope-' + scope); toggle.setAttribute('aria-pressed', String(view.scope === scope));
+          toggle.addEventListener('click', () => { view.scope = scope; view.limit = o.list; draw(); restore('scope-' + scope); }); heading.appendChild(toggle);
+        }
+        listEl.appendChild(heading);
         const includes = iso => view.scope === 'month' ? iso.startsWith(monthKey()) : iso >= ti;
-        const rows = S.calSet.filter(x => includes(x.date)).map(x => ({ iso: x.date, key: 'plan-' + x.id, title: x.place || 'DATE NATIN', line: [x.time, statusText(x)].filter(Boolean).join(' · ') }));
+        const rows = view.scope === 'past' ? history.map(day => ({ iso: day.iso, key: day.key, title: day.memory?.blurb || day.memory?.label || day.plans.map(x => x.place || 'DATE NATIN').join(' · '), line: day.memory ? 'NAGKITA TAYO · MAY LITRATO AT ALAALA' : 'NAKARAANG PLANO' })) : S.calSet.filter(x => includes(x.date)).map(x => ({ iso: x.date, key: 'plan-' + x.id, title: x.place || 'DATE NATIN', line: [x.time, statusText(x)].filter(Boolean).join(' · ') }));
         if (view.scope === 'month') {
           for (let d = 1; d <= new Date(view.y, view.m+1, 0).getDate(); d++) {
             const iso = isoOf(view.y, view.m, d);
             specialsFor(iso).forEach(sp => rows.push({ iso, key: 'special-' + iso + sp.kind, title: sp.title, line: sp.sub }));
           }
-          Object.values(PETSA_MAP).filter(pd => includes(pd.iso)).forEach(pd => rows.push({ iso: pd.iso, key: 'memory-' + pd.iso, title: pd.label || 'ALAALA NATIN', line: 'MAY LITRATO AT ALAALA' }));
-        } else upcomingSpecials(3).forEach(sp => rows.push({ iso: sp.iso, key: 'special-' + sp.iso + sp.kind, title: sp.title, line: sp.sub }));
-        rows.sort((a,b) => a.iso.localeCompare(b.iso));
+          Object.values(S.petsaMap).filter(pd => includes(pd.iso)).forEach(pd => rows.push({ iso: pd.iso, key: 'memory-' + pd.iso, title: pd.label || 'ALAALA NATIN', line: 'MAY LITRATO AT ALAALA' }));
+        } else if (view.scope === 'upcoming') upcomingSpecials(3).forEach(sp => rows.push({ iso: sp.iso, key: 'special-' + sp.iso + sp.kind, title: sp.title, line: sp.sub }));
+        rows.sort((a,b) => view.scope === 'past' ? b.iso.localeCompare(a.iso) : a.iso.localeCompare(b.iso));
         rows.slice(0, view.limit).forEach(row => {
           const b = dayButton('ci-main cal-agenda-item', row.iso, '', row.key);
           const text = mk('span', 'ci-t'); text.appendChild(txt('b', '', when(row.iso))); text.appendChild(txt('span', '', row.title)); text.appendChild(txt('em', '', row.line)); b.appendChild(text); listEl.appendChild(b);
         });
-        if (!rows.length) listEl.appendChild(txt('p', 'cal-empty', view.scope === 'month' ? 'WALA PANG NAKATALA SA BUWANG ITO. PUMILI NG ARAW SA ITAAS.' : 'WALA PANG PAPARATING NA PLANO. MAG-YAYA NG DATE!'));
+        if (!rows.length) listEl.appendChild(txt('p', 'cal-empty', view.scope === 'month' ? 'WALA PANG NAKATALA SA BUWANG ITO. PUMILI NG ARAW SA ITAAS.' : view.scope === 'past' ? 'WALA PANG NAKATALANG ALAALA O NAKARAANG PLANO.' : 'WALA PANG PAPARATING NA PLANO. MAG-YAYA NG DATE!'));
         if (rows.length > view.limit) {
           const more = txt('button', 'cal-more', 'TINGNAN PA · ' + (rows.length-view.limit)); more.type = 'button'; more.setAttribute('data-focus-key','more');
           more.addEventListener('click', () => { const nextKey = rows[view.limit]?.key; view.limit += o.list; draw(); restore(nextKey); }); listEl.appendChild(more);
@@ -975,7 +982,7 @@ export default function LibraryPage() {
       cells.forEach((c, idx) => {
         const d = mk('span', 'mc-d');
         if (c) {
-          const iso = isoOf(S.calHome.y, S.calHome.m, c), sp = specialsFor(iso), pd = PETSA_MAP[iso];
+          const iso = isoOf(S.calHome.y, S.calHome.m, c), sp = specialsFor(iso), pd = S.petsaMap[iso];
           d.textContent = c;
           if (idx % 7 === 0) d.classList.add('sun');
           if (iso < ti && !pd) d.classList.add('past');
@@ -1003,21 +1010,18 @@ export default function LibraryPage() {
     makeCal(csBodyRef.current, { list: 12, empty: true });
     renderCalendars();
 
-    // Fetch Firestore entries and merge into PETSA_MAP for calendar camera icons
-    const existingDates = new Set(PETSA_HARDCODED.map(d => d.date));
+    // Curated cloud albums and uploads are historical dates, separate from plans.
+    const albumController = new AbortController();
+    fetch('/date/api/albums', { signal: albumController.signal }).then(response => response.ok ? response.json() : null).then(data => {
+      if (disposed || !data?.ok || !Array.isArray(data.albums)) return;
+      S.petsaMap = mergeCalendarMemories(S.petsaMap, data.albums);
+      renderCalendars();
+    }).catch(() => {});
     getDocs(query(collection(db, 'entries'), orderBy('date', 'asc'))).then(snap => {
       if (disposed) return;
-      let added = false;
-      snap.forEach(doc => {
-        const d = doc.data();
-        if (!d.date || existingDates.has(d.date) || PETSA_MAP[d.date]) return;
-        PETSA_MAP[d.date] = {
-          iso: d.date, d: -1, label: (d.label || '').toUpperCase(),
-          blurb: d.desc || d.place || 'DATE NATIN', isFirebase: true,
-        };
-        added = true;
-      });
-      if (added) renderCalendars();
+      const entries = []; snap.forEach(doc => entries.push(doc.data()));
+      S.petsaMap = mergeCalendarMemories(S.petsaMap, entries);
+      renderCalendars();
     }).catch(() => {});
 
     function openCalSheet() {
@@ -1080,6 +1084,7 @@ export default function LibraryPage() {
       window.removeEventListener('pointerup', endDrag);
       window.removeEventListener('pageshow', refreshCalendars);
       disposed = true;
+      albumController.abort();
       window.removeEventListener('focus', refreshCalendars);
       window.removeEventListener('online', onOnline);
       window.removeEventListener('storage', onStorage);
