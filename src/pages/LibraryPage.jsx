@@ -15,6 +15,7 @@ import { readLocalDates, pendingDateCount, syncDates, SYNC_EVENT, OUTBOX_KEY } f
 import './LibraryPage.css';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
+const DAY_MS = 86_400_000;
 
 function pad(n) { return n < 10 ? '0' + n : '' + n; }
 function mk(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
