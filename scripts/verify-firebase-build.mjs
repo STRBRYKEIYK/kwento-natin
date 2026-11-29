@@ -13,6 +13,7 @@ required.push('biyahe/index.html', 'models/biyahe-scooter.glb', 'menu/img/biyahe
 required.push('scenes/biyahe-ride-realistic.png');
 required.push('scenes/biyahe-stop-realistic.png');
 required.push('kwintas/index.html', 'models/kwintas.glb', 'menu/img/kwintas.svg');
+required.push('letters/index.html');
 for (const file of required) await access(resolve(root, 'main', file));
 const tabi = await readFile(resolve(root, 'main/tabi/index.html'), 'utf8');
 assert.ok(tabi.includes('<title>1:11 · TABI MUNA TAYO — PARA SA CHICAAA KO</title>'), 'The TABI invitation is missing');

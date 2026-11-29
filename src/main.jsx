@@ -24,6 +24,7 @@ const LegoHouseModel = lazy(() => import('./pages/LegoHouseModel.jsx'));
 const BiyahePage = lazy(() => import('./pages/BiyahePage.jsx'));
 const BiyaheMotorcycle = lazy(() => import('./pages/BiyaheMotorcycle.jsx'));
 const KwintasPage = lazy(() => import('./pages/KwintasPage.jsx'));
+const LettersPage = lazy(() => import('./pages/LettersPage.jsx'));
 const KwintasModel = lazy(() => import('./pages/KwintasModel.jsx'));
 
 createRoot(document.getElementById('root')).render(
@@ -49,6 +50,7 @@ createRoot(document.getElementById('root')).render(
           <Route path="/lego-house" element={<LegoHousePage houseStage={<LegoHouseModel />} />} />
           <Route path="/biyahe" element={<BiyahePage motorcycleStage={({ mode, moment }) => <BiyaheMotorcycle mode={mode} moment={moment} />} />} />
           <Route path="/kwintas" element={<KwintasPage necklaceStage={<Suspense fallback={null}><KwintasModel /></Suspense>} />} />
+          <Route path="/letters" element={<LettersPage />} />
           <Route path="/333" element={<Navigate to="/aircon" replace />} />
           <Route path="/third" element={
             <MotionConfig reducedMotion="user">

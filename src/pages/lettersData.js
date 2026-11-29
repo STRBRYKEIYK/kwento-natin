@@ -1,0 +1,29 @@
+export const LETTERS = [
+  {
+    id: 'flower', title: 'Ang liham na may bulaklak',
+    closed: '/assets/letters/Letter_1/Letter_1_front.jpg',
+    back: '/assets/letters/Letter_1/Letter_1_back.jpg',
+    stages: ['/assets/letters/Letter_1/Letter_1_opnA.jpg', '/assets/letters/Letter_1/Letter_1_opnB.jpg', '/assets/letters/Letter_1/Letter_1_opnC.jpg'],
+    labels: ['Binuksan ang sobre', 'Ang munting avocado', 'Ang buong liham'],
+  },
+  {
+    id: 'scrapbook', title: 'Ang munting scrapbook natin',
+    closed: '/assets/letters/Letter_2/Letter_2_clsd.jpg',
+    stages: ['/assets/letters/Letter_2/Letter_2_opnA.jpg', '/assets/letters/Letter_2/Letter_2_opnB.jpg'],
+    labels: ['Ang unang buklat', 'Ang buong liham'],
+  },
+];
+
+export const BOARD_PHOTO = '/assets/letters/letters_pinned.jpg';
+export const PIN_STORAGE_KEY = 'chica.letters.pinned.v1';
+export const LETTER_PARAGRAPHS = [
+  '11:11 POOOO, ASAWAAAA KOOOO!!!',
+  'NAALALA KO LANG POO ULIT YUNG MGA HANDWRITTEN LETTERS NA BINIGAY MO SA AKINNNN. DATI NASA TABLE KO LANG SILA, PERO NGAYON NASA CORKBOARD KO NA POOOO, PARA LAGI KO SILANG NAKIKITA.',
+  'ANG SPECIAL LANG SA PAKIRAMDAM NA SA HARAP KO, MAY MGA SALITANG IKAW MISMO ANG SUMULAT. HINDI LANG BASTA MGA LETRA SA PAPEL, KUNDI MGA SALITANG PINAGLAANAN MO NG ORAS AT EFFORT PARA SA AKINNNN.',
+  'KAHIT NASA HARAP AKO NG COMPUTER KO, ISANG TINGIN KO LANG SA CORKBOARD, MAY MUNTING PAALALA AGAD AKO NG PAGMAMAHAL NG ASAWA KOOOO. 🥹❤️',
+  'SOMEDAY POOO, GUSTO KONG MAGKAROON TAYO NG SARILING MEMORY WALL SA TAHANAN NATIN. KASAMA DIYAN YUNG MGA SULAT MO, MGA PICTURES NATIN, AT IBA PANG MALILIIT NA BAGAY NA MAY KWENTO TUNGKOL SA ATING DALAWAAA.',
+  'AT SA 11:11 NA ITO, ANG PANALANGIN KO KAY LORD AY MARAMI PA TAYONG TAON NA PAGSASAMAHAN. HANGGANG SA MANILAW NA YUNG MGA PAPEL AT KUMUPAS NA YUNG TINTA, PERO BUHAY NA BUHAY PA RIN SA ATIN YUNG PAGMAMAHAL NA NAKASULAT DIYANNNN.',
+  'SALAMAT SA BAWAT LETRA, BAWAT SALITA, AT BAWAT SANDALING INILAAN MO PARA ISULAT ANG MGA YUN, MI CHICAAAA.',
+  'YUNG CORKBOARD KO, DATING SIMPLENG LUGAR LANG PARA SA MGA PAALALA. NGAYON, MAY MGA PAALALA NA RIN KUNG GAANO KASARAP MAHALIN NG IKAW POOOO.',
+  'MAHAL NA MAHAL KITAAA, ANG AKING PERSONAL LOVE LETTER WRITERRRR! MWUAAAAAAAA! ❤️',
+];

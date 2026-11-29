@@ -4,6 +4,12 @@ import { mediaUrl } from '../functions/src/shared/media.js';
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const invitations = [
   {
+    path: 'letters',
+    title: '11:11 PM · THE LETTERS I NEVER PUT AWAY',
+    description: 'MGA SULAT MO, MUNTING PAALALA NG PAGMAMAHAL. BUKSAN ANG MGA LIHAM AT ITABI SA ATING CORKBOARD, ASAWAAAA KO.',
+    image: 'https://chica.keicodes.dev/assets/letters/letters_pinned.jpg',
+  },
+  {
     path: 'kwintas',
     title: '11:11 · ANG KWINTAS NATIN — PARA SA CHICAAAA KO',
     description: 'PANGALAN KO, MALAPIT SA PUSO MO. PANGALAN MO, MALAPIT SA AKIN. ANG KWENTO NG DALAWANG MONOGRAM AT ISANG LIHAM MULA SA CHICOOO MO.',

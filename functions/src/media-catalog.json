@@ -9163,6 +9163,87 @@
       "md5": "88sNfelerrOAt1kVzWLtvQ==",
       "generation": "1795871731440695",
       "verified": true
+    },
+    "747a75f661557ea4fcb5c813578b327ac35cfaf7f220d27b719b03e306322f57": {
+      "object": "library/sha256/747a75f661557ea4fcb5c813578b327ac35cfaf7f220d27b719b03e306322f57.jpg",
+      "token": "a93e2197-edd5-4c1e-8ae0-47044f0a2e7a",
+      "bytes": 662693,
+      "contentType": "image/jpeg",
+      "md5": "88dXrtNLPdHY++jiIwQdNg==",
+      "generation": "1795951526386384",
+      "verified": true
+    },
+    "63b75a0d7d86ac126e0416fbb1f185c025c780dbd3a9fb7c8259fd3147edadf7": {
+      "object": "library/sha256/63b75a0d7d86ac126e0416fbb1f185c025c780dbd3a9fb7c8259fd3147edadf7.jpg",
+      "token": "4ae6f75b-3801-4fb6-a326-5efdc15ad76f",
+      "bytes": 788108,
+      "contentType": "image/jpeg",
+      "md5": "pf0FBY9FCgsZ2q+OZtCfyw==",
+      "generation": "1795951526847659",
+      "verified": true
+    },
+    "6f5d4fb0124088d17475a94d62c5a0a03ad8ac7034ae04f234d03db3b53111f4": {
+      "object": "library/sha256/6f5d4fb0124088d17475a94d62c5a0a03ad8ac7034ae04f234d03db3b53111f4.jpg",
+      "token": "6daeb415-3ec7-43e1-9e80-6fcc23b36c67",
+      "bytes": 825503,
+      "contentType": "image/jpeg",
+      "md5": "o6DmOZwFqN/d8URq5pOsQg==",
+      "generation": "1795951527324681",
+      "verified": true
+    },
+    "607776343d6b6788aa14f0f23b5f0871bc9a755317c0562d778056bd76281947": {
+      "object": "library/sha256/607776343d6b6788aa14f0f23b5f0871bc9a755317c0562d778056bd76281947.jpg",
+      "token": "f552c2f6-0324-4563-b8ef-618fc9c02f7d",
+      "bytes": 811612,
+      "contentType": "image/jpeg",
+      "md5": "2/eTxJB0ZdEpqQDy+3S7RA==",
+      "generation": "1795951527807519",
+      "verified": true
+    },
+    "ec954da59d11fedb8e42f49f51d8eeb2f7ae9d10bf684e1bdb961cb68ea5226e": {
+      "object": "library/sha256/ec954da59d11fedb8e42f49f51d8eeb2f7ae9d10bf684e1bdb961cb68ea5226e.jpg",
+      "token": "44b32af3-f5dd-472b-b8bb-6ccef4089004",
+      "bytes": 876919,
+      "contentType": "image/jpeg",
+      "md5": "XZci0S9cSyk3XJ66dceFng==",
+      "generation": "1795951528284058",
+      "verified": true
+    },
+    "fe7bf60bac1a2bada475135aaaf669aa1a4c5a29e12fc92779689ad4a7c8a638": {
+      "object": "library/sha256/fe7bf60bac1a2bada475135aaaf669aa1a4c5a29e12fc92779689ad4a7c8a638.jpg",
+      "token": "c22b7191-3e43-4078-b2d2-9fbe0f3f4a50",
+      "bytes": 905214,
+      "contentType": "image/jpeg",
+      "md5": "JmluI/dxniJ4L7X+OLYRCg==",
+      "generation": "1795951528798353",
+      "verified": true
+    },
+    "f1cdcb6ba50280f5af9385d4a5a0d1bd0d654008099946d6ee4d1e4d655bb0c1": {
+      "object": "library/sha256/f1cdcb6ba50280f5af9385d4a5a0d1bd0d654008099946d6ee4d1e4d655bb0c1.jpg",
+      "token": "62510b23-85eb-4392-870a-7f0b77a67fa6",
+      "bytes": 867776,
+      "contentType": "image/jpeg",
+      "md5": "20Fux6/BMqGzF7Nwg74ovw==",
+      "generation": "1795951529261772",
+      "verified": true
+    },
+    "2da86833fc4e8c892ac0c7d953cdaa0e7eb011d2f27fd5ce5b1abeb5d9227866": {
+      "object": "library/sha256/2da86833fc4e8c892ac0c7d953cdaa0e7eb011d2f27fd5ce5b1abeb5d9227866.jpg",
+      "token": "1fd4e626-e8bf-49c6-87a0-3690250fbf93",
+      "bytes": 865681,
+      "contentType": "image/jpeg",
+      "md5": "4trINiFNHwV3QabsASFIhw==",
+      "generation": "1795951529741695",
+      "verified": true
+    },
+    "e7c8c3cf25446607936e912bc5b1376a848799edf840bf15e429bd88bf93feb3": {
+      "object": "library/sha256/e7c8c3cf25446607936e912bc5b1376a848799edf840bf15e429bd88bf93feb3.jpg",
+      "token": "15fd52ea-b545-4f4e-b3f5-a8742936d9ef",
+      "bytes": 965136,
+      "contentType": "image/jpeg",
+      "md5": "ManLKiIGVWLGJCf7jacXXw==",
+      "generation": "1795951530235794",
+      "verified": true
     }
   },
   "paths": {
@@ -10280,7 +10361,16 @@
     "/assets/kwintas/necklaces-together.jpg": "d2bccc330f710ddb3cfeb60a807249e63aff7db8e2f291537adcb7d4699cdbb6",
     "/assets/kwintas/necklace-portrait.jpg": "6ee93e6a4ca8a7e636e5b0995940647ee8c0c79615815e1410e2d30a4d093309",
     "/assets/kwintas/jersey-design.png": "9b121ba431633ddc59927d3485d62cadc1fed258b922365dd7bafd9aa640231d",
-    "/assets/kwintas/keith-design.png": "10e098d858366afc9be42010b15e511404d908c5bb7b067d96b9a6c92dcf2556"
+    "/assets/kwintas/keith-design.png": "10e098d858366afc9be42010b15e511404d908c5bb7b067d96b9a6c92dcf2556",
+    "/assets/letters/letters_pinned.jpg": "747a75f661557ea4fcb5c813578b327ac35cfaf7f220d27b719b03e306322f57",
+    "/assets/letters/Letter_1/Letter_1_back.jpg": "63b75a0d7d86ac126e0416fbb1f185c025c780dbd3a9fb7c8259fd3147edadf7",
+    "/assets/letters/Letter_1/Letter_1_front.jpg": "6f5d4fb0124088d17475a94d62c5a0a03ad8ac7034ae04f234d03db3b53111f4",
+    "/assets/letters/Letter_1/Letter_1_opnA.jpg": "607776343d6b6788aa14f0f23b5f0871bc9a755317c0562d778056bd76281947",
+    "/assets/letters/Letter_1/Letter_1_opnB.jpg": "ec954da59d11fedb8e42f49f51d8eeb2f7ae9d10bf684e1bdb961cb68ea5226e",
+    "/assets/letters/Letter_1/Letter_1_opnC.jpg": "fe7bf60bac1a2bada475135aaaf669aa1a4c5a29e12fc92779689ad4a7c8a638",
+    "/assets/letters/Letter_2/Letter_2_clsd.jpg": "f1cdcb6ba50280f5af9385d4a5a0d1bd0d654008099946d6ee4d1e4d655bb0c1",
+    "/assets/letters/Letter_2/Letter_2_opnA.jpg": "2da86833fc4e8c892ac0c7d953cdaa0e7eb011d2f27fd5ce5b1abeb5d9227866",
+    "/assets/letters/Letter_2/Letter_2_opnB.jpg": "e7c8c3cf25446607936e912bc5b1376a848799edf840bf15e429bd88bf93feb3"
   },
   "sources": {
     "apps/date-scheduler/public/five/img/b1.jpg": "bc38ecbcf22ee471a7d158eb5898e0fd88383d6b0477528b37c485a442d03e96",
@@ -11397,6 +11487,15 @@
     "public/assets/kwintas/necklaces-together.jpg": "d2bccc330f710ddb3cfeb60a807249e63aff7db8e2f291537adcb7d4699cdbb6",
     "public/assets/kwintas/necklace-portrait.jpg": "6ee93e6a4ca8a7e636e5b0995940647ee8c0c79615815e1410e2d30a4d093309",
     "public/assets/kwintas/jersey-design.png": "9b121ba431633ddc59927d3485d62cadc1fed258b922365dd7bafd9aa640231d",
-    "public/assets/kwintas/keith-design.png": "10e098d858366afc9be42010b15e511404d908c5bb7b067d96b9a6c92dcf2556"
+    "public/assets/kwintas/keith-design.png": "10e098d858366afc9be42010b15e511404d908c5bb7b067d96b9a6c92dcf2556",
+    "public/assets/letters/letters_pinned.jpg": "747a75f661557ea4fcb5c813578b327ac35cfaf7f220d27b719b03e306322f57",
+    "public/assets/letters/Letter_1/Letter_1_back.jpg": "63b75a0d7d86ac126e0416fbb1f185c025c780dbd3a9fb7c8259fd3147edadf7",
+    "public/assets/letters/Letter_1/Letter_1_front.jpg": "6f5d4fb0124088d17475a94d62c5a0a03ad8ac7034ae04f234d03db3b53111f4",
+    "public/assets/letters/Letter_1/Letter_1_opnA.jpg": "607776343d6b6788aa14f0f23b5f0871bc9a755317c0562d778056bd76281947",
+    "public/assets/letters/Letter_1/Letter_1_opnB.jpg": "ec954da59d11fedb8e42f49f51d8eeb2f7ae9d10bf684e1bdb961cb68ea5226e",
+    "public/assets/letters/Letter_1/Letter_1_opnC.jpg": "fe7bf60bac1a2bada475135aaaf669aa1a4c5a29e12fc92779689ad4a7c8a638",
+    "public/assets/letters/Letter_2/Letter_2_clsd.jpg": "f1cdcb6ba50280f5af9385d4a5a0d1bd0d654008099946d6ee4d1e4d655bb0c1",
+    "public/assets/letters/Letter_2/Letter_2_opnA.jpg": "2da86833fc4e8c892ac0c7d953cdaa0e7eb011d2f27fd5ce5b1abeb5d9227866",
+    "public/assets/letters/Letter_2/Letter_2_opnB.jpg": "e7c8c3cf25446607936e912bc5b1376a848799edf840bf15e429bd88bf93feb3"
   }
 }
