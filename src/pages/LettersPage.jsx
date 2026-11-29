@@ -344,6 +344,8 @@ export default function LettersPage() {
   const pullStartYRef = useRef(null);
   const pullConsumedRef = useRef(false);
   const prevBothPinnedRef = useRef(bothPinned);
+  const dragRef = useRef({ active: false, startX: 0, startY: 0, scrollX: 0, scrollY: 0 });
+  const pinchRef = useRef({ dist: 0, baseIndex: 0 });
 
   const activeLetter = LETTERS.find((letter) => letter.id === activeLetterId) || LETTERS[0];
   const activeState = letterStates[activeLetter.id] || { view: 'closed', stageIndex: 0 };
@@ -499,6 +501,78 @@ export default function LettersPage() {
     if (lightboxViewportRef.current) {
       lightboxViewportRef.current.scrollTop = 0;
       lightboxViewportRef.current.scrollLeft = 0;
+    }
+  }
+
+  function handleViewportWheel(event) {
+    if (!isLightboxOpen) return;
+    if (Math.abs(event.deltaY) < 4) return;
+    event.preventDefault();
+    if (event.deltaY < 0) {
+      setZoomIndex((i) => Math.min(ZOOM_STEPS.length - 1, i + 1));
+    } else {
+      setZoomIndex((i) => {
+        const next = Math.max(0, i - 1);
+        if (next === 0) resetLightboxScroll();
+        return next;
+      });
+    }
+  }
+
+  function handleViewportPointerDown(event) {
+    if (zoomIndex === 0 || event.pointerType === 'touch') return;
+    const vp = lightboxViewportRef.current;
+    if (!vp) return;
+    dragRef.current = { active: true, startX: event.clientX, startY: event.clientY, scrollX: vp.scrollLeft, scrollY: vp.scrollTop };
+    vp.setPointerCapture(event.pointerId);
+    vp.style.cursor = 'grabbing';
+  }
+
+  function handleViewportPointerMove(event) {
+    const d = dragRef.current;
+    if (!d.active) return;
+    const vp = lightboxViewportRef.current;
+    if (!vp) return;
+    vp.scrollLeft = d.scrollX - (event.clientX - d.startX);
+    vp.scrollTop = d.scrollY - (event.clientY - d.startY);
+  }
+
+  function handleViewportPointerUp(event) {
+    if (!dragRef.current.active) return;
+    dragRef.current.active = false;
+    const vp = lightboxViewportRef.current;
+    if (vp) {
+      vp.releasePointerCapture(event.pointerId);
+      vp.style.cursor = '';
+    }
+  }
+
+  function getTouchDist(touches) {
+    const dx = touches[0].clientX - touches[1].clientX;
+    const dy = touches[0].clientY - touches[1].clientY;
+    return Math.hypot(dx, dy);
+  }
+
+  function handleViewportTouchStart(event) {
+    if (event.touches.length === 2) {
+      pinchRef.current = { dist: getTouchDist(event.touches), baseIndex: zoomIndex };
+    }
+  }
+
+  function handleViewportTouchMove(event) {
+    if (event.touches.length !== 2) return;
+    const dist = getTouchDist(event.touches);
+    const ratio = dist / pinchRef.current.dist;
+    const base = pinchRef.current.baseIndex;
+    if (ratio > 1.3) {
+      const next = Math.min(ZOOM_STEPS.length - 1, base + 1);
+      if (next !== zoomIndex) setZoomIndex(next);
+    } else if (ratio < 0.7) {
+      const next = Math.max(0, base - 1);
+      if (next !== zoomIndex) {
+        if (next === 0) resetLightboxScroll();
+        setZoomIndex(next);
+      }
     }
   }
 
@@ -1178,6 +1252,14 @@ export default function LettersPage() {
             <div
               ref={lightboxViewportRef}
               className={`lt-lightbox-viewport${zoomScale > 1 ? ' is-zoomed' : ''}`}
+              onWheel={handleViewportWheel}
+              onPointerDown={handleViewportPointerDown}
+              onPointerMove={handleViewportPointerMove}
+              onPointerUp={handleViewportPointerUp}
+              onPointerCancel={handleViewportPointerUp}
+              onTouchStart={handleViewportTouchStart}
+              onTouchMove={handleViewportTouchMove}
+              style={zoomScale > 1 ? { cursor: 'grab' } : undefined}
             >
               <img
                 src={resolveLetterMedia(lightboxPayload.src)}

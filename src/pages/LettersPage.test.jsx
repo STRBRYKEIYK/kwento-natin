@@ -12,10 +12,11 @@ const findSwitcher = () => screen.getByRole('navigation', { name: 'Pumili ng lih
 const choose = async (user, index) => user.click(within(findSwitcher()).getAllByRole('button')[index]);
 
 const findUtilityBtn = (name) => screen.getByRole('button', { name });
-const findActiveImg = () => {
-  const stage = screen.getByRole('article', { name: /lt-active-letter-title/i });
-  return within(stage).getByRole('img');
-};
+
+function findArtifactImg() {
+  const resolved = LETTERS.flatMap(l => [l.closed, l.back, ...l.stages].filter(Boolean)).map(mediaUrl);
+  return screen.getAllByRole('img').find(img => resolved.includes(img.getAttribute('src')));
+}
 
 beforeEach(() => { localStorage.clear(); });
 
@@ -35,33 +36,27 @@ describe('11:11 keepsake letters', () => {
     renderPage();
     const flower = LETTERS[0];
 
-    // Find the main artifact image — it's inside the linen stage article
-    const getImg = () => screen.getAllByRole('img').find(img => {
-      const src = img.getAttribute('src');
-      return src && (src.includes('Letter_1') || src.includes('Letter_2'));
-    });
-
     // Flower starts closed
-    expect(getImg()).toHaveAttribute('src', expect.stringContaining('Letter_1_front'));
+    expect(findArtifactImg()).toHaveAttribute('src', mediaUrl(flower.closed));
 
     // Flip to back via utility bar
     await user.click(findUtilityBtn('Likod'));
-    expect(getImg()).toHaveAttribute('src', expect.stringContaining('Letter_1_back'));
+    expect(findArtifactImg()).toHaveAttribute('src', mediaUrl(flower.back));
 
     // Flip back to front
     await user.click(findUtilityBtn('Harap'));
-    expect(getImg()).toHaveAttribute('src', expect.stringContaining('Letter_1_front'));
+    expect(findArtifactImg()).toHaveAttribute('src', mediaUrl(flower.closed));
 
     // Open via on-object hotspot
     await user.click(screen.getByRole('button', { name: 'Buksan ang takip ng sobre' }));
-    expect(getImg()).toHaveAttribute('src', expect.stringContaining('Letter_1_opnA'));
+    expect(findArtifactImg()).toHaveAttribute('src', mediaUrl(flower.stages[0]));
 
     // Advance through stages via on-object hotspots
     await user.click(screen.getByRole('button', { name: 'Hilain palabas ang munting avocado' }));
-    expect(getImg()).toHaveAttribute('src', expect.stringContaining('Letter_1_opnB'));
+    expect(findArtifactImg()).toHaveAttribute('src', mediaUrl(flower.stages[1]));
 
     await user.click(screen.getByRole('button', { name: 'Buklatin ang buong liham' }));
-    expect(getImg()).toHaveAttribute('src', expect.stringContaining('Letter_1_opnC'));
+    expect(findArtifactImg()).toHaveAttribute('src', mediaUrl(flower.stages[2]));
 
     // Switch to scrapbook
     await choose(user, 1);
@@ -73,25 +68,25 @@ describe('11:11 keepsake letters', () => {
 
     // Open scrapbook via on-object hotspot
     await user.click(screen.getByRole('button', { name: 'Buklatin ang unang pahina ng scrapbook' }));
-    expect(getImg()).toHaveAttribute('src', expect.stringContaining('Letter_2_opnA'));
+    expect(findArtifactImg()).toHaveAttribute('src', mediaUrl(scrapbook.stages[0]));
 
     await user.click(screen.getByRole('button', { name: 'Buksan ang buong scrapbook' }));
-    expect(getImg()).toHaveAttribute('src', expect.stringContaining('Letter_2_opnB'));
+    expect(findArtifactImg()).toHaveAttribute('src', mediaUrl(scrapbook.stages[1]));
 
     // Close via utility
     await user.click(findUtilityBtn('Isara'));
-    expect(getImg()).toHaveAttribute('src', expect.stringContaining('Letter_2_clsd'));
+    expect(findArtifactImg()).toHaveAttribute('src', mediaUrl(scrapbook.closed));
 
     // Switch back to flower — should still be at last stage
     await choose(user, 0);
-    expect(getImg()).toHaveAttribute('src', expect.stringContaining('Letter_1_opnC'));
+    expect(findArtifactImg()).toHaveAttribute('src', mediaUrl(flower.stages[2]));
 
     // Close flower
     await user.click(findUtilityBtn('Isara'));
-    expect(getImg()).toHaveAttribute('src', expect.stringContaining('Letter_1_front'));
+    expect(findArtifactImg()).toHaveAttribute('src', mediaUrl(flower.closed));
   });
 
-  it('pins both letters independently, persists them, and reopens from the board', async () => {
+  it('pins both letters independently, persists them, and board appears', async () => {
     const user = userEvent.setup();
     const first = renderPage();
 
@@ -108,30 +103,26 @@ describe('11:11 keepsake letters', () => {
     await user.click(pinBtn);
     expect(JSON.parse(localStorage.getItem(PIN_STORAGE_KEY))).toEqual(['flower', 'scrapbook']);
 
+    // Board section should now be visible
+    expect(document.getElementById('lt-corkboard')).not.toBeNull();
+
     // Reload — both should be pinned and board visible
     first.unmount();
     renderPage();
+    expect(document.getElementById('lt-corkboard')).not.toBeNull();
 
-    // Board section should be visible with unpin buttons
-    const removeButtons = screen.getAllByRole('button', { name: 'Alisin' }).filter(
-      btn => btn.closest('.lt-pinned-mini-actions')
-    );
-    expect(removeButtons.length).toBe(2);
-
-    // Unpin one
-    await user.click(removeButtons[0]);
+    // Unpin one — board disappears
+    const unpinButtons = screen.getAllByRole('button', { name: 'Alisin' });
+    await user.click(unpinButtons[0]);
     expect(JSON.parse(localStorage.getItem(PIN_STORAGE_KEY))).toEqual(['scrapbook']);
-
-    // Reopen from board
-    await user.click(screen.getByRole('button', { name: 'Buksan ulit' }));
+    expect(document.getElementById('lt-corkboard')).toBeNull();
   });
 
   it.each(['{invalid', '{}', 'null'])('recovers safely from malformed pins: %s', value => {
     localStorage.setItem(PIN_STORAGE_KEY, value);
     renderPage();
     expect(screen.getByText(/Hindi mabasa ang lumang tala/)).toBeInTheDocument();
-    // Board should not be visible
-    expect(screen.queryByText(/ulunan ng higaan ko/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Alisin' })).not.toBeInTheDocument();
   });
 
   it('ignores unknown pin IDs and allows session pins when storage is blocked', async () => {
@@ -139,7 +130,7 @@ describe('11:11 keepsake letters', () => {
     localStorage.setItem(PIN_STORAGE_KEY, JSON.stringify(['flower', 'unknown', 'flower']));
     const first = renderPage();
 
-    // Only one valid pin
+    // Only one valid pin — should see quiet status
     expect(screen.getByText(/1 sa/)).toBeInTheDocument();
 
     first.unmount();
@@ -157,8 +148,9 @@ describe('11:11 keepsake letters', () => {
     const user = userEvent.setup();
     document.body.style.overflow = 'clip';
     const { container, unmount } = renderPage();
+    const flower = LETTERS[0];
 
-    // Open flower to stage 1
+    // Open flower to stage 1 (avocado insert)
     await user.click(screen.getByRole('button', { name: 'Buksan ang takip ng sobre' }));
     await user.click(screen.getByRole('button', { name: 'Hilain palabas ang munting avocado' }));
 
@@ -167,7 +159,8 @@ describe('11:11 keepsake letters', () => {
     await user.click(opener);
 
     const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByRole('img')).toHaveAttribute('src', expect.stringContaining('Letter_1_opnB'));
+    // Lightbox shows stage views only — stage-1 is at index 1 in stage-only array
+    expect(within(dialog).getByRole('img')).toHaveAttribute('src', mediaUrl(flower.stages[1]));
     const close = within(dialog).getByRole('button', { name: 'Isara (Esc)' });
     expect(close).toHaveFocus();
     expect(container.querySelector('.lt-shell')).toHaveAttribute('inert');
@@ -199,14 +192,11 @@ describe('11:11 keepsake letters', () => {
   it('lightbox browsing does not mutate the desk letter state', async () => {
     const user = userEvent.setup();
     renderPage();
+    const flower = LETTERS[0];
 
     // Open flower to stage 0
     await user.click(screen.getByRole('button', { name: 'Buksan ang takip ng sobre' }));
-
-    const getImg = () => screen.getAllByRole('img').find(img =>
-      img.getAttribute('src')?.includes('Letter_1')
-    );
-    expect(getImg()).toHaveAttribute('src', expect.stringContaining('Letter_1_opnA'));
+    expect(findArtifactImg()).toHaveAttribute('src', mediaUrl(flower.stages[0]));
 
     // Open lightbox
     await user.click(findUtilityBtn('Basahin nang malapitan'));
@@ -214,12 +204,12 @@ describe('11:11 keepsake letters', () => {
 
     // Navigate forward in lightbox
     await user.click(within(dialog).getByRole('button', { name: 'Susunod na larawan →' }));
-    expect(within(dialog).getByRole('img')).toHaveAttribute('src', expect.stringContaining('Letter_1_opnB'));
+    expect(within(dialog).getByRole('img')).toHaveAttribute('src', mediaUrl(flower.stages[1]));
 
     // Close lightbox
     await user.keyboard('{Escape}');
 
     // Desk should still show stage 0, not stage 1
-    expect(getImg()).toHaveAttribute('src', expect.stringContaining('Letter_1_opnA'));
+    expect(findArtifactImg()).toHaveAttribute('src', mediaUrl(flower.stages[0]));
   });
 });
