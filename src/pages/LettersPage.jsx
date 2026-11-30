@@ -1119,31 +1119,86 @@ export default function LettersPage() {
             aria-labelledby="lt-letter-heading"
           >
             <article className="lt-letter-sheet">
-              <div className="lt-letter-margin-rule" aria-hidden="true" />
+              {/* Lace doily strips — top and bottom, like real scrapbook cover */}
+              <div className="lt-scrap-lace lt-scrap-lace--top" aria-hidden="true" />
+              <div className="lt-scrap-lace lt-scrap-lace--bottom" aria-hidden="true" />
 
+              {/* Scrabble tiles — spelling CHICO like the real letter */}
+              <div className="lt-scrap-tiles" aria-hidden="true">
+                {'CHICO'.split('').map((ch, i) => <span key={i} className="lt-tile">{ch}</span>)}
+              </div>
+
+              {/* Printed text strip — pasted on like "I love you. Without end." */}
+              <div className="lt-scrap-strip lt-scrap-strip--a" aria-hidden="true">
+                11:11 PM · Sulat mula sa Chicooo mo
+              </div>
+
+              {/* Gingham heart — center accent like the real cover */}
+              <div className="lt-scrap-heart" aria-hidden="true">
+                <div className="lt-scrap-heart-inner" />
+              </div>
+
+              {/* Printed text strip — "for you, a thousand times over" style */}
               <header className="lt-letter-header">
-                <span>11:11 PM · SULAT MULA SA CHICOOO MO</span>
-                <span className="lt-letter-time-badge" aria-hidden="true">
-                  11:11
+                <span className="lt-scrap-strip lt-scrap-strip--handwritten">
+                  for you, a thousand times over.
                 </span>
               </header>
 
+              {/* Scrabble tiles — CHICA */}
+              <div className="lt-scrap-tiles lt-scrap-tiles--right" aria-hidden="true">
+                {'CHICA'.split('').map((ch, i) => <span key={i} className="lt-tile">{ch}</span>)}
+              </div>
+
+              {/* Heart chain stickers — vertical like the real letter */}
+              <div className="lt-scrap-hearts" aria-hidden="true">
+                {[0,1,2,3,4].map(i => <span key={i} className="lt-scrap-hearts-one">♥</span>)}
+              </div>
+
+              {/* Large hand-drawn 11:11 */}
+              <span className="lt-letter-time-badge" aria-hidden="true">
+                11:11
+              </span>
+
+              {/* Handwritten salutation — "My dearest," style */}
               <h2 id="lt-letter-heading" className="lt-letter-salutation">
                 {salutation}
               </h2>
 
+              {/* Handwritten body in thick dark-bordered panel — the CENTER of the scrapbook */}
               <div className="lt-letter-body">
                 {bodyParagraphs.map((paragraph, index) => (
                   <p key={index}>{paragraph}</p>
                 ))}
               </div>
 
+              {/* Pasted quote strips — like real cutout quotes */}
+              <div className="lt-scrap-strip lt-scrap-strip--b" aria-hidden="true">
+                Moon or the stars? —Your eyes
+              </div>
+
               <p className="lt-letter-closing">{closingLine}</p>
 
+              {/* Magazine dictionary cutout — "love-able" like the real letter */}
+              <div className="lt-scrap-cutout" aria-hidden="true">
+                <strong>love·able</strong> /ˈlʌv.ə.bəl/ <em>qualities to attract love</em>
+              </div>
+
+              {/* Printed footer strip */}
               <footer className="lt-letter-footer">
-                <span>11:11 PM · THE LETTERS I NEVER PUT AWAY</span>
+                <span className="lt-scrap-strip lt-scrap-strip--c">
+                  The Letters I Never Put Away
+                </span>
                 <span className="lt-letter-signature">With love, your Chicooo</span>
               </footer>
+
+              {/* "Always." printed cutout — like the real one */}
+              <div className="lt-scrap-strip lt-scrap-strip--always" aria-hidden="true">
+                "Always."
+              </div>
+
+              {/* Small flower sticker */}
+              <div className="lt-scrap-sticker" aria-hidden="true">❀</div>
             </article>
           </section>
 
