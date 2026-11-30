@@ -31,6 +31,11 @@ export const STORY_CHAPTERS = [
     "date": "06 AGOSTO",
     "title": "Pinaghandaan kitang makasama.",
     "body": "Hindi lang movie ang kwento ng dalawang ticket. May oras nang inilaan para sa atin, at may lugar ka na sa tabi ko. Sa panonood, paglakad, pag-uwi, at sa mga susunod pang plano — ikaw ang gusto kong katabi."
+  },
+  {
+    "date": "06 AGOSTO · PAGKATAPOS NG SINE",
+    "title": "ANG UNANG “AIRCON” NATIN.",
+    "body": "PAGKATAPOS NG SINE, PUMUNTA TAYO SA “AIRCON” — HOTEL AVA CUNETA — SA UNANG PAGKAKATAON. DOON TAYO NAG-SPEND NG APAT NA ORAS NG PRIVATE, INTIMATE TIME NA TAYO LANG DALAWA. ISA PANG PERSONAL NA ALAALANG KASAMA SA KWENTO NG ARAW NA ’YON."
   }
 ];
 
