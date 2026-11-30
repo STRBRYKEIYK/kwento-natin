@@ -4,6 +4,12 @@ import { mediaUrl } from '../functions/src/shared/media.js';
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const invitations = [
   {
+    path: 'tickets',
+    title: '11:11 PM · TWO TICKETS, ONE LOVE STORY',
+    desc: 'DALAWANG TICKET, MAGKATABING UPUAN, AT ISANG PUSONG PINAGHANDAAN KANG MAKASAMA. PARA SA CHICAAAA KO.',
+    image: 'https://chica.keicodes.dev/menu/img/tickets.svg',
+  },
+  {
     path: 'letters',
     title: '11:11 PM · THE LETTERS I NEVER PUT AWAY',
     description: 'MGA SULAT MO, MUNTING PAALALA NG PAGMAMAHAL. BUKSAN ANG MGA LIHAM AT ITABI SA ATING CORKBOARD, ASAWAAAA KO.',

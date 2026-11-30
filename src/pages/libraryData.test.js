@@ -63,6 +63,13 @@ describe('REGALO book index', () => {
 });
 
 describe('ORAS-ORAS book index', () => {
+  it('appends the ticket keepsake once with a route, cover, and invitation', () => {
+    expect(LIB.flatMap(book => book.pages).filter(page => page.href === '/tickets')).toHaveLength(1);
+    expect(LIB_BY_ID.oras.pages.at(-1)).toMatchObject({ title: '11:11 · Two Tickets, One Love Story', href: '/tickets', made: '2026-11-30' });
+    expect(read('src/main.jsx')).toContain('path="/tickets"');
+    expect(read('scripts/build-one-eleven.mjs')).toContain("path: 'tickets'");
+    expect(existsSync(resolve(root, 'public/menu/img/tickets.svg'))).toBe(true);
+  });
   it('adds the 3:33 LEGO house after PANGAKO with its own route, cover, and preview', () => {
     expect(LIB.flatMap(book => book.pages).filter(page => page.href === '/lego-house')).toHaveLength(1);
     const pages = LIB_BY_ID.oras.pages;
@@ -73,7 +80,7 @@ describe('ORAS-ORAS book index', () => {
   });
   it('adds 11:11 Biyahe Natin to ORAS-ORAS with its own route, cover, and preview', () => {
     expect(LIB.flatMap(book => book.pages).filter(page => page.href === '/biyahe')).toHaveLength(1);
-    expect(LIB_BY_ID.oras.pages.at(-1)).toMatchObject({ title: '11:11 · Biyahe Natin', href: '/biyahe' });
+    expect(LIB_BY_ID.oras.pages.find(page => page.href === '/biyahe')).toMatchObject({ title: '11:11 · Biyahe Natin', href: '/biyahe' });
     expect(read('src/main.jsx')).toContain('path="/biyahe"');
     expect(read('scripts/build-one-eleven.mjs')).toContain("path: 'biyahe'");
     expect(existsSync(resolve(root, 'public/menu/img/biyahe.svg'))).toBe(true);
