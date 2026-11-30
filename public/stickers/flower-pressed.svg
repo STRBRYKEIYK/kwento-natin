@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 130" width="100" height="130">
+  <defs>
+    <radialGradient id="fp" cx="50%" cy="40%" r="50%">
+      <stop offset="0%" stop-color="#f0d4d8"/>
+      <stop offset="60%" stop-color="#d4a0aa"/>
+      <stop offset="100%" stop-color="#b87888"/>
+    </radialGradient>
+    <radialGradient id="fc" cx="50%" cy="50%" r="40%">
+      <stop offset="0%" stop-color="#f5e6a0"/>
+      <stop offset="100%" stop-color="#d4b870"/>
+    </radialGradient>
+  </defs>
+  <!-- Stem -->
+  <path d="M50 55 Q48 75, 46 95 Q44 110, 50 125" stroke="#5b6e50" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- Leaves -->
+  <path d="M48 80 Q32 72, 28 82 Q34 86, 48 80Z" fill="#8c9b7c" opacity="0.8"/>
+  <path d="M47 95 Q58 88, 62 96 Q56 100, 47 95Z" fill="#7a8e6e" opacity="0.7"/>
+  <!-- Petals -->
+  <ellipse cx="50" cy="30" rx="14" ry="20" fill="url(#fp)" opacity="0.85" transform="rotate(0 50 30)"/>
+  <ellipse cx="35" cy="38" rx="13" ry="18" fill="url(#fp)" opacity="0.75" transform="rotate(-30 35 38)"/>
+  <ellipse cx="65" cy="38" rx="13" ry="18" fill="url(#fp)" opacity="0.75" transform="rotate(30 65 38)"/>
+  <ellipse cx="38" cy="52" rx="12" ry="16" fill="url(#fp)" opacity="0.65" transform="rotate(-15 38 52)"/>
+  <ellipse cx="62" cy="52" rx="12" ry="16" fill="url(#fp)" opacity="0.65" transform="rotate(15 62 52)"/>
+  <!-- Center -->
+  <circle cx="50" cy="42" r="8" fill="url(#fc)"/>
+  <circle cx="48" cy="40" r="2" fill="rgba(180,140,60,0.4)"/>
+  <circle cx="52" cy="43" r="1.5" fill="rgba(180,140,60,0.3)"/>
+</svg>

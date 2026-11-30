@@ -1085,8 +1085,7 @@
   color: var(--lt-red);
 }
 
-/* SECTION 3: VERBATIM 11:11 PAPER LETTER */
-/* ═══ SECTION 3: SCRAPBOOK COLLAGE — matching Chica's real handmade letter ═══ */
+/* SECTION 3: SCRAPBOOK COLLAGE — real sticker images on kraft paper */
 
 .lt-letter-section {
   padding: 58px 0 64px;
@@ -1096,106 +1095,196 @@
 
 .lt-letter-section::before { display: none; }
 
-/* ── Kraft paper sheet ── */
+/* ── Kraft paper sheet — warm vignette, paper grain ── */
 .lt-letter-sheet {
   position: relative;
-  max-width: 780px;
+  max-width: 680px;
   margin: 0 auto;
-  padding: 72px 36px 68px;
+  padding: 72px 48px 80px;
   border-radius: 2px;
   border: none;
   background:
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"),
-    linear-gradient(170deg, rgba(255,255,255,0.08) 0%, transparent 50%),
-    linear-gradient(180deg, #c9a07a 0%, #bf9268 50%, #c5976b 100%);
-  box-shadow:
-    0 24px 60px rgba(42, 29, 18, 0.22),
-    0 4px 12px rgba(42, 29, 18, 0.12),
-    inset 0 0 80px rgba(139, 94, 56, 0.08);
-  transform: rotate(-0.3deg);
+    radial-gradient(circle at 50% 45%, transparent 55%, rgba(68, 40, 18, 0.18) 100%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E") repeat,
+    linear-gradient(175deg, #d8b28a 0%, #c5976b 35%, #bf9268 65%, #b08156 100%);
+  filter:
+    drop-shadow(0 1px 1px rgba(48, 28, 12, 0.28))
+    drop-shadow(4px 10px 20px rgba(48, 28, 12, 0.26));
+  transform: rotate(-0.7deg);
   overflow: visible;
 }
 
 .lt-letter-sheet::before,
 .lt-letter-sheet::after { display: none; }
-
 .lt-letter-margin-rule { display: none; }
 
-/* ── Lace doily strips — ornate scalloped edges ── */
-.lt-scrap-lace {
+/* ══════ STICKER IMAGE BASE — shared for all sticker <img> elements ══════ */
+.lt-stk {
   position: absolute;
-  left: 0;
-  right: 0;
-  height: 36px;
-  z-index: 4;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 10px 14px at 50% 0%, #faf6ef 70%, transparent 71%) 0 0 / 20px 18px repeat-x,
-    radial-gradient(circle 4px at 50% 14px, #faf6ef 100%, transparent) 10px 0 / 20px 18px repeat-x,
-    radial-gradient(ellipse 6px 4px at 50% 24px, rgba(250,246,239,0.6) 100%, transparent) 0 0 / 20px 28px repeat-x,
-    linear-gradient(180deg, #faf6ef 0%, rgba(250,246,239,0.85) 40%, transparent 100%);
+  user-select: none;
 }
 
-.lt-scrap-lace--top { top: 0; }
-
-.lt-scrap-lace--bottom {
-  bottom: 0;
-  transform: scaleY(-1);
+/* ── Lace doily borders ── */
+.lt-stk-lace {
+  left: 0;
+  width: 100%;
+  height: 44px;
+  object-fit: cover;
+  z-index: 1;
+  opacity: 0.92;
+  filter: drop-shadow(1px 2px 2px rgba(48, 28, 12, 0.18));
 }
 
-/* ── Scrabble tiles ── */
-.lt-scrap-tiles {
-  display: inline-flex;
-  gap: 2px;
-  margin-bottom: 14px;
-  transform: rotate(-1deg);
-  position: relative;
-  z-index: 3;
+.lt-stk-lace--top { top: -6px; }
+.lt-stk-lace--bottom { bottom: -6px; transform: scaleY(-1); }
+
+/* ── Washi tape strips ── */
+.lt-stk-washi {
+  z-index: 6;
+  opacity: 0.88;
+  mix-blend-mode: multiply;
+  filter: drop-shadow(0.5px 1px 1px rgba(48, 28, 12, 0.18));
 }
 
-.lt-scrap-tiles--right {
-  position: absolute;
+.lt-stk-washi--tl {
+  top: -16px;
+  left: 28px;
+  width: 140px;
+  transform: rotate(-18deg);
+}
+
+.lt-stk-washi--tr {
+  top: -12px;
+  right: 32px;
+  width: 125px;
+  transform: rotate(16deg);
+}
+
+.lt-stk-washi--bl {
+  bottom: 30px;
+  left: 50%;
+  width: 150px;
+  transform: translateX(-50%) rotate(-6deg);
+}
+
+/* ── Big pink heart sticker — top right ── */
+.lt-stk-heart-big {
+  top: 24px;
+  right: 24px;
+  width: 82px;
+  height: 82px;
+  z-index: 6;
+  transform: rotate(8deg);
+  filter:
+    drop-shadow(0.5px 1px 0.8px rgba(48, 28, 12, 0.3))
+    drop-shadow(2px 3px 5px rgba(48, 28, 12, 0.18));
+}
+
+/* ── Butterfly sticker — left accent ── */
+.lt-stk-butterfly {
+  top: 90px;
+  left: -18px;
+  width: 62px;
+  z-index: 6;
+  transform: rotate(-12deg);
+  filter:
+    drop-shadow(0.5px 1px 0.8px rgba(48, 28, 12, 0.3))
+    drop-shadow(1.5px 3px 4px rgba(48, 28, 12, 0.16));
+}
+
+/* ── Wax seal — beside signature ── */
+.lt-stk-seal {
+  bottom: 44px;
   right: 36px;
-  bottom: 76px;
-  transform: rotate(1.5deg);
+  width: 64px;
+  height: 64px;
+  z-index: 6;
+  transform: rotate(-9deg);
+  filter:
+    drop-shadow(1px 2px 1.5px rgba(42, 16, 10, 0.4))
+    drop-shadow(3px 6px 8px rgba(48, 28, 12, 0.28));
 }
 
-.lt-tile {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* ── Pressed flower — bottom left ── */
+.lt-stk-flower {
+  bottom: 60px;
+  left: -20px;
+  width: 80px;
+  z-index: 5;
+  transform: rotate(14deg);
+  filter:
+    drop-shadow(1px 1.5px 1px rgba(48, 28, 12, 0.24))
+    drop-shadow(3px 5px 6px rgba(48, 28, 12, 0.18));
+}
+
+/* ── Small red heart — near closing ── */
+.lt-stk-heart-sm {
+  bottom: 180px;
+  right: 60px;
+  width: 42px;
+  z-index: 6;
+  transform: rotate(-15deg);
+  filter:
+    drop-shadow(0.5px 1px 0.8px rgba(48, 28, 12, 0.3))
+    drop-shadow(1.5px 2.5px 3px rgba(48, 28, 12, 0.16));
+}
+
+/* ── Tiny pink heart ── */
+.lt-stk-heart-xs {
+  top: 170px;
+  right: 50px;
   width: 28px;
-  height: 28px;
-  background: linear-gradient(145deg, #faf5ec, #efe6d5);
-  border: 1px solid #d4c4a8;
-  border-radius: 2px;
-  font-family: var(--lt-serif-body);
-  font-size: 15px;
-  font-weight: 700;
-  color: #2a1e14;
-  box-shadow:
-    0 2px 4px rgba(42, 29, 18, 0.18),
-    inset 0 1px 0 rgba(255,255,255,0.5);
-  text-transform: uppercase;
+  z-index: 6;
+  transform: rotate(20deg);
+  filter:
+    drop-shadow(0.5px 1px 0.8px rgba(48, 28, 12, 0.25))
+    drop-shadow(1px 2px 2px rgba(48, 28, 12, 0.14));
 }
 
-/* ── Printed text strips — white paper cutouts pasted on kraft ── */
+/* ── Star sparkle — scattered accent ── */
+.lt-stk-star {
+  top: 50px;
+  left: 60px;
+  width: 30px;
+  z-index: 6;
+  transform: rotate(12deg);
+  filter:
+    drop-shadow(0.5px 1px 0.8px rgba(48, 28, 12, 0.25))
+    drop-shadow(1px 2px 2px rgba(48, 28, 12, 0.14));
+}
+
+/* ── Small flower sticker — near salutation ── */
+.lt-stk-flower-sm {
+  top: 210px;
+  left: 30px;
+  width: 36px;
+  z-index: 6;
+  transform: rotate(-22deg);
+  filter:
+    drop-shadow(0.5px 1px 0.8px rgba(48, 28, 12, 0.3))
+    drop-shadow(1.5px 2.5px 3px rgba(48, 28, 12, 0.16));
+}
+
+/* ══════ TEXT ELEMENTS — paper strips & typography ══════ */
+
+/* ── Printed text strips — white paper cutouts ── */
 .lt-scrap-strip {
   display: inline-block;
-  padding: 5px 16px;
-  background: #faf6ef;
+  padding: 6px 18px;
+  background: #f7f0e2;
   border-radius: 1px;
-  box-shadow:
-    0 2px 6px rgba(42, 29, 18, 0.16),
-    0 0 0 0.5px rgba(180, 150, 110, 0.2);
   font-family: var(--lt-serif-body);
   font-size: 12.5px;
   font-weight: 400;
   font-style: italic;
   letter-spacing: 0.02em;
-  color: #3a3028;
+  color: #382920;
   position: relative;
   z-index: 3;
+  filter:
+    drop-shadow(0 1px 1px rgba(48, 28, 12, 0.22))
+    drop-shadow(2px 3px 5px rgba(48, 28, 12, 0.14));
 }
 
 .lt-scrap-strip--a {
@@ -1203,221 +1292,155 @@
   margin-bottom: 10px;
   font-style: normal;
   font-size: 11px;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   font-family: var(--lt-typewriter);
-  font-weight: 400;
 }
 
 .lt-scrap-strip--handwritten {
   font-family: var(--lt-hand);
   font-style: normal;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 500;
-  color: #2a1e14;
+  color: #382920;
   transform: rotate(-0.8deg);
-  padding: 6px 20px;
+  padding: 7px 22px;
 }
 
 .lt-scrap-strip--b {
-  margin-top: 20px;
+  margin-top: 22px;
   transform: rotate(-0.6deg);
 }
 
 .lt-scrap-strip--c {
   font-style: normal;
   font-size: 10.5px;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   font-family: var(--lt-typewriter);
 }
 
 .lt-scrap-strip--always {
   display: inline-block;
-  margin-top: 14px;
+  margin-top: 16px;
   font-family: var(--lt-serif-body);
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 700;
   font-style: normal;
-  color: #2a1e14;
+  color: #382920;
   transform: rotate(0.8deg);
-  padding: 4px 18px;
+  padding: 5px 20px;
 }
-
-/* ── Gingham heart — fabric heart with stitched border ── */
-.lt-scrap-heart {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 10px auto 16px;
-  width: 72px;
-  height: 66px;
-  position: relative;
-  z-index: 3;
-  filter: drop-shadow(0 2px 4px rgba(42, 29, 18, 0.15));
-}
-
-.lt-scrap-heart-inner {
-  width: 56px;
-  height: 52px;
-  background: var(--lt-gingham);
-  clip-path: path("M28 48 C28 48 4 32 4 18 A13 13 0 0 1 28 10 A13 13 0 0 1 52 18 C52 32 28 48 28 48Z");
-  position: relative;
-}
-
-.lt-scrap-heart-inner::after {
-  content: "";
-  position: absolute;
-  inset: -4px;
-  border: 2px dashed rgba(180, 150, 110, 0.5);
-  clip-path: path("M32 56 C32 56 4 36 4 20 A15 15 0 0 1 32 10 A15 15 0 0 1 60 20 C60 36 32 56 32 56Z");
-}
-
-/* ── Heart chain stickers — vertical column ── */
-.lt-scrap-hearts {
-  position: absolute;
-  left: -4px;
-  top: 160px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  z-index: 5;
-}
-
-.lt-scrap-hearts-one {
-  font-size: 14px;
-  color: #b0c4a8;
-  opacity: 0.7;
-  display: block;
-  transform: rotate(-3deg);
-  filter: drop-shadow(0 1px 1px rgba(0,0,0,0.08));
-}
-
-.lt-scrap-hearts-one:nth-child(even) { color: #c8b8a0; }
 
 /* ── Magazine dictionary cutout ── */
 .lt-scrap-cutout {
   display: inline-block;
-  margin: 14px 0 8px;
-  padding: 8px 16px;
+  margin: 16px 0 8px;
+  padding: 8px 18px;
   background: #f2ebe0;
-  border: 1px solid rgba(180, 150, 110, 0.25);
+  border: 1px solid rgba(180, 150, 110, 0.3);
   border-radius: 1px;
-  box-shadow: 0 2px 5px rgba(42, 29, 18, 0.12);
   font-family: var(--lt-serif-body);
-  font-size: 11.5px;
-  color: #3a3028;
+  font-size: 12px;
+  color: #382920;
   transform: rotate(1.2deg);
   position: relative;
   z-index: 3;
+  filter:
+    drop-shadow(0 1px 1px rgba(48, 28, 12, 0.18))
+    drop-shadow(1.5px 2.5px 4px rgba(48, 28, 12, 0.12));
 }
 
-.lt-scrap-cutout strong {
-  font-weight: 700;
-  font-size: 13px;
-}
+.lt-scrap-cutout strong { font-weight: 700; font-size: 13.5px; }
+.lt-scrap-cutout em { font-style: italic; opacity: 0.65; font-size: 10.5px; }
 
-.lt-scrap-cutout em {
-  font-style: italic;
-  opacity: 0.7;
-  font-size: 10.5px;
-}
-
-/* ── Small flower sticker ── */
-.lt-scrap-sticker {
-  position: absolute;
-  bottom: 44px;
-  left: 32px;
-  font-size: 18px;
-  color: #c5976b;
-  opacity: 0.6;
-  transform: rotate(-25deg);
-  z-index: 5;
-  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.1));
-}
-
-/* ── Header wrapper — no background, just holds the handwritten strip ── */
+/* ── Header — holds the handwritten strip ── */
 .lt-letter-header {
   display: block;
   padding: 0;
-  margin: 0 0 6px;
+  margin: 0 0 8px;
   background: none;
   border: none;
   box-shadow: none;
 }
 
-/* ── Large hand-drawn 11:11 on kraft ── */
+/* ── Large hand-drawn 11:11 — ink on kraft ── */
 .lt-letter-time-badge {
   display: block;
   font-family: var(--lt-hand);
   font-weight: 700;
   font-size: 56px;
   line-height: 1;
-  color: #2a1e14;
-  margin: 8px 0;
+  color: #382920;
+  margin: 10px 0;
   transform: rotate(-0.5deg);
   position: relative;
   z-index: 3;
+  text-shadow: 0 0 0.4px rgba(56, 41, 32, 0.35);
 }
 
-/* ── Handwritten salutation — "My dearest," ── */
+/* ── Salutation — "My dearest," ── */
 .lt-letter-salutation {
-  margin: 6px 0 20px;
+  margin: 8px 0 22px;
   font-family: var(--lt-hand);
   font-weight: 600;
   font-size: clamp(30px, 4vw, 44px);
   line-height: 1.15;
-  color: #2a1e14;
+  color: #382920;
   position: relative;
   z-index: 3;
   transform: rotate(-0.5deg);
+  text-shadow: 0 0 0.4px rgba(56, 41, 32, 0.3);
 }
 
 .lt-letter-salutation::after {
   content: "♡";
   position: absolute;
   top: 0;
-  margin-left: 10px;
-  font-size: 26px;
-  color: #2a1e14;
+  margin-left: 12px;
+  font-size: 28px;
+  color: #96282a;
   transform: rotate(15deg);
-  opacity: 0.6;
+  opacity: 0.65;
 }
 
-/* ── Handwritten body — thick dark-bordered panel (CENTER panel of real scrapbook) ── */
+/* ── Body panel — dark-bordered kraft center ── */
 .lt-letter-body {
   display: flex;
   flex-direction: column;
   gap: 16px;
   max-width: 100%;
-  padding: 28px 26px;
-  background: linear-gradient(180deg, rgba(197,151,107,0.15) 0%, rgba(197,151,107,0.05) 100%), #c9a07a;
-  border: 3px solid #2a1e14;
+  padding: 30px 28px;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 60%, rgba(68, 40, 18, 0.06) 100%),
+    linear-gradient(180deg, #cba882 0%, #c5976b 100%);
+  border: 3px solid #382920;
   border-radius: 1px;
   position: relative;
   z-index: 3;
   transform: rotate(0.1deg);
-  box-shadow:
-    0 3px 8px rgba(42, 29, 18, 0.2),
-    inset 0 0 40px rgba(139, 94, 56, 0.06);
+  filter:
+    drop-shadow(0 1px 1px rgba(48, 28, 12, 0.24))
+    drop-shadow(3px 6px 12px rgba(48, 28, 12, 0.2));
 }
 
 .lt-letter-body p {
   font-family: var(--lt-hand);
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 400;
-  line-height: 1.85;
-  color: #1f1914;
+  line-height: 1.8;
+  color: #382920;
+  text-shadow: 0 0 0.4px rgba(56, 41, 32, 0.3);
 }
 
-/* ── Closing — handwritten on kraft ── */
+/* ── Closing ── */
 .lt-letter-closing {
-  margin-top: 20px;
+  margin-top: 22px;
   font-family: var(--lt-hand);
   font-weight: 600;
   font-size: clamp(22px, 2.6vw, 30px);
   line-height: 1.35;
-  color: #2a1e14;
+  color: #382920;
   transform: rotate(-0.5deg);
   position: relative;
   z-index: 3;
@@ -1425,7 +1448,7 @@
 
 /* ── Footer ── */
 .lt-letter-footer {
-  margin-top: 20px;
+  margin-top: 22px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1435,15 +1458,16 @@
   z-index: 3;
 }
 
-/* ── Handwritten signature ── */
+/* ── Signature ── */
 .lt-letter-signature {
   font-family: var(--lt-hand);
-  font-size: 28px;
+  font-size: 30px;
   font-weight: 600;
-  color: #2a1e14;
+  color: #822b29;
   transform: rotate(-1.5deg);
   display: block;
   margin-top: 4px;
+  text-shadow: 0 0 0.4px rgba(130, 43, 41, 0.3);
 }
 
 /* SECTION 4: QUIET 11:11 & FUTURE MEMORY-WALL CLOSING */
@@ -1941,36 +1965,28 @@
   }
 
   .lt-letter-sheet {
-    padding: 56px 18px 52px;
-    box-shadow:
-      0 18px 46px rgba(42, 29, 18, 0.14),
-      0 2px 6px rgba(42, 29, 18, 0.08);
+    padding: 56px 20px 64px;
+    max-width: 100%;
+    transform: rotate(0deg);
   }
 
-  .lt-letter-body {
-    padding: 20px 16px;
-  }
+  .lt-letter-body { padding: 22px 18px; }
 
-  .lt-scrap-lace { height: 28px; }
-
-  .lt-tile { width: 24px; height: 24px; font-size: 13px; }
-
-  .lt-scrap-tiles--right {
-    right: 18px;
-    bottom: 60px;
-  }
-
-  .lt-scrap-heart { width: 56px; height: 50px; }
-  .lt-scrap-heart-inner { width: 44px; height: 40px; }
-
-  .lt-scrap-hearts { top: 120px; }
+  .lt-stk-lace { height: 34px; }
+  .lt-stk-washi--tl { width: 110px; left: 14px; }
+  .lt-stk-washi--tr { width: 100px; right: 14px; }
+  .lt-stk-washi--bl { width: 120px; }
+  .lt-stk-heart-big { width: 60px; height: 60px; top: 18px; right: 14px; }
+  .lt-stk-butterfly { width: 46px; left: -8px; top: 70px; }
+  .lt-stk-seal { width: 50px; height: 50px; right: 18px; bottom: 36px; }
+  .lt-stk-flower { width: 60px; left: -10px; bottom: 48px; }
+  .lt-stk-heart-sm { width: 34px; right: 30px; bottom: 140px; }
+  .lt-stk-heart-xs { width: 22px; }
+  .lt-stk-star { width: 24px; left: 36px; }
+  .lt-stk-flower-sm { width: 28px; left: 16px; }
 
   .lt-letter-time-badge { font-size: 42px; }
-
-  .lt-scrap-sticker {
-    bottom: 34px;
-    left: 16px;
-  }
+  .lt-letter-signature { font-size: 24px; }
 
   .lt-footer {
     flex-direction: column;

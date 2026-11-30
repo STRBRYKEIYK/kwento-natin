@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 70" width="80" height="70">
+  <defs>
+    <radialGradient id="bw" cx="30%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#f8d0e0"/>
+      <stop offset="50%" stop-color="#e8a0b8"/>
+      <stop offset="100%" stop-color="#c87090"/>
+    </radialGradient>
+    <radialGradient id="bw2" cx="70%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#f8d0e0"/>
+      <stop offset="50%" stop-color="#e8a0b8"/>
+      <stop offset="100%" stop-color="#c87090"/>
+    </radialGradient>
+  </defs>
+  <!-- White sticker border -->
+  <path d="M40 10 Q15 -5, 5 20 Q-2 35, 15 42 Q25 48, 38 38 L40 35 L42 38 Q55 48, 65 42 Q82 35, 75 20 Q65 -5, 40 10Z" fill="#fff" stroke="none"/>
+  <!-- Left wing -->
+  <path d="M40 12 Q18 -2, 8 20 Q2 32, 17 40 Q27 45, 38 36Z" fill="url(#bw)" opacity="0.85"/>
+  <!-- Right wing -->
+  <path d="M40 12 Q62 -2, 72 20 Q78 32, 63 40 Q53 45, 42 36Z" fill="url(#bw2)" opacity="0.85"/>
+  <!-- Wing spots -->
+  <circle cx="22" cy="22" r="5" fill="rgba(255,255,255,0.4)"/>
+  <circle cx="58" cy="22" r="5" fill="rgba(255,255,255,0.4)"/>
+  <circle cx="26" cy="34" r="3" fill="rgba(255,255,255,0.3)"/>
+  <circle cx="54" cy="34" r="3" fill="rgba(255,255,255,0.3)"/>
+  <!-- Body -->
+  <ellipse cx="40" cy="30" rx="2.5" ry="14" fill="#6d4050"/>
+  <!-- Antennae -->
+  <path d="M40 16 Q35 8, 30 5" stroke="#6d4050" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  <path d="M40 16 Q45 8, 50 5" stroke="#6d4050" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  <circle cx="30" cy="5" r="1.5" fill="#6d4050"/>
+  <circle cx="50" cy="5" r="1.5" fill="#6d4050"/>
+  <!-- Lower wings -->
+  <path d="M38 36 Q22 50, 20 55 Q22 62, 32 58 Q38 52, 38 36Z" fill="url(#bw)" opacity="0.7"/>
+  <path d="M42 36 Q58 50, 60 55 Q58 62, 48 58 Q42 52, 42 36Z" fill="url(#bw2)" opacity="0.7"/>
+</svg>

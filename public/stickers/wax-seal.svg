@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <radialGradient id="wg" cx="45%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#d45a5a"/>
+      <stop offset="40%" stop-color="#b83838"/>
+      <stop offset="100%" stop-color="#7a1a1a"/>
+    </radialGradient>
+    <radialGradient id="ws" cx="38%" cy="30%" r="30%">
+      <stop offset="0%" stop-color="rgba(255,200,200,0.4)"/>
+      <stop offset="100%" stop-color="rgba(255,200,200,0)"/>
+    </radialGradient>
+  </defs>
+  <!-- Irregular melted wax edge -->
+  <path d="M50 5 Q62 3, 70 10 Q80 8, 85 18 Q92 22, 93 32 Q97 42, 92 50 Q95 60, 90 68 Q88 78, 80 83 Q75 90, 65 92 Q55 97, 46 94 Q36 92, 28 86 Q18 82, 12 72 Q6 64, 5 54 Q3 44, 7 34 Q5 24, 12 16 Q18 8, 28 6 Q38 3, 50 5Z" fill="url(#wg)"/>
+  <!-- Glossy highlight -->
+  <path d="M50 5 Q62 3, 70 10 Q80 8, 85 18 Q92 22, 93 32 Q97 42, 92 50 Q95 60, 90 68 Q88 78, 80 83 Q75 90, 65 92 Q55 97, 46 94 Q36 92, 28 86 Q18 82, 12 72 Q6 64, 5 54 Q3 44, 7 34 Q5 24, 12 16 Q18 8, 28 6 Q38 3, 50 5Z" fill="url(#ws)"/>
+  <!-- Embossed heart in center -->
+  <path d="M50 68 C50 68 30 56 30 44 A11 11 0 0 1 50 38 A11 11 0 0 1 70 44 C70 56 50 68 50 68Z" fill="none" stroke="rgba(255,200,200,0.35)" stroke-width="2"/>
+  <path d="M50 65 C50 65 33 54 33 44 A9.5 9.5 0 0 1 50 40 A9.5 9.5 0 0 1 67 44 C67 54 50 65 50 65Z" fill="rgba(140,30,30,0.4)"/>
+</svg>

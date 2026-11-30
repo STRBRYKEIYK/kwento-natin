@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 48" width="180" height="48">
+  <defs>
+    <pattern id="wp" x="0" y="0" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#f2c4cf"/>
+      <rect x="0" y="0" width="6" height="6" fill="#eab0be"/>
+      <rect x="6" y="6" width="6" height="6" fill="#eab0be"/>
+    </pattern>
+    <filter id="wf">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" seed="2"/>
+      <feDisplacementMap in="SourceGraphic" scale="2"/>
+    </filter>
+  </defs>
+  <!-- Torn-edge tape shape -->
+  <path d="M2 6 Q5 2, 10 5 Q18 1, 26 4 Q34 0, 42 3 Q50 1, 58 5 Q66 2, 74 4 Q82 0, 90 3 Q98 1, 106 5 Q114 2, 122 4 Q130 1, 138 3 Q146 0, 154 5 Q162 2, 170 4 L178 6 L178 42 Q170 46, 162 43 Q154 47, 146 44 Q138 48, 130 45 Q122 47, 114 43 Q106 46, 98 44 Q90 47, 82 44 Q74 48, 66 45 Q58 47, 50 43 Q42 46, 34 44 Q26 48, 18 45 Q10 47, 2 42Z" fill="url(#wp)" opacity="0.85"/>
+  <!-- Subtle grain -->
+  <path d="M2 6 Q5 2, 10 5 Q18 1, 26 4 Q34 0, 42 3 Q50 1, 58 5 Q66 2, 74 4 Q82 0, 90 3 Q98 1, 106 5 Q114 2, 122 4 Q130 1, 138 3 Q146 0, 154 5 Q162 2, 170 4 L178 6 L178 42 Q170 46, 162 43 Q154 47, 146 44 Q138 48, 130 45 Q122 47, 114 43 Q106 46, 98 44 Q90 47, 82 44 Q74 48, 66 45 Q58 47, 50 43 Q42 46, 34 44 Q26 48, 18 45 Q10 47, 2 42Z" fill="rgba(255,255,255,0.12)"/>
+</svg>

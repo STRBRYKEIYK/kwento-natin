@@ -1119,86 +1119,78 @@ export default function LettersPage() {
             aria-labelledby="lt-letter-heading"
           >
             <article className="lt-letter-sheet">
-              {/* Lace doily strips — top and bottom, like real scrapbook cover */}
-              <div className="lt-scrap-lace lt-scrap-lace--top" aria-hidden="true" />
-              <div className="lt-scrap-lace lt-scrap-lace--bottom" aria-hidden="true" />
+              {/* Lace doily border — top */}
+              <img src="/stickers/lace-border.svg" alt="" className="lt-stk lt-stk-lace lt-stk-lace--top" aria-hidden="true" draggable="false" />
+              {/* Lace doily border — bottom */}
+              <img src="/stickers/lace-border.svg" alt="" className="lt-stk lt-stk-lace lt-stk-lace--bottom" aria-hidden="true" draggable="false" />
 
-              {/* Scrabble tiles — spelling CHICO like the real letter */}
-              <div className="lt-scrap-tiles" aria-hidden="true">
-                {'CHICO'.split('').map((ch, i) => <span key={i} className="lt-tile">{ch}</span>)}
-              </div>
+              {/* Washi tape — top left corner */}
+              <img src="/stickers/washi-tape-pink.svg" alt="" className="lt-stk lt-stk-washi lt-stk-washi--tl" aria-hidden="true" draggable="false" />
+              {/* Washi tape — top right corner */}
+              <img src="/stickers/washi-tape-cream.svg" alt="" className="lt-stk lt-stk-washi lt-stk-washi--tr" aria-hidden="true" draggable="false" />
 
-              {/* Printed text strip — pasted on like "I love you. Without end." */}
+              {/* Big pink heart sticker — top right */}
+              <img src="/stickers/heart-pink.svg" alt="" className="lt-stk lt-stk-heart-big" aria-hidden="true" draggable="false" />
+
+              {/* Butterfly sticker — left side */}
+              <img src="/stickers/butterfly.svg" alt="" className="lt-stk lt-stk-butterfly" aria-hidden="true" draggable="false" />
+
+              {/* Printed text strip — typewriter style */}
               <div className="lt-scrap-strip lt-scrap-strip--a" aria-hidden="true">
                 11:11 PM · Sulat mula sa Chicooo mo
               </div>
 
-              {/* Gingham heart — center accent like the real cover */}
-              <div className="lt-scrap-heart" aria-hidden="true">
-                <div className="lt-scrap-heart-inner" />
-              </div>
-
-              {/* Printed text strip — "for you, a thousand times over" style */}
+              {/* Handwritten strip header */}
               <header className="lt-letter-header">
                 <span className="lt-scrap-strip lt-scrap-strip--handwritten">
                   for you, a thousand times over.
                 </span>
               </header>
 
-              {/* Scrabble tiles — CHICA */}
-              <div className="lt-scrap-tiles lt-scrap-tiles--right" aria-hidden="true">
-                {'CHICA'.split('').map((ch, i) => <span key={i} className="lt-tile">{ch}</span>)}
-              </div>
-
-              {/* Heart chain stickers — vertical like the real letter */}
-              <div className="lt-scrap-hearts" aria-hidden="true">
-                {[0,1,2,3,4].map(i => <span key={i} className="lt-scrap-hearts-one">♥</span>)}
-              </div>
-
               {/* Large hand-drawn 11:11 */}
-              <span className="lt-letter-time-badge" aria-hidden="true">
-                11:11
-              </span>
+              <span className="lt-letter-time-badge" aria-hidden="true">11:11</span>
 
-              {/* Handwritten salutation — "My dearest," style */}
               <h2 id="lt-letter-heading" className="lt-letter-salutation">
                 {salutation}
               </h2>
 
-              {/* Handwritten body in thick dark-bordered panel — the CENTER of the scrapbook */}
+              {/* Body panel — dark bordered, the heart of the scrapbook */}
               <div className="lt-letter-body">
                 {bodyParagraphs.map((paragraph, index) => (
                   <p key={index}>{paragraph}</p>
                 ))}
               </div>
 
-              {/* Pasted quote strips — like real cutout quotes */}
+              {/* Quote strip */}
               <div className="lt-scrap-strip lt-scrap-strip--b" aria-hidden="true">
                 Moon or the stars? —Your eyes
               </div>
 
               <p className="lt-letter-closing">{closingLine}</p>
 
-              {/* Magazine dictionary cutout — "love-able" like the real letter */}
+              {/* Dictionary cutout */}
               <div className="lt-scrap-cutout" aria-hidden="true">
                 <strong>love·able</strong> /ˈlʌv.ə.bəl/ <em>qualities to attract love</em>
               </div>
 
-              {/* Printed footer strip */}
               <footer className="lt-letter-footer">
-                <span className="lt-scrap-strip lt-scrap-strip--c">
-                  The Letters I Never Put Away
-                </span>
+                <span className="lt-scrap-strip lt-scrap-strip--c">The Letters I Never Put Away</span>
                 <span className="lt-letter-signature">With love, your Chicooo</span>
               </footer>
 
-              {/* "Always." printed cutout — like the real one */}
-              <div className="lt-scrap-strip lt-scrap-strip--always" aria-hidden="true">
-                "Always."
-              </div>
+              {/* "Always." strip */}
+              <div className="lt-scrap-strip lt-scrap-strip--always" aria-hidden="true">"Always."</div>
 
-              {/* Small flower sticker */}
-              <div className="lt-scrap-sticker" aria-hidden="true">❀</div>
+              {/* Scattered stickers — bottom area */}
+              <img src="/stickers/wax-seal.svg" alt="" className="lt-stk lt-stk-seal" aria-hidden="true" draggable="false" />
+              <img src="/stickers/flower-pressed.svg" alt="" className="lt-stk lt-stk-flower" aria-hidden="true" draggable="false" />
+              <img src="/stickers/heart-red.svg" alt="" className="lt-stk lt-stk-heart-sm" aria-hidden="true" draggable="false" />
+              <img src="/stickers/heart-small.svg" alt="" className="lt-stk lt-stk-heart-xs" aria-hidden="true" draggable="false" />
+              <img src="/stickers/star-sparkle.svg" alt="" className="lt-stk lt-stk-star" aria-hidden="true" draggable="false" />
+              <img src="/stickers/flower-small.svg" alt="" className="lt-stk lt-stk-flower-sm" aria-hidden="true" draggable="false" />
+
+              {/* Washi tape — bottom, taping the letter closed */}
+              <img src="/stickers/washi-tape-pink.svg" alt="" className="lt-stk lt-stk-washi lt-stk-washi--bl" aria-hidden="true" draggable="false" />
             </article>
           </section>
 
