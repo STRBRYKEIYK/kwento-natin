@@ -42,7 +42,7 @@ describe('11:11 ticket keepsake', () => {
   it('pairs the seats, switches tickets, and opens the letter through its shortcut', async () => {
     const user = userEvent.setup();
     mount();
-    await user.click(screen.getByRole('button', { name: 'Tabi tayo sa E-7 at E-8' }));
+    await user.click(screen.getByRole('button', { name: 'Tabi tayo sa E-8 at E-7' }));
     for (const seat of ['E-7', 'E-8']) expect(screen.getByRole('button', { name: new RegExp(`^Ticket ${seat}`) })).toHaveAttribute('aria-pressed', 'true');
     await user.click(screen.getByRole('button', { name: /^Ticket E-7/ }));
     expect(screen.getByRole('status')).toHaveTextContent('Upuan ni Chico');
@@ -51,6 +51,19 @@ describe('11:11 ticket keepsake', () => {
     expect(screen.getByRole('heading', { name: LETTER_PARAGRAPHS[0] })).toHaveFocus();
     await user.click(screen.getByRole('button', { name: 'Itupi ang sulat' }));
     expect(shortcut).toHaveFocus();
+  });
+
+  it('places E-8 at the far left end with E-7 beside it and preserves each owner', () => {
+    mount();
+    const row = screen.getByRole('group', { name: /^Row E recliners/ });
+    const seats = within(row).getAllByRole('button');
+    expect(seats.map(seat => seat.getAttribute('aria-label').match(/E-\d/)[0])).toEqual(['E-8', 'E-7']);
+    expect(row.firstElementChild).toBe(seats[0]);
+    expect(seats[0]).toHaveAccessibleName(/E-8.*Chica/i);
+    expect(seats[1]).toHaveAccessibleName(/E-7.*Chico/i);
+    expect(screen.getByRole('button', { name: /^Ticket E-8/ })).toHaveAccessibleName(/Chica/i);
+    expect(screen.getByRole('button', { name: /^Ticket E-7/ })).toHaveAccessibleName(/Chico/i);
+    expect(screen.getByRole('status')).toHaveTextContent('Upuan ni Chica');
   });
 
   it('makes every story chapter available individually and together', async () => {

@@ -10,24 +10,30 @@ import './TicketsPage.css';
 
 const PAGE_TITLE = '11:11 PM · TWO TICKETS, ONE LOVE STORY';
 
-const SEAT_NOTES = [
-  {
-    owner: 'Upuan ni Chico',
-    badge: 'LEFT STUB · BESIDE YOU',
-    handNote: 'dito ako sa tabi mo ♡',
-    blurb:
-      'Habang nasa Bicol ka pa noong 28 July 2026, naghahanap na ako ng sinehang komportable para sa ating dalawa — hanggang napili ko ang Director’s Club at ang likod na hilera para hindi masakit sa leeg.',
-    tease: 'Nabayaran ko na pala, asawa. HSHSHSHHSSH!',
-  },
-  {
+const SEAT_NOTES = {
+  'E-8': {
+    who: 'Chica',
     owner: 'Upuan ni Chica',
-    badge: 'RIGHT STUB · RESERVED FOR YOU',
+    badge: 'LEFT END · DULO SA KALIWA',
     handNote: 'nireserba para sa’yo ♡',
     blurb:
       'Sabi mo kahit saan ka komportable — parang binabalik mo sa’kin ang tiwala na “ikaw na bahala, basta ikaw kasama ko.” Kaya bago ka pa makabalik, may nireserba nang upuan sa tabi ko.',
     tease: '“Ikaw ah gusto mo sa dulo ah”',
   },
-];
+  'E-7': {
+    who: 'Chico',
+    owner: 'Upuan ni Chico',
+    badge: 'RIGHT STUB · BESIDE YOU',
+    handNote: 'dito ako sa tabi mo ♡',
+    blurb:
+      'Habang nasa Bicol ka pa noong 28 July 2026, naghahanap na ako ng sinehang komportable para sa ating dalawa — hanggang napili ko ang Director’s Club at ang likod na hilera para hindi masakit sa leeg.',
+    tease: 'Nabayaran ko na pala, asawa. HSHSHSHHSSH!',
+  },
+};
+
+function getSeatMeta(seat, index = 0) {
+  return SEAT_NOTES[seat] || (index === 0 ? SEAT_NOTES['E-8'] : SEAT_NOTES['E-7']);
+}
 
 const FRONT_ROWS = [
   { row: 'A', seats: 6, note: 'Masyadong harap' },
@@ -94,7 +100,7 @@ function KeepsakeTicket({
   visited,
   onSelect,
 }) {
-  const meta = SEAT_NOTES[index] || SEAT_NOTES[0];
+  const meta = getSeatMeta(seat, index);
   const rowLabel = seat.split('-')[0] || 'E';
   const seatNumber = seat.split('-')[1] || seat;
 
@@ -158,11 +164,12 @@ export default function TicketsPage() {
   const seats =
     Array.isArray(TICKET_DETAILS?.seats) && TICKET_DETAILS.seats.length >= 2
       ? TICKET_DETAILS.seats.slice(0, 2)
-      : ['E-7', 'E-8'];
+      : ['E-8', 'E-7'];
   const [leftSeat, rightSeat] = seats;
+  const defaultSeat = seats.includes('E-8') ? 'E-8' : leftSeat;
 
-  const [selectedSeat, setSelectedSeat] = useState(rightSeat);
-  const [visitedSeats, setVisitedSeats] = useState([rightSeat]);
+  const [selectedSeat, setSelectedSeat] = useState(defaultSeat);
+  const [visitedSeats, setVisitedSeats] = useState([defaultSeat]);
   const [seatedTogether, setSeatedTogether] = useState(false);
 
   const [activeChapterIndex, setActiveChapterIndex] = useState(0);
@@ -225,7 +232,7 @@ export default function TicketsPage() {
   }
 
   const activeSeatIndex = selectedSeat === leftSeat ? 0 : 1;
-  const activeSeatMeta = SEAT_NOTES[activeSeatIndex] || SEAT_NOTES[0];
+  const activeSeatMeta = getSeatMeta(selectedSeat, activeSeatIndex);
 
   const safeChapters = Array.isArray(STORY_CHAPTERS) ? STORY_CHAPTERS : [];
   const safeChapterIdx = Math.max(
@@ -366,13 +373,15 @@ export default function TicketsPage() {
                 </div>
 
                 <div className="tk-back-row">
-                  <span className="tk-back-row-tag">ROW E · “YUNG DULO”</span>
-                  <div className="tk-back-row-seats" role="group" aria-label="Row E recliners">
-                    <span className="tk-mini-seat is-dim" aria-hidden="true" />
-                    <span className="tk-mini-seat is-dim" aria-hidden="true" />
+                  <span className="tk-back-row-tag">ROW E · E-8 DULO SA KALIWA</span>
+                  <div
+                    className="tk-back-row-seats"
+                    role="group"
+                    aria-label="Row E recliners · E-8 dulo sa kaliwa"
+                  >
                     {seats.map((seat, idx) => {
                       const active = seatedTogether || selectedSeat === seat;
-                      const who = idx === 0 ? 'Chico' : 'Chica';
+                      const { who } = getSeatMeta(seat, idx);
                       return (
                         <button
                           key={seat}
@@ -381,7 +390,11 @@ export default function TicketsPage() {
                             selectedSeat === seat ? ' is-focused' : ''
                           }`}
                           aria-pressed={active}
-                          aria-label={`Upuan ${seat} — ${who}`}
+                          aria-label={
+                            seat === 'E-8'
+                              ? `Upuan ${seat} — ${who} · Dulo sa kaliwa`
+                              : `Upuan ${seat} — ${who}`
+                          }
                           onClick={() => selectSeat(seat)}
                         >
                           <span className="tk-recliner-code">{seat}</span>
@@ -389,6 +402,8 @@ export default function TicketsPage() {
                         </button>
                       );
                     })}
+                    <span className="tk-mini-seat is-dim" aria-hidden="true" />
+                    <span className="tk-mini-seat is-dim" aria-hidden="true" />
                     <span className="tk-mini-seat is-dim" aria-hidden="true" />
                     <span className="tk-mini-seat is-dim" aria-hidden="true" />
                   </div>

@@ -5,8 +5,8 @@ export const TICKET_DETAILS = {
   "time": "12:30 PM",
   "cinema": "S Maison Director’s Club 1",
   "seats": [
-    "E-7",
-    "E-8"
+    "E-8",
+    "E-7"
   ],
   "booked": "28 July 2026"
 };
