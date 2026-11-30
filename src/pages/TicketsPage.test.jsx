@@ -58,12 +58,25 @@ describe('11:11 ticket keepsake', () => {
     const row = screen.getByRole('group', { name: /^Row E recliners/ });
     const seats = within(row).getAllByRole('button');
     expect(seats.map(seat => seat.getAttribute('aria-label').match(/E-\d/)[0])).toEqual(['E-8', 'E-7']);
-    expect(row.firstElementChild).toBe(seats[0]);
+    const leftBlock = within(row).getByRole('group', { name: /^Left block/i });
+    expect(leftBlock.firstElementChild).toBe(seats[0]);
     expect(seats[0]).toHaveAccessibleName(/E-8.*Chica/i);
     expect(seats[1]).toHaveAccessibleName(/E-7.*Chico/i);
     expect(screen.getByRole('button', { name: /^Ticket E-8/ })).toHaveAccessibleName(/Chica/i);
     expect(screen.getByRole('button', { name: /^Ticket E-7/ })).toHaveAccessibleName(/Chico/i);
     expect(screen.getByRole('status')).toHaveTextContent('Upuan ni Chica');
+  });
+
+  it('matches the reference with five rows and 2 / aisle / 4 / aisle / 2 seats per row', () => {
+    mount();
+    const rows = screen.getAllByRole('group', { name: /^Row [A-E] (?:seats|recliners)/ });
+    expect(rows).toHaveLength(5);
+    expect(rows.map(row => row.getAttribute('aria-label').match(/^Row ([A-E])/)[1])).toEqual(['A', 'B', 'C', 'D', 'E']);
+    for (const row of rows) {
+      const blocks = ['Left block', 'Center block', 'Right block'].map(name => within(row).getByRole('group', { name: new RegExp(`^${name}`, 'i') }));
+      expect(blocks.map(block => block.childElementCount)).toEqual([2, 4, 2]);
+    }
+    expect(screen.queryByRole('group', { name: /^Row F/ })).not.toBeInTheDocument();
   });
 
   it('makes every story chapter available individually and together', async () => {

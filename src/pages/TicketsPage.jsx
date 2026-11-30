@@ -35,11 +35,12 @@ function getSeatMeta(seat, index = 0) {
   return SEAT_NOTES[seat] || (index === 0 ? SEAT_NOTES['E-8'] : SEAT_NOTES['E-7']);
 }
 
-const FRONT_ROWS = [
-  { row: 'A', seats: 6, note: 'Masyadong harap' },
-  { row: 'B', seats: 6, note: 'Masakit sa leeg' },
-  { row: 'C', seats: 6, note: '' },
-  { row: 'D', seats: 6, note: '' },
+const THEATER_ROWS = ['A', 'B', 'C', 'D', 'E'];
+
+const SEAT_BLOCKS = [
+  { name: 'Left block', key: 'left', numbers: [8, 7] },
+  { name: 'Center block', key: 'center', numbers: [6, 5, 4, 3] },
+  { name: 'Right block', key: 'right', numbers: [2, 1] },
 ];
 
 function BackArrowIcon() {
@@ -354,59 +355,84 @@ export default function TicketsPage() {
               </div>
 
               <div className="tk-theater-map" aria-label="Ilustrasyon ng magkatabing upuan natin">
-                <div className="tk-screen-arc" aria-hidden="true">
-                  <span>SCREEN · {TICKET_DETAILS.movie}</span>
+                <div className="tk-screen-wrap" aria-hidden="true">
+                  <div className="tk-screen-trapezoid">
+                    <span>{TICKET_DETAILS.cinema}</span>
+                  </div>
+                  <span className="tk-screen-sub">SCREEN</span>
                 </div>
 
-                <div className="tk-front-rows" aria-hidden="true">
-                  {FRONT_ROWS.map((item) => (
-                    <div key={item.row} className="tk-mini-row">
-                      <span className="tk-mini-row-label">{item.row}</span>
-                      <div className="tk-mini-seats">
-                        {Array.from({ length: item.seats }).map((_, i) => (
-                          <span key={i} className="tk-mini-seat" />
+                <div className="tk-auditorium">
+                  {THEATER_ROWS.map((row) => {
+                    const isRowE = row === 'E';
+                    return (
+                      <div
+                        key={row}
+                        className={`tk-seat-row${isRowE ? ' is-row-e' : ''}`}
+                        role="group"
+                        aria-label={isRowE ? 'Row E recliners' : `Row ${row} seats`}
+                      >
+                        <span className="tk-row-letter" aria-hidden="true">
+                          {row}
+                        </span>
+
+                        {SEAT_BLOCKS.map((block) => (
+                          <div
+                            key={block.key}
+                            className={`tk-seat-block tk-seat-block-${block.key}`}
+                            role="group"
+                            aria-label={block.name}
+                          >
+                            {block.numbers.map((num) => {
+                              const seatCode = `${row}-${num}`;
+                              const seatIdx = seats.indexOf(seatCode);
+                              if (seatIdx !== -1) {
+                                const active = seatedTogether || selectedSeat === seatCode;
+                                const { who } = getSeatMeta(seatCode, seatIdx);
+                                return (
+                                  <button
+                                    key={seatCode}
+                                    type="button"
+                                    data-seat={seatCode}
+                                    className={`tk-map-seat tk-recliner-btn${
+                                      active ? ' is-active' : ''
+                                    }${selectedSeat === seatCode ? ' is-focused' : ''}`}
+                                    aria-pressed={active}
+                                    aria-label={
+                                      seatCode === 'E-8'
+                                        ? `Upuan ${seatCode} — ${who} · Dulo sa kaliwa`
+                                        : `Upuan ${seatCode} — ${who}`
+                                    }
+                                    onClick={() => selectSeat(seatCode)}
+                                  >
+                                    <span className="tk-recliner-code">{seatCode}</span>
+                                    <span className="tk-recliner-who">{who}</span>
+                                  </button>
+                                );
+                              }
+
+                              return (
+                                <span
+                                  key={seatCode}
+                                  data-seat={seatCode}
+                                  className="tk-map-seat tk-map-seat-neutral"
+                                  aria-hidden="true"
+                                >
+                                  {num}
+                                </span>
+                              );
+                            })}
+                          </div>
                         ))}
                       </div>
-                      {item.note && <span className="tk-mini-row-note">{item.note}</span>}
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
-                <div className="tk-back-row">
-                  <span className="tk-back-row-tag">ROW E · E-8 DULO SA KALIWA</span>
-                  <div
-                    className="tk-back-row-seats"
-                    role="group"
-                    aria-label="Row E recliners · E-8 dulo sa kaliwa"
-                  >
-                    {seats.map((seat, idx) => {
-                      const active = seatedTogether || selectedSeat === seat;
-                      const { who } = getSeatMeta(seat, idx);
-                      return (
-                        <button
-                          key={seat}
-                          type="button"
-                          className={`tk-recliner-btn${active ? ' is-active' : ''}${
-                            selectedSeat === seat ? ' is-focused' : ''
-                          }`}
-                          aria-pressed={active}
-                          aria-label={
-                            seat === 'E-8'
-                              ? `Upuan ${seat} — ${who} · Dulo sa kaliwa`
-                              : `Upuan ${seat} — ${who}`
-                          }
-                          onClick={() => selectSeat(seat)}
-                        >
-                          <span className="tk-recliner-code">{seat}</span>
-                          <span className="tk-recliner-who">{who}</span>
-                        </button>
-                      );
-                    })}
-                    <span className="tk-mini-seat is-dim" aria-hidden="true" />
-                    <span className="tk-mini-seat is-dim" aria-hidden="true" />
-                    <span className="tk-mini-seat is-dim" aria-hidden="true" />
-                    <span className="tk-mini-seat is-dim" aria-hidden="true" />
-                  </div>
+                <div className="tk-map-foot">
+                  <p className="tk-back-row-tag">
+                    ROW E · E-8 DULO SA KALIWA (CHICA) · E-7 KATABI (CHICO)
+                  </p>
                   <p className="tk-map-caption">
                     Ilustrasyon ng magkatabing upuan · {TICKET_DETAILS.cinema}
                   </p>

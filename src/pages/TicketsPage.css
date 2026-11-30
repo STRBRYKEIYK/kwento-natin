@@ -666,110 +666,130 @@
   background: rgba(222, 178, 104, 0.14);
 }
 
-/* DIRECTOR'S CLUB MINI THEATER MAP */
+/* DIRECTOR'S CLUB 5×8 THEATER MAP (2 / 4 / 2 ALIGNED BLOCKS) */
 .tickets-page .tk-theater-map {
+  --tk-seat: 33px;
+  --tk-seat-h: 35px;
+  --tk-seat-gap: 4px;
+  --tk-aisle-gap: 12px;
+
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 14px;
-  padding: 20px;
+  gap: 16px;
+  padding: 18px 16px;
   border-radius: 12px;
   border: 1px solid var(--tk-line);
   background: rgba(16, 7, 10, 0.72);
 }
 
-.tickets-page .tk-screen-arc {
-  text-align: center;
-  padding: 7px 12px 10px;
-  border-top: 3px solid var(--tk-gold);
-  border-radius: 50% 50% 0 0 / 16px 16px 0 0;
-  background: linear-gradient(180deg, rgba(222, 178, 104, 0.14), transparent);
-  font-family: var(--tk-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--tk-gold-soft);
-}
-
-.tickets-page .tk-front-rows {
+.tickets-page .tk-screen-wrap {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-}
-
-.tickets-page .tk-mini-row {
-  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  position: relative;
+  gap: 5px;
 }
 
-.tickets-page .tk-mini-row-label {
-  width: 14px;
-  font-family: var(--tk-mono);
-  font-size: 10px;
-  color: rgba(212, 194, 173, 0.55);
-}
-
-.tickets-page .tk-mini-seats {
-  display: flex;
-  gap: 6px;
-}
-
-.tickets-page .tk-mini-seat {
-  width: 18px;
-  height: 12px;
-  border-radius: 4px 4px 2px 2px;
-  border: 1px solid rgba(212, 194, 173, 0.2);
-  background: rgba(212, 194, 173, 0.08);
-}
-
-.tickets-page .tk-mini-seat.is-dim {
-  opacity: 0.45;
-  height: 22px;
-}
-
-.tickets-page .tk-mini-row-note {
-  font-family: var(--tk-hand);
-  font-size: 15px;
-  color: rgba(212, 194, 173, 0.7);
-  min-width: 96px;
-}
-
-.tickets-page .tk-back-row {
-  padding-top: 10px;
-  border-top: 1px dashed var(--tk-line);
+.tickets-page .tk-screen-trapezoid {
+  width: 100%;
+  max-width: 340px;
+  padding: 8px 24px 9px;
   text-align: center;
-}
-
-.tickets-page .tk-back-row-tag {
-  display: block;
-  margin-bottom: 10px;
+  border-top: 3px solid var(--tk-gold);
+  background: linear-gradient(180deg, rgba(222, 178, 104, 0.22), rgba(222, 178, 104, 0.05));
+  clip-path: polygon(0 0, 100% 0, 92% 100%, 8% 100%);
   font-family: var(--tk-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   color: var(--tk-gold-soft);
 }
 
-.tickets-page .tk-back-row-seats {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+.tickets-page .tk-screen-sub {
+  font-family: var(--tk-label);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: rgba(212, 194, 173, 0.6);
 }
 
-.tickets-page .tk-recliner-btn {
+.tickets-page .tk-auditorium {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+}
+
+.tickets-page .tk-seat-row {
+  display: grid;
+  grid-template-columns:
+    14px
+    calc(2 * var(--tk-seat) + var(--tk-seat-gap))
+    calc(4 * var(--tk-seat) + 3 * var(--tk-seat-gap))
+    calc(2 * var(--tk-seat) + var(--tk-seat-gap));
+  align-items: center;
+  column-gap: var(--tk-aisle-gap);
+  justify-content: center;
+}
+
+.tickets-page .tk-row-letter {
+  width: 14px;
+  text-align: center;
+  font-family: var(--tk-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: rgba(212, 194, 173, 0.62);
+}
+
+.tickets-page .tk-seat-row.is-row-e .tk-row-letter {
+  color: var(--tk-gold-soft);
+}
+
+.tickets-page .tk-seat-block {
+  display: grid;
+  gap: var(--tk-seat-gap);
+  align-items: center;
+}
+
+.tickets-page .tk-seat-block-left,
+.tickets-page .tk-seat-block-right {
+  grid-template-columns: repeat(2, var(--tk-seat));
+}
+
+.tickets-page .tk-seat-block-center {
+  grid-template-columns: repeat(4, var(--tk-seat));
+}
+
+.tickets-page .tk-map-seat {
+  width: var(--tk-seat);
+  height: var(--tk-seat-h);
+  padding: 0;
+  border-radius: 7px 7px 4px 4px;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-width: 64px;
-  min-height: 48px;
-  padding: 6px 10px;
-  border-radius: 9px 9px 5px 5px;
+  gap: 1px;
+  flex-shrink: 0;
+}
+
+.tickets-page .tk-map-seat-neutral {
+  border: 1px solid rgba(212, 194, 173, 0.22);
+  background: rgba(212, 194, 173, 0.06);
+  box-shadow: inset 0 -3px 0 rgba(212, 194, 173, 0.08);
+  font-family: var(--tk-mono);
+  font-size: 9.5px;
+  line-height: 1;
+  color: rgba(212, 194, 173, 0.42);
+  pointer-events: none;
+  user-select: none;
+}
+
+.tickets-page .tk-recliner-btn {
   border: 1px solid var(--tk-line-strong);
-  background: rgba(222, 178, 104, 0.12);
+  background: rgba(222, 178, 104, 0.14);
+  box-shadow: inset 0 -3px 0 rgba(222, 178, 104, 0.24);
   color: var(--tk-ink);
   transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
 }
@@ -783,32 +803,47 @@
   background: var(--tk-crimson);
   border-color: var(--tk-gold-soft);
   color: var(--tk-paper);
-  box-shadow: 0 6px 18px rgba(158, 30, 46, 0.44);
+  box-shadow: 0 4px 12px rgba(158, 30, 46, 0.46), inset 0 -3px 0 rgba(240, 211, 154, 0.25);
 }
 
 .tickets-page .tk-recliner-btn.is-focused {
-  box-shadow: 0 0 0 2px var(--tk-gold-soft), 0 8px 20px rgba(158, 30, 46, 0.48);
+  box-shadow: 0 0 0 2px var(--tk-gold-soft), 0 6px 14px rgba(158, 30, 46, 0.5);
 }
 
 .tickets-page .tk-recliner-code {
   font-family: var(--tk-mono);
-  font-size: 13px;
+  font-size: 9.5px;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
 }
 
 .tickets-page .tk-recliner-who {
   font-family: var(--tk-label);
-  font-size: 9px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.9;
+  font-size: 6.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  opacity: 0.92;
+}
+
+.tickets-page .tk-map-foot {
+  padding-top: 10px;
+  border-top: 1px dashed var(--tk-line);
+  text-align: center;
+}
+
+.tickets-page .tk-back-row-tag {
+  font-family: var(--tk-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--tk-gold-soft);
 }
 
 .tickets-page .tk-map-caption {
-  margin-top: 10px;
+  margin-top: 6px;
   font-family: var(--tk-mono);
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--tk-muted);
 }
 
@@ -1237,9 +1272,24 @@
   .tickets-page .tk-seat-deck {
     grid-template-columns: 1fr;
   }
+
+  .tickets-page .tk-theater-map {
+    --tk-seat: 38px;
+    --tk-seat-h: 40px;
+    --tk-seat-gap: 5px;
+    --tk-aisle-gap: 15px;
+  }
 }
 
 @media (max-width: 720px) {
+  .tickets-page .tk-theater-map {
+    --tk-seat: clamp(25px, 7.2vw, 34px);
+    --tk-seat-h: 34px;
+    --tk-seat-gap: 4px;
+    --tk-aisle-gap: 10px;
+    padding: 16px 12px;
+  }
+
   .tickets-page .tk-shell {
     padding: 0 20px;
   }
@@ -1320,6 +1370,41 @@
   .tickets-page .tk-footer {
     justify-content: center;
     text-align: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .tickets-page .tk-theater-map {
+    --tk-seat: clamp(22px, 7vw, 27px);
+    --tk-seat-h: 32px;
+    --tk-seat-gap: 3px;
+    --tk-aisle-gap: 8px;
+    padding: 14px 10px;
+  }
+
+  .tickets-page .tk-seat-row {
+    grid-template-columns:
+      12px
+      calc(2 * var(--tk-seat) + var(--tk-seat-gap))
+      calc(4 * var(--tk-seat) + 3 * var(--tk-seat-gap))
+      calc(2 * var(--tk-seat) + var(--tk-seat-gap));
+  }
+
+  .tickets-page .tk-row-letter {
+    width: 12px;
+    font-size: 9.5px;
+  }
+
+  .tickets-page .tk-recliner-code {
+    font-size: 8.5px;
+  }
+
+  .tickets-page .tk-recliner-who {
+    font-size: 5.8px;
+  }
+
+  .tickets-page .tk-map-seat-neutral {
+    font-size: 8.5px;
   }
 }
 
