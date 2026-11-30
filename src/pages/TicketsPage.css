@@ -34,7 +34,7 @@
   color: var(--tk-ink);
   color-scheme: dark;
   font-family: var(--tk-sans);
-  text-transform: none;
+  text-transform: uppercase;
 }
 
 .tickets-page *,
@@ -45,7 +45,7 @@
 
 .tickets-page button,
 .tickets-page a {
-  text-transform: none;
+  text-transform: uppercase;
   -webkit-tap-highlight-color: transparent;
 }
 

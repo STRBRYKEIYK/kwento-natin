@@ -32,7 +32,7 @@
   </g>
 
   <text x="600" y="132" text-anchor="middle" font-family="Courier New, monospace" font-size="20" letter-spacing="7" fill="#deb268">11:11 PM · DIRECTOR’S CLUB KEEPSAKE</text>
-  <text x="600" y="206" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="68" fill="#f9f1e4">Two Tickets, One Love Story</text>
+  <text x="600" y="204" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="54" fill="#f9f1e4">TWO TICKETS, ONE LOVE STORY</text>
 
   <!-- Left Keepsake Ticket (E-7) -->
   <g transform="translate(106 322) rotate(-5 236 126)" filter="url(#drop)">
@@ -41,16 +41,16 @@
     <line x1="336" y1="24" x2="336" y2="228" stroke="#8a6c5a" stroke-width="2" stroke-dasharray="6 7"/>
     <text x="32" y="48" font-family="Courier New, monospace" font-size="12" font-weight="700" letter-spacing="1.6" fill="#9e1e2e">KEEPSAKE · ADMIT ONE</text>
     <text x="32" y="76" font-family="Arial, sans-serif" font-size="12.5" font-weight="700" letter-spacing="1.1" fill="#654e45">S MAISON DIRECTOR’S CLUB 1</text>
-    <text x="32" y="126" font-family="Georgia, serif" font-size="35" fill="#241418">Spider-Man: BND</text>
+    <text x="32" y="124" font-family="Georgia, serif" font-size="27" fill="#241418">SPIDER-MAN: BND</text>
     <line x1="32" y1="148" x2="316" y2="148" stroke="#654e45" stroke-opacity=".3" stroke-width="1"/>
     <text x="32" y="174" font-family="Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.8" fill="#654e45">DATE</text>
-    <text x="32" y="196" font-family="Courier New, monospace" font-size="16" font-weight="700" fill="#241418">06 Aug 2026</text>
+    <text x="32" y="196" font-family="Courier New, monospace" font-size="16" font-weight="700" fill="#241418">06 AUG 2026</text>
     <text x="184" y="174" font-family="Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.8" fill="#654e45">TIME</text>
     <text x="184" y="196" font-family="Courier New, monospace" font-size="16" font-weight="700" fill="#241418">12:30 PM</text>
     <text x="32" y="224" font-family="Courier New, monospace" font-size="11.5" fill="#654e45">RESERVED 28 JULY 2026</text>
     <text x="404" y="76" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="2" fill="#654e45">ROW E</text>
     <text x="404" y="136" text-anchor="middle" font-family="Courier New, monospace" font-size="40" font-weight="700" fill="#9e1e2e">E-7</text>
-    <text x="404" y="172" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="16" fill="#654e45">Chico</text>
+    <text x="404" y="172" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="14" letter-spacing="1.2" fill="#654e45">CHICO</text>
     <text x="404" y="212" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.5" font-weight="700" letter-spacing="1.1" fill="#654e45">NON-REDEEMABLE</text>
   </g>
 
@@ -61,16 +61,16 @@
     <line x1="336" y1="24" x2="336" y2="228" stroke="#8a6c5a" stroke-width="2" stroke-dasharray="6 7"/>
     <text x="32" y="48" font-family="Courier New, monospace" font-size="12" font-weight="700" letter-spacing="1.6" fill="#9e1e2e">KEEPSAKE · ADMIT ONE</text>
     <text x="32" y="76" font-family="Arial, sans-serif" font-size="12.5" font-weight="700" letter-spacing="1.1" fill="#654e45">S MAISON DIRECTOR’S CLUB 1</text>
-    <text x="32" y="126" font-family="Georgia, serif" font-size="35" fill="#241418">Spider-Man: BND</text>
+    <text x="32" y="124" font-family="Georgia, serif" font-size="27" fill="#241418">SPIDER-MAN: BND</text>
     <line x1="32" y1="148" x2="316" y2="148" stroke="#654e45" stroke-opacity=".3" stroke-width="1"/>
     <text x="32" y="174" font-family="Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.8" fill="#654e45">DATE</text>
-    <text x="32" y="196" font-family="Courier New, monospace" font-size="16" font-weight="700" fill="#241418">06 Aug 2026</text>
+    <text x="32" y="196" font-family="Courier New, monospace" font-size="16" font-weight="700" fill="#241418">06 AUG 2026</text>
     <text x="184" y="174" font-family="Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.8" fill="#654e45">TIME</text>
     <text x="184" y="196" font-family="Courier New, monospace" font-size="16" font-weight="700" fill="#241418">12:30 PM</text>
     <text x="32" y="224" font-family="Courier New, monospace" font-size="11.5" fill="#654e45">RESERVED 28 JULY 2026</text>
     <text x="404" y="76" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="2" fill="#654e45">ROW E</text>
     <text x="404" y="136" text-anchor="middle" font-family="Courier New, monospace" font-size="40" font-weight="700" fill="#9e1e2e">E-8</text>
-    <text x="404" y="172" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="16" fill="#654e45">Chica</text>
+    <text x="404" y="172" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="14" letter-spacing="1.2" fill="#654e45">CHICA</text>
     <text x="404" y="212" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.5" font-weight="700" letter-spacing="1.1" fill="#654e45">NON-REDEEMABLE</text>
   </g>
 
@@ -81,6 +81,6 @@
     <path d="M600 486S578 473 578 459C578 448 592 445 600 455C608 445 622 448 622 459C622 473 600 486 600 486Z" fill="#fbf5e8"/>
   </g>
 
-  <text x="600" y="754" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="30" fill="#f0d39a">“May nireserba nang lugar para sa’yo sa tabi ko.”</text>
+  <text x="600" y="754" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="25" fill="#f0d39a">“MAY NIRESERBA NANG LUGAR PARA SA’YO SA TABI KO.”</text>
   <text x="600" y="802" text-anchor="middle" font-family="Courier New, monospace" font-size="16" letter-spacing="5" fill="#d4c2ad">ROW E · SEATS E-7 &amp; E-8 · WITH LOVE, YOUR CHICOOO</text>
 </svg>
