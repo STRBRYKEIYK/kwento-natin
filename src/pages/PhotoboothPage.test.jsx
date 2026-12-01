@@ -47,7 +47,7 @@ describe('October 29 photobooth keepsake', () => {
     expect(screen.getByRole('status')).toHaveTextContent('FRESHLY PRINTED');
   });
 
-  it('tells the full date story, including the user-confirmed walk around the malls', () => {
+  it('tells the full date story, including the user-confirmed walk around the malls and private codenames', () => {
     mount();
     for (const chapter of PHOTOBOOTH_STORY) {
       expect(screen.getByRole('heading', { name: chapter.title })).toBeVisible();
@@ -56,6 +56,12 @@ describe('October 29 photobooth keepsake', () => {
     expect(PHOTOBOOTH_STORY.find(chapter => chapter.id === 'lakad').body).toContain('LRT MARIKINA STATION');
     const walk = PHOTOBOOTH_STORY.find(chapter => chapter.id === 'lakad').body;
     expect(walk).toContain('ROBINSONS MALL, TAPOS SA STA. LUCIA MALL');
+    const afterBooth = PHOTOBOOTH_STORY.find(chapter => chapter.id === 'not-sogood');
+    expect(afterBooth.body).toContain('NOT (SOGO)OD');
+    expect(afterBooth.body).toContain('AIRCON');
+    const allStoryText = PHOTOBOOTH_STORY.map(chapter => `${chapter.title} ${chapter.body}`).join(' ');
+    expect(allStoryText).not.toMatch(/HOTEL\s+AVA/i);
+    expect(allStoryText.replaceAll('NOT (SOGO)OD', '')).not.toMatch(/SOGO/i);
   });
   it('preserves all 20 original media, the complete letter, and the verified memory', () => {
     const { container } = mount();
