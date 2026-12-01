@@ -193,6 +193,7 @@ export default function PhotoboothPage() {
   const [lightboxIndex, setLightboxIndex] = useState(null);
 
   const timersRef = useRef([]);
+  const boothRef = useRef(null);
   const storyRef = useRef(null);
   const storyHeadingRef = useRef(null);
   const letterRef = useRef(null);
@@ -316,7 +317,17 @@ export default function PhotoboothPage() {
   );
 
   const handleSelectBatch = useCallback(
-    (batchId, shouldPrint = false) => {
+    (batchId, shouldPrint = false, scrollToBooth = false) => {
+      if (scrollToBooth && boothRef.current) {
+        const reduced =
+          prefersReducedMotion ||
+          window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        boothRef.current.scrollIntoView?.({
+          block: 'start',
+          behavior: reduced ? 'instant' : 'smooth',
+        });
+      }
+
       if (shouldPrint) {
         triggerPrintSequence(batchId);
         return;
@@ -478,12 +489,12 @@ export default function PhotoboothPage() {
         : `POSE READY: ${countdownStep} — ${activeBatch?.label || ''}`;
     }
     if (printPhase === 'printing') {
-      return `PRINTING ORIGINAL 4-ROW STRIP — ${activeBatch?.label || ''}`;
+      return `PRINTING 4-ROW STRIP — ${activeBatch?.label || ''}`;
     }
     if (printPhase === 'printed') {
-      return `FRESHLY PRINTED (${activeTheme.stripFinish}) — ${activeBatch?.label || ''}`;
+      return `FRESHLY PRINTED · ${activeBatch?.label || ''}`;
     }
-    return `BOOTH READY · ${activeTheme.code} · ${activeBatch?.label || ''}`;
+    return `READY · ${activeTheme.code} · ${activeBatch?.label || ''}`;
   }, [printPhase, countdownStep, activeTheme, activeBatch]);
 
   const greetingLine = letterParagraphs[0] || '';
@@ -523,15 +534,13 @@ export default function PhotoboothPage() {
         </header>
 
         <main>
-          {/* HERO */}
+          {/* COMPACT HERO */}
           <section className="pb-hero" aria-labelledby="pb-hero-title">
             <div className="pb-marquee-strip" aria-hidden="true">
               <span className="pb-bulb" />
-              <span className="pb-bulb" />
-              <span className="pb-bulb" />
-              <span className="pb-marquee-tag">DECEMBER 1, 2026 · 11:11 PM SPECIAL</span>
-              <span className="pb-bulb" />
-              <span className="pb-bulb" />
+              <span className="pb-bulb pb-bulb-extra" />
+              <span className="pb-marquee-tag">DECEMBER 1, 2026 · 11:11 PM</span>
+              <span className="pb-bulb pb-bulb-extra" />
               <span className="pb-bulb" />
             </div>
 
@@ -548,56 +557,62 @@ export default function PhotoboothPage() {
               KAILAN, CHICAAA KO.
             </p>
 
-            <div className="pb-hero-actions">
+            <div className="pb-hero-primary-wrap">
               <button
                 type="button"
                 className="pb-btn pb-btn-primary"
-                onClick={() => triggerPrintSequence(activeBatch?.id)}
+                onClick={() => handleSelectBatch(activeBatch?.id, true, true)}
               >
                 <CameraIcon />
                 {printPhase === 'countdown' || printPhase === 'printing'
                   ? 'PRINTING STRIP…'
                   : 'PRINT ORIGINAL STRIP'}
               </button>
-
-              {storyChapters.length > 0 && (
-                <button
-                  type="button"
-                  className="pb-btn pb-btn-ghost"
-                  onClick={() => scrollToSection(storyRef, storyHeadingRef)}
-                >
-                  OCTOBER 29 STORY
-                </button>
-              )}
-
-              <button
-                type="button"
-                className="pb-btn pb-btn-ghost"
-                onClick={() => scrollToSection(galleryRef)}
-              >
-                ALL {totalPhotosCount} PHOTOS
-              </button>
-
-              <button
-                type="button"
-                className="pb-btn pb-btn-ghost"
-                onClick={() => scrollToSection(videosRef)}
-              >
-                {totalVideosCount} BOOTH VIDEOS
-              </button>
-
-              <button
-                type="button"
-                className="pb-btn pb-btn-ghost"
-                onClick={() => scrollToSection(letterRef, letterHeadingRef)}
-              >
-                11:11 PM LETTER
-              </button>
             </div>
           </section>
 
+          {/* THUMB-FRIENDLY STICKY SECTION JUMP BAR */}
+          <nav className="pb-jump-nav" aria-label="PAGE SECTIONS">
+            {storyChapters.length > 0 && (
+              <button
+                type="button"
+                className="pb-jump-btn"
+                onClick={() => scrollToSection(storyRef, storyHeadingRef)}
+              >
+                STORY
+              </button>
+            )}
+            <button
+              type="button"
+              className="pb-jump-btn"
+              aria-label={`PHOTOS (${totalPhotosCount})`}
+              onClick={() => scrollToSection(galleryRef)}
+            >
+              PHOTOS
+            </button>
+            <button
+              type="button"
+              className="pb-jump-btn"
+              aria-label={`VIDEOS (${totalVideosCount})`}
+              onClick={() => scrollToSection(videosRef)}
+            >
+              VIDEOS
+            </button>
+            <button
+              type="button"
+              className="pb-jump-btn"
+              onClick={() => scrollToSection(letterRef, letterHeadingRef)}
+            >
+              LETTER
+            </button>
+          </nav>
+
           {/* VINTAGE PHOTOBOOTH MACHINE & ANIMATED STRIP PRINTER */}
-          <section className="pb-booth-section" aria-labelledby="pb-booth-heading">
+          <section
+            ref={boothRef}
+            className="pb-booth-section"
+            aria-labelledby="pb-booth-heading"
+          >
             <div className="pb-booth-cabinet">
               <div className="pb-booth-top-sign">
                 <div className="pb-booth-sign-plate">
@@ -615,189 +630,56 @@ export default function PhotoboothPage() {
               </div>
 
               <div className="pb-booth-grid">
-                {/* LEFT CONSOLE: LENS, BATCH SWITCHES, SHUTTER & CONTROLS */}
-                <div className="pb-console">
-                  <div className="pb-lens-panel">
-                    <div
-                      className={`pb-viewfinder${flashActive ? ' is-flashing' : ''}`}
-                    >
-                      <div className="pb-lens-ring" aria-hidden="true">
-                        <div className="pb-lens-glass">
-                          <span className="pb-lens-glint" />
-                        </div>
-                      </div>
-
-                      <div className="pb-viewfinder-readout">
-                        <span className="pb-lamp-row">
-                          <span
-                            className={`pb-lamp${
-                              printPhase === 'countdown' || printPhase === 'printing'
-                                ? ' is-busy'
-                                : ' is-ready'
-                            }`}
-                            aria-hidden="true"
-                          />
-                          <span>
-                            {printPhase === 'countdown'
-                              ? 'SHUTTER ACTIVE'
-                              : printPhase === 'printing'
-                              ? 'DEVELOPING PRINT'
-                              : 'READY TO PRINT'}
+                {/* SESSION SWITCHER — FIRST ON PHONE, LEFT CONSOLE ON DESKTOP */}
+                <div className="pb-batch-controls">
+                  <p className="pb-control-label">
+                    CHOOSE SESSION · BEFORE / AFTER GREENWICH
+                  </p>
+                  <div
+                    className="pb-batch-tabs"
+                    role="group"
+                    aria-label="PHOTOBOOTH SESSION BATCHES"
+                  >
+                    {batches.map((batch, idx) => {
+                      const theme = getBatchTheme(batch, idx);
+                      const isSelected = batch.id === activeBatch?.id;
+                      return (
+                        <button
+                          key={batch.id}
+                          type="button"
+                          className={`pb-batch-btn${isSelected ? ' is-active' : ''}`}
+                          aria-pressed={isSelected}
+                          onClick={() => handleSelectBatch(batch.id, false)}
+                        >
+                          <span className="pb-batch-swatches" aria-hidden="true">
+                            <span
+                              className="pb-swatch-dot"
+                              style={{ backgroundColor: theme.swatchBackdrop }}
+                            />
+                            <span
+                              className="pb-swatch-dot"
+                              style={{ backgroundColor: theme.swatchStrip }}
+                            />
                           </span>
-                        </span>
-
-                        <div className="pb-countdown-screen" aria-hidden="true">
-                          {countdownStep !== null ? (
-                            <span className="pb-countdown-value">{countdownStep}</span>
-                          ) : (
-                            <span className="pb-countdown-idle">
-                              {activeTheme.code} · FOUR-ROW STRIP
+                          <span className="pb-batch-meta">
+                            <small>{theme.code}</small>
+                            <strong>{batch.label}</strong>
+                            <span className="pb-batch-sub">
+                              {theme.stripFinish} · {(batch.photos?.length || 0) + 1} PHOTOS
                             </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    <p className="pb-status-banner" role="status" aria-live="polite">
-                      {statusMessage}
-                    </p>
-                  </div>
-
-                  {/* BATCH SWITCHER */}
-                  <div className="pb-batch-controls">
-                    <p className="pb-control-label">
-                      SELECT SESSION STRIP (BEFORE / AFTER GREENWICH)
-                    </p>
-                    <div
-                      className="pb-batch-tabs"
-                      role="group"
-                      aria-label="PHOTOBOOTH SESSION BATCHES"
-                    >
-                      {batches.map((batch, idx) => {
-                        const theme = getBatchTheme(batch, idx);
-                        const isSelected = batch.id === activeBatch?.id;
-                        return (
-                          <button
-                            key={batch.id}
-                            type="button"
-                            className={`pb-batch-btn${isSelected ? ' is-active' : ''}`}
-                            aria-pressed={isSelected}
-                            onClick={() => handleSelectBatch(batch.id, false)}
-                          >
-                            <span className="pb-batch-swatches" aria-hidden="true">
-                              <span
-                                className="pb-swatch-dot"
-                                style={{ backgroundColor: theme.swatchBackdrop }}
-                              />
-                              <span
-                                className="pb-swatch-dot"
-                                style={{ backgroundColor: theme.swatchStrip }}
-                              />
-                            </span>
-                            <span className="pb-batch-meta">
-                              <small>{theme.code}</small>
-                              <strong>{batch.label}</strong>
-                              <span className="pb-batch-sub">
-                                {theme.stripFinish} · {(batch.photos?.length || 0) + 1} PHOTOS
-                              </span>
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* SHUTTER / REPRINT ACTION */}
-                  <div className="pb-shutter-bar">
-                    <button
-                      type="button"
-                      className="pb-shutter-btn"
-                      onClick={() => triggerPrintSequence(activeBatch?.id)}
-                    >
-                      <span className="pb-shutter-cap" aria-hidden="true">
-                        <CameraIcon />
-                      </span>
-                      <span className="pb-shutter-text">
-                        <strong>
-                          {printCount > 1 ? 'REPRINT THIS STRIP' : 'START & PRINT STRIP'}
-                        </strong>
-                        <span>
-                          {activeTheme.code} · {activeBatch?.label}
-                        </span>
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      className="pb-inspect-btn"
-                      onClick={(event) =>
-                        openLightboxById(`${activeBatch?.id}-strip`, event.currentTarget)
-                      }
-                    >
-                      <ExpandIcon />
-                      VIEW FULL STRIP
-                    </button>
-                  </div>
-
-                  {/* BOTH ORIGINAL STRIPS QUICK TRAY */}
-                  <div className="pb-dual-strips-tray">
-                    <p className="pb-control-label">
-                      BOTH PRINTED STRIPS — BAGO AT PAGKATAPOS
-                    </p>
-                    <div className="pb-strip-cards">
-                      {batches.map((batch, idx) => {
-                        const theme = getBatchTheme(batch, idx);
-                        const isSelected = batch.id === activeBatch?.id;
-                        if (!batch.strip) return null;
-                        return (
-                          <div
-                            key={batch.id}
-                            className={`pb-mini-strip-card${isSelected ? ' is-active' : ''}`}
-                          >
-                            <button
-                              type="button"
-                              className="pb-mini-strip-thumb"
-                              aria-label={`PRINT ${batch.label} STRIP`}
-                              aria-pressed={isSelected}
-                              onClick={() => handleSelectBatch(batch.id, true)}
-                            >
-                              <img
-                                src={batch.strip.src}
-                                alt={batch.strip.alt}
-                                width={batch.strip.width || 1707}
-                                height={batch.strip.height || 2560}
-                                loading="eager"
-                              />
-                            </button>
-                            <div className="pb-mini-strip-info">
-                              <span className="pb-mini-strip-code">{theme.code}</span>
-                              <strong>{theme.shortLabel}</strong>
-                              <span>{theme.stripFinish}</span>
-                              <button
-                                type="button"
-                                className="pb-mini-strip-zoom"
-                                onClick={(event) =>
-                                  openLightboxById(`${batch.id}-strip`, event.currentTarget)
-                                }
-                              >
-                                SEE WHOLE STRIP
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
-                {/* RIGHT CONSOLE: PHYSICAL DISPENSER SLOT & ANIMATED STRIP REVEAL */}
+                {/* PHYSICAL DISPENSER SLOT — PRIORITIZED RIGHT BELOW SESSION SWITCHER ON PHONE */}
                 <div className="pb-dispenser-column">
                   <div className="pb-dispenser-bezel">
                     <div className="pb-dispenser-label">
-                      <span>PHOTO CHUTE · COMPLETE PRINTED STRIP</span>
-                      <span>
-                        {activeTheme.code} · PRINT #{String(printCount).padStart(2, '0')}
-                      </span>
+                      <span>{activeTheme.code} · PRINTED STRIP</span>
+                      <span>{activeTheme.backdropLabel}</span>
                     </div>
 
                     <div className="pb-slot-mouth" aria-hidden="true">
@@ -861,8 +743,149 @@ export default function PhotoboothPage() {
 
                     <div className="pb-dispenser-foot">
                       <span>{activeBatch?.label}</span>
-                      <span>{activeTheme.backdropLabel}</span>
+                      <span>{activeTheme.stripFinish}</span>
                     </div>
+                  </div>
+                </div>
+
+                {/* SHUTTER / REPRINT ACTION */}
+                <div className="pb-shutter-bar">
+                  <button
+                    type="button"
+                    className="pb-shutter-btn"
+                    aria-label={
+                      printCount > 1
+                        ? `REPRINT THIS STRIP — ${activeBatch?.label || ''}`
+                        : `START & PRINT STRIP — ${activeBatch?.label || ''}`
+                    }
+                    onClick={() => triggerPrintSequence(activeBatch?.id)}
+                  >
+                    <span className="pb-shutter-cap" aria-hidden="true">
+                      <CameraIcon />
+                    </span>
+                    <span className="pb-shutter-mobile-label" aria-hidden="true">
+                      {printCount > 1 ? 'REPRINT' : 'PRINT STRIP'}
+                    </span>
+                    <span className="pb-shutter-text" aria-hidden="true">
+                      <strong>
+                        {printCount > 1 ? 'REPRINT THIS STRIP' : 'START & PRINT STRIP'}
+                      </strong>
+                      <span>{activeBatch?.label}</span>
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="pb-inspect-btn"
+                    aria-label="VIEW FULL STRIP"
+                    onClick={(event) =>
+                      openLightboxById(`${activeBatch?.id}-strip`, event.currentTarget)
+                    }
+                  >
+                    <ExpandIcon />
+                    <span className="pb-inspect-mobile-label" aria-hidden="true">
+                      FULL STRIP
+                    </span>
+                    <span className="pb-inspect-desktop-label" aria-hidden="true">
+                      VIEW FULL STRIP
+                    </span>
+                  </button>
+                </div>
+
+                {/* COMPACT CAMERA LENS & STATUS READOUT */}
+                <div className="pb-lens-panel">
+                  <div
+                    className={`pb-viewfinder${flashActive ? ' is-flashing' : ''}`}
+                  >
+                    <div className="pb-lens-ring" aria-hidden="true">
+                      <div className="pb-lens-glass">
+                        <span className="pb-lens-glint" />
+                      </div>
+                    </div>
+
+                    <div className="pb-viewfinder-readout">
+                      <span className="pb-lamp-row">
+                        <span
+                          className={`pb-lamp${
+                            printPhase === 'countdown' || printPhase === 'printing'
+                              ? ' is-busy'
+                              : ' is-ready'
+                          }`}
+                          aria-hidden="true"
+                        />
+                        <span>
+                          {printPhase === 'countdown'
+                            ? 'SHUTTER ACTIVE'
+                            : printPhase === 'printing'
+                            ? 'DEVELOPING PRINT'
+                            : 'READY TO PRINT'}
+                        </span>
+                      </span>
+
+                      <div className="pb-countdown-screen" aria-hidden="true">
+                        {countdownStep !== null ? (
+                          <span className="pb-countdown-value">{countdownStep}</span>
+                        ) : (
+                          <span className="pb-countdown-idle">
+                            {activeTheme.code} · FOUR-ROW STRIP
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <p className="pb-status-banner" role="status" aria-live="polite">
+                    {statusMessage}
+                  </p>
+                </div>
+
+                {/* DESKTOP DUAL STRIPS TRAY (CONSOLIDATED ON PHONE TO AVOID REPETITION) */}
+                <div className="pb-dual-strips-tray">
+                  <p className="pb-control-label">
+                    BOTH PRINTED STRIPS — BAGO AT PAGKATAPOS
+                  </p>
+                  <div className="pb-strip-cards">
+                    {batches.map((batch, idx) => {
+                      const theme = getBatchTheme(batch, idx);
+                      const isSelected = batch.id === activeBatch?.id;
+                      if (!batch.strip) return null;
+                      return (
+                        <div
+                          key={batch.id}
+                          className={`pb-mini-strip-card${isSelected ? ' is-active' : ''}`}
+                        >
+                          <button
+                            type="button"
+                            className="pb-mini-strip-thumb"
+                            aria-label={`PRINT ${batch.label} STRIP`}
+                            aria-pressed={isSelected}
+                            onClick={() => handleSelectBatch(batch.id, true)}
+                          >
+                            <img
+                              src={batch.strip.src}
+                              alt={batch.strip.alt}
+                              width={batch.strip.width || 1707}
+                              height={batch.strip.height || 2560}
+                              loading="eager"
+                            />
+                          </button>
+                          <div className="pb-mini-strip-info">
+                            <span className="pb-mini-strip-code">{theme.code}</span>
+                            <strong>{theme.shortLabel}</strong>
+                            <span>{theme.stripFinish}</span>
+                            <button
+                              type="button"
+                              className="pb-mini-strip-zoom"
+                              onClick={(event) =>
+                                openLightboxById(`${batch.id}-strip`, event.currentTarget)
+                              }
+                            >
+                              SEE WHOLE STRIP
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -904,19 +927,23 @@ export default function PhotoboothPage() {
                     chapter.speaker?.trim().toUpperCase() === 'CHICA'
                       ? ' is-chica'
                       : ' is-chico';
+                  const chapterNum = String(index + 1).padStart(2, '0');
 
                   return (
                     <li key={chapter.id || index} className="pb-story-item">
                       <div className="pb-story-marker" aria-hidden="true">
-                        <span>{String(index + 1).padStart(2, '0')}</span>
+                        <span>{chapterNum}</span>
                       </div>
 
                       <article className="pb-story-card">
                         <div className="pb-story-card-top">
-                          <span className="pb-story-time">{chapter.time}</span>
-                          <span className="pb-story-step">
-                            PART {String(index + 1).padStart(2, '0')}
+                          <span className="pb-story-inline-num" aria-hidden="true">
+                            {chapterNum}
                           </span>
+                          {chapter.time && (
+                            <span className="pb-story-time">{chapter.time}</span>
+                          )}
+                          <span className="pb-story-step">PART {chapterNum}</span>
                         </div>
 
                         <h3 className="pb-story-title">{chapter.title}</h3>
@@ -1043,6 +1070,9 @@ export default function PhotoboothPage() {
                                   height={item.height || 1707}
                                   loading="lazy"
                                 />
+                                <span className="pb-frame-badge" aria-hidden="true">
+                                  {String(item.frameNumber).padStart(2, '0')}
+                                </span>
                               </span>
                               <span className="pb-frame-overlay" aria-hidden="true">
                                 <ExpandIcon /> TAP TO VIEW
@@ -1052,7 +1082,7 @@ export default function PhotoboothPage() {
                               <span className="pb-frame-num">
                                 {String(item.frameNumber).padStart(2, '0')}
                               </span>
-                              <span>{item.caption}</span>
+                              <span className="pb-frame-caption-text">{item.caption}</span>
                             </figcaption>
                           </figure>
                         ))}
@@ -1088,7 +1118,7 @@ export default function PhotoboothPage() {
                             <button
                               type="button"
                               className="pb-inline-print-btn"
-                              onClick={() => handleSelectBatch(batch.id, true)}
+                              onClick={() => handleSelectBatch(batch.id, true, true)}
                             >
                               PRINT IN BOOTH
                             </button>
@@ -1162,7 +1192,7 @@ export default function PhotoboothPage() {
                         <button
                           type="button"
                           className="pb-text-action"
-                          onClick={() => handleSelectBatch(batch.id, true)}
+                          onClick={() => handleSelectBatch(batch.id, true, true)}
                         >
                           PRINT {theme.code} STRIP
                         </button>
@@ -1293,7 +1323,7 @@ export default function PhotoboothPage() {
         </footer>
       </div>
 
-      {/* FULL-SIZE UNCROPPED PHOTO LIGHTBOX */}
+      {/* FULL-SIZE UNCROPPED PHOTO LIGHTBOX (FULL-WIDTH PHONE STAGE + SAFE-AREA CONTROLS) */}
       {activeLightboxPhoto && (
         <div
           className="pb-lightbox"
@@ -1329,15 +1359,6 @@ export default function PhotoboothPage() {
             </div>
 
             <div className="pb-lightbox-stage">
-              <button
-                type="button"
-                className="pb-lightbox-nav pb-lightbox-prev"
-                aria-label="PREVIOUS PHOTO"
-                onClick={() => stepLightbox(-1)}
-              >
-                <ChevronIcon direction="left" />
-              </button>
-
               <figure className="pb-lightbox-figure">
                 <img
                   className={activeLightboxPhoto.isStrip ? 'is-strip' : 'is-single'}
@@ -1347,22 +1368,36 @@ export default function PhotoboothPage() {
                   height={activeLightboxPhoto.height}
                 />
               </figure>
-
-              <button
-                type="button"
-                className="pb-lightbox-nav pb-lightbox-next"
-                aria-label="NEXT PHOTO"
-                onClick={() => stepLightbox(1)}
-              >
-                <ChevronIcon direction="right" />
-              </button>
             </div>
 
             <div className="pb-lightbox-foot">
               <p className="pb-lightbox-caption">{activeLightboxPhoto.resolvedAlt}</p>
-              <span className="pb-lightbox-hint">
-                ARROWS TO BROWSE ALL {allPhotos.length} PHOTOS · ESC TO CLOSE
-              </span>
+
+              <div className="pb-lightbox-controls">
+                <button
+                  type="button"
+                  className="pb-lightbox-nav pb-lightbox-prev"
+                  aria-label="PREVIOUS PHOTO"
+                  onClick={() => stepLightbox(-1)}
+                >
+                  <ChevronIcon direction="left" />
+                  <span>PREV</span>
+                </button>
+
+                <span className="pb-lightbox-hint">
+                  ARROWS TO BROWSE · ESC TO CLOSE
+                </span>
+
+                <button
+                  type="button"
+                  className="pb-lightbox-nav pb-lightbox-next"
+                  aria-label="NEXT PHOTO"
+                  onClick={() => stepLightbox(1)}
+                >
+                  <span>NEXT</span>
+                  <ChevronIcon direction="right" />
+                </button>
+              </div>
             </div>
           </div>
         </div>

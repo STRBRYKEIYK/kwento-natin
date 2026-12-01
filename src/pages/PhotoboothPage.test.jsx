@@ -10,6 +10,43 @@ const mount = () => render(<MemoryRouter><PhotoboothPage /></MemoryRouter>);
 afterEach(() => vi.useRealTimers());
 
 describe('October 29 photobooth keepsake', () => {
+  it('uses the compact section navigation and focuses the story or letter heading', async () => {
+    const user = userEvent.setup();
+    mount();
+    const nav = screen.getByRole('navigation', { name: 'PAGE SECTIONS' });
+    expect(within(nav).getAllByRole('button').map(button => button.textContent)).toEqual(['STORY', 'PHOTOS', 'VIDEOS', 'LETTER']);
+    expect(within(nav).getByRole('button', { name: 'PHOTOS (18)' })).toBeInTheDocument();
+    expect(within(nav).getByRole('button', { name: 'VIDEOS (2)' })).toBeInTheDocument();
+    await user.click(within(nav).getByRole('button', { name: 'STORY' }));
+    expect(screen.getByRole('heading', { name: 'THE STORY BEHIND EVERY FRAME' })).toHaveFocus();
+    await user.click(within(nav).getByRole('button', { name: 'LETTER' }));
+    expect(screen.getByRole('heading', { name: PHOTOBOOTH_LETTER[0] })).toHaveFocus();
+  });
+
+  it('brings gallery print actions back to the booth and selects the matching original strip', async () => {
+    const user = userEvent.setup();
+    mount();
+    const scrollIntoView = vi.fn();
+    const booth = screen.getByRole('region', { name: 'CHICO & CHICA BOOTH · OCTOBER 29, 2026' });
+    booth.scrollIntoView = scrollIntoView;
+    const gallery = screen.getByRole('region', { name: 'EVERY SINGLE FRAME FROM OCTOBER 29, 2026' });
+    await user.click(within(gallery).getAllByRole('button', { name: 'PRINT IN BOOTH' })[1]);
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start', behavior: 'instant' });
+    expect(screen.getByRole('status')).toHaveTextContent(PHOTOBOOTH_BATCHES[1].label);
+    expect(screen.getByRole('button', { name: /INSPECT FULL COMPLETE STRIP/ }).querySelector('img')).toHaveAttribute('src', PHOTOBOOTH_BATCHES[1].strip.src);
+  });
+
+  it('brings the hero print action to the booth so the printed photo is visible', async () => {
+    const user = userEvent.setup();
+    mount();
+    const booth = screen.getByRole('region', { name: 'CHICO & CHICA BOOTH · OCTOBER 29, 2026' });
+    const scrollIntoView = vi.fn();
+    booth.scrollIntoView = scrollIntoView;
+    await user.click(screen.getByRole('button', { name: 'PRINT ORIGINAL STRIP' }));
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start', behavior: 'instant' });
+    expect(screen.getByRole('status')).toHaveTextContent('FRESHLY PRINTED');
+  });
+
   it('tells the full date story, including the user-confirmed walk around the malls', () => {
     mount();
     for (const chapter of PHOTOBOOTH_STORY) {
