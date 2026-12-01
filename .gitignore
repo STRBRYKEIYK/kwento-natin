@@ -1,3 +1,4 @@
+.local-photobooth/
 node_modules/
 dist/
 coverage/

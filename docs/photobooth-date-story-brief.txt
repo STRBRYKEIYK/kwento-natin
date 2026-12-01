@@ -1,0 +1,9 @@
+NEW USER STEERING: WE SHOULD ALSO ADD THE STORY ABOUT THE DATE ITSELF BASED ON CHATS.
+
+Antigravity still owns ONLY PhotoboothPage.jsx, PhotoboothPage.css and menu SVG. Preserve all others' edits. Codex has curated verified ALL CAPS story text in src/pages/photoboothStory.js, export PHOTOBOOTH_STORY = [{id,time,title,body,quote,speaker}, ...6 chapters]. Sources and restrictions are in docs/photobooth-story-sources.txt; do not publish that provenance/raw chat.
+
+Integrate a romantic date-story section into the existing page, preferably after the booth and before full photo gallery, with a clear hero shortcut to it. Read all six chapters in photoboothStory.js and render every title, time, body and nonempty quote/speaker. Design the narrative as an intimate remembered day consistent with your booth: actual morning travel, waiting at Marikina station, Greenwich between two photobooth sessions, caring on the way home, Chica still enjoying photos on train and Chico appreciating her updates, ending at 10:10 PM serenade. Don't invent exact meal/photo time, food items, booth venue, conversations or song title. HAPON NATIN deliberately has no exact clock time. Do not change the original nine-paragraph letter.
+
+Latest user clarification: they met at LRT MARIKINA STATION next to STA. LUCIA MALL and ROBINSONS, then walked around looking for somewhere to eat. Codex added chapter 'lakad' to PHOTOBOOTH_STORY, now SEVEN chapters. Render all seven in array order. This firsthand memory is explicitly authorized and complements the chat. Don't invent exact meal time or food.
+
+Your prior review fixes are good; retain focus trap/inert, data-driven captions, ALL CAPS, reduced motion, accessible photo/video content, 390px layout. Don't run tests/build/commit/deploy; Codex owns these. Please implement story in your owned page/CSS now. No further new features needed.

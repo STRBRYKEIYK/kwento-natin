@@ -1,0 +1,1 @@
+Gemini CLI 0.71.1 could not inspect the videos: the authenticated account returned that Gemini Code Assist for individuals no longer supports this client and requires migration to Antigravity. No Gemini media observations were produced. Antigravity, local media inspection, ffprobe, and public media byte/range verification were used instead.

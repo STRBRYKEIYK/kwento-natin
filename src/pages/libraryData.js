@@ -16,6 +16,7 @@ export const LIB = [
     { title: '3:33 · A LEGO HOUSE', blurb: 'ONE LITTLE PIECE AT A TIME. MAY TAHANAN TAYONG BINUBUO, MAY MGA PANGARAP TAYONG TUTUPARIN, AT PAGMAMAHAL NA AALAGAAN.', href: '/lego-house', made: '2026-11-27', stamp: 'NOV 27', img: '/menu/img/lego-house.svg', iw: 1200, ih: 900 },
     { title: '11:11 · Biyahe Natin', blurb: 'TWO HELMETS, ONE ADV 160 RS, COUNTLESS ROADS TO EXPLORE. BAWAT KILOMETRO, MAGKASAMA. MAY PAHINGA, MAY PAGKAIN, AT MAY EXTRA YAKAP.', href: '/biyahe', made: '2026-11-27', stamp: 'NOV 27', img: '/menu/img/biyahe.svg', iw: 1200, ih: 900 },
     { title: '11:11 · Two Tickets, One Love Story', blurb: 'DALAWANG TICKET, MAGKATABING UPUAN, AT ISANG PUSONG PINAGHANDAAN KANG MAKASAMA. BALIKAN ANG KWENTO NG MOVIE DATE NATIN.', href: '/tickets', made: '2026-11-30', stamp: 'NOV 30', img: '/menu/img/tickets.svg', iw: 1200, ih: 900 },
+    { title: '11:11 · OUR LOVE BEYOND THE FRAMES', blurb: 'FOUR FRAMES, A LIFETIME BEYOND THEM. BALIKAN ANG PHOTOBOOTH NATIN NOONG OCTOBER 29, BAGO AT PAGKATAPOS NG GREENWICH, AT LAHAT NG TAONG DARATING.', href: '/photobooth', made: '2026-12-01', stamp: 'DEC 1', img: '/menu/img/photobooth.svg', iw: 1200, ih: 900 },
   ] },
   { id: 'petsa', no: '03', title: 'PETSA', lines: ['PETSA'], ts: 0.2, sub: 'MGA ALAALA NG MGA DATE NATIN', theme: 'char', w: 58, h: 188, pages: [
     { title: 'Agosto 6', blurb: 'Ang unang date natin — anniversary natin. 15 litrato.', href: '/menu/petsa?d=0', made: '2026-08-06', stamp: 'AGO 6', img: '/assets/photos/photo_1@08-08-2026_14-13-20_thumb.jpg', iw: 400, ih: 533 },

@@ -4,6 +4,12 @@ import { mediaUrl } from '../functions/src/shared/media.js';
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const invitations = [
   {
+    path: 'photobooth',
+    title: '11:11 PM · OUR LOVE BEYOND THE FRAMES',
+    desc: 'FOUR FRAMES, A LIFETIME BEYOND THEM. ANG PHOTOBOOTH NATIN NOONG OCTOBER 29, MGA LITRATO, VIDEO, AT ISANG LIHAM PARA SA CHICAAAA KO.',
+    image: 'https://chica.keicodes.dev/assets/photobooth/after-strip.jpg',
+  },
+  {
     path: 'tickets',
     title: '11:11 PM · TWO TICKETS, ONE LOVE STORY',
     desc: 'DALAWANG TICKET, MAGKATABING UPUAN, AT ISANG PUSONG PINAGHANDAAN KANG MAKASAMA. PARA SA CHICAAAA KO.',

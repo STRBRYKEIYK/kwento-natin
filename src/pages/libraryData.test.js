@@ -63,9 +63,16 @@ describe('REGALO book index', () => {
 });
 
 describe('ORAS-ORAS book index', () => {
+  it('places the December 1 photobooth keepsake after tickets with a real route and cover', () => {
+    expect(LIB.flatMap(book => book.pages).filter(page => page.href === '/photobooth')).toHaveLength(1);
+    expect(LIB_BY_ID.oras.pages.at(-1)).toMatchObject({ title: '11:11 · OUR LOVE BEYOND THE FRAMES', href: '/photobooth', made: '2026-12-01' });
+    expect(read('src/main.jsx')).toContain('path="/photobooth"');
+    expect(read('scripts/build-one-eleven.mjs')).toContain("path: 'photobooth'");
+    expect(existsSync(resolve(root, 'public/menu/img/photobooth.svg'))).toBe(true);
+  });
   it('appends the ticket keepsake once with a route, cover, and invitation', () => {
     expect(LIB.flatMap(book => book.pages).filter(page => page.href === '/tickets')).toHaveLength(1);
-    expect(LIB_BY_ID.oras.pages.at(-1)).toMatchObject({ title: '11:11 · Two Tickets, One Love Story', href: '/tickets', made: '2026-11-30' });
+    expect(LIB_BY_ID.oras.pages.find(page => page.href === '/tickets')).toMatchObject({ title: '11:11 · Two Tickets, One Love Story', href: '/tickets', made: '2026-11-30' });
     expect(read('src/main.jsx')).toContain('path="/tickets"');
     expect(read('scripts/build-one-eleven.mjs')).toContain("path: 'tickets'");
     expect(existsSync(resolve(root, 'public/menu/img/tickets.svg'))).toBe(true);

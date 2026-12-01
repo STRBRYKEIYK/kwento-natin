@@ -1,0 +1,8 @@
+Antigravity: finish your current design, then integrate these UI verification notes before completing:
+1. Lightbox currently aria-modal but no Tab focus containment. Use native dialog or implement Tab/Shift+Tab wrapping within the viewer and prevent background keyboard focus while open; preserve Escape/arrow navigation and restoration to trigger.
+2. Captions are looked up by source filename, but src is now a hashed Firebase Storage URL. Data photo.alt already carries grounded pose text. Use that actual data or stable ID, not getFileKey of cloud URL. No invented captions. Some current PHOTO_DESCRIPTIONS mismatch props/photos, so avoid publishing those assumptions.
+3. The letter is tonight's December 1 2026 special; don't date it October 29 as though it was written then. October 29 is the photo date and chat quote date. Either label letter DECEMBER 1, 2026 or explicitly MEMORY FROM OCTOBER 29.
+4. Keep visible copy intimate; strip out implementation-facing words e.g. 'NO AUTOPLAY', 'ORIGINAL UNCROPPED', repeated 'ARCHIVE SUMMARY', file-format metadata. 'TAP TO SEE THE WHOLE PHOTO' or simple descriptions are plenty. All 20 assets still accessible and uncropped.
+5. Final caption exact uppercase: RESERVED FOR ALL THE BEAUTIFUL YEARS GOD HAS YET TO GIVE US.
+6. Keep body readable on a 390px phone, all-caps styling throughout. Please don't add more sections or features beyond current scope.
+Codex owns tests/data/integration; don't alter them. Existing Firebase media verification already passes.

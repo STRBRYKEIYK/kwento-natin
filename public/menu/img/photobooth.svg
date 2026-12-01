@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" fill="none">
+  <defs>
+    <radialGradient id="pb-bg" cx="50%" cy="28%" r="74%">
+      <stop offset="0%" stop-color="#351b1a"/>
+      <stop offset="52%" stop-color="#1d1111"/>
+      <stop offset="100%" stop-color="#0f0909"/>
+    </radialGradient>
+    <radialGradient id="pb-glow" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#f5d89e" stop-opacity=".22"/>
+      <stop offset="58%" stop-color="#e0b467" stop-opacity=".06"/>
+      <stop offset="100%" stop-color="#e0b467" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pb-curtain-l" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#691223"/>
+      <stop offset="32%" stop-color="#8e1e31"/>
+      <stop offset="68%" stop-color="#470b17"/>
+      <stop offset="100%" stop-color="#22070c" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="pb-curtain-r" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0%" stop-color="#691223"/>
+      <stop offset="32%" stop-color="#8e1e31"/>
+      <stop offset="68%" stop-color="#470b17"/>
+      <stop offset="100%" stop-color="#22070c" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="pb-brass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8e6830"/>
+      <stop offset="50%" stop-color="#f2d292"/>
+      <stop offset="100%" stop-color="#8e6830"/>
+    </linearGradient>
+    <linearGradient id="pb-lilac" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#cac3d4"/>
+      <stop offset="100%" stop-color="#b2a9be"/>
+    </linearGradient>
+    <linearGradient id="pb-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9cb9e3"/>
+      <stop offset="100%" stop-color="#7c9dcf"/>
+    </linearGradient>
+    <filter id="pb-drop" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="22" stdDeviation="20" flood-color="#050202" flood-opacity=".68"/>
+    </filter>
+    <filter id="pb-bulb-blur" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+  </defs>
+
+  <!-- Backdrop & ambient light -->
+  <rect width="1200" height="900" fill="url(#pb-bg)"/>
+  <rect width="1200" height="900" fill="url(#pb-glow)"/>
+
+  <!-- Pleated crimson booth curtains -->
+  <rect x="0" y="0" width="160" height="900" fill="url(#pb-curtain-l)"/>
+  <g stroke="#3d0812" stroke-opacity=".48" stroke-width="10">
+    <line x1="24" y1="0" x2="18" y2="900"/>
+    <line x1="56" y1="0" x2="48" y2="900"/>
+    <line x1="88" y1="0" x2="78" y2="900"/>
+  </g>
+  <rect x="1040" y="0" width="160" height="900" fill="url(#pb-curtain-r)"/>
+  <g stroke="#3d0812" stroke-opacity=".48" stroke-width="10">
+    <line x1="1176" y1="0" x2="1182" y2="900"/>
+    <line x1="1144" y1="0" x2="1152" y2="900"/>
+    <line x1="1112" y1="0" x2="1122" y2="900"/>
+  </g>
+
+  <!-- Brass outer cabinet frame -->
+  <rect x="52" y="40" width="1096" height="820" rx="28" stroke="#e0b467" stroke-opacity=".34" stroke-width="2"/>
+  <rect x="68" y="56" width="1064" height="788" rx="20" stroke="#e0b467" stroke-opacity=".14" stroke-width="1"/>
+
+  <!-- Warm tungsten marquee bulbs -->
+  <g fill="#f5d89e" opacity=".4" filter="url(#pb-bulb-blur)">
+    <circle cx="290" cy="94" r="9"/><circle cx="340" cy="94" r="9"/><circle cx="860" cy="94" r="9"/><circle cx="910" cy="94" r="9"/>
+  </g>
+  <g fill="#fff0c8">
+    <circle cx="290" cy="94" r="4.5"/><circle cx="340" cy="94" r="4.5"/><circle cx="860" cy="94" r="4.5"/><circle cx="910" cy="94" r="4.5"/>
+  </g>
+
+  <!-- Header typography (ALL CAPS) -->
+  <text x="600" y="102" text-anchor="middle" font-family="Courier New, monospace" font-size="18" font-weight="700" letter-spacing="6" fill="#e0b467">11:11 PM · VINTAGE PHOTOBOOTH</text>
+  <text x="600" y="168" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="52" fill="#fbf3e4">OUR LOVE BEYOND THE FRAMES</text>
+  <text x="600" y="206" text-anchor="middle" font-family="Courier New, monospace" font-size="15" letter-spacing="5" fill="#d2c1ae">FOUR FRAMES, A LIFETIME BEYOND THEM</text>
+
+  <!-- Brass photo dispenser slot bar -->
+  <g transform="translate(306 238)">
+    <rect x="0" y="0" width="588" height="26" rx="13" fill="#231814" stroke="url(#pb-brass)" stroke-width="2"/>
+    <rect x="26" y="8" width="536" height="10" rx="5" fill="#060404"/>
+  </g>
+
+  <!-- LEFT 4-ROW DOUBLE STRIP: BEFORE GREENWICH (MATTE BLACK & LILAC BACKDROP) -->
+  <g transform="translate(308 266) rotate(-6.5 138 220)" filter="url(#pb-drop)">
+    <rect x="0" y="0" width="276" height="440" rx="6" fill="#131216" stroke="#36323c" stroke-width="2"/>
+    <!-- Left column (4 rows) -->
+    <g>
+      <rect x="14" y="16" width="116" height="84" rx="2" fill="url(#pb-lilac)"/>
+      <rect x="14" y="110" width="116" height="84" rx="2" fill="url(#pb-lilac)"/>
+      <rect x="14" y="204" width="116" height="84" rx="2" fill="url(#pb-lilac)"/>
+      <rect x="14" y="298" width="116" height="84" rx="2" fill="url(#pb-lilac)"/>
+    </g>
+    <!-- Right column (4 rows) -->
+    <g>
+      <rect x="146" y="16" width="116" height="84" rx="2" fill="url(#pb-lilac)"/>
+      <rect x="146" y="110" width="116" height="84" rx="2" fill="url(#pb-lilac)"/>
+      <rect x="146" y="204" width="116" height="84" rx="2" fill="url(#pb-lilac)"/>
+      <rect x="146" y="298" width="116" height="84" rx="2" fill="url(#pb-lilac)"/>
+    </g>
+    <!-- Minimal romantic couple silhouettes in rows -->
+    <g fill="#2d2633" opacity=".82">
+      <!-- Row 1 -->
+      <circle cx="58" cy="54" r="13"/><circle cx="84" cy="59" r="12"/><path d="M36 100C38 78 50 70 64 72C78 70 96 76 104 100Z"/>
+      <circle cx="190" cy="54" r="13"/><circle cx="216" cy="59" r="12"/><path d="M168 100C170 78 182 70 196 72C210 70 228 76 236 100Z"/>
+      <!-- Row 2 -->
+      <circle cx="56" cy="148" r="13"/><circle cx="86" cy="151" r="12"/><path d="M36 194C40 172 52 165 72 166C90 166 102 174 106 194Z"/>
+      <circle cx="188" cy="148" r="13"/><circle cx="218" cy="151" r="12"/><path d="M168 194C172 172 184 165 204 166C222 166 234 174 238 194Z"/>
+      <!-- Row 3 -->
+      <circle cx="58" cy="242" r="13"/><circle cx="84" cy="246" r="12"/><path d="M38 288C40 266 56 260 72 260C88 260 102 268 106 288Z"/>
+      <circle cx="190" cy="242" r="13"/><circle cx="216" cy="246" r="12"/><path d="M170 288C172 266 188 260 204 260C220 260 234 268 238 288Z"/>
+      <!-- Row 4 -->
+      <circle cx="62" cy="336" r="13"/><circle cx="82" cy="338" r="12"/><path d="M40 382C44 360 58 354 72 354C88 354 100 362 104 382Z"/>
+      <circle cx="194" cy="336" r="13"/><circle cx="214" cy="338" r="12"/><path d="M172 382C176 360 190 354 204 354C220 354 232 362 236 382Z"/>
+    </g>
+    <!-- Strip margin labels -->
+    <text x="20" y="416" font-family="Courier New, monospace" font-size="10" letter-spacing="1.5" fill="#d9d2e2">BEFORE GREENWICH</text>
+    <text x="256" y="416" text-anchor="end" font-family="Courier New, monospace" font-size="10" fill="#a89eb4">10·29·26</text>
+  </g>
+
+  <!-- RIGHT 4-ROW DOUBLE STRIP: AFTER GREENWICH (DEEP BURGUNDY & SKY-BLUE BACKDROP) -->
+  <g transform="translate(616 274) rotate(6.5 138 220)" filter="url(#pb-drop)">
+    <rect x="0" y="0" width="276" height="440" rx="6" fill="#6b1625" stroke="#9b2b3e" stroke-width="2"/>
+    <!-- Left column (4 rows) -->
+    <g>
+      <rect x="14" y="16" width="116" height="84" rx="2" fill="url(#pb-sky)"/>
+      <rect x="14" y="110" width="116" height="84" rx="2" fill="url(#pb-sky)"/>
+      <rect x="14" y="204" width="116" height="84" rx="2" fill="url(#pb-sky)"/>
+      <rect x="14" y="298" width="116" height="84" rx="2" fill="url(#pb-sky)"/>
+    </g>
+    <!-- Right column (4 rows) -->
+    <g>
+      <rect x="146" y="16" width="116" height="84" rx="2" fill="url(#pb-sky)"/>
+      <rect x="146" y="110" width="116" height="84" rx="2" fill="url(#pb-sky)"/>
+      <rect x="146" y="204" width="116" height="84" rx="2" fill="url(#pb-sky)"/>
+      <rect x="146" y="298" width="116" height="84" rx="2" fill="url(#pb-sky)"/>
+    </g>
+    <!-- Minimal romantic couple silhouettes in rows -->
+    <g fill="#242938" opacity=".82">
+      <!-- Row 1 -->
+      <circle cx="58" cy="56" r="12"/><circle cx="82" cy="52" r="13"/><path d="M36 100C40 78 54 72 70 72C86 72 100 78 104 100Z"/>
+      <circle cx="190" cy="56" r="12"/><circle cx="214" cy="52" r="13"/><path d="M168 100C172 78 186 72 202 72C218 72 232 78 236 100Z"/>
+      <!-- Row 2 -->
+      <circle cx="60" cy="150" r="12"/><circle cx="84" cy="148" r="13"/><path d="M38 194C42 172 56 166 72 166C88 166 102 174 106 194Z"/>
+      <circle cx="192" cy="150" r="12"/><circle cx="216" cy="148" r="13"/><path d="M170 194C174 172 188 166 204 166C220 166 234 174 238 194Z"/>
+      <!-- Row 3 -->
+      <circle cx="62" cy="244" r="12"/><circle cx="80" cy="240" r="13"/><path d="M40 288C44 266 56 260 72 260C88 260 100 268 104 288Z"/>
+      <circle cx="194" cy="244" r="12"/><circle cx="212" cy="240" r="13"/><path d="M172 288C176 266 188 260 204 260C220 260 232 268 236 288Z"/>
+      <!-- Row 4 -->
+      <circle cx="58" cy="338" r="12"/><circle cx="84" cy="336" r="13"/><path d="M36 382C40 360 56 354 72 354C88 354 102 362 106 382Z"/>
+      <circle cx="190" cy="338" r="12"/><circle cx="216" cy="336" r="13"/><path d="M168 382C172 360 188 354 204 354C220 354 234 362 238 382Z"/>
+    </g>
+    <!-- Strip margin labels -->
+    <text x="20" y="416" font-family="Courier New, monospace" font-size="10" letter-spacing="1.5" fill="#f7dfe4">AFTER GREENWICH</text>
+    <text x="256" y="416" text-anchor="end" font-family="Courier New, monospace" font-size="10" fill="#e5b8c1">10·29·26</text>
+  </g>
+
+  <!-- Central brass & crimson keepsake heart medallion ("FRAME 05") -->
+  <g filter="url(#pb-drop)">
+    <circle cx="600" cy="494" r="46" fill="#8e1e31" stroke="#f5d89e" stroke-width="2.5"/>
+    <circle cx="600" cy="494" r="37" stroke="#f5d89e" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <path d="M600 513S576 499 576 484C576 472 591 469 600 480C609 469 624 472 624 484C624 499 600 513 600 513Z" fill="#fbf4e6"/>
+  </g>
+
+  <!-- Bottom archival caption (ALL CAPS) -->
+  <text x="600" y="778" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="22" fill="#f5d89e">“RESERVED FOR ALL THE BEAUTIFUL YEARS GOD HAS YET TO GIVE US”</text>
+  <text x="600" y="820" text-anchor="middle" font-family="Courier New, monospace" font-size="15" letter-spacing="4.5" fill="#d2c1ae">OCTOBER 29, 2026 · 18 PHOTOS &amp; 2 VIDEOS · WITH LOVE, YOUR CHICOOO</text>
+</svg>
