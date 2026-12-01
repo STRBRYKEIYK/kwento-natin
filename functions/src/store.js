@@ -3,6 +3,7 @@ import { PHOTO_KEY } from './validation.js';
 
 export function createStore(db, bucket) {
   const state = db.doc('_chica/dateScheduler');
+  const placesState = db.doc('_chica/datePlaces');
   const photo = key => {
     if (!PHOTO_KEY.test(key)) throw new Error('Invalid photo key');
     return bucket.file(`memories/${key}`);
@@ -16,6 +17,16 @@ export function createStore(db, bucket) {
         const entries = snapshot.data()?.entries;
         const next = transform(Array.isArray(entries) ? entries : []);
         transaction.set(state, { entries: next, updatedAt: FieldValue.serverTimestamp() });
+        return next;
+      });
+    },
+    async readPlaces() { const snapshot = await placesState.get(); const places = snapshot.data()?.places; return Array.isArray(places) ? places : []; },
+    async updatePlaces(transform) {
+      return db.runTransaction(async transaction => {
+        const snapshot = await transaction.get(placesState);
+        const places = snapshot.data()?.places;
+        const next = transform(Array.isArray(places) ? places : []);
+        transaction.set(placesState, { places: next, updatedAt: FieldValue.serverTimestamp() });
         return next;
       });
     },

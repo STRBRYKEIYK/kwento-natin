@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { CATEGORIES, TIMES, ALL_PLACES, TIERS, ZONES, BUDGET_NOTE, CHECK_NOTE, findPlace, checklistFor, budgetFor } from "./data.js";
+import { CATEGORIES, TIMES, ALL_PLACES, TIERS, ZONES, BUDGET_NOTE, CHECK_NOTE, allPlacesWith, findPlace, checklistFor, budgetFor, guessZone } from "./data.js";
 import { PHOTOS } from "./photos.js";
-import { googleCalendarUrl, icsFile, mapsUrl, directionsUrl } from "./calendar.js";
-import { acceptDate, cancelDate, entryFrom, forgetPlanKey, getRole, isCancelled, loadDates, newPlanId, planKey, saveDate, sendAlert, slot, statusOf } from "./saved.js";
+import { googleCalendarUrl, icsFile, mapsUrl, directionsUrl, embedMapUrl } from "./calendar.js";
+import { acceptDate, cancelDate, entryFrom, forgetPlanKey, getRole, isCancelled, loadDates, markMissed, moveDate, newPlanId, planKey, restoreDate, saveDate, sendAlert, slot, statusOf } from "./saved.js";
+import { loadCustomPlaces, looksLikeMapUrl, readCachedPlaces, removeCustomPlace, resolveRealMapLink, saveCustomPlace, searchRealPlaces } from "./places.js";
 import { manilaToday, calendarDaysUntil, calendarLinkContext, libraryReturnUrl, schedulerLink, validPlanDate } from '../../../functions/src/shared/calendar-state.js';
 
 const STEPS = ["Vibe", "Place", "Date & time", "Your say"];
-const EMPTY = { catId: "", catTitle: "", place: "", area: "", pid: "", customPlace: false, date: "", time: "", note: "" };
+const EMPTY = { catId: "", catTitle: "", place: "", area: "", address: "", lat: null, lng: null, mapUrl: "", pid: "", customPlace: false, date: "", time: "", note: "" };
 const LABEL = "text-[10px] font-bold uppercase tracking-[0.28em]";
 const NO_FILTER = { budget: 0, zone: "" };
 
@@ -43,7 +44,8 @@ const dec = (s) => {
     const out = { ...EMPTY };
     for (const k of Object.keys(EMPTY)) {
       if (k === "customPlace") out[k] = p[k] === true;
-      else if (typeof p[k] === "string") out[k] = p[k].slice(0, k === "note" ? 800 : 140);
+      else if (k === "lat" || k === "lng") out[k] = typeof p[k] === "number" && Number.isFinite(p[k]) ? p[k] : null;
+      else if (typeof p[k] === "string") out[k] = p[k].slice(0, k === "note" ? 800 : k === "mapUrl" ? 400 : k === "address" ? 220 : 140);
     }
     return out.place && /^\d{4}-\d{2}-\d{2}$/.test(out.date) && out.time ? out : null;
   } catch {
@@ -445,10 +447,10 @@ function FilterGroups({ filters, setFilters, shown, total }) {
   );
 }
 
-function CategoryStep({ nav, sel, onPick, filters, setFilters, onSurprise }) {
+function CategoryStep({ nav, sel, onPick, filters, setFilters, onSurprise, allPlaces }) {
   const ok = matchesBZ(filters);
-  const total = ALL_PLACES.length;
-  const shown = ALL_PLACES.filter(ok).length;
+  const total = allPlaces.length;
+  const shown = allPlaces.filter(ok).length;
   return (
     <Stage
       nav={nav}
@@ -462,13 +464,14 @@ function CategoryStep({ nav, sel, onPick, filters, setFilters, onSurprise }) {
       <Panel head="Mga vibe" aside={`${CATEGORIES.length}`}>
         <div className="grid gap-3 lg:grid-cols-2">
           {CATEGORIES.map((c, i) => {
-            const n = ALL_PLACES.filter((p) => p.catId === c.id && ok(p)).length;
+            const catAll = allPlaces.filter((p) => p.catId === c.id);
+            const n = catAll.filter(ok).length;
             return (
-              <TicketRow key={c.id} id={`cat-${c.id}`} mark={i + 1} label="Vibe" active={sel.catId === c.id} onClick={() => onPick(c)} delay={0.05 * i} disabled={!n}>
+              <TicketRow key={c.id} id={`cat-${c.id}`} mark={i + 1} label="Vibe" active={sel.catId === c.id} onClick={() => onPick(c)} delay={0.05 * i} disabled={!n && catAll.length > 0}>
                 <span className="block pr-6 font-display text-[1.3rem] font-black leading-tight">{c.title}</span>
                 <span className="mt-1.5 block text-[12px] font-medium uppercase leading-relaxed tracking-wide text-mute">{c.vibe}</span>
                 <span className={`${LABEL} mt-3 block text-red`}>
-                  {n === c.places.length ? `${n} ${n === 1 ? "place" : "places"}` : `${n} of ${c.places.length} places`} + your own pick
+                  {n === catAll.length ? `${n} ${n === 1 ? "place" : "places"}` : `${n} of ${catAll.length} places`} + real map search
                 </span>
               </TicketRow>
             );
@@ -479,11 +482,52 @@ function CategoryStep({ nav, sel, onPick, filters, setFilters, onSurprise }) {
   );
 }
 
-function PlaceStep({ nav, sel, patch, role, filters, setFilters, surprise, onSurprise }) {
+function MapPreview({ plan, customPlaces, compact = false }) {
+  const src = embedMapUrl(plan, customPlaces);
+  const openUrl = mapsUrl(plan, customPlaces);
+  if (!src) return null;
+  return (
+    <div className="overflow-hidden rounded-lg border-[1.5px] border-ink bg-line">
+      <iframe
+        title={`Mapa ng ${plan.place || "lugar"}`}
+        src={src}
+        loading="lazy"
+        referrerPolicy="no-referrer-when-downgrade"
+        allowFullScreen
+        className={`block w-full border-0 ${compact ? "h-44" : "h-52"}`}
+      />
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink bg-card px-3 py-2 text-ink">
+        <span className="min-w-0 truncate text-[11px] font-bold uppercase tracking-wide text-mute">
+          {plan.address || plan.area || plan.place}
+        </span>
+        {openUrl && (
+          <a href={openUrl} target="_blank" rel="noopener" className="shrink-0 text-[10px] font-bold uppercase tracking-[0.18em] text-red underline underline-offset-4">
+            Buksan sa Maps
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function PlaceStep({ nav, sel, patch, role, filters, setFilters, surprise, onSurprise, allPlaces, customPlaces, onAddPlace, onRemovePlace }) {
   const chico = role === "chico";
   const ok = matchesBZ(filters);
   const cat = CATEGORIES.find((c) => c.id === sel.catId);
   const custom = sel.customPlace;
+
+  const [query, setQuery] = useState("");
+  const [searching, setSearching] = useState(false);
+  const [results, setResults] = useState([]);
+  const [searchMsg, setSearchMsg] = useState("");
+  const [draft, setDraft] = useState(null);
+  const [draftName, setDraftName] = useState("");
+  const [draftBudget, setDraftBudget] = useState(2);
+  const [draftZone, setDraftZone] = useState("metro");
+  const [draftNote, setDraftNote] = useState("");
+  const [saveToList, setSaveToList] = useState(true);
+  const [savingPlace, setSavingPlace] = useState(false);
+  const [savedNotice, setSavedNotice] = useState("");
 
   // Surprise me: bring the chosen card into view
   useEffect(() => {
@@ -495,12 +539,111 @@ function PlaceStep({ nav, sel, patch, role, filters, setFilters, surprise, onSur
   }, [surprise]);
 
   if (!cat) return null;
-  const total = ALL_PLACES.length;
-  const shown = ALL_PLACES.filter(ok).length;
-  const list = ALL_PLACES.filter((p) => p.catId === cat.id && ok(p));
-  const hidden = cat.places.length - list.length;
-  const pick = (p) => patch({ place: p.name, area: p.area, pid: p.id, customPlace: false });
-  const openCustom = () => patch({ place: "", area: "", pid: "", customPlace: true });
+  const total = allPlaces.length;
+  const shown = allPlaces.filter(ok).length;
+  const catAll = allPlaces.filter((p) => p.catId === cat.id);
+  const list = catAll.filter(ok);
+  const hidden = catAll.length - list.length;
+
+  const pick = (p) => {
+    setSavedNotice("");
+    patch({
+      place: p.name, area: p.area || "", address: p.address || "",
+      lat: p.lat ?? null, lng: p.lng ?? null, mapUrl: p.mapUrl || "",
+      pid: p.id, customPlace: false
+    });
+  };
+  const openCustom = () => {
+    setSavedNotice("");
+    patch({ place: "", area: "", address: "", lat: null, lng: null, mapUrl: "", pid: "", customPlace: true });
+  };
+
+  const runSearch = async (e) => {
+    if (e) e.preventDefault();
+    const q = query.trim();
+    if (q.length < 2) { setSearchMsg("Mag-type ng pangalan ng lugar o mag-paste ng Google Maps link."); return; }
+    setSearching(true); setSearchMsg(""); setResults([]);
+    try {
+      if (looksLikeMapUrl(q)) {
+        const resolved = await resolveRealMapLink(q);
+        if (resolved) {
+          applyCandidate(resolved);
+          setSearchMsg("Nahanap ang lokasyon mula sa Google Maps link!");
+        } else {
+          setSearchMsg("Hindi mabasa ang Google Maps link. Subukang i-search na lang ang pangalan ng lugar.");
+        }
+      } else {
+        const found = await searchRealPlaces(q);
+        setResults(found);
+        if (!found.length) setSearchMsg("Walang nakitang lugar. Subukan ang mas kumpletong pangalan o mag-paste ng Google Maps link.");
+      }
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  const applyCandidate = (item) => {
+    setDraft(item);
+    setDraftName(item.name || "");
+    setDraftZone(item.zone || guessZone(item.lat, item.lng, item.address));
+    setResults([]);
+    setSearchMsg("");
+    patch({
+      place: item.name || "", area: item.area || "", address: item.address || "",
+      lat: item.lat ?? null, lng: item.lng ?? null, mapUrl: item.mapUrl || "",
+      pid: "", customPlace: true
+    });
+  };
+
+  const commitPlace = async () => {
+    const finalName = (draftName || sel.place || "").trim();
+    if (finalName.length < 2) { setSearchMsg("Maglagay ng pangalan ng lugar."); return; }
+    const loc = draft || { area: sel.area, address: sel.address, lat: sel.lat, lng: sel.lng, mapUrl: sel.mapUrl };
+    if (!saveToList) {
+      patch({
+        place: finalName, area: loc.area || "", address: loc.address || "",
+        lat: loc.lat ?? null, lng: loc.lng ?? null, mapUrl: loc.mapUrl || "",
+        pid: "", customPlace: true
+      });
+      setSavedNotice("Naka-attach na ang totoong mapa para sa date na ito.");
+      return;
+    }
+    setSavingPlace(true);
+    try {
+      const highlights = draftNote.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 4);
+      const res = await saveCustomPlace({
+        name: finalName,
+        area: loc.area || "",
+        address: loc.address || finalName,
+        catId: cat.id,
+        zone: draftZone,
+        budget: draftBudget,
+        highlights,
+        lat: loc.lat,
+        lng: loc.lng,
+        mapUrl: loc.mapUrl || "",
+        by: role
+      });
+      onAddPlace(res.places);
+      pick(res.place);
+      setDraft(null);
+      setQuery("");
+      setDraftName("");
+      setDraftNote("");
+      setSavedNotice(res.ok ? `Naidagdag na ang "${res.place.name}" sa mga lugar natin!` : `Naka-save sa phone ang "${res.place.name}" (offline).`);
+    } finally {
+      setSavingPlace(false);
+    }
+  };
+
+  const deleteCustom = async (e, p) => {
+    e.stopPropagation();
+    const res = await removeCustomPlace(p.id);
+    onRemovePlace(res.places);
+    if (sel.pid === p.id) patch({ place: "", area: "", address: "", lat: null, lng: null, mapUrl: "", pid: "" });
+  };
+
+  const selectedLabel = (i) => (i < 26 ? String.fromCharCode(65 + i) : `${i + 1}`);
 
   return (
     <Stage
@@ -512,8 +655,9 @@ function PlaceStep({ nav, sel, patch, role, filters, setFilters, surprise, onSur
         </SidePanel>
       }
     >
-      <Panel head="Mga lugar" aside={`${list.length} / ${cat.places.length}`}>
+      <Panel head="Mga lugar" aside={`${list.length} / ${catAll.length}`}>
         <p className="mb-4 font-display text-xl font-black italic leading-tight">{cat.title}</p>
+        {savedNotice && <p role="status" className="mb-4 rounded-lg border-[1.5px] border-red bg-card px-4 py-3 text-[12px] font-bold uppercase tracking-wide text-red">{savedNotice}</p>}
         {surprise && sel.pid === surprise && !custom && (
           <div className="mb-4 flex items-center justify-between gap-3 rounded-lg bg-ink px-4 py-3 text-paper">
             <p className={`${LABEL} leading-relaxed tracking-[0.2em]`}>Pinili ng tadhana</p>
@@ -530,17 +674,35 @@ function PlaceStep({ nav, sel, patch, role, filters, setFilters, surprise, onSur
         )}
         <div className="grid gap-3 lg:grid-cols-2" role="group" aria-label="Choose a place">
           {list.map((p, i) => (
-            <TicketRow key={p.id} id={`pl-${p.id}`} mark={"ABCDEFGH"[i]} label="Place" active={!custom && sel.place === p.name} onClick={() => pick(p)} delay={0.05 * i}>
-              <span className="block pr-6 font-display text-[1.25rem] font-black leading-tight">{p.name}</span>
-              <span className={`${LABEL} mt-1.5 block text-mute`}>{p.area}</span>
-              <span className="mt-3 block text-[12px] font-medium uppercase leading-relaxed tracking-wide text-ink/80">{p.highlights.join("  ·  ")}</span>
-              <span className={`${LABEL} mt-3 flex flex-wrap gap-x-4 gap-y-1 text-red`}>
-                <span>{TIERS[p.budget].sign} {TIERS[p.budget].label}</span>
-                <span>{ZONES[p.zone]}</span>
-              </span>
-            </TicketRow>
+            <div key={p.id} className="relative">
+              <TicketRow id={`pl-${p.id}`} mark={selectedLabel(i)} label="Place" active={!custom && sel.place === p.name} onClick={() => pick(p)} delay={0.04 * Math.min(i, 8)}>
+                <span className="block pr-6 font-display text-[1.25rem] font-black leading-tight">{p.name}</span>
+                <span className={`${LABEL} mt-1.5 block text-mute`}>{p.area || p.address}</span>
+                {p.highlights?.length > 0 && <span className="mt-3 block text-[12px] font-medium uppercase leading-relaxed tracking-wide text-ink/80">{p.highlights.join("  ·  ")}</span>}
+                <span className={`${LABEL} mt-3 flex flex-wrap gap-x-4 gap-y-1 text-red`}>
+                  <span>{TIERS[p.budget]?.sign} {TIERS[p.budget]?.label}</span>
+                  <span>{ZONES[p.zone]}</span>
+                  {p.custom && <span className="text-ink">Dagdag ni {p.by === "chico" ? "Chico" : "Chica"}</span>}
+                </span>
+              </TicketRow>
+              {p.custom && (
+                <button
+                  type="button"
+                  onClick={(e) => deleteCustom(e, p)}
+                  aria-label={`Alisin ang ${p.name}`}
+                  className="absolute bottom-2.5 right-3 rounded border border-line bg-card px-2 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-mute hover:border-red hover:text-red"
+                >Alisin</button>
+              )}
+            </div>
           ))}
         </div>
+
+        {!custom && sel.place && (
+          <div className="mt-4">
+            <p className={`${LABEL} mb-2 text-mute`}>Totoong mapa ng napiling lugar</p>
+            <MapPreview plan={sel} customPlaces={customPlaces} compact />
+          </div>
+        )}
 
         {!list.length && (
           <div className="rounded-lg border-[1.5px] border-dashed border-ink px-5 py-8 text-center">
@@ -549,21 +711,111 @@ function PlaceStep({ nav, sel, patch, role, filters, setFilters, surprise, onSur
           </div>
         )}
 
-        <motion.div layout className={`mt-3 rounded-lg border-[1.5px] border-dashed p-5 ${custom ? "border-red bg-card" : "border-ink bg-transparent"}`}>
+        <motion.div layout className={`mt-4 rounded-lg border-[1.5px] border-dashed p-5 ${custom ? "border-red bg-card" : "border-ink bg-transparent"}`}>
           <button type="button" onClick={openCustom} aria-expanded={custom} className="block w-full text-left">
-            <span className={`${LABEL} block text-red`}>Option {"ABCDEFGH"[list.length]} {"·"} {chico ? "Chico's" : "Chica's"} pick</span>
-            <span className="mt-1 block font-display text-[1.3rem] font-black leading-tight">I have another place in mind!</span>
+            <span className={`${LABEL} block text-red`}>+ Magdagdag ng totoong lugar · {chico ? "Chico's" : "Chica's"} pick</span>
+            <span className="mt-1 block font-display text-[1.3rem] font-black leading-tight">Maghanap sa mapa o mag-paste ng Google Maps link</span>
           </button>
           <AnimatePresence initial={false}>
             {custom && (
               <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                <label htmlFor="custom-place" className={`${LABEL} mb-1 mt-6 block text-mute`}>{chico ? "Where to?" : "Where to, Chica?"}</label>
-                <input
-                  id="custom-place" autoFocus maxLength={120} value={sel.place}
-                  onChange={(e) => patch({ place: e.target.value, area: "", pid: "", customPlace: true })}
-                  placeholder="A cafe, a beach, a secret spot"
-                  className="w-full border-0 border-b-2 border-ink bg-transparent pb-2 pt-1 font-display text-2xl font-bold italic placeholder:font-normal placeholder:text-mute/50 focus:border-red focus:outline-none"
-                />
+                <div className="mt-5">
+                  <label htmlFor="place-search" className={`${LABEL} mb-1.5 block text-mute`}>Hanapin ang totoong lugar o i-paste ang Google Maps link</label>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <input
+                      id="place-search" autoFocus maxLength={400} value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void runSearch(); } }}
+                      placeholder="Hal. Cafe Rooftop Antipolo, Hotel Ava Pasay, o Google Maps link"
+                      className="min-h-12 flex-1 rounded-lg border-[1.5px] border-ink bg-paper px-3.5 text-[15px] font-medium placeholder:text-mute/60 focus:border-red focus:outline-none"
+                    />
+                    <button
+                      type="button" onClick={runSearch} disabled={searching}
+                      className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-lg bg-ink px-5 text-[11px] font-bold uppercase tracking-[0.18em] text-paper disabled:opacity-40"
+                    >{searching ? "Hinahanap..." : "Hanapin"}</button>
+                  </div>
+                  {searchMsg && <p role="status" className="mt-2 text-[12px] font-bold uppercase tracking-wide text-red">{searchMsg}</p>}
+                </div>
+
+                {results.length > 0 && (
+                  <ul className="mt-3 grid gap-2" aria-label="Mga nahanap na lugar">
+                    {results.map((r, idx) => (
+                      <li key={`${r.lat}-${r.lng}-${idx}`}>
+                        <button
+                          type="button" onClick={() => applyCandidate(r)}
+                          className="w-full rounded-lg border-[1.5px] border-ink bg-paper px-4 py-3 text-left transition-colors hover:border-red"
+                        >
+                          <span className="block font-display text-[1.05rem] font-black leading-snug">{r.name}</span>
+                          <span className="mt-0.5 block text-[11px] font-medium uppercase tracking-wide text-mute">{r.address}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {draft && (
+                  <div className="mt-4 space-y-4 border-t border-line pt-4">
+                    <MapPreview plan={{ place: draftName || draft.name, area: draft.area, address: draft.address, lat: draft.lat, lng: draft.lng, mapUrl: draft.mapUrl }} customPlaces={customPlaces} compact />
+                    <div>
+                      <label htmlFor="custom-place" className={`${LABEL} mb-1 block text-mute`}>Pangalan ng lugar</label>
+                      <input
+                        id="custom-place" maxLength={120} value={draftName}
+                        onChange={(e) => { setDraftName(e.target.value); patch({ place: e.target.value }); }}
+                        className="w-full border-0 border-b-2 border-ink bg-transparent pb-1.5 pt-1 font-display text-2xl font-bold italic focus:border-red focus:outline-none"
+                      />
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <p className={`${LABEL} mb-1.5 text-mute`}>Budget</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {[1, 2, 3].map((b) => (
+                            <Chip key={b} on={draftBudget === b} onClick={() => setDraftBudget(b)}>{TIERS[b].sign}</Chip>
+                          ))}
+                        </div>
+                      </div>
+                      <div>
+                        <p className={`${LABEL} mb-1.5 text-mute`}>Layo</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {Object.entries(ZONES).map(([zk, zlabel]) => (
+                            <Chip key={zk} on={draftZone === zk} onClick={() => setDraftZone(zk)}>{zlabel}</Chip>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                    <div>
+                      <label htmlFor="place-highlights" className={`${LABEL} mb-1 block text-mute`}>Ano&apos;ng gagawin dito? (optional, paghiwalayin ng comma)</label>
+                      <input
+                        id="place-highlights" maxLength={200} value={draftNote}
+                        onChange={(e) => setDraftNote(e.target.value)}
+                        placeholder="Hal. Kape, sunset view, kwentuhan"
+                        className="min-h-11 w-full rounded-lg border-[1.5px] border-ink bg-paper px-3 text-[14px] font-medium focus:border-red focus:outline-none"
+                      />
+                    </div>
+                    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[13px] font-bold uppercase tracking-wide">
+                      <input
+                        type="checkbox" checked={saveToList} onChange={(e) => setSaveToList(e.target.checked)}
+                        className="h-5 w-5 shrink-0 appearance-none rounded border-[1.5px] border-ink bg-paper checked:border-red checked:bg-red"
+                      />
+                      <span>Idagdag sa shared list ng mga lugar natin</span>
+                    </label>
+                    <button
+                      type="button" onClick={commitPlace} disabled={savingPlace}
+                      className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-red px-6 text-[11px] font-bold uppercase tracking-[0.18em] text-white disabled:opacity-40"
+                    >{savingPlace ? "Sinesave..." : saveToList ? "I-save at gamitin ang lugar na ito" : "Gamitin para sa date na ito"}</button>
+                  </div>
+                )}
+
+                {!draft && (
+                  <div className="mt-4 border-t border-line pt-4">
+                    <label htmlFor="custom-place" className={`${LABEL} mb-1 block text-mute`}>O mag-type muna ng lugar (pwede ring i-search sa itaas para may exact map pin)</label>
+                    <input
+                      id="custom-place" maxLength={120} value={sel.place}
+                      onChange={(e) => patch({ place: e.target.value, area: "", address: "", lat: null, lng: null, mapUrl: "", pid: "", customPlace: true })}
+                      placeholder="A cafe, a beach, a secret spot"
+                      className="w-full border-0 border-b-2 border-ink bg-transparent pb-2 pt-1 font-display text-2xl font-bold italic placeholder:font-normal placeholder:text-mute/50 focus:border-red focus:outline-none"
+                    />
+                  </div>
+                )}
               </motion.div>
             )}
           </AnimatePresence>
@@ -789,9 +1041,9 @@ function Confetti() {
 }
 
 // Budget and what to bring, under the ticket.
-function BeforeYouGo({ sel }) {
-  const budget = budgetFor(sel);
-  const items = checklistFor(sel);
+function BeforeYouGo({ sel, customPlaces }) {
+  const budget = budgetFor(sel, customPlaces);
+  const items = checklistFor(sel, customPlaces);
   const [done, setDone] = useState({});
   return (
     <section className="mt-6 rounded-lg border-[1.5px] border-paper/40 p-5" aria-labelledby="bago">
@@ -821,7 +1073,7 @@ function BeforeYouGo({ sel }) {
   );
 }
 
-function Confirm({ role, sel, replacing, readOnly, onRestart, onEdit }) {
+function Confirm({ role, sel, replacing, readOnly, onRestart, onEdit, customPlaces }) {
   const chico = role === "chico";
   const [status, setStatus] = useState("idle");
   const [boom, setBoom] = useState(false);
@@ -843,7 +1095,7 @@ function Confirm({ role, sel, replacing, readOnly, onRestart, onEdit }) {
     saveDate(keepId, sel, status === "sent");
     // the plan moved to another day or place: the old one is closed, once
     if (replacing && keepId !== replacing.id && closed.current !== replacing.id) { closed.current = replacing.id; cancelDate(replacing); }
-  }, [readOnly, keepId, replacing, sel.date, sel.time, sel.place, sel.area, sel.catTitle, sel.pid, sel.note, status]);
+  }, [readOnly, keepId, replacing, sel.date, sel.time, sel.place, sel.area, sel.address, sel.lat, sel.lng, sel.mapUrl, sel.catTitle, sel.pid, sel.note, status]);
   const custom = isCustomPlan(sel);
   const text = planText(sel, role);
   const link = chico ? OPEN_LINK() : `${location.origin}${location.pathname}#p=${enc(sel)}`;
@@ -906,19 +1158,22 @@ function Confirm({ role, sel, replacing, readOnly, onRestart, onEdit }) {
             <Row label="Vibe">{sel.catTitle}</Row>
             <Row label={sel.customPlace ? (chico ? "Chico's pick" : "Chica's pick") : "Place"}>
               {sel.place}
-              {sel.area && <span className="mt-0.5 block text-[13px] font-medium uppercase tracking-wide text-mute">{sel.area}</span>}
+              {(sel.address || sel.area) && <span className="mt-0.5 block text-[13px] font-medium uppercase tracking-wide text-mute">{sel.address || sel.area}</span>}
             </Row>
             <Row label="Day">{prettyDate(sel.date)}</Row>
             <Row label="Time">{sel.time}</Row>
             {sel.note.trim() && <Row label={chico ? "Extras" : "Her extras"}><span className="whitespace-pre-wrap font-medium">{sel.note.trim()}</span></Row>}
           </dl>
+          <div className="px-5 pb-3 pt-1">
+            <MapPreview plan={sel} customPlaces={customPlaces} compact />
+          </div>
           <div className="notch mt-2 flex items-center justify-between gap-4 border-t-2 border-dashed border-ink/70 px-5 py-4">
             <span className="bars h-6 w-24 shrink-0" aria-hidden="true" />
             <span className={`${LABEL} text-right text-mute`}>No. 1116 · 0333<br />With love, Chico</span>
           </div>
         </motion.article>
 
-        <BeforeYouGo sel={sel} />
+        <BeforeYouGo sel={sel} customPlaces={customPlaces} />
         </div>
 
         <div className="mt-8 grid gap-3 lg:sticky lg:top-6 lg:col-start-1 lg:row-start-1 lg:mt-0 lg:rounded-xl lg:border-[1.5px] lg:border-paper/30 lg:p-5">
@@ -934,8 +1189,8 @@ function Confirm({ role, sel, replacing, readOnly, onRestart, onEdit }) {
             {copied === "manual" && "Di ma-copy dito. Pindutin nang matagal ang text para kopyahin."}
           </p>
           <div className="grid grid-cols-2 gap-3">
-            <a href={mapsUrl(sel)} target="_blank" rel="noopener" className={pill}>Mapa</a>
-            <a href={directionsUrl(sel)} target="_blank" rel="noopener" className={pill}>Paano pumunta</a>
+            <a href={mapsUrl(sel, customPlaces)} target="_blank" rel="noopener" className={pill}>Mapa</a>
+            <a href={directionsUrl(sel, customPlaces)} target="_blank" rel="noopener" className={pill}>Paano pumunta</a>
           </div>
           <div className="mt-2 border-t border-paper/20 pt-5">
             <p className={`${LABEL} text-red-lt`}>{chico ? "Save the date" : "Save the date, Chica"}</p>
@@ -967,6 +1222,8 @@ function Confirm({ role, sel, replacing, readOnly, onRestart, onEdit }) {
 /* ---------- our dates: see them, change them, cancel them, answer Chico ---------- */
 function statusLine(e, role) {
   const s = statusOf(e);
+  if (s === "missed") return "Di natuloy";
+  if (s === "moved") return e.movedTo ? `Na-move sa ${shortDate(e.movedTo)}` : "Na-move";
   if (s === "proposed") return role === "chica" ? "Plano ni Chico · sagutin mo" : "Hinihintay ang sagot ni Chica";
   if (byOf(e) === "chico") return "Oo na si Chica";
   return e.sent ? "Naipadala na kay Chico" : "Nakatakda";
@@ -974,8 +1231,8 @@ function statusLine(e, role) {
 const byOf = (e) => (e && e.by === "chico" ? "chico" : "chica");
 
 // Map and calendar for a saved date, built the same way as on the ticket
-function SaveRow({ e }) {
-  const plan = { date: e.date, time: e.time, place: e.place, area: e.area, pid: e.pid, note: e.note, catTitle: e.vibe };
+function SaveRow({ e, customPlaces }) {
+  const plan = { date: e.date, time: e.time, place: e.place, area: e.area, address: e.address, lat: e.lat, lng: e.lng, mapUrl: e.mapUrl, pid: e.pid, note: e.note, catTitle: e.vibe };
   const cal = googleCalendarUrl(plan);
   const save = () => {
     const ics = icsFile(plan);
@@ -989,55 +1246,128 @@ function SaveRow({ e }) {
   const link = "inline-flex min-h-10 items-center text-[11px] font-bold uppercase tracking-[0.12em] underline decoration-red decoration-2 underline-offset-4";
   return (
     <div className="mt-2 flex flex-wrap gap-x-4 gap-y-0">
-      <a href={mapsUrl(plan)} target="_blank" rel="noopener" className={link}>Mapa</a>
+      <a href={mapsUrl(plan, customPlaces)} target="_blank" rel="noopener" className={link}>Mapa</a>
+      <a href={directionsUrl(plan, customPlaces)} target="_blank" rel="noopener" className={link}>Paano pumunta</a>
       {cal && <a href={cal} target="_blank" rel="noopener" className={link}>Google Calendar</a>}
       {cal && <button onClick={save} className={link}>Apple / Outlook</button>}
     </div>
   );
 }
 
-function DateCard({ e, role, busy, asked, onAsk, onAccept, onChange, onCancel, past, highlighted }) {
-  const waiting = statusOf(e) === "proposed" && role === "chica";
-  const cd = past ? "" : countdown(e.date);
+function DateCard({ e, role, busy, asked, onAsk, onAccept, onChange, onCancel, onMissed, onMove, onRestore, past, highlighted, customPlaces }) {
+  const st = statusOf(e);
+  const waiting = st === "proposed" && role === "chica";
+  const missed = st === "missed";
+  const moved = st === "moved";
+  const off = missed || moved;
+  const cd = past || off ? "" : countdown(e.date);
+  const [panel, setPanel] = useState("");
+  const [reason, setReason] = useState(e.statusNote || "");
+  const [moveTo, setMoveTo] = useState(e.movedTo || "");
+  const [moveTime, setMoveTime] = useState(e.movedToTime || e.time || "10:00 AM");
   const btn = "inline-flex min-h-11 items-center justify-center rounded-full border-[1.5px] px-4 text-[11px] font-bold uppercase tracking-[0.14em] disabled:opacity-40";
+
+  const submitMissed = () => {
+    setPanel("");
+    onMissed?.(reason);
+  };
+  const submitMove = () => {
+    setPanel("");
+    onMove?.({ date: moveTo, time: moveTime, statusNote: reason });
+  };
+
   return (
     <li data-plan-id={e.id} tabIndex={highlighted ? -1 : undefined} aria-label={highlighted ? 'Planong pinili sa kalendaryo' : undefined} className={`rounded-lg border-[1.5px] bg-card text-ink ${waiting || highlighted ? "border-red" : "border-ink"} ${highlighted ? 'ring-2 ring-red ring-offset-4 ring-offset-paper' : ''}`}>
       <div className="px-5 pt-4">
         <div className="flex items-start justify-between gap-3">
-          <p className={`${LABEL} min-w-0 pt-1 ${waiting ? "text-red" : "text-mute"}`}>{past ? "Nakaraan" : statusLine(e, role)}</p>
+          <p className={`${LABEL} min-w-0 pt-1 ${waiting || off ? "text-red" : "text-mute"}`}>
+            {off ? statusLine(e, role) : past ? "Nakaraan" : statusLine(e, role)}
+          </p>
           {cd && <span className={`${LABEL} shrink-0 rounded-full bg-ink px-3 py-1.5 text-center leading-tight tracking-[0.16em] text-paper`}>{cd}</span>}
+          {off && <span className={`${LABEL} shrink-0 rounded-full border border-ink bg-ink px-3 py-1.5 text-center leading-tight tracking-[0.16em] text-paper`}>{missed ? "Di natuloy" : "Na-move"}</span>}
         </div>
         <p className="mt-2 font-display text-[1.5rem] font-black leading-tight">{dayLabel(e.date)}</p>
         <p className="mt-0.5 text-[15px] font-bold">{e.time}</p>
+        {e.movedFrom && <p className={`${LABEL} mt-1 text-mute`}>Na-move mula sa {shortDate(e.movedFrom)}</p>}
       </div>
       <div className="px-5 pb-4 pt-3">
         <p className="break-words text-[17px] font-bold leading-snug">{e.place}</p>
-        {e.area && <p className={`${LABEL} mt-0.5 text-mute`}>{e.area}</p>}
+        {(e.address || e.area) && <p className={`${LABEL} mt-0.5 text-mute`}>{e.address || e.area}</p>}
+        {e.statusNote && <p className="mt-2 border-l-2 border-red pl-3 text-[13px] font-medium text-ink/85">Dahilan: {e.statusNote}</p>}
         {e.note && <p className="mt-2 whitespace-pre-wrap text-[13px] font-medium text-ink/80">{e.note}</p>}
-        {!past && <SaveRow e={e} />}
-        {!past && (
-          <div className="mt-4">
-            {asked ? (
-              <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Sigurado ka ba?">
-                <span className={`${LABEL} mr-1`}>Sigurado ka ba?</span>
-                <button disabled={busy} onClick={onCancel} className={`${btn} border-red bg-red text-white`}>{waiting ? "Oo, hindi pwede" : "Oo, i-cancel"}</button>
-                <button onClick={() => onAsk("")} className={`${btn} border-ink`}>Huwag</button>
-              </div>
-            ) : (
-              <div className="flex flex-wrap gap-2">
-                {waiting && <button disabled={busy} onClick={onAccept} className={`${btn} border-red bg-red text-white`}>Game na!</button>}
-                <button disabled={busy} onClick={onChange} className={`${btn} border-ink`}>Palitan</button>
-                <button disabled={busy} onClick={() => onAsk(e.id)} className={`${btn} border-ink`}>{waiting ? "Hindi pwede" : "I-cancel"}</button>
-              </div>
-            )}
+        {!past && !off && <SaveRow e={e} customPlaces={customPlaces} />}
+        {past && !off && (
+          <div className="mt-2 flex flex-wrap gap-x-4">
+            <a href={mapsUrl(e, customPlaces)} target="_blank" rel="noopener" className="inline-flex min-h-10 items-center text-[11px] font-bold uppercase tracking-[0.12em] underline decoration-red decoration-2 underline-offset-4">Mapa</a>
           </div>
         )}
+
+        <div className="mt-4">
+          {asked ? (
+            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Sigurado ka ba?">
+              <span className={`${LABEL} mr-1`}>Sigurado ka ba?</span>
+              <button disabled={busy} onClick={onCancel} className={`${btn} border-red bg-red text-white`}>{waiting ? "Oo, hindi pwede" : "Oo, i-cancel"}</button>
+              <button onClick={() => onAsk("")} className={`${btn} border-ink`}>Huwag</button>
+            </div>
+          ) : panel === "missed" ? (
+            <div className="rounded-lg border-[1.5px] border-ink bg-paper p-3.5">
+              <label className={`${LABEL} block text-mute`}>Dahilan (optional)</label>
+              <input
+                type="text" maxLength={200} value={reason} onChange={(ev) => setReason(ev.target.value)}
+                placeholder="Hal. umuulan, busy, may lakad..."
+                className="mt-1.5 min-h-11 w-full rounded-lg border-[1.5px] border-ink bg-card px-3 text-[14px] font-medium focus:border-red focus:outline-none"
+              />
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button disabled={busy} onClick={submitMissed} className={`${btn} border-red bg-red text-white`}>I-marka: Di natuloy</button>
+                <button onClick={() => setPanel("")} className={`${btn} border-ink`}>Huwag</button>
+              </div>
+            </div>
+          ) : panel === "move" ? (
+            <div className="rounded-lg border-[1.5px] border-ink bg-paper p-3.5">
+              <label className={`${LABEL} block text-mute`}>Bagong petsa (optional kung wala pa)</label>
+              <input
+                type="date" min="2025-01-01" max="2040-12-31" value={moveTo} onChange={(ev) => setMoveTo(ev.target.value)}
+                className="mt-1.5 min-h-11 w-full rounded-lg border-[1.5px] border-ink bg-card px-3 text-[14px] font-medium focus:border-red focus:outline-none"
+              />
+              <label className={`${LABEL} mt-3 block text-mute`}>Bagong oras</label>
+              <select
+                value={moveTime} onChange={(ev) => setMoveTime(ev.target.value)}
+                className="mt-1.5 min-h-11 w-full rounded-lg border-[1.5px] border-ink bg-card px-3 text-[14px] font-medium focus:border-red focus:outline-none"
+              >
+                {TIMES.map((t) => <option key={t} value={t}>{t}</option>)}
+              </select>
+              <label className={`${LABEL} mt-3 block text-mute`}>Dahilan (optional)</label>
+              <input
+                type="text" maxLength={200} value={reason} onChange={(ev) => setReason(ev.target.value)}
+                placeholder="Hal. na-resched sa mas free na araw..."
+                className="mt-1.5 min-h-11 w-full rounded-lg border-[1.5px] border-ink bg-card px-3 text-[14px] font-medium focus:border-red focus:outline-none"
+              />
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button disabled={busy} onClick={submitMove} className={`${btn} border-red bg-red text-white`}>I-move ang date</button>
+                <button onClick={() => setPanel("")} className={`${btn} border-ink`}>Huwag</button>
+              </div>
+            </div>
+          ) : off ? (
+            <div className="flex flex-wrap gap-2">
+              <button disabled={busy} onClick={() => setPanel("move")} className={`${btn} border-red bg-red text-white`}>{moved ? "Palitan ang bagong petsa" : "I-move sa ibang araw"}</button>
+              <button disabled={busy} onClick={onRestore} className={`${btn} border-ink`}>{missed ? "Natuloy pala" : "Ibalik"}</button>
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {!past && waiting && <button disabled={busy} onClick={onAccept} className={`${btn} border-red bg-red text-white`}>Game na!</button>}
+              {!past && <button disabled={busy} onClick={onChange} className={`${btn} border-ink`}>Palitan</button>}
+              {!waiting && <button disabled={busy} onClick={() => setPanel("move")} className={`${btn} border-ink`}>Na-move</button>}
+              {!waiting && <button disabled={busy} onClick={() => setPanel("missed")} className={`${btn} border-ink`}>Di natuloy</button>}
+              {!past && <button disabled={busy} onClick={() => onAsk(e.id)} className={`${btn} border-ink`}>{waiting ? "Hindi pwede" : "I-cancel"}</button>}
+            </div>
+          )}
+        </div>
       </div>
     </li>
   );
 }
 
-function MyDates({ role, onBack, onNew, onEdit, selectedId = '' }) {
+function MyDates({ role, onBack, onNew, onEdit, selectedId = '', customPlaces }) {
   const [state, setState] = useState({ loading: true, all: [] });
   const [busy, setBusy] = useState("");
   const [asked, setAsked] = useState("");
@@ -1060,7 +1390,7 @@ function MyDates({ role, onBack, onNew, onEdit, selectedId = '' }) {
   const live = state.all.filter((x) => !isCancelled(x));
   const upcoming = live.filter((x) => x.date >= today).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   const allPast = live.filter((x) => x.date < today).sort((a, b) => (a.date < b.date ? 1 : -1));
-  const past = allPast.filter((x, index) => index < 5 || x.id === selectedId);
+  const past = allPast.filter((x, index) => index < 8 || x.id === selectedId);
   const selected = live.find(x => x.id === selectedId);
   useEffect(() => {
     if (state.loading || !selected || focusedId.current === selectedId) return;
@@ -1078,6 +1408,15 @@ function MyDates({ role, onBack, onNew, onEdit, selectedId = '' }) {
     cancelDate(e);
     await sendAlert(proposal ? "decline" : "cancel", role, e);
   }, "Na-cancel na. Pumili tayo ng bago, kailan mo gusto?");
+  const missed = (e, reason) => run(e, async () => {
+    const updated = markMissed(e, reason);
+    await sendAlert("missed", role, updated);
+  }, "Namarkahan na: Di natuloy. Bawi tayo sa susunod!");
+  const move = (e, opts) => run(e, async () => {
+    const { moved } = moveDate(e, opts);
+    await sendAlert("moved", role, moved);
+  }, opts.date ? "Na-move na ang date natin sa bagong petsa!" : "Namarkahan na: Na-move.");
+  const restore = (e) => run(e, async () => { restoreDate(e); }, "Ibinalik sa kumpirmadong date.");
 
   return (
     <div className="min-h-dvh bg-paper text-ink">
@@ -1086,7 +1425,7 @@ function MyDates({ role, onBack, onNew, onEdit, selectedId = '' }) {
           <button onClick={onBack} className={`${LABEL} -ml-1 inline-flex min-h-11 items-center gap-2 pr-3`}><Arrow flip /> Back</button>
           <p className={`${LABEL} text-mute`}>{role === "chico" ? "Plano ni Chico" : "Para kay Chica"}</p>
         </header>
-        <Title eyebrow="Mga date natin" sub={upcoming.length ? "Palitan o i-cancel kung kailangan." : ""}>Our dates</Title>
+        <Title eyebrow="Mga date natin" sub={upcoming.length ? "Palitan, i-move, o markahan kung di natuloy." : ""}>Our dates</Title>
 
         <p role="status" className="min-h-5 text-[12px] font-bold uppercase leading-relaxed tracking-wide text-red">{msg}</p>
         {!state.loading && <div className="my-3 flex flex-wrap items-center gap-3 text-[11px] font-bold uppercase tracking-wide text-mute" role="status">
@@ -1103,8 +1442,9 @@ function MyDates({ role, onBack, onNew, onEdit, selectedId = '' }) {
           {upcoming.map((e) => (
             <DateCard
               key={e.id} e={e} role={role} busy={busy === e.id} asked={asked === e.id} onAsk={setAsked}
-              highlighted={e.id === selectedId}
+              highlighted={e.id === selectedId} customPlaces={customPlaces}
               onAccept={() => accept(e)} onChange={() => onEdit(e)} onCancel={() => cancel(e)}
+              onMissed={(r) => missed(e, r)} onMove={(o) => move(e, o)} onRestore={() => restore(e)}
             />
           ))}
         </ul>
@@ -1118,7 +1458,13 @@ function MyDates({ role, onBack, onNew, onEdit, selectedId = '' }) {
           <>
             <p className={`${LABEL} mt-10 text-mute`}>Mga nakaraan</p>
             <ul className="mt-3 grid gap-3">
-              {past.map((e) => <DateCard key={e.id} e={e} role={role} past highlighted={e.id === selectedId} />)}
+              {past.map((e) => (
+                <DateCard
+                  key={e.id} e={e} role={role} past highlighted={e.id === selectedId} customPlaces={customPlaces}
+                  busy={busy === e.id} asked={asked === e.id} onAsk={setAsked}
+                  onMissed={(r) => missed(e, r)} onMove={(o) => move(e, o)} onRestore={() => restore(e)}
+                />
+              ))}
             </ul>
           </>
         )}
@@ -1141,8 +1487,16 @@ export default function App() {
   const [filters, setFilters] = useState(NO_FILTER);
   const [surprise, setSurprise] = useState("");
   const [dates, setDates] = useState([]);
+  const [customPlaces, setCustomPlaces] = useState(() => readCachedPlaces());
+  const allPlaces = useMemo(() => allPlacesWith(customPlaces), [customPlaces]);
   const patch = (o) => setSel((s) => ({ ...s, ...o }));
   const go = (n) => { setDir(n > step ? 1 : -1); setStep(n); window.scrollTo(0, 0); };
+
+  useEffect(() => {
+    let active = true;
+    loadCustomPlaces().then((list) => { if (active && Array.isArray(list)) setCustomPlaces(list); });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     const m = /^#p=(.+)$/.exec(location.hash);
@@ -1159,7 +1513,15 @@ export default function App() {
   // what is already planned, for the welcome screen
   useEffect(() => {
     let live = true;
-    loadDates().then((r) => { if (live) setDates(r.all.filter((x) => !isCancelled(x) && x.date >= todayISO()).sort((a, b) => (a.date < b.date ? -1 : 1))); });
+    loadDates().then((r) => {
+      if (live) {
+        setDates(
+          r.all
+            .filter((x) => !isCancelled(x) && statusOf(x) !== "missed" && statusOf(x) !== "moved" && x.date >= todayISO())
+            .sort((a, b) => (a.date < b.date ? -1 : 1))
+        );
+      }
+    });
     return () => { live = false; };
   }, [step]);
 
@@ -1173,19 +1535,23 @@ export default function App() {
     step === 3 && !canNext ? (!sel.date ? "Pick a day to continue" : "Pick a time to continue") : "";
 
   const pickCategory = (c) => {
-    if (sel.catId !== c.id) patch({ catId: c.id, catTitle: c.title, place: "", area: "", pid: "", customPlace: false });
+    if (sel.catId !== c.id) patch({ catId: c.id, catTitle: c.title, place: "", area: "", address: "", lat: null, lng: null, mapUrl: "", pid: "", customPlace: false });
     setSurprise("");
     go(2);
   };
 
   const surpriseMe = () => {
     const ok = matchesBZ(filters);
-    const pool = ALL_PLACES.filter(ok).filter((p) => p.id !== surprise);
-    const list = pool.length ? pool : ALL_PLACES.filter(ok);
+    const pool = allPlaces.filter(ok).filter((p) => p.id !== surprise);
+    const list = pool.length ? pool : allPlaces.filter(ok);
     if (!list.length) return;
     const p = list[Math.floor(Math.random() * list.length)];
     setSurprise(p.id);
-    setSel((s) => ({ ...s, catId: p.catId, catTitle: p.catTitle, place: p.name, area: p.area, pid: p.id, customPlace: false }));
+    setSel((s) => ({
+      ...s, catId: p.catId, catTitle: p.catTitle, place: p.name, area: p.area || "",
+      address: p.address || "", lat: p.lat ?? null, lng: p.lng ?? null, mapUrl: p.mapUrl || "",
+      pid: p.id, customPlace: false
+    }));
     if (step !== 2) go(2);
   };
 
@@ -1196,12 +1562,14 @@ export default function App() {
 
   // change a saved date: start from what it was, at the day and time
   const startEdit = (e) => {
-    const f = findPlace(e);
+    const f = findPlace(e, customPlaces);
     const cat = f ? f.cat : CATEGORIES.find((c) => c.title === e.vibe);
     forgetPlanKey();
     setSel({
-      catId: cat ? cat.id : "", catTitle: cat ? cat.title : e.vibe || "", place: e.place, area: e.area || "", pid: f ? f.place.id : "",
-      customPlace: !f, date: e.date, time: e.time, note: e.note || ""
+      catId: cat ? cat.id : "", catTitle: cat ? cat.title : e.vibe || "",
+      place: e.place, area: e.area || f?.place?.area || "", address: e.address || f?.place?.address || "",
+      lat: e.lat ?? f?.place?.lat ?? null, lng: e.lng ?? f?.place?.lng ?? null, mapUrl: e.mapUrl || f?.place?.mapUrl || "",
+      pid: f ? f.place.id : "", customPlace: !f, date: e.date, time: e.time, note: e.note || ""
     });
     setReplacing(e); setFromLink(false); setSurprise(""); setFilters(NO_FILTER);
     go(cat ? 3 : 1);
@@ -1213,10 +1581,10 @@ export default function App() {
 
   let body;
   if (step === 0) body = <Welcome role={role} onStart={() => { fresh(); go(1); }} mine={dates.length} waiting={waiting} next={dates[0]} onDates={() => go(6)} />;
-  else if (step === 6) body = <MyDates role={role} selectedId={calendarContext.id} onBack={() => go(0)} onNew={() => { fresh(); go(1); }} onEdit={startEdit} />;
-  else if (step === 5) body = <Confirm role={role} sel={sel} replacing={replacing} readOnly={fromLink} onEdit={() => { setFromLink(false); go(4); }} onRestart={() => { fresh(); go(1); }} />;
-  else if (step === 1) body = <CategoryStep nav={nav} sel={sel} onPick={pickCategory} filters={filters} setFilters={setFilters} onSurprise={surpriseMe} />;
-  else if (step === 2) body = <PlaceStep nav={nav} sel={sel} patch={patch} role={role} filters={filters} setFilters={setFilters} surprise={surprise} onSurprise={surpriseMe} />;
+  else if (step === 6) body = <MyDates role={role} selectedId={calendarContext.id} onBack={() => go(0)} onNew={() => { fresh(); go(1); }} onEdit={startEdit} customPlaces={customPlaces} />;
+  else if (step === 5) body = <Confirm role={role} sel={sel} replacing={replacing} readOnly={fromLink} onEdit={() => { setFromLink(false); go(4); }} onRestart={() => { fresh(); go(1); }} customPlaces={customPlaces} />;
+  else if (step === 1) body = <CategoryStep nav={nav} sel={sel} onPick={pickCategory} filters={filters} setFilters={setFilters} onSurprise={surpriseMe} allPlaces={allPlaces} />;
+  else if (step === 2) body = <PlaceStep nav={nav} sel={sel} patch={patch} role={role} filters={filters} setFilters={setFilters} surprise={surprise} onSurprise={surpriseMe} allPlaces={allPlaces} customPlaces={customPlaces} onAddPlace={setCustomPlaces} onRemovePlace={setCustomPlaces} />;
   else if (step === 3) body = <WhenStep nav={nav} sel={sel} patch={patch} role={role} />;
   else body = <NoteStep nav={nav} sel={sel} patch={patch} role={role} />;
 

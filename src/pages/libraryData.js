@@ -86,5 +86,7 @@ export const SERVER = '/date/api/dates';
 export const MEMORY = '/date/api/memory';
 export const PHOTO_API = '/date/api/photo';
 export const CALAPI = '/date/api/cal';
+export const PLACES_API = '/date/api/places';
+export const SEND_API = '/date/api/send';
 export const DKEY = 'chica.dates.v1';
 export const SKEY = 'chica.dates.srv';

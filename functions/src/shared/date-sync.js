@@ -10,7 +10,7 @@ const active = new WeakMap();
 const volatileWrites = new WeakMap();
 const transient = new Map();
 const fallbackStorage = { getItem: key => transient.get(key) || null, setItem: (key, value) => transient.set(key, value) };
-const fields = ['id', 'date', 'time', 'place', 'area', 'vibe', 'pid', 'by', 'status', 'note', 'sent'];
+const fields = ['id', 'date', 'time', 'place', 'area', 'address', 'lat', 'lng', 'mapUrl', 'vibe', 'pid', 'by', 'status', 'statusNote', 'movedTo', 'movedToTime', 'movedToId', 'movedFrom', 'note', 'sent'];
 const valid = x => x && typeof x.id === 'string' && typeof x.date === 'string';
 const storageOf = storage => { try { return storage || globalThis.localStorage || fallbackStorage; } catch { return fallbackStorage; } };
 
@@ -30,7 +30,7 @@ function announce(detail) {
 }
 function fingerprint(x) {
   const canonical = sanitizePlan(x, 0) || x;
-  return JSON.stringify(fields.map(k => k === 'status' ? statusOf(canonical) : k === 'sent' ? !!canonical[k] : String(canonical[k] || '')));
+  return JSON.stringify(fields.map(k => k === 'status' ? statusOf(canonical) : k === 'sent' ? !!canonical[k] : canonical[k] == null ? '' : String(canonical[k])));
 }
 function samePlan(a, b) {
   return !!a && !!b && fingerprint({ ...a, id: b.id }) === fingerprint(b);

@@ -6,12 +6,14 @@ import { Ticker } from '../library/Ticker.jsx';
 import {
   LIB, LIB_BY_ID, SHELVES, PHOTOS, MONTHS, DAYS, PETSA_DATES,
   HEART_SVG, ARROW_SVG, HEART_D,
-  SERVER, MEMORY, PHOTO_API, CALAPI, DKEY, SKEY,
+  SERVER, MEMORY, PHOTO_API, CALAPI, PLACES_API, SEND_API, DKEY, SKEY,
 } from './libraryData.js';
 import { mergeCalendarMemories, pastCalendarDays } from './calendarHistory.js';
-import { statusOf, isCancelled, slot as slotOf, mergeLists } from '../../functions/src/shared/dates-core.js';
-import { manilaToday, calendarDaysUntil, schedulerLink, calendarLinkContext } from '../../functions/src/shared/calendar-state.js';
-import { readLocalDates, pendingDateCount, syncDates, SYNC_EVENT, OUTBOX_KEY } from '../../functions/src/shared/date-sync.js';
+import { statusOf, isCancelled, isMissed, isMoved, slot as slotOf, mergeLists, upsert as upsertDate } from '../../functions/src/shared/dates-core.js';
+import { manilaToday, calendarDaysUntil, schedulerLink, calendarLinkContext, validPlanDate } from '../../functions/src/shared/calendar-state.js';
+import { readLocalDates, pendingDateCount, syncDates, enqueueDate, SYNC_EVENT, OUTBOX_KEY } from '../../functions/src/shared/date-sync.js';
+import { mapsUrl as sharedMapsUrl, directionsUrl as sharedDirectionsUrl, embedMapUrl as sharedEmbedMapUrl } from '../../functions/src/shared/calendar.js';
+import { TIMES } from '../../functions/src/shared/data.js';
 import './LibraryPage.css';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -37,16 +39,15 @@ function validEntry(x) { return x && typeof x === 'object' && typeof x.date === 
 function mergeAll(lists) {
   return mergeLists(...lists);
 }
-function mapQ(x) {
-  const place = String(x.place || '').trim();
-  if (!place) return '';
-  const area = String(x.area || '').split(/\s+or\s+/i)[0].trim();
-  return [place, area, 'Philippines'].filter(Boolean).join(', ');
-}
-function mapUrl(x) { const q = mapQ(x); return q ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) : ''; }
-function dirUrl(x) { const q = mapQ(x); return q ? 'https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=' + encodeURIComponent(q) : ''; }
+function mapUrl(x, extra) { return sharedMapsUrl(x, extra); }
+function dirUrl(x, extra) { return sharedDirectionsUrl(x, extra); }
+function embedUrl(x, extra) { return sharedEmbedMapUrl(x, extra); }
 function statusText(x) {
-  return statusOf(x) === 'proposed' ? 'YAYA PA LANG · HINIHINTAY ANG SAGOT' : 'KUMPIRMADO';
+  const s = statusOf(x);
+  if (s === 'proposed') return 'YAYA PA LANG · HINIHINTAY ANG SAGOT';
+  if (s === 'missed') return 'DI NATULOY';
+  if (s === 'moved') return x.movedTo ? 'NA-MOVE SA ' + when(x.movedTo) : 'NA-MOVE';
+  return 'KUMPIRMADO';
 }
 function specialsFor(iso) {
   const y = +iso.slice(0, 4), m = +iso.slice(5, 7) - 1, d = +iso.slice(8, 10), out = [];
@@ -131,6 +132,7 @@ export default function LibraryPage() {
   const stateRef = useRef({
     cur: null, busy: 0, closing: false, panel: null,
     spines: {}, calAll: [], calSet: [], calMap: {}, calRaw: null, calHome: null, calViews: [], calRemote: [], calRemoteRaw: '',
+    customPlaces: [],
     ac: null, pulling: false, lastPull: 0, syncState: 'loading', pending: 0, lastSyncedAt: 0, selectedIso: '', activeMonth: '', PL: null, plP: null, ddToken: 0,
   });
 
@@ -589,8 +591,17 @@ export default function LibraryPage() {
       }).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.savedAt || 0) - (b.savedAt || 0));
       S.calMap = {};
       S.calSet.forEach(x => {
-        const c = S.calMap[x.date] || { filled: false, proposed: true };
-        if (statusOf(x) === 'confirmed') { c.proposed = false; if (x.sent || x.by === 'chico') c.filled = true; }
+        const s = statusOf(x);
+        const c = S.calMap[x.date] || { filled: false, proposed: false, active: false, off: false };
+        if (s === 'confirmed') {
+          c.active = true; c.proposed = false; c.off = false;
+          if (x.sent || x.by === 'chico') c.filled = true;
+        } else if (s === 'proposed') {
+          if (!c.active) c.proposed = true;
+          c.active = true; c.off = false;
+        } else if (s === 'missed' || s === 'moved') {
+          if (!c.active) c.off = true;
+        }
         S.calMap[x.date] = c;
       });
     }
@@ -609,15 +620,22 @@ export default function LibraryPage() {
     }
     function heartMark(c, k) {
       const sv = document.createElementNS(SVGNS, 'svg');
-      sv.setAttribute('viewBox', '0 0 40 36'); sv.setAttribute('class', c.proposed ? 'hm prop' : 'hm'); sv.setAttribute('aria-hidden', 'true');
+      const cls = c.off ? 'hm off' : c.proposed ? 'hm prop' : 'hm';
+      sv.setAttribute('viewBox', '0 0 40 36'); sv.setAttribute('class', cls); sv.setAttribute('aria-hidden', 'true');
       sv.style.setProperty('--k', k);
-      function path(cls) {
+      function path(clsName) {
         const pth = document.createElementNS(SVGNS, 'path');
-        pth.setAttribute('d', HEART_D); pth.setAttribute('pathLength', '100'); if (cls) pth.setAttribute('class', cls);
+        pth.setAttribute('d', HEART_D); pth.setAttribute('pathLength', '100'); if (clsName) pth.setAttribute('class', clsName);
         sv.appendChild(pth);
       }
-      if (c.filled) path('fillp');
+      if (c.filled && !c.off) path('fillp');
       path('ghost'); path('');
+      if (c.off) {
+        const slash = document.createElementNS(SVGNS, 'line');
+        slash.setAttribute('x1', '7'); slash.setAttribute('y1', '31'); slash.setAttribute('x2', '34'); slash.setAttribute('y2', '6');
+        slash.setAttribute('class', 'slash');
+        sv.appendChild(slash);
+      }
       return sv;
     }
     function spDot(list) { return mk('i', 'sp-dot' + (list[0].kind === 'ms' ? ' ring' : '')); }
@@ -640,16 +658,49 @@ export default function LibraryPage() {
     function loadPlaces() {
       if (S.PL) return Promise.resolve(S.PL);
       if (!S.plP) {
-        S.plP = fetch('/date/places.json').then(r => r.ok ? r.json() : null).then(j => { S.PL = j?.places ? j : null; return S.PL; }).catch(() => { S.plP = null; return null; });
+        S.plP = Promise.all([
+          fetch('/date/places.json').then(r => r.ok ? r.json() : null).catch(() => null),
+          fetch(PLACES_API, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
+        ]).then(([curated, custom]) => {
+          if (Array.isArray(custom?.places)) S.customPlaces = custom.places;
+          S.PL = curated?.places ? curated : null;
+          return S.PL;
+        }).catch(() => { S.plP = null; return null; });
       }
       return S.plP;
     }
     function placeFor(x) {
+      const nm = String(x.place || '').trim().toLowerCase();
+      for (const cp of S.customPlaces || []) {
+        if ((x.pid && cp.id === x.pid) || (nm && String(cp.name || '').trim().toLowerCase() === nm)) return cp;
+      }
       if (!S.PL) return null;
       if (x.pid && S.PL.places[x.pid]) return S.PL.places[x.pid];
-      const nm = String(x.place || '').trim().toLowerCase();
       for (const k in S.PL.places) if (String(S.PL.places[k].name).toLowerCase() === nm) return S.PL.places[k];
       return null;
+    }
+
+    function persistPlanUpdates(entries, alertPayload) {
+      let local = readLocalDates();
+      entries.forEach(entry => {
+        local = upsertDate(local, entry);
+        enqueueDate(entry);
+      });
+      try { localStorage.setItem(DKEY, JSON.stringify(local.slice(-200))); } catch {}
+      renderCalendars();
+      void pullRemote(true);
+      if (alertPayload) {
+        fetch(SEND_API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(alertPayload) }).catch(() => {});
+      }
+    }
+
+    function jumpToDay(iso) {
+      const target = dateOf(iso);
+      S.activeMonth = iso.slice(0, 7);
+      S.selectedIso = iso;
+      S.calViews.forEach(v => v.jumpTo?.(target.getFullYear(), target.getMonth()));
+      buildDay(iso);
+      ddBodyRef.current?.scrollTo?.({ top: 0 });
     }
 
     function refreshRemote() {
@@ -744,21 +795,181 @@ export default function LibraryPage() {
       card.appendChild(s); return card;
     }
 
+    function outcomeSection(x, past, flash) {
+      const st = statusOf(x);
+      const sec = section(past ? 'NATULOY BA ITO?' : 'STATUS NG DATE');
+      const msg = txt('p', 'dd-msg', flash || ''); msg.setAttribute('role', 'status');
+      let openForm = null;
+
+      function clearOpenForm() {
+        if (openForm) { openForm.remove(); openForm = null; }
+      }
+
+      function showMissedForm() {
+        clearOpenForm();
+        const box = mk('div', 'dd-panel-box');
+        box.appendChild(txt('label', 'dd-flab', 'DAHILAN (OPTIONAL)'));
+        const inp = mk('input', 'dd-input'); inp.type = 'text'; inp.maxLength = 200;
+        inp.placeholder = 'Hal. umuulan, busy, may lakad...';
+        inp.setAttribute('aria-label', 'Dahilan kung bakit di natuloy');
+        inp.value = x.statusNote || '';
+        box.appendChild(inp);
+        const actions = mk('div', 'dd-links');
+        const confirmBtn = txt('button', 'dd-btn red', 'I-MARKA: DI NATULOY'); confirmBtn.type = 'button';
+        const cancelBtn = txt('button', 'dd-btn', 'HUWAG'); cancelBtn.type = 'button';
+        confirmBtn.addEventListener('click', () => {
+          const reason = inp.value.trim().slice(0, 200);
+          const updated = { ...x, status: 'missed', statusNote: reason, movedTo: '', movedToTime: '', movedToId: '', savedAt: Date.now() };
+          persistPlanUpdates([updated], { kind: 'missed', actor: x.by || 'chica', catTitle: x.vibe || '', place: x.place, area: x.area || '', date: x.date, time: x.time || '10:00 AM', note: x.note || '', statusNote: reason, customPlace: !x.pid });
+          buildDay(x.date, 'NAMARKAHAN: DI NATULOY.');
+        });
+        cancelBtn.addEventListener('click', clearOpenForm);
+        actions.appendChild(confirmBtn); actions.appendChild(cancelBtn);
+        box.appendChild(actions);
+        sec.insertBefore(box, msg);
+        openForm = box;
+        inp.focus();
+      }
+
+      function showMoveForm() {
+        clearOpenForm();
+        const box = mk('div', 'dd-panel-box');
+        box.appendChild(txt('label', 'dd-flab', 'BAGONG PETSA (OPTIONAL KUNG WALA PA)'));
+        const dateIn = mk('input', 'dd-input'); dateIn.type = 'date'; dateIn.min = '2025-01-01'; dateIn.max = '2040-12-31';
+        dateIn.setAttribute('aria-label', 'Bagong petsa ng date');
+        dateIn.value = x.movedTo || '';
+        box.appendChild(dateIn);
+        box.appendChild(txt('label', 'dd-flab', 'BAGONG ORAS'));
+        const timeIn = mk('select', 'dd-input');
+        timeIn.setAttribute('aria-label', 'Bagong oras ng date');
+        TIMES.forEach(t => {
+          const opt = document.createElement('option'); opt.value = t; opt.textContent = t;
+          if (t === (x.movedToTime || x.time || '10:00 AM')) opt.selected = true;
+          timeIn.appendChild(opt);
+        });
+        box.appendChild(timeIn);
+        box.appendChild(txt('label', 'dd-flab', 'DAHILAN (OPTIONAL)'));
+        const reasonIn = mk('input', 'dd-input'); reasonIn.type = 'text'; reasonIn.maxLength = 200;
+        reasonIn.placeholder = 'Hal. na-resched sa mas free na araw...';
+        reasonIn.setAttribute('aria-label', 'Dahilan kung bakit na-move');
+        reasonIn.value = x.statusNote || '';
+        box.appendChild(reasonIn);
+        const actions = mk('div', 'dd-links');
+        const confirmBtn = txt('button', 'dd-btn red', 'I-MOVE ANG DATE'); confirmBtn.type = 'button';
+        const cancelBtn = txt('button', 'dd-btn', 'HUWAG'); cancelBtn.type = 'button';
+        confirmBtn.addEventListener('click', () => {
+          const newDate = dateIn.value.trim();
+          const newTime = timeIn.value || x.time || '10:00 AM';
+          const reason = reasonIn.value.trim().slice(0, 200);
+          if (newDate && !validPlanDate(newDate)) { msg.textContent = 'PUMILI NG WASTONG PETSA.'; return; }
+          if (newDate && newDate === x.date) { msg.textContent = 'PUMILI NG IBANG PETSA PARA I-MOVE.'; return; }
+          const now = Date.now();
+          if (newDate) {
+            const newId = now.toString(36) + Math.random().toString(36).slice(2, 6);
+            const oldEntry = { ...x, status: 'moved', movedTo: newDate, movedToTime: newTime, movedToId: newId, statusNote: reason, savedAt: now };
+            const newEntry = {
+              id: newId, date: newDate, time: newTime, place: x.place, area: x.area || '',
+              ...(x.address ? { address: x.address } : {}),
+              ...(x.lat != null && x.lng != null ? { lat: x.lat, lng: x.lng } : {}),
+              ...(x.mapUrl ? { mapUrl: x.mapUrl } : {}),
+              vibe: x.vibe || '', pid: x.pid || '', by: x.by || 'chica', status: 'confirmed',
+              movedFrom: x.date, note: x.note || '', sent: true, savedAt: now + 1,
+            };
+            persistPlanUpdates([oldEntry, newEntry], {
+              kind: 'moved', actor: x.by || 'chica', catTitle: x.vibe || '', place: x.place, area: x.area || '',
+              date: x.date, time: x.time || '10:00 AM', movedTo: newDate, movedToTime: newTime, statusNote: reason, note: x.note || '', customPlace: !x.pid,
+            });
+            buildDay(x.date, 'NA-MOVE NA ANG DATE NATIN!');
+          } else {
+            const oldEntry = { ...x, status: 'moved', movedTo: '', movedToTime: '', movedToId: '', statusNote: reason, savedAt: now };
+            persistPlanUpdates([oldEntry], {
+              kind: 'moved', actor: x.by || 'chica', catTitle: x.vibe || '', place: x.place, area: x.area || '',
+              date: x.date, time: x.time || '10:00 AM', statusNote: reason, note: x.note || '', customPlace: !x.pid,
+            });
+            buildDay(x.date, 'NAMARKAHAN: NA-MOVE.');
+          }
+        });
+        cancelBtn.addEventListener('click', clearOpenForm);
+        actions.appendChild(confirmBtn); actions.appendChild(cancelBtn);
+        box.appendChild(actions);
+        sec.insertBefore(box, msg);
+        openForm = box;
+        dateIn.focus();
+      }
+
+      if (st === 'missed' || st === 'moved') {
+        const desc = st === 'missed'
+          ? 'HINDI NATULOY ANG DATE NA ITO. PWEDE NATIN ITONG I-MOVE SA BAGONG PETSA.'
+          : x.movedTo
+            ? 'NA-MOVE ANG DATE NA ITO SA ' + fullDay(x.movedTo).big + (x.movedToTime ? ' · ' + x.movedToTime : '') + '.'
+            : 'NA-MOVE ANG DATE NA ITO (WALA PANG BAGONG PETSA).';
+        sec.appendChild(txt('p', 'dd-note', desc));
+        const row = mk('div', 'dd-links');
+        if (st === 'moved' && x.movedTo) {
+          const jumpBtn = txt('button', 'dd-btn red', 'TINGNAN ANG BAGONG PETSA'); jumpBtn.type = 'button';
+          jumpBtn.addEventListener('click', () => jumpToDay(x.movedTo));
+          row.appendChild(jumpBtn);
+        }
+        const moveBtn = txt('button', 'dd-btn', st === 'moved' ? 'PALITAN ANG BAGONG PETSA' : 'I-MOVE SA IBANG ARAW'); moveBtn.type = 'button';
+        moveBtn.addEventListener('click', showMoveForm);
+        row.appendChild(moveBtn);
+        const restoreBtn = txt('button', 'dd-btn', st === 'missed' ? 'NATULOY PALA' : 'IBALIK'); restoreBtn.type = 'button';
+        restoreBtn.addEventListener('click', () => {
+          const restored = { ...x, status: 'confirmed', statusNote: '', movedTo: '', movedToTime: '', movedToId: '', savedAt: Date.now() };
+          persistPlanUpdates([restored]);
+          buildDay(x.date, 'IBINALIK SA KUMPIRMADONG DATE.');
+        });
+        row.appendChild(restoreBtn);
+        sec.appendChild(row);
+      } else {
+        const row = mk('div', 'dd-links');
+        const missedBtn = txt('button', 'dd-btn', 'DI NATULOY'); missedBtn.type = 'button';
+        missedBtn.addEventListener('click', showMissedForm);
+        const moveBtn = txt('button', 'dd-btn', 'NA-MOVE'); moveBtn.type = 'button';
+        moveBtn.addEventListener('click', showMoveForm);
+        row.appendChild(missedBtn); row.appendChild(moveBtn);
+        sec.appendChild(row);
+      }
+      if (flash) sec.appendChild(msg); else sec.appendChild(msg);
+      return sec;
+    }
+
     function dateCard(x, n, flash) {
-      const card = mk('section', 'dd'), proposed = statusOf(x) === 'proposed', past = n < 0, fd = fullDay(x.date);
-      card.appendChild(cardTop(proposed ? 'PLANO NI CHICO' : 'DATE NATIN', fd.big, fd.sub, n));
+      const st = statusOf(x), proposed = st === 'proposed', missed = st === 'missed', moved = st === 'moved', off = missed || moved;
+      const card = mk('section', 'dd' + (off ? ' dd-off' : '')), past = n < 0, fd = fullDay(x.date);
+      const kind = missed ? 'DI NATULOY' : moved ? 'NA-MOVE' : proposed ? 'PLANO NI CHICO' : 'DATE NATIN';
+      card.appendChild(cardTop(kind, fd.big, fd.sub, off ? -1 : n));
       const s1 = section();
       s1.appendChild(txt('p', 'dd-place', x.place || 'DATE NATIN'));
-      if (x.area) s1.appendChild(txt('p', 'dd-sub', x.area));
+      const matchedPlace = placeFor(x);
+      const locLine = x.address || matchedPlace?.address || x.area;
+      if (locLine) s1.appendChild(txt('p', 'dd-sub', locLine));
       if (x.time) s1.appendChild(txt('p', 'dd-meta', x.time));
-      s1.appendChild(txt('p', 'dd-stat', past ? 'NAKARAAN NA' : statusText(x)));
+      if (x.movedFrom) s1.appendChild(txt('p', 'dd-moved-from', 'NA-MOVE MULA SA ' + fullDay(x.movedFrom).big));
+      s1.appendChild(txt('p', 'dd-stat' + (off ? ' off' : ''), off ? statusText(x) : past ? 'NAKARAAN NA' : statusText(x)));
+      if (x.statusNote) s1.appendChild(txt('p', 'dd-reason', 'DAHILAN: ' + x.statusNote));
       if (x.note) s1.appendChild(txt('p', 'dd-note', x.note));
+      const mapEmbed = embedUrl(x, S.customPlaces);
+      if (mapEmbed) {
+        const mapWrap = mk('div', 'dd-map');
+        const iframe = document.createElement('iframe');
+        iframe.src = mapEmbed;
+        iframe.title = 'Mapa ng ' + (x.place || 'lugar ng date');
+        iframe.loading = 'lazy';
+        iframe.referrerPolicy = 'no-referrer-when-downgrade';
+        iframe.allowFullscreen = true;
+        mapWrap.appendChild(iframe);
+        s1.appendChild(mapWrap);
+      }
       const links = mk('div', 'dd-links');
-      if (mapUrl(x)) { links.appendChild(btnLink('TINGNAN SA MAPA', mapUrl(x), '', true)); links.appendChild(btnLink('PAANO PUMUNTA', dirUrl(x), '', true)); }
+      const mUrl = mapUrl(x, S.customPlaces), dUrl = dirUrl(x, S.customPlaces);
+      if (mUrl) { links.appendChild(btnLink('TINGNAN SA MAPA', mUrl, '', true)); links.appendChild(btnLink('PAANO PUMUNTA', dUrl, '', true)); }
       s1.appendChild(links); card.appendChild(s1);
+      const isOutcomeFlash = !!(flash && (off || !past || /^(NAMARKAHAN|NA-MOVE|IBINALIK)/.test(flash)));
+      if (!proposed) card.appendChild(outcomeSection(x, past, isOutcomeFlash ? flash : ''));
       const extra = mk('div', 'dd-extra'); card.appendChild(extra);
       const token = S.ddToken;
-      if (!past) loadPlaces().then(() => {
+      if (!past && !off) loadPlaces().then(() => {
         if (token !== S.ddToken) return;
         const p = placeFor(x), pl = S.PL; if (!pl) return;
         if (p?.highlights?.length) { const a = section("ANO'NG GAGAWIN"); a.appendChild(listOf(p.highlights)); extra.appendChild(a); }
@@ -767,9 +978,9 @@ export default function LibraryPage() {
           const bl = mk('p', 'dd-budget'); bl.appendChild(txt('b', '', t.sign)); bl.appendChild(document.createTextNode(' · ' + t.range.toUpperCase()));
           b.appendChild(bl); b.appendChild(txt('p', 'dd-fine', pl.budgetNote)); extra.appendChild(b);
         }
-        const c = section('DALHIN'); c.appendChild(listOf(p ? p.checklist : pl.generic)); c.appendChild(txt('p', 'dd-fine', pl.checkNote)); extra.appendChild(c);
+        const c = section('DALHIN'); c.appendChild(listOf(p?.checklist ? p.checklist : pl.generic)); c.appendChild(txt('p', 'dd-fine', pl.checkNote)); extra.appendChild(c);
       });
-      if (!past) {
+      if (!past && !off) {
         const srv = serverEntryFor(x), rem = section('PAALALA');
         rem.appendChild(txt('p', 'dd-note', 'MAGDAGDAG NG KOPYA SA CALENDAR MO. MAY PAALALA ANG APPLE / OUTLOOK FILE; I-CHECK ANG ALARMS SA CALENDAR APP. KAPAG NAGBAGO ANG PLANO, I-UPDATE RIN ANG KOPYA MO.'));
         const cr = mk('div', 'dd-links');
@@ -779,8 +990,8 @@ export default function LibraryPage() {
         const ch = section(), chr = mk('div', 'dd-links');
         chr.appendChild(btnLink(proposed ? 'SAGUTIN ANG YAYA' : 'BAGUHIN ANG PLANONG ITO', schedulerLink({ id: serverEntryFor(x)?.id || x.id, date: x.date, month: S.activeMonth }), proposed ? 'red' : ''));
         ch.appendChild(chr); card.appendChild(ch);
-      } else if (statusOf(x) === 'confirmed') {
-        card.appendChild(memorySection(x, flash));
+      } else if (past && st === 'confirmed') {
+        card.appendChild(memorySection(x, isOutcomeFlash ? '' : flash));
       }
       return card;
     }
@@ -881,7 +1092,7 @@ export default function LibraryPage() {
               d.setAttribute('data-iso', iso); d.setAttribute('data-focus-key', 'day-' + iso);
               d.setAttribute('aria-pressed', String(S.selectedIso === iso));
               if (iso === ti) d.setAttribute('aria-current', 'date');
-              d.setAttribute('aria-label', when(iso) + ', ' + view.y + ', ' + [c ? c.proposed ? 'yaya pa lang' : 'kumpirmadong date' : '', sp.map(x => x.title).join(', '), pd ? 'may alaala' : ''].filter(Boolean).join(', ') + '. Buksan ang araw');
+              d.setAttribute('aria-label', when(iso) + ', ' + view.y + ', ' + [c ? c.off ? 'di natuloy o na-move' : c.proposed ? 'yaya pa lang' : 'kumpirmadong date' : '', sp.map(x => x.title).join(', '), pd ? 'may alaala' : ''].filter(Boolean).join(', ') + '. Buksan ang araw');
               if (j === 0) d.classList.add('sun');
               if (iso < ti && !pd) d.classList.add('past');
               if (iso === ti) d.classList.add('today');
@@ -953,14 +1164,17 @@ export default function LibraryPage() {
       function draw() {
         const key = focusKey(); drawGrid(); drawList(); drawSync(); restore(key);
       }
-      const api = { update() {
-        if (view.y === null) {
-          const ym = initial.month || isoOf(S.calHome.y, S.calHome.m, 1).slice(0,7);
-          view.y = +ym.slice(0,4); view.m = +ym.slice(5,7)-1;
-          S.activeMonth ||= ym;
-        }
-        draw();
-      } };
+      const api = {
+        update() {
+          if (view.y === null) {
+            const ym = initial.month || isoOf(S.calHome.y, S.calHome.m, 1).slice(0,7);
+            view.y = +ym.slice(0,4); view.m = +ym.slice(5,7)-1;
+            S.activeMonth ||= ym;
+          }
+          draw();
+        },
+        jumpTo(y, m) { setMonth(y, m); },
+      };
       S.calViews.push(api); return api;
     }
 

@@ -2,17 +2,20 @@
 // No imports, so it bundles for the React Library, scheduler and server.
 // The retired static menu/index.html retains its legacy copy for historical reference.
 //
-// An entry: { id, date: "YYYY-MM-DD", time, place, area, vibe, pid, by, status, note, sent, savedAt, mem? }
-//   status  "confirmed" (default) | "proposed" (Chico suggested it, waiting for Chica) | "cancelled" (kept as a tombstone)
+// An entry: { id, date: "YYYY-MM-DD", time, place, area, address?, lat?, lng?, mapUrl?, vibe, pid, by, status, statusNote?, movedTo?, movedToTime?, movedToId?, movedFrom?, note, sent, savedAt, mem? }
+//   status  "confirmed" (default) | "proposed" (Chico suggested it, waiting for Chica) | "cancelled" (kept as a tombstone) | "missed" (di natuloy) | "moved" (na-move sa ibang araw)
 //   by      "chica" (default) | "chico"
 //   mem     { note, photo, at }  the memory added after the date
 
 export const MAX_ENTRIES = 200;
-export const STATUSES = ["confirmed", "proposed", "cancelled"];
+export const STATUSES = ["confirmed", "proposed", "cancelled", "missed", "moved"];
 
 export const statusOf = (x) => (x && STATUSES.includes(x.status) ? x.status : "confirmed");
 export const byOf = (x) => (x && x.by === "chico" ? "chico" : "chica");
 export const isCancelled = (x) => statusOf(x) === "cancelled";
+export const isMissed = (x) => statusOf(x) === "missed";
+export const isMoved = (x) => statusOf(x) === "moved";
+export const isInactive = (x) => isCancelled(x) || isMissed(x) || isMoved(x);
 
 // The same day at the same place is one date, whichever plan id saved it. Case and spacing do not matter.
 export const slot = (x) => `${x.date}|${String(x.place || "").toLowerCase().replace(/\s+/g, " ").trim()}`;
@@ -36,6 +39,11 @@ export function mergePair(a, b) {
   const cancelled = isCancelled(win);
   const out = { ...win, sent: cancelled ? Boolean(win.sent) : [a, b].some((e) => e.sent && !isCancelled(e)) };
   if (!cancelled && !out.mem && lose.mem && !isCancelled(lose)) out.mem = lose.mem;
+  if (!cancelled && !isCancelled(lose)) {
+    if (out.lat == null && lose.lat != null && lose.lng != null) { out.lat = lose.lat; out.lng = lose.lng; }
+    if (!out.address && lose.address) out.address = lose.address;
+    if (!out.mapUrl && lose.mapUrl) out.mapUrl = lose.mapUrl;
+  }
   return out;
 }
 

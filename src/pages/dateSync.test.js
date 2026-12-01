@@ -78,4 +78,17 @@ describe('durable date synchronization', () => {
     expect(fetcher.mock.calls.some(([,o]) => o.method === 'POST')).toBe(true);
     expect(pendingDateCount(local)).toBe(0);
   });
+
+  it('syncs missed and moved statuses along with real map coordinates and addresses', async () => {
+    const local = storage();
+    enqueueDate(plan({ status: 'moved', statusNote: 'Umuulan', movedTo: '2026-12-12', movedToTime: '2:00 PM', lat: 14.56889, lng: 120.98541, address: '1560 A. Mabini St, Malate, Manila' }), local);
+    const fetcher = server();
+    const res = await syncDates({ storage: local, fetcher });
+    expect(res.state).toBe('synced');
+    expect(res.remote[0].status).toBe('moved');
+    expect(res.remote[0].statusNote).toBe('Umuulan');
+    expect(res.remote[0].movedTo).toBe('2026-12-12');
+    expect(res.remote[0].lat).toBe(14.56889);
+    expect(res.remote[0].address).toBe('1560 A. Mabini St, Malate, Manila');
+  });
 });

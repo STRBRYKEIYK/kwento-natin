@@ -24,19 +24,78 @@ export function eventWindow(date, time) {
 
 const stamp = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 
-// "Binondo, Manila, Philippines": what the calendar apps look up to draw the pin. "Pasay or Malate" keeps just the first.
-export function mapsQuery(plan) {
-  const area = String(plan.area || "").split(/\s+or\s+/i)[0].trim();
-  return [plan.place, area, "Philippines"].filter(Boolean).join(", ");
+export function coordsOf(plan, extraPlaces = []) {
+  if (!plan) return null;
+  if (typeof plan.lat === "number" && typeof plan.lng === "number" && Number.isFinite(plan.lat) && Number.isFinite(plan.lng)) {
+    return { lat: plan.lat, lng: plan.lng };
+  }
+  const known = findPlace(plan, extraPlaces)?.place;
+  if (known && typeof known.lat === "number" && typeof known.lng === "number" && Number.isFinite(known.lat) && Number.isFinite(known.lng)) {
+    return { lat: known.lat, lng: known.lng };
+  }
+  return null;
 }
 
-export function mapsUrl(plan) {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery(plan))}`;
+export function parseMapCoords(input) {
+  const s = String(input || "").trim();
+  if (!s) return null;
+  const patterns = [
+    /@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/,
+    /!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/,
+    /[?&](?:q|query|ll|destination)=(-?\d{1,2}\.\d+)(?:,|%2C)\s*(-?\d{1,3}\.\d+)/i,
+    /^(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)$/
+  ];
+  for (const re of patterns) {
+    const m = re.exec(s);
+    if (!m) continue;
+    const lat = Number(m[1]);
+    const lng = Number(m[2]);
+    if (Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+      return { lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6 };
+    }
+  }
+  return null;
+}
+
+// "Binondo, Manila, Philippines": what the calendar apps look up to draw the pin. "Pasay or Malate" keeps just the first.
+export function mapsQuery(plan, extraPlaces = []) {
+  if (!plan) return "";
+  const known = findPlace(plan, extraPlaces)?.place;
+  const place = String(plan.place || known?.name || "").trim();
+  const address = String(plan.address || known?.address || "").trim();
+  if (address) {
+    if (!place || address.toLowerCase().includes(place.toLowerCase())) return address;
+    return `${place}, ${address}`;
+  }
+  const area = String(plan.area || known?.area || "").split(/\s+or\s+/i)[0].trim();
+  return [place, area, "Philippines"].filter(Boolean).join(", ");
+}
+
+export function mapsUrl(plan, extraPlaces = []) {
+  if (!plan) return "";
+  if (typeof plan.mapUrl === "string" && /^https?:\/\//i.test(plan.mapUrl.trim())) return plan.mapUrl.trim();
+  const c = coordsOf(plan, extraPlaces);
+  if (c) return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${c.lat},${c.lng}`)}`;
+  const q = mapsQuery(plan, extraPlaces);
+  return q ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}` : "";
 }
 
 // Opens the route from wherever she is, by public transport first.
-export function directionsUrl(plan) {
-  return `https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=${encodeURIComponent(mapsQuery(plan))}`;
+export function directionsUrl(plan, extraPlaces = []) {
+  if (!plan) return "";
+  const c = coordsOf(plan, extraPlaces);
+  if (c) return `https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=${encodeURIComponent(`${c.lat},${c.lng}`)}`;
+  const q = mapsQuery(plan, extraPlaces);
+  return q ? `https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=${encodeURIComponent(q)}` : "";
+}
+
+// Embedded real interactive map (Google Maps embed, zero API key required).
+export function embedMapUrl(plan, extraPlaces = []) {
+  if (!plan) return "";
+  const c = coordsOf(plan, extraPlaces);
+  if (c) return `https://maps.google.com/maps?q=${encodeURIComponent(`${c.lat},${c.lng}`)}&z=16&output=embed`;
+  const q = mapsQuery(plan, extraPlaces);
+  return q ? `https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=15&output=embed` : "";
 }
 
 const prettyDay = (date) => {

@@ -7,7 +7,8 @@ const places = {};
 for (const p of ALL_PLACES) {
   const cat = CATEGORIES.find((c) => c.id === p.catId);
   places[p.id] = {
-    name: p.name, area: p.area, zone: ZONES[p.zone] || "", cat: cat.title, vibe: cat.vibe,
+    name: p.name, area: p.area, address: p.address || "", lat: p.lat ?? null, lng: p.lng ?? null,
+    zone: ZONES[p.zone] || "", cat: cat.title, vibe: cat.vibe,
     highlights: p.highlights, budget: p.budget, checklist: checklistFor({ pid: p.id })
   };
 }

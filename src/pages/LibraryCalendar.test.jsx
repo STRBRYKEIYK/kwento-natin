@@ -133,4 +133,36 @@ describe('Library calendar interactions', () => {
     expect(host.querySelector('[data-focus-key="history-2026-11-28"]')).toHaveTextContent('NAKARAANG PLANO');
     expect(host.querySelector('[data-focus-key="history-2026-11-16"]')).toBeNull();
   });
+
+  it('marks a past date as di natuloy or na-move with a real embedded map and creates the rescheduled date', async () => {
+    remote = [entry({ id: 'ava-date', date: '2026-11-28', place: 'Hotel Ava', area: 'Malate, Manila', time: '10:00 AM', lat: 14.56889, lng: 120.98541, address: '1560 A. Mabini St, Malate, Manila' })];
+    localStorage.setItem(DATE_KEY, JSON.stringify(remote));
+    history.replaceState(null, '', '/?calendar=2026-11-28&month=2026-11');
+    render(<LibraryPage />);
+    const dialog = screen.getByRole('dialog', { name: 'Detalye ng araw' });
+
+    // Real embedded map iframe with exact coordinates
+    const mapFrame = within(dialog).getByTitle('Mapa ng Hotel Ava');
+    expect(mapFrame.getAttribute('src')).toContain('14.56889%2C120.98541');
+    expect(within(dialog).getByText('1560 A. Mabini St, Malate, Manila')).toBeInTheDocument();
+
+    // Mark as DI NATULOY
+    fireEvent.click(within(dialog).getByRole('button', { name: 'DI NATULOY' }));
+    fireEvent.change(within(dialog).getByLabelText('Dahilan kung bakit di natuloy'), { target: { value: 'May biglaang lakad' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'I-MARKA: DI NATULOY' }));
+    expect(within(dialog).getByText('NAMARKAHAN: DI NATULOY.')).toBeInTheDocument();
+    expect(within(dialog).getByText('DAHILAN: May biglaang lakad')).toBeInTheDocument();
+    expect(within(dialog).queryByText('ALAALA NG DATE NATIN')).toBeNull();
+
+    // Move to a new date from the missed state
+    fireEvent.click(within(dialog).getByRole('button', { name: 'I-MOVE SA IBANG ARAW' }));
+    fireEvent.change(within(dialog).getByLabelText('Bagong petsa ng date'), { target: { value: '2026-12-05' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'I-MOVE ANG DATE' }));
+    expect(within(dialog).getByText('NA-MOVE NA ANG DATE NATIN!')).toBeInTheDocument();
+
+    // Jump straight to the new moved date
+    fireEvent.click(within(dialog).getByRole('button', { name: 'TINGNAN ANG BAGONG PETSA' }));
+    expect(within(dialog).getByText(/NA-MOVE MULA SA NOBYEMBRE 28/i)).toBeInTheDocument();
+    expect(within(dialog).getByTitle('Mapa ng Hotel Ava').getAttribute('src')).toContain('14.56889%2C120.98541');
+  });
 });

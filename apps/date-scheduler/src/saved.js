@@ -1,7 +1,7 @@
 // Dates are kept on her device so the Library calendar (same origin, chica.keicodes.dev) can mark them with a heart,
 // and on the server (api/dates) so every device sees them. The rules for what counts as "the same date", what a cancel
 // does and how copies merge live in dates-core.js.
-import { slot, slotId, upsert, tombstone, isCancelled, statusOf, byOf, visible, MAX_ENTRIES } from "./dates-core.js";
+import { slot, slotId, upsert, tombstone, isCancelled, isMissed, isMoved, statusOf, byOf, visible, MAX_ENTRIES } from "./dates-core.js";
 import { enqueueDate, readLocalDates, syncDates } from '../../../functions/src/shared/date-sync.js';
 import { validPlanDate } from '../../../functions/src/shared/calendar-state.js';
 
@@ -60,8 +60,13 @@ export async function loadDates() {
 
 /* ---------- save, change, cancel, answer ---------- */
 export function entryFrom(id, sel, sent, role = getRole()) {
+  const hasCoords = typeof sel.lat === "number" && typeof sel.lng === "number" && Number.isFinite(sel.lat) && Number.isFinite(sel.lng);
   return {
     id, date: sel.date, time: sel.time || "", place: sel.place || "", area: sel.area || "",
+    ...(sel.address ? { address: sel.address } : {}),
+    ...(hasCoords ? { lat: sel.lat, lng: sel.lng } : {}),
+    ...(sel.mapUrl ? { mapUrl: sel.mapUrl } : {}),
+    ...(sel.movedFrom ? { movedFrom: sel.movedFrom } : {}),
     vibe: sel.catTitle || "", pid: sel.pid || "", by: role,
     // what Chico picks waits for Chica's yes; what Chica picks is settled
     status: role === "chico" ? "proposed" : "confirmed",
@@ -105,14 +110,60 @@ export function acceptDate(entry) {
   return ok;
 }
 
-export { slot, slotId, statusOf, byOf, isCancelled, visible };
+// Marks a date as "di natuloy" (did not push through).
+export function markMissed(entry, statusNote = "") {
+  const missed = { ...entry, status: "missed", statusNote: String(statusNote || "").trim().slice(0, 200), movedTo: "", movedToTime: "", movedToId: "" };
+  delete missed.savedAt;
+  store(missed);
+  return missed;
+}
+
+// Marks a date as "na-move", optionally creating the rescheduled plan on the new day.
+export function moveDate(entry, { date = "", time = "", statusNote = "" } = {}) {
+  const reason = String(statusNote || "").trim().slice(0, 200);
+  const newTime = time || entry.time || "10:00 AM";
+  if (date && validPlanDate(date) && date !== entry.date) {
+    const nextId = newPlanId();
+    const moved = { ...entry, status: "moved", movedTo: date, movedToTime: newTime, movedToId: nextId, statusNote: reason };
+    delete moved.savedAt;
+    store(moved);
+    const next = {
+      id: nextId, date, time: newTime, place: entry.place || "", area: entry.area || "",
+      ...(entry.address ? { address: entry.address } : {}),
+      ...(entry.lat != null && entry.lng != null ? { lat: entry.lat, lng: entry.lng } : {}),
+      ...(entry.mapUrl ? { mapUrl: entry.mapUrl } : {}),
+      vibe: entry.vibe || "", pid: entry.pid || "", by: byOf(entry),
+      status: "confirmed", movedFrom: entry.date, note: entry.note || "", sent: true
+    };
+    store(next);
+    return { moved, next };
+  }
+  const moved = { ...entry, status: "moved", movedTo: "", movedToTime: "", movedToId: "", statusNote: reason };
+  delete moved.savedAt;
+  store(moved);
+  return { moved, next: null };
+}
+
+// Restores a missed/moved date back to confirmed.
+export function restoreDate(entry) {
+  const restored = { ...entry, status: "confirmed", statusNote: "", movedTo: "", movedToTime: "", movedToId: "" };
+  delete restored.savedAt;
+  store(restored);
+  return restored;
+}
+
+export { slot, slotId, statusOf, byOf, isCancelled, isMissed, isMoved, visible };
 
 // Tell the other person (and Keith's channels) what just happened. Resolves to the API answer, or null if it could not be reached.
 export async function sendAlert(kind, actor, entry, extra = {}) {
   try {
     const r = await fetch(`${API()}/send`, {
       method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ kind, actor, catTitle: entry.vibe, place: entry.place, area: entry.area, date: entry.date, time: entry.time, note: entry.note || "", customPlace: !entry.pid, ...extra })
+      body: JSON.stringify({
+        kind, actor, catTitle: entry.vibe, place: entry.place, area: entry.area, date: entry.date, time: entry.time,
+        note: entry.note || "", statusNote: entry.statusNote || "", movedTo: entry.movedTo || "", movedToTime: entry.movedToTime || "",
+        customPlace: !entry.pid, ...extra
+      })
     });
     return r.ok ? await r.json() : null;
   } catch {
