@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { libraryHref } from './libraryData.js';
 import {
   LETTER_PARAGRAPHS,
   STORY_CHAPTERS,
@@ -252,12 +253,12 @@ export default function TicketsPage() {
       <div className="tk-projector-glow" aria-hidden="true" />
       <div className="tk-shell">
         <header className="tk-nav">
-          <Link to="/?book=oras" className="tk-back-link">
+          <Link to={libraryHref('/tickets')} className="tk-back-link">
             <span className="tk-back-arrow" aria-hidden="true">
               <BackArrowIcon />
             </span>
             <span className="tk-back-text">
-              <strong>Balik sa Oras-Oras</strong>
+              <strong>Balik sa Alaala</strong>
               <span>Library ni Chico</span>
             </span>
           </Link>
@@ -619,7 +620,7 @@ export default function TicketsPage() {
         </main>
 
         <footer className="tk-footer">
-          <Link to="/?book=oras" className="tk-footer-link">
+          <Link to={libraryHref('/tickets')} className="tk-footer-link">
             Balik sa Library
           </Link>
           <span>11:11 PM · TWO TICKETS, ONE LOVE STORY</span>

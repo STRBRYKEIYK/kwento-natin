@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { libraryHref } from './libraryData.js';
 import { mediaUrl } from '../media.js';
 import { NECKLACE_ORDER } from './kwintasOrder.js';
 import '../library/styles.css';
@@ -435,12 +436,12 @@ export default function KwintasPage({ necklaceStage = null }) {
     <div className="kw-page" lang="tl">
       <div ref={shellRef} className="kw-shell">
         <header className="kw-nav">
-          <Link to="/#sulat-3" className="kw-back-link">
+          <Link to={libraryHref('/kwintas')} className="kw-back-link">
             <span className="kw-back-arrow" aria-hidden="true">
               <BackArrowIcon />
             </span>
             <span className="kw-back-text">
-              <strong>BALIK SA SULAT</strong>
+              <strong>BALIK SA ALAALA</strong>
               <span>LIBRARY NI CHICO</span>
             </span>
           </Link>
@@ -970,8 +971,8 @@ export default function KwintasPage({ necklaceStage = null }) {
         </main>
 
         <footer className="kw-footer">
-          <Link to="/#sulat-3" className="kw-footer-back">
-            ← BALIK SA SULAT
+          <Link to={libraryHref('/kwintas')} className="kw-footer-back">
+            ← BALIK SA ALAALA
           </Link>
           <span className="kw-footer-center">11:11 · ANG KWINTAS NATIN · SULAT</span>
           <span className="kw-footer-sign">WITH LOVE, YOUR CHICOOO ♡</span>

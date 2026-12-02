@@ -4,6 +4,12 @@ import { mediaUrl } from '../functions/src/shared/media.js';
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const invitations = [
   {
+    path: 'avocadoria',
+    title: '11:11 · AVOCADORIA — ANG LASA NG PAG-ALALA',
+    desc: 'ISANG LATA, APAT NA SURPRISE DELIVERY, AT TATLONG BUWAN NG MATATAMIS NA ALAALA. BUKSAN ANG SULAT NG CHICOOO MO.',
+    image: 'https://chica.keicodes.dev/menu/img/avocadoria.svg',
+  },
+  {
     path: 'photobooth',
     title: '11:11 PM · OUR LOVE BEYOND THE FRAMES',
     desc: 'FOUR FRAMES, A LIFETIME BEYOND THEM. ANG PHOTOBOOTH NATIN NOONG OCTOBER 29, MGA LITRATO, VIDEO, AT ISANG LIHAM PARA SA CHICAAAA KO.',

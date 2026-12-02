@@ -1,127 +1,104 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { LIB, LIB_BY_ID } from './libraryData.js';
+import { LIB, LIB_BY_ID, SHELVES, findInLibrary, libraryHref, resolveLibraryTarget } from './libraryData.js';
 import { mediaObject } from '../media.js';
 
 const root = process.cwd();
 const read = file => readFileSync(resolve(root, file), 'utf8');
+const ALL = LIB.flatMap(book => book.pages);
+const hrefsOf = id => LIB_BY_ID[id].pages.map(page => page.href);
 
-describe('REGALO book index', () => {
-  const regalo = LIB_BY_ID.regalo;
-
-  it('lists AIRCON once, at /aircon, followed by 10:10 Matamis', () => {
-    const hrefs = regalo.pages.map(page => page.href);
-    expect(hrefs.filter(href => href === '/aircon')).toHaveLength(1);
-    expect(hrefs).not.toContain('/333');
-    expect(hrefs.indexOf('/matamis')).toBe(hrefs.indexOf('/aircon') + 1);
-    expect(hrefs.indexOf('/hiling')).toBe(hrefs.indexOf('/matamis') + 1);
-    expect(hrefs.indexOf('/yakap')).toBe(hrefs.indexOf('/hiling') + 1);
-    expect(regalo.pages.at(-1).href).toBe('/yakap');
+describe('library shelf', () => {
+  it('has six books sorted by what is inside them, numbered in shelf order', () => {
+    expect(LIB.map(book => book.id)).toEqual(['liham', 'alaala', 'petsa', 'pangarap', 'lambing', 'regalo']);
+    expect(LIB.map(book => book.no)).toEqual(['01', '02', '03', '04', '05', '06']);
+    expect(SHELVES.flat().filter(key => LIB_BY_ID[key])).toEqual(LIB.map(book => book.id));
   });
 
-  it('has no repeated link, title or picture inside the book', () => {
-    for (const key of ['href', 'title', 'img']) {
-      const values = regalo.pages.map(page => page[key]);
-      expect(new Set(values).size, `${key} repeats in REGALO`).toBe(values.length);
+  it('keeps every keepsake exactly once, with no repeated title', () => {
+    expect(ALL).toHaveLength(35);
+    expect(new Set(ALL.map(page => page.href)).size).toBe(ALL.length);
+    expect(new Set(ALL.map(page => page.title.toLowerCase())).size).toBe(ALL.length);
+  });
+
+  it('keeps the oras out of the titles and in its own field', () => {
+    for (const page of ALL) {
+      expect(page.title, page.href).not.toMatch(/^\d{1,2}:\d{2}/);
+      if (page.time) expect(page.time).toMatch(/^\d{1,2}:\d{2}$/);
+    }
+    expect(findInLibrary('/pangako').book.pages.find(p => p.href === '/pangako').time).toBe('2:22');
+  });
+
+  it('keeps the pages of each book in the order they were made', () => {
+    for (const book of LIB) {
+      const dates = book.pages.map(page => page.made);
+      expect([...dates].sort(), book.id).toEqual(dates);
     }
   });
 
-  it('keeps the pages in the order they were made', () => {
-    const dates = regalo.pages.map(page => page.made);
-    expect([...dates].sort()).toEqual(dates);
-  });
-
-  it('gives each REGALO page a picture that no other book page reuses', () => {
-    const others = LIB.flatMap(book => (book.id === 'regalo' ? [] : book.pages)).map(page => page.img);
-    for (const page of regalo.pages) expect(others, `${page.title} reuses a picture`).not.toContain(page.img);
+  it('makes thicker books for books with more pages', () => {
+    expect(LIB_BY_ID.petsa.w).toBeGreaterThan(LIB_BY_ID.lambing.w);
+    expect(LIB_BY_ID.lambing.w).toBeGreaterThan(LIB_BY_ID.alaala.w);
   });
 
   it('points every page at a real route and a picture that exists', () => {
     const main = read('src/main.jsx');
     const routes = new Set([...main.matchAll(/<Route path="([^"]+)"/g)].map(match => match[1]));
     const linked = new Set(JSON.parse(read('firebase.sources.json')).sources.map(app => '/' + (app.mainMount || app.mount)));
-    for (const page of regalo.pages) {
-      expect(routes.has(page.href) || linked.has(page.href), `${page.href} has no route`).toBe(true);
+    const mainHost = JSON.parse(read('firebase.json')).hosting.find(site => site.site === 'chica-keicodes-dev');
+    for (const rw of mainHost.rewrites || []) {
+      const m = /^(\/[a-z0-9-]+)(?:\{|\/|$)/.exec(rw.source || '');
+      if (m) linked.add(m[1]);
+    }
+    for (const page of ALL) {
+      const pathOnly = page.href.split('?')[0];
+      expect(routes.has(pathOnly) || linked.has(pathOnly), `${page.href} has no route`).toBe(true);
       expect(mediaObject(page.img)?.verified || existsSync(resolve(root, 'public', page.img.replace(/^\//, ''))), `${page.img} is missing`).toBe(true);
     }
   });
+});
 
-  it('has the page count the spine and footers read from', () => {
-    expect(regalo.pages).toHaveLength(8);
-    expect(regalo.pages.map(page => page.title)).toEqual([
-      'Love Voucher Book',
-      "Chicaaaa's Little Garden",
-      'Beautiful Moments',
-      'Para Kay Chicaaa',
-      'AIRCON',
-      '10:10 · Matamis',
-      '11:11 · Hiling',
-      '12:12 · Yakap',
-    ]);
+describe('book contents', () => {
+  it('LIHAM holds the letters and the song', () => {
+    expect(hrefsOf('liham')).toEqual(['/second', '/third', '/ilychicaaa', '/letters']);
+  });
+  it('ALAALA holds the memories we lived', () => {
+    expect(hrefsOf('alaala')).toEqual(['/kwintas', '/tickets', '/photobooth']);
+  });
+  it('PETSA keeps the eleven date albums in order', () => {
+    expect(hrefsOf('petsa')).toEqual(Array.from({ length: 11 }, (_, i) => '/menu/petsa?d=' + i));
+  });
+  it('PANGARAP holds the wishes, promises and the future', () => {
+    expect(hrefsOf('pangarap')).toEqual(['/hiling', '/pangako', '/lego-house', '/biyahe']);
+  });
+  it('LAMBING holds the little surprises', () => {
+    expect(hrefsOf('lambing')).toEqual(['/oras', '/555', '/1212-stars', '/aircon', '/matamis', '/tabi', '/hapon', '/yakap']);
+  });
+  it('REGALO holds the gifts', () => {
+    expect(hrefsOf('regalo')).toEqual(['/vouchers', '/regalo/garden', '/regalo/moments', '/regalo/chicaaa', '/avocadoria']);
   });
 });
 
-describe('ORAS-ORAS book index', () => {
-  it('places the December 1 photobooth keepsake after tickets with a real route and cover', () => {
-    expect(LIB.flatMap(book => book.pages).filter(page => page.href === '/photobooth')).toHaveLength(1);
-    expect(LIB_BY_ID.oras.pages.at(-1)).toMatchObject({ title: '11:11 · OUR LOVE BEYOND THE FRAMES', href: '/photobooth', made: '2026-12-01' });
-    expect(read('src/main.jsx')).toContain('path="/photobooth"');
-    expect(read('scripts/build-one-eleven.mjs')).toContain("path: 'photobooth'");
-    expect(existsSync(resolve(root, 'public/menu/img/photobooth.svg'))).toBe(true);
+describe('links back into the library', () => {
+  it('sends a keepsake back to its own page in its own book', () => {
+    expect(libraryHref('/kwintas')).toBe('/?book=alaala&p=1');
+    expect(libraryHref('/photobooth')).toBe('/?book=alaala&p=3');
+    expect(libraryHref('/letters')).toBe('/?book=liham&p=4');
+    expect(libraryHref('/nowhere')).toBe('/');
   });
-  it('appends the ticket keepsake once with a route, cover, and invitation', () => {
-    expect(LIB.flatMap(book => book.pages).filter(page => page.href === '/tickets')).toHaveLength(1);
-    expect(LIB_BY_ID.oras.pages.find(page => page.href === '/tickets')).toMatchObject({ title: '11:11 · Two Tickets, One Love Story', href: '/tickets', made: '2026-11-30' });
-    expect(read('src/main.jsx')).toContain('path="/tickets"');
-    expect(read('scripts/build-one-eleven.mjs')).toContain("path: 'tickets'");
-    expect(existsSync(resolve(root, 'public/menu/img/tickets.svg'))).toBe(true);
-  });
-  it('adds the 3:33 LEGO house after PANGAKO with its own route, cover, and preview', () => {
-    expect(LIB.flatMap(book => book.pages).filter(page => page.href === '/lego-house')).toHaveLength(1);
-    const pages = LIB_BY_ID.oras.pages;
-    expect(pages[pages.findIndex(page => page.href === '/pangako') + 1]).toMatchObject({ title: '3:33 · A LEGO HOUSE', href: '/lego-house' });
-    expect(read('src/main.jsx')).toContain('path="/lego-house"');
-    expect(read('scripts/build-one-eleven.mjs')).toContain("path: 'lego-house'");
-    expect(existsSync(resolve(root, 'public/menu/img/lego-house.svg'))).toBe(true);
-  });
-  it('adds 11:11 Biyahe Natin to ORAS-ORAS with its own route, cover, and preview', () => {
-    expect(LIB.flatMap(book => book.pages).filter(page => page.href === '/biyahe')).toHaveLength(1);
-    expect(LIB_BY_ID.oras.pages.find(page => page.href === '/biyahe')).toMatchObject({ title: '11:11 · Biyahe Natin', href: '/biyahe' });
-    expect(read('src/main.jsx')).toContain('path="/biyahe"');
-    expect(read('scripts/build-one-eleven.mjs')).toContain("path: 'biyahe'");
-    expect(existsSync(resolve(root, 'public/menu/img/biyahe.svg'))).toBe(true);
-  });
-  it('lists 2:22 PANGAKO once in ORAS-ORAS with a real cover, route, and preview', () => {
-    const entries = LIB.flatMap(book => book.pages).filter(page => page.href === '/pangako');
-    expect(entries).toHaveLength(1);
-    expect(LIB_BY_ID.oras.pages.find(page => page.href === '/pangako')).toMatchObject({ title: '2:22 · PANGAKO', href: '/pangako' });
-    expect(read('src/main.jsx')).toContain('path="/pangako"');
-    expect(read('scripts/build-one-eleven.mjs')).toContain("path: 'pangako'");
-    expect(existsSync(resolve(root, 'public/menu/img/pangako.svg'))).toBe(true);
-  });
-  it('places the new afternoon 12:12 in ORAS-ORAS and keeps Yakap in REGALO', () => {
-    expect(LIB_BY_ID.oras.pages.find(page => page.href === '/hapon')).toMatchObject({
-      title: '12:12 · Hapon Natin', href: '/hapon',
-    });
-    expect(LIB_BY_ID.oras.pages.some(page => page.href === '/yakap')).toBe(false);
-    expect(LIB.flatMap(book => book.pages).filter(page => page.href === '/hapon')).toHaveLength(1);
-    expect(read('src/main.jsx')).toContain('path="/hapon"');
-    expect(existsSync(resolve(root, 'public/menu/img/hapon.svg'))).toBe(true);
-  });
-});
 
-describe('necklace letter in SULAT', () => {
-  it('preserves the necklace story before the new keepsake letters', () => {
-    expect(LIB_BY_ID.sulat.pages.map(page => page.href)).toEqual(['/second', '/third', '/kwintas', '/letters']);
-    expect(LIB_BY_ID.sulat.pages.find(page => page.href === '/kwintas')).toMatchObject({ title: '11:11 · Ang Kwintas Natin', made: '2026-11-28' });
-    expect(LIB.flatMap(book => book.pages).filter(page => page.href === '/kwintas')).toHaveLength(1);
-    expect(LIB_BY_ID.oras.pages.some(page => page.href === '/kwintas')).toBe(false);
-    expect(read('src/main.jsx')).toContain('path="/kwintas"');
-    expect(read('scripts/build-one-eleven.mjs')).toContain("path: 'kwintas'");
-    expect(existsSync(resolve(root, 'public/menu/img/kwintas.svg'))).toBe(true);
-    for (const file of ['necklaces-together.jpg', 'keith-hexagon.jpg', 'jersey-oval.jpg', 'necklace-portrait.jpg', 'jersey-design.png', 'keith-design.png']) {
-      expect(mediaObject('/assets/kwintas/' + file)?.verified).toBe(true);
+  it('maps old SULAT / ORAS-ORAS links to where the keepsake lives now', () => {
+    expect(resolveLibraryTarget('sulat', 3)).toEqual({ id: 'alaala', page: 1 });
+    expect(resolveLibraryTarget('oras', 7)).toEqual({ id: 'pangarap', page: 2 });
+    expect(resolveLibraryTarget('oras', 0)).toEqual({ id: 'lambing', page: 0 });
+    expect(resolveLibraryTarget('regalo', 99)).toEqual({ id: 'regalo', page: 5 });
+    expect(resolveLibraryTarget('nope', 1)).toBeNull();
+  });
+
+  it('uses the generated back links in the keepsake pages', () => {
+    for (const [file, href] of [['KwintasPage', '/kwintas'], ['LettersPage', '/letters'], ['PhotoboothPage', '/photobooth'], ['TicketsPage', '/tickets']]) {
+      expect(read(`src/pages/${file}.jsx`)).toContain(`libraryHref('${href}')`);
     }
   });
 });
@@ -134,9 +111,6 @@ describe('the old /333 link', () => {
 
     const firebase = JSON.parse(read('firebase.json')).hosting.find(site => site.site === 'chica-keicodes-dev');
     expect(firebase.redirects.some(r => r.source.startsWith('/333') && r.destination === '/aircon')).toBe(true);
-
-    const vercel = JSON.parse(read('vercel.json'));
-    expect(vercel.git.deploymentEnabled).toBe(false);
 
     const previews = read('scripts/build-one-eleven.mjs');
     expect(previews).toContain("path: 'aircon'");

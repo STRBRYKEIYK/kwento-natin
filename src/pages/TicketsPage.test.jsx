@@ -17,7 +17,7 @@ describe('11:11 ticket keepsake', () => {
       expect(within(ticket).getByText('12:30 PM')).toBeVisible();
       expect(within(ticket).getByText('S Maison Director’s Club 1')).toBeVisible();
     }
-    expect(screen.getByRole('link', { name: /Balik sa Oras-Oras/i })).toHaveAttribute('href', '/?book=oras');
+    expect(screen.getByRole('link', { name: /Balik sa Alaala/i })).toHaveAttribute('href', '/?book=alaala&p=2');
     expect(screen.queryByText(/00030198|00030199|PHP610/)).not.toBeInTheDocument();
   });
 

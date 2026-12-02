@@ -26,7 +26,7 @@ describe('11:11 keepsake letters', () => {
     const { unmount } = renderPage();
     expect(document.title).toBe('11:11 PM · THE LETTERS I NEVER PUT AWAY');
     for (const paragraph of LETTER_PARAGRAPHS) expect(screen.getByText(paragraph, { exact: true })).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: /BALIK SA SULAT/ }).every(link => link.getAttribute('href') === '/?book=sulat')).toBe(true);
+    expect(screen.getAllByRole('link', { name: /BALIK SA LIHAM/ }).every(link => link.getAttribute('href') === '/?book=liham&p=4')).toBe(true);
     unmount();
     expect(document.title).toBe(oldTitle);
   });

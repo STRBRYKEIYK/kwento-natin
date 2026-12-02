@@ -15,6 +15,7 @@ required.push('scenes/biyahe-stop-realistic.png');
 required.push('kwintas/index.html', 'models/kwintas.glb', 'menu/img/kwintas.svg');
 required.push('letters/index.html');
 required.push('tickets/index.html', 'menu/img/tickets.svg');
+required.push('avocadoria/index.html', 'models/avocadoria.glb', 'menu/img/avocadoria.svg');
 for (const file of required) await access(resolve(root, 'main', file));
 const tickets = await readFile(resolve(root, 'main/tickets/index.html'), 'utf8');
 assert.ok(tickets.includes('<title>11:11 PM · TWO TICKETS, ONE LOVE STORY</title>'), 'The TICKETS invitation is missing');
@@ -80,7 +81,9 @@ const scooterModel = await stat(resolve(root, 'main/models/biyahe-scooter.glb'))
 const necklaceModel = await stat(resolve(root, 'main/models/kwintas.glb'));
 assert.ok(necklaceModel.size < 13 * 1024**2, 'The optimized necklace model exceeds 13 MB');
 assert.ok(scooterModel.size < 13 * 1024**2, 'The optimized scooter model exceeds 13 MB');
+const avocadoriaModel = await stat(resolve(root, 'main/models/avocadoria.glb'));
+assert.ok(avocadoriaModel.size < 11 * 1024**2, 'The optimized avocadoria model exceeds 11 MB');
 const rideScenery = await stat(resolve(root, 'main/scenes/biyahe-ride-realistic.png'));
 const stopScenery = await stat(resolve(root, 'main/scenes/biyahe-stop-realistic.png'));
-assert.ok(total - coupleModel.size - ringModel.size - scooterModel.size - necklaceModel.size - rideScenery.size - stopScenery.size < 25 * 1024**2,'The six hosting bundles excluding the supplied models and generated scenery unexpectedly exceed 25 MB');
+assert.ok(total - coupleModel.size - ringModel.size - scooterModel.size - necklaceModel.size - avocadoriaModel.size - rideScenery.size - stopScenery.size < 25 * 1024**2,'The six hosting bundles excluding the supplied models and generated scenery unexpectedly exceed 25 MB');
 console.log(`Verified six sites, API routing, recordings, albums, and shared messages (${count} files, ${Math.round(total / 1024 ** 2)} MB).`);

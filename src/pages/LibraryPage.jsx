@@ -4,7 +4,7 @@ import { db } from '../firebase.js';
 import { LibraryLayout } from '../library/LibraryLayout.jsx';
 import { Ticker } from '../library/Ticker.jsx';
 import {
-  LIB, LIB_BY_ID, SHELVES, PHOTOS, MONTHS, DAYS, PETSA_DATES,
+  LIB, LIB_BY_ID, SHELVES, PHOTOS, MONTHS, DAYS, PETSA_DATES, resolveLibraryTarget,
   HEART_SVG, ARROW_SVG, HEART_D,
   SERVER, MEMORY, PHOTO_API, CALAPI, PLACES_API, SEND_API, DKEY, SKEY,
 } from './libraryData.js';
@@ -183,7 +183,8 @@ export default function LibraryPage() {
           if (b.fs) s.style.setProperty('--fs', b.fs + 'px');
           s.style.setProperty('--i', i);
           s.setAttribute('data-book', b.id);
-          s.setAttribute('aria-label', 'Buksan ang libro: ' + b.title + ', ' + b.pages.length + ' pahina');
+          s.setAttribute('aria-label', 'Buksan ang libro ' + b.no + ': ' + b.title + ' — ' + b.sub.toLowerCase() + ', ' + b.pages.length + ' pahina');
+          s.title = b.title + ' · ' + b.sub;
           s.appendChild(txt('span', 'sp-no', b.no));
           s.appendChild(txt('span', 'sp-title', b.title));
           s.appendChild(mk('span', 'sp-heart', HEART_SVG));
@@ -194,8 +195,10 @@ export default function LibraryPage() {
           const t = mk('div', 'deco desk-only thin' + (key === 'thin-b' ? ' b' : '')); t.style.setProperty('--i', i); t.setAttribute('aria-hidden', 'true'); row.appendChild(t);
         } else if (key === 'lean') {
           const l = mk('div', 'deco desk-only lean'); l.style.setProperty('--i', i); l.setAttribute('aria-hidden', 'true'); row.appendChild(l);
+        } else if (key === 'stack') {
+          const st = mk('div', 'deco desk-only stack', '<i></i><i></i><i></i>'); st.style.setProperty('--i', i); st.setAttribute('aria-hidden', 'true'); row.appendChild(st);
         } else if (key === 'slot' || key === 'slot-m') {
-          const sl = mk('div', 'deco slot ' + (key === 'slot' ? 'desk-only' : 'mob-only'), '<b>+</b><span>SUSUNOD</span>');
+          const sl = mk('div', 'deco desk-only slot', '<b>+</b><span>SUSUNOD</span>');
           sl.style.setProperty('--i', i); sl.setAttribute('aria-hidden', 'true'); row.appendChild(sl);
         } else if (key === 'minical') {
           const mc = mk('button', 'minical mob-only'); mc.type = 'button'; mc.style.setProperty('--i', i);
@@ -238,7 +241,11 @@ export default function LibraryPage() {
       const left = mk('span', '');
       left.appendChild(txt('span', 'call', b.title + ' ' + pad(n)));
       if (p.made && Date.now() - Date.parse(p.made) < 4 * DAY_MS) left.appendChild(txt('span', 'new', 'BAGO'));
-      top.appendChild(left); top.appendChild(txt('span', 'pg-stamp', p.stamp)); pg.appendChild(top);
+      top.appendChild(left);
+      const right = mk('span', 'pg-marks');
+      if (p.time) right.appendChild(txt('span', 'pg-time', p.time));
+      right.appendChild(txt('span', 'pg-stamp', p.stamp));
+      top.appendChild(right); pg.appendChild(top);
       const im = document.createElement('img'); im.src = p.img; im.alt = ''; im.width = p.iw; im.height = p.ih; im.draggable = false;
       if (p.frame) {
         const fr = mk('button', 'pframe'); fr.type = 'button';
@@ -262,6 +269,37 @@ export default function LibraryPage() {
       return pg;
     }
 
+    // Table of contents: the real index of the book, one line per keepsake, tap to turn to it.
+    function buildToc(b) {
+      const pg = mk('div', 'page toc');
+      const head = mk('div', 'toc-head');
+      head.appendChild(txt('p', 'toc-eye', 'NILALAMAN'));
+      head.appendChild(txt('h3', '', b.title));
+      head.appendChild(txt('p', 'toc-sub', b.sub));
+      pg.appendChild(head);
+      const ol = mk('ol', 'toc-list');
+      b.pages.forEach((p, i) => {
+        const li = mk('li', '');
+        const btn = mk('button', 'toc-row'); btn.type = 'button';
+        btn.setAttribute('aria-label', 'Pahina ' + (i + 1) + ': ' + p.title + (p.time ? ', ' + p.time : '') + ', ' + p.stamp);
+        btn.appendChild(txt('span', 'toc-n', pad(i + 1)));
+        const t = mk('span', 'toc-t');
+        const line = mk('span', 'toc-line');
+        line.appendChild(txt('span', 'toc-title', p.title));
+        line.appendChild(mk('span', 'toc-dots'));
+        line.appendChild(txt('span', 'toc-p', String(i + 1)));
+        t.appendChild(line);
+        t.appendChild(txt('small', '', (p.time ? p.time + ' · ' : '') + p.stamp));
+        btn.appendChild(t);
+        btn.addEventListener('click', () => { if (S.cur && !S.busy) setK(i + 2, 700); });
+        li.appendChild(btn); ol.appendChild(li);
+      });
+      pg.appendChild(ol);
+      const foot = mk('div', 'pg-foot'); foot.appendChild(txt('span', '', b.pages.length + ' PAHINA · PINDUTIN PARA BUKSAN')); foot.appendChild(mk('span', '', HEART_SVG));
+      pg.appendChild(foot);
+      return pg;
+    }
+
     function buildBase(b) {
       const base = mk('div', 'base'), f = mk('div', 'face');
       f.appendChild(mk('span', '', HEART_SVG.replace('<svg ', '<svg class="h" ')));
@@ -269,7 +307,7 @@ export default function LibraryPage() {
       f.appendChild(txt('p', '', 'Nasa shelf pa ang iba, asawa ko.'));
       const btns = mk('div', 'btns');
       const a = txt('button', 'btn', 'ISARA ANG LIBRO'); a.type = 'button'; a.addEventListener('click', closeBook);
-      const c = txt('button', 'btn ghost', 'BALIK SA UNA'); c.type = 'button'; c.addEventListener('click', () => setK(1, 700));
+      const c = txt('button', 'btn ghost', 'BALIK SA NILALAMAN'); c.type = 'button'; c.addEventListener('click', () => setK(1, 700));
       btns.appendChild(a); btns.appendChild(c); f.appendChild(btns); base.appendChild(f);
       return base;
     }
@@ -283,6 +321,10 @@ export default function LibraryPage() {
       const ep = mk('div', 'endpaper'); ep.appendChild(mk('p', '', 'Para kay Chica<small>— CHICO</small>'));
       cover.appendChild(leafFace('back', ep));
       leaves.push(cover);
+      const toc = mk('div', 'leaf');
+      toc.appendChild(leafFace('front', buildToc(b)));
+      toc.appendChild(leafFace('back', mk('div', 'pageback')));
+      leaves.push(toc);
       b.pages.forEach((p, i) => {
         const lf = mk('div', 'leaf');
         lf.appendChild(leafFace('front', buildPage(b, p, i + 1)));
@@ -319,26 +361,28 @@ export default function LibraryPage() {
       })(t0);
     }
 
+    // k = how many leaves are turned: 0 cover, 1 table of contents, 2..N+1 the pages, N+2 the end.
     function syncUI() {
       const c = S.cur; if (!c) return;
-      const N = c.book.pages.length, k = c.k;
+      const N = c.book.pages.length, L = c.leaves.length, k = c.k;
       c.leaves.forEach((lf, i) => { if (i === k) lf.removeAttribute('inert'); else lf.setAttribute('inert', ''); });
-      if (k === N + 1) c.base.removeAttribute('inert'); else c.base.setAttribute('inert', '');
+      if (k === L) c.base.removeAttribute('inert'); else c.base.setAttribute('inert', '');
       if (prevBtnRef.current) prevBtnRef.current.disabled = k === 0;
-      if (nextBtnRef.current) nextBtnRef.current.disabled = k === N + 1;
+      if (nextBtnRef.current) nextBtnRef.current.disabled = k === L;
       if (countRef.current) {
         if (k === 0) countRef.current.innerHTML = 'KULUBAN';
-        else if (k <= N) countRef.current.innerHTML = 'PAHINA <b>' + k + '</b> / ' + N;
+        else if (k === 1) countRef.current.innerHTML = 'NILALAMAN';
+        else if (k < L) countRef.current.innerHTML = 'PAHINA <b>' + (k - 1) + '</b> / ' + N;
         else countRef.current.innerHTML = 'TAPOS NA';
       }
       if (k > 0 && hintRef.current) hintRef.current.classList.add('off');
-      try { history.replaceState(null, '', location.pathname + location.search + (k > 0 ? '#' + c.book.id + '-' + k : '#' + c.book.id)); } catch {}
+      const page = k === 0 ? '' : '-' + Math.min(k - 1, N);
+      try { history.replaceState(null, '', location.pathname + location.search + '#' + c.book.id + page); } catch {}
     }
 
     function setK(n, ms, silent) {
       const c = S.cur; if (!c) return;
-      const N = c.book.pages.length;
-      n = Math.max(0, Math.min(N + 1, n));
+      n = Math.max(0, Math.min(c.leaves.length, n));
       const old = c.k; c.k = n;
       for (let i = 0; i < c.leaves.length; i++) {
         const to = i < n ? 1 : 0;
@@ -453,10 +497,9 @@ export default function LibraryPage() {
       const dx = e.clientX - drag.x0;
       if (!drag.dir) {
         if (Math.abs(dx) < 8) return;
-        const N = S.cur.book.pages.length;
         drag.dir = dx < 0 ? 1 : -1;
         drag.leaf = drag.dir === 1 ? S.cur.k : S.cur.k - 1;
-        if (drag.leaf < 0 || drag.leaf >= S.cur.leaves.length || (drag.dir === 1 && S.cur.k > N)) { drag = null; return; }
+        if (drag.leaf < 0 || drag.leaf >= S.cur.leaves.length) { drag = null; return; }
         drag.moved = true;
         try { bookEl.setPointerCapture(drag.id); } catch {}
       }
@@ -1287,10 +1330,20 @@ export default function LibraryPage() {
       } else openDay(returnContext.date, origin);
     }
 
-    const m = /^#([a-z]+)-(\d+)$/.exec(location.hash || '');
-    if (m && LIB_BY_ID[m[1]]) {
-      const kk = parseInt(m[2], 10);
-      openBook(m[1], { k: Math.min(kk, LIB_BY_ID[m[1]].pages.length + 1), immediate: true });
+    // Deep links: `?book=alaala&p=2` (from a keepsake's back link) or `#alaala-2`. p=0 / no p opens the table of contents.
+    // Old ids (sulat, oras) are mapped to wherever that keepsake lives now.
+    const qs = new URLSearchParams(location.search);
+    const hm = /^#([a-z]+)(?:-(\d+))?$/.exec(location.hash || '');
+    const want = qs.get('book') ? { id: qs.get('book'), page: parseInt(qs.get('p') || '0', 10) }
+      : hm ? { id: hm[1], page: hm[2] == null ? -1 : parseInt(hm[2], 10) } : null;
+    if (qs.has('book') || qs.has('p')) {
+      qs.delete('book'); qs.delete('p');
+      try { history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : '') + location.hash); } catch {}
+    }
+    const target = want && resolveLibraryTarget(want.id, want.page);
+    if (target) {
+      const k = want.page < 0 && target.id === want.id ? 0 : target.page + 1;
+      openBook(target.id, { k, immediate: true });
     }
 
     return () => {

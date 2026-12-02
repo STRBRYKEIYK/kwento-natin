@@ -67,7 +67,7 @@ describe('October 29 photobooth keepsake', () => {
     const { container } = mount();
     for (const paragraph of PHOTOBOOTH_LETTER) expect(screen.getByText(paragraph)).toBeVisible();
     expect(screen.getByText(`“${PHOTOBOOTH_MEMORY.quote}”`)).toBeVisible();
-    expect(screen.getByRole('link', { name: /BALIK SA ORAS-ORAS/ })).toHaveAttribute('href', '/?book=oras');
+    expect(screen.getByRole('link', { name: /BALIK SA ALAALA/ })).toHaveAttribute('href', '/?book=alaala&p=3');
     const renderedSources = [...container.querySelectorAll('img,video')].map(element => element.getAttribute('src'));
     for (const batch of PHOTOBOOTH_BATCHES) {
       expect(batch.photos).toHaveLength(8);

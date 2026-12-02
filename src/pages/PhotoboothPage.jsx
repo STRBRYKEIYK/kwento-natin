@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { libraryHref } from './libraryData.js';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   PHOTOBOOTH_BATCHES,
@@ -516,12 +517,12 @@ export default function PhotoboothPage() {
 
       <div ref={shellRef} className="pb-shell">
         <header className="pb-nav">
-          <Link to="/?book=oras" className="pb-back-link">
+          <Link to={libraryHref('/photobooth')} className="pb-back-link">
             <span className="pb-back-arrow" aria-hidden="true">
               <BackArrowIcon />
             </span>
             <span className="pb-back-text">
-              <strong>BALIK SA ORAS-ORAS</strong>
+              <strong>BALIK SA ALAALA</strong>
               <span>LIBRARY NI CHICO</span>
             </span>
           </Link>
@@ -1313,7 +1314,7 @@ export default function PhotoboothPage() {
         </main>
 
         <footer className="pb-footer">
-          <Link to="/?book=oras" className="pb-footer-link">
+          <Link to={libraryHref('/photobooth')} className="pb-footer-link">
             BALIK SA LIBRARY
           </Link>
           <span>11:11 PM · OUR LOVE BEYOND THE FRAMES</span>

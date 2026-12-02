@@ -1,0 +1,23 @@
+AVOCADORIA — ANG LASA NG PAG-ALALA
+Antigravity owns ONLY AvocadoriaPage.jsx, AvocadoriaPage.css, public/menu/img/avocadoria.svg. Codex owns integration and verification. Preserve all existing edits. No commits/deploys.
+
+Use the user's proposed vintage dessert journal and keepsake exhibit, distinct from capybara/tulips. Avocado #35472c, sage #a5b67c, cream #f5efdf, biscuit #b49b72. Elegant serif heading, tactile paper, receipts, generous readable mobile layout. Avoid excessive uppercase outside original quotes/letter. 320px+ phones, >=16px body, >=44px controls, keyboard accessible, reduced motion.
+
+Title: Ang lasa ng pag-alala.
+Subtitle: Nagsimula sa abokado at gatas. Nauwi sa isang munting tradisyon nating dalawa.
+Identity: 11:11 SPECIAL · REGALO 09 · DECEMBER 2, 2026
+Date connection: SEPTEMBER 02, 2026 — OUR FIRST AVOCADORIA. Exactly three calendar months, 91 elapsed days. 4 documented deliveries, 3 branches, shared favorite Avocado.
+
+Default export function AvocadoriaPage({ modelStage }). Render modelStage({ opened, onOpen }) for central large 3D stage; Codex supplies it. Normal open button also required. Real source asset has one fused mesh, no separate lid. Do NOT claim or attempt physical mesh lid opening. Make a beautiful layered paper/illustrated tin opening transition revealing keepsakes while preserving real model. User tag: Para kay Chica, mula kay Chico. Buksan ang lata. Balikan ang ating kuwento.
+
+Import { AVOCADORIA_MEMORIES, AVOCADORIA_LETTER, AVOCADORIA_FIRST_TASTE, AVOCADORIA_ORIGINAL_NOTE } from './avocadoriaData.js'. Available shortly.
+MEMORIES is array of 9 objects: {id,date,stamp,title,branch,time,body,quote,kind}. branch/time/quote may be empty strings, kind='delivery' or 'memory'. Display each as clickable dated memory receipt/card opening its body and quote. Track visited ids without double counting; letter unlocks after all 9, with a direct-read shortcut for accessibility. Reading contents must remain available even if GLB fails. Do not infer a price/order number or publish invented receipts as real purchase records.
+FIRST_TASTE is array of {speaker,time,text}. ORIGINAL_NOTE is string with exact 10:45 AM quote, including SEWING KEITH. Feature the original note as the emotional bridge to the letter.
+LETTER is a plain string with blank-line-separated paragraphs; split on /\n\n/ and preserve entire original including salutation/signoff. The full letter will be ~70 paragraphs. Render an actual reading experience (not tiny nested scroller). Reveal focus should land on letter heading, announce progress. Collapse/reopen should preserve visited memories.
+
+Use libraryHref('/avocadoria') from './libraryData.js' for return link. Library itself currently being reorganized by another Antigravity task; Codex will append to REGALO while preserving that work. Do not edit library.
+No stock reference images or external assets needed. Own hand-built SVG cover representing the avocado tin and letters at 1200x900. No WhatsApp sending or copying the separate WhatsApp message into the love letter.
+
+Grounding: first documented delivery Sept 2, not necessarily first verbal mention. Avoid claiming omitted media reveal exact subsequent contents/sizes. No product pricing or external research necessary. Full story provided in data.
+
+MODEL INTEGRATION UPDATE: AvocadoriaModel.jsx is now ready. It returns .av-model-stage containing a model-viewer.av-model-viewer with width/height 100% and minHeight 320px, .av-model-status with progress/retry, and .av-model-controls containing a hint and reset button. Please style these classes in AvocadoriaPage.css. The viewer detects taps vs drags to call onOpen. It stays inspectable after opening, has reduced-motion-friendly camera reset, and does not require model load to use the normal page opening control. Draco + 2048px WebP optimized asset is 10.54 MB, original untouched.

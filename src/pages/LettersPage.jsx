@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { libraryHref } from './libraryData.js';
 import { mediaUrl } from '../media.js';
 import {
   BOARD_PHOTO,
@@ -809,12 +810,12 @@ export default function LettersPage() {
     <div className="lt-page" lang="tl">
       <div ref={shellRef} className="lt-shell">
         <header className="lt-nav">
-          <Link to="/?book=sulat" className="lt-back-link">
+          <Link to={libraryHref('/letters')} className="lt-back-link">
             <span className="lt-back-arrow" aria-hidden="true">
               <BackArrowIcon />
             </span>
             <span className="lt-back-text">
-              <strong>BALIK SA SULAT</strong>
+              <strong>BALIK SA LIHAM</strong>
               <span>LIBRARY NI CHICO</span>
             </span>
           </Link>
@@ -1215,8 +1216,8 @@ export default function LettersPage() {
         </main>
 
         <footer className="lt-footer">
-          <Link to="/?book=sulat" className="lt-footer-back">
-            ← BALIK SA SULAT
+          <Link to={libraryHref('/letters')} className="lt-footer-back">
+            ← BALIK SA LIHAM
           </Link>
           <span className="lt-footer-center">11:11 PM · THE LETTERS I NEVER PUT AWAY</span>
           <span className="lt-footer-sign">SA ULUNAN NG HIGAAN · HANGGANG SA TAHANAN NATIN</span>
