@@ -1,5 +1,8 @@
 ﻿import { useEffect, useRef, useState } from 'react';
 
+import { mediaUrl } from '../media.js';
+import { AVOCADORIA_PHOTOS } from './avocadoriaData.js';
+
 const MODEL = `${import.meta.env.DEV ? '/public' : ''}/models/avocadoria.glb`;
 export const AVOCADORIA_ORBIT = '0deg 60deg 105%';
 
@@ -67,7 +70,7 @@ export default function AvocadoriaModel({ opened, onOpen }) {
   return <div className={`av-model-stage${loaded ? ' is-loaded' : ''}${failed ? ' is-failed' : ''}`}>
     <model-viewer key={attempt} ref={viewer} class="av-model-viewer"
       src={attempt ? `${MODEL}?retry=${attempt}` : MODEL}
-      alt="ANG AVOCADORIA TIN NA NAGING LALAGYAN NG MGA ALAALA NINA CHICO AT CHICA."
+      alt="ANG AVOCADORIA TIN NA NAGING LALAGYAN NG MGA ALAALA NINA CHICOOO AT CHICAAA."
       onPointerDown={event => { pointerStart.current = [event.clientX, event.clientY]; }}
       onPointerCancel={() => { pointerStart.current = null; }}
       onPointerUp={event => {
@@ -75,7 +78,7 @@ export default function AvocadoriaModel({ opened, onOpen }) {
         pointerStart.current = null;
         if (loaded && !opened && start && Math.hypot(event.clientX - start[0], event.clientY - start[1]) < 8) onOpen?.();
       }}
-      style={{ width: '100%', height: '100%', minHeight: '320px', display: 'block' }}
+      style={{ width: '100%', height: '100%', minHeight: '320px', display: failed ? 'none' : 'block' }}
       auto-rotate={!opened && !reducedMotion ? '' : undefined} rotation-per-second="8deg"
       camera-controls disable-pan touch-action="pan-y" loading="eager" reveal="auto"
       camera-orbit={AVOCADORIA_ORBIT} field-of-view="30deg"
@@ -87,6 +90,7 @@ export default function AvocadoriaModel({ opened, onOpen }) {
       <span>INIHAHANDA ANG LATA NATIN… {progress}%</span>
       <progress value={progress} max="100" aria-label="PAGHAHANDA NG LATA" />
     </div>}
+    {failed && <img className="av-model-fallback" src={mediaUrl(AVOCADORIA_PHOTOS[0].src)} alt={AVOCADORIA_PHOTOS[0].alt} />}
     {failed && <div className="av-model-status" role="alert">
       <p>HINDI LUMITAW ANG 3D LATA. MAAARI MO PA RING BUKSAN ANG MGA ALAALA AT BASAHIN ANG SULAT.</p>
       <button type="button" onClick={retry}>SUBUKAN ULIT</button>

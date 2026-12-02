@@ -1,0 +1,15 @@
+Follow-up UI additions for Antigravity. Own ONLY AvocadoriaPage.jsx and AvocadoriaPage.css. Do not stage, commit, push or deploy. Preserve all Codex edits, including ../library/keepsakeLink.js import. User now explicitly wants newly pushed bookshelf retained. Codex owns release from main. Do not edit data, scripts, tests or library.
+
+User supplied 5 actual photos plus chat ZIP and reference DOCX. Codex is uploading photos to Storage and exports AVOCADORIA_PHOTOS [{id,src,alt,caption,memoryId}] from avocadoriaData.js. Use mediaUrl from ../media.js for each src. Add these photos to corresponding existing receipt cards using existing paper/journal style, responsive wide images, natural proportions/object-fit contain, no excessive cropping. Images inside dated cards may suffice. Do not add videos; user gave still photos.
+
+Photo mapping: first-delivery has actual Sep 2 10:34 timestamp; second-delivery user labeled second, and shows a SANS RIVAL tin (not identical cheesecake); comfort-food has 3 photos labeled third, including SM San Lazaro receipt. Captions in data distinguish actual timestamps from user labels. No prices, receipt transcription, invented media timestamps or tracking links.
+
+NEW IMPORTANT BRIDGE: import AVOCADORIA_CHICA_REPLY string from avocadoriaData.js (export imminent). At September 2 10:49 AM she replied she would keep the tin as remembrance even without being told, and would treasure it always. Show this true reply beneath the original 10:45 note in existing bridge card. Exact quote in data. This is the strongest new emotional evidence. Keep original long letter unchanged: DOCX contains alternate shorter letter, supplied only as reference.
+
+Keep existing 9 memories and current controls/headings stable because integration tests cover them. Add body photos to expanded receipt panels. Full reading remains available without WebGL. No implementation-detail copy about single-mesh objects, receipt disclaimers or direct-read technical implementation; current user-facing copy was already corrected by Codex.
+
+MODEL ERROR STATIC FALLBACK: Codex can render first photo in AvocadoriaModel using av-model-fallback class; add CSS for it (width 100%, max-height 420px, object-fit contain), with visible error/retry while normal open controls work.
+
+Use modest changes, not redesign of established layout. Local app: http://127.0.0.1:5178/avocadoria/ . Let Codex know when ready; do not commit anything.
+
+LATEST USER DIRECTION: ALL DISPLAYED TEXT IN CAPS. Names are CHICAAA and CHICOOO, not CHICA/CHICO. Codex has set scoped text-transform uppercase and changed core labels/speaker names. Preserve original stretched names/spelling within historical quotes and supplied long letter. Update other branding/labels/alt text to CHICAAA and CHICOOO. Keep all styles uppercase, including handwriting titles and any added captions.

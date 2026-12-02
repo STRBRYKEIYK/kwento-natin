@@ -9424,6 +9424,51 @@
       "md5": "tEK/ODx3sJzXSUZrfFPRDA==",
       "generation": "1796133887765416",
       "verified": true
+    },
+    "c5d3bcdfb1fa19380c5929f8733e55536532fe0d659e78701ab57f3c245191cc": {
+      "object": "library/sha256/c5d3bcdfb1fa19380c5929f8733e55536532fe0d659e78701ab57f3c245191cc.jpg",
+      "token": "684bb2a8-0463-42ad-a3cf-82b54bf498a9",
+      "bytes": 152237,
+      "contentType": "image/jpeg",
+      "md5": "inHbTjxWKpjeglwamO3WGQ==",
+      "generation": "1796222737346768",
+      "verified": true
+    },
+    "48b977737552a0932e87b4df7a0b357b688fb8d1fa760f4bdce60e4ad49681aa": {
+      "object": "library/sha256/48b977737552a0932e87b4df7a0b357b688fb8d1fa760f4bdce60e4ad49681aa.jpg",
+      "token": "be900884-58ba-48ba-8260-3496e3c5ab9d",
+      "bytes": 178747,
+      "contentType": "image/jpeg",
+      "md5": "DH+mMhIEK3I8iyWlNJOAxw==",
+      "generation": "1796222737677865",
+      "verified": true
+    },
+    "9adbc805cd5b2f9db17fce7b0087d0e6a902ea4dc5f05bc2e2b7346302a52429": {
+      "object": "library/sha256/9adbc805cd5b2f9db17fce7b0087d0e6a902ea4dc5f05bc2e2b7346302a52429.jpg",
+      "token": "aa8a5afe-ddb2-4337-9bec-4ea85a7c460f",
+      "bytes": 152047,
+      "contentType": "image/jpeg",
+      "md5": "PN44SMPcYW9F9JS2NYur5A==",
+      "generation": "1796222737996629",
+      "verified": true
+    },
+    "dcd5a52cc81a6cc45623f71d9440c5fed17e1465aba838cda7839863ede9a08d": {
+      "object": "library/sha256/dcd5a52cc81a6cc45623f71d9440c5fed17e1465aba838cda7839863ede9a08d.jpg",
+      "token": "68d85674-c170-4faf-95e6-b1443312b4a7",
+      "bytes": 76862,
+      "contentType": "image/jpeg",
+      "md5": "t1+EoDgIADSP5joi9Pz4uw==",
+      "generation": "1796222738302069",
+      "verified": true
+    },
+    "da22ffc029dc510286516d1f5e6b15b8c29690c55be5ea7a2a30407059608ee3": {
+      "object": "library/sha256/da22ffc029dc510286516d1f5e6b15b8c29690c55be5ea7a2a30407059608ee3.jpg",
+      "token": "d0f6be32-a710-47f4-8f53-8552c9959c64",
+      "bytes": 116959,
+      "contentType": "image/jpeg",
+      "md5": "/AqTmpuQ6G19NxOsXYNZcg==",
+      "generation": "1796222738631317",
+      "verified": true
     }
   },
   "paths": {
@@ -10570,7 +10615,12 @@
     "/assets/photobooth/before-photo_20.jpg": "580448aae2948721ddb278ac98816dab50b264ed5609e7787d3a27aaa64f3c55",
     "/assets/photobooth/before-photo_21.jpg": "25ba2f3cb48a3fa0baea487d11cf091c82cd21945e0a9e7ee0b1b56fa2e4a1c5",
     "/assets/photobooth/before-strip.jpg": "7394236a1bfe4729a156a95eaea334856d3dd02bda9d7c20f804c0d4ee7b511c",
-    "/assets/photobooth/before.mp4": "7207ac9a4348b3e1aa232d45cf88d3cbdb67dd1476a7f779746e100944c1e0a9"
+    "/assets/photobooth/before.mp4": "7207ac9a4348b3e1aa232d45cf88d3cbdb67dd1476a7f779746e100944c1e0a9",
+    "/assets/avocadoria/first-delivery.jpg": "c5d3bcdfb1fa19380c5929f8733e55536532fe0d659e78701ab57f3c245191cc",
+    "/assets/avocadoria/second-delivery.jpg": "48b977737552a0932e87b4df7a0b357b688fb8d1fa760f4bdce60e4ad49681aa",
+    "/assets/avocadoria/third-delivery-bag.jpg": "9adbc805cd5b2f9db17fce7b0087d0e6a902ea4dc5f05bc2e2b7346302a52429",
+    "/assets/avocadoria/third-delivery-slice.jpg": "dcd5a52cc81a6cc45623f71d9440c5fed17e1465aba838cda7839863ede9a08d",
+    "/assets/avocadoria/third-delivery-tin.jpg": "da22ffc029dc510286516d1f5e6b15b8c29690c55be5ea7a2a30407059608ee3"
   },
   "sources": {
     "apps/date-scheduler/public/five/img/b1.jpg": "bc38ecbcf22ee471a7d158eb5898e0fd88383d6b0477528b37c485a442d03e96",
@@ -11716,6 +11766,11 @@
     "public/assets/photobooth/before-photo_20.jpg": "580448aae2948721ddb278ac98816dab50b264ed5609e7787d3a27aaa64f3c55",
     "public/assets/photobooth/before-photo_21.jpg": "25ba2f3cb48a3fa0baea487d11cf091c82cd21945e0a9e7ee0b1b56fa2e4a1c5",
     "public/assets/photobooth/before-strip.jpg": "7394236a1bfe4729a156a95eaea334856d3dd02bda9d7c20f804c0d4ee7b511c",
-    "public/assets/photobooth/before.mp4": "7207ac9a4348b3e1aa232d45cf88d3cbdb67dd1476a7f779746e100944c1e0a9"
+    "public/assets/photobooth/before.mp4": "7207ac9a4348b3e1aa232d45cf88d3cbdb67dd1476a7f779746e100944c1e0a9",
+    "public/assets/avocadoria/first-delivery.jpg": "c5d3bcdfb1fa19380c5929f8733e55536532fe0d659e78701ab57f3c245191cc",
+    "public/assets/avocadoria/second-delivery.jpg": "48b977737552a0932e87b4df7a0b357b688fb8d1fa760f4bdce60e4ad49681aa",
+    "public/assets/avocadoria/third-delivery-bag.jpg": "9adbc805cd5b2f9db17fce7b0087d0e6a902ea4dc5f05bc2e2b7346302a52429",
+    "public/assets/avocadoria/third-delivery-slice.jpg": "dcd5a52cc81a6cc45623f71d9440c5fed17e1465aba838cda7839863ede9a08d",
+    "public/assets/avocadoria/third-delivery-tin.jpg": "da22ffc029dc510286516d1f5e6b15b8c29690c55be5ea7a2a30407059608ee3"
   }
 }

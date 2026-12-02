@@ -33,7 +33,7 @@
   font-family: var(--av-sans);
   font-size: 16px;
   line-height: 1.65;
-  text-transform: none;
+  text-transform: uppercase;
 }
 
 .avocadoria-page *,
@@ -42,10 +42,26 @@
   box-sizing: border-box;
 }
 
+.avocadoria-page .av-memory-photo {
+  margin: 1.5rem 0 0;
+}
+
+.avocadoria-page .av-memory-photo img,
+.avocadoria-page .av-model-fallback {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.avocadoria-page .av-model-fallback {
+  max-height: 420px;
+}
+
 .avocadoria-page button,
 .avocadoria-page a {
   font-family: inherit;
-  text-transform: none;
+  text-transform: uppercase;
   -webkit-tap-highlight-color: transparent;
 }
 

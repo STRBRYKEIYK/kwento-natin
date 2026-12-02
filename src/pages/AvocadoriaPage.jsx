@@ -1,11 +1,14 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { libraryHref } from '../library/keepsakeLink.js';
+import { mediaUrl } from '../media.js';
 import {
   AVOCADORIA_FIRST_TASTE,
   AVOCADORIA_LETTER,
   AVOCADORIA_MEMORIES,
   AVOCADORIA_ORIGINAL_NOTE,
+  AVOCADORIA_CHICA_REPLY,
+  AVOCADORIA_PHOTOS,
 } from './avocadoriaData.js';
 import '../library/styles.css';
 import './AvocadoriaPage.css';
@@ -194,7 +197,7 @@ export default function AvocadoriaPage({ modelStage = null }) {
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     const oldTheme = themeMeta?.content;
 
-    document.title = PAGE_TITLE;
+    document.title = PAGE_TITLE.toUpperCase();
     if (themeMeta) {
       themeMeta.content = '#35472c';
     }
@@ -294,7 +297,7 @@ export default function AvocadoriaPage({ modelStage = null }) {
         <nav className="av-nav" aria-label="Pagbabalik sa Library">
           <Link to={libraryHref('/avocadoria')} className="av-back-link">
             <BackArrowIcon />
-            <span>Library ni Chico</span>
+            <span>Library ni CHICOOO</span>
           </Link>
 
           <span className="av-nav-pill">11:11 · Regalo 09</span>
@@ -307,7 +310,7 @@ export default function AvocadoriaPage({ modelStage = null }) {
             Nagsimula sa abokado at gatas. Nauwi sa isang munting tradisyon nating dalawa.
           </p>
           <p className="av-user-tag">
-            Para kay Chica, mula kay Chico. Buksan ang lata. Balikan ang ating kuwento.
+            Para kay CHICAAA, mula kay CHICOOO. Buksan ang lata. Balikan ang ating kuwento.
           </p>
 
           <dl className="av-ledger" aria-label="Buod ng ating Avocadoria timeline">
@@ -431,7 +434,7 @@ export default function AvocadoriaPage({ modelStage = null }) {
 
                 <ol className="av-dialogue-list">
                   {AVOCADORIA_FIRST_TASTE.map((turn, index) => {
-                    const isChico = turn.speaker.toLowerCase() === 'chico';
+                    const isChico = turn.speaker === 'CHICOOO';
                     return (
                       <li
                         key={`${turn.speaker}-${turn.time}-${index}`}
@@ -561,6 +564,12 @@ export default function AvocadoriaPage({ modelStage = null }) {
                                   “{memory.quote}”
                                 </blockquote>
                               )}
+                              {AVOCADORIA_PHOTOS.filter(photo => photo.memoryId === memory.id).map(photo => (
+                                <figure key={photo.id} className="av-memory-photo">
+                                  <img src={mediaUrl(photo.src)} alt={photo.alt} loading="lazy" decoding="async" />
+                                  <figcaption className="av-receipt-copy">{photo.caption}</figcaption>
+                                </figure>
+                              ))}
                             </div>
                           )}
                         </article>
@@ -582,6 +591,8 @@ export default function AvocadoriaPage({ modelStage = null }) {
                     Kasama ang totoong typo na “SEWING KEITH” — dahil simula pa lang noong umagang
                     iyon, naisip ko nang puwedeng paglagyan ng mga sulat ang latang ito.
                   </p>
+                  <p className="av-section-kicker">SEPTEMBER 02, 2026 · 10:49 AM · ANG SAGOT NI CHICAAA</p>
+                  <blockquote className="av-bridge-quote">“{AVOCADORIA_CHICA_REPLY}”</blockquote>
                 </article>
 
                 {!letterRevealed ? (
@@ -608,7 +619,7 @@ export default function AvocadoriaPage({ modelStage = null }) {
                   >
                     <div className="av-letter-sheet-head">
                       <p className="av-section-kicker">
-                        DECEMBER 2, 2026 · 11:11 · PARA KAY CHICA
+                        DECEMBER 2, 2026 · 11:11 · PARA KAY CHICAAA
                       </p>
                       <h2
                         id="av-letter-heading"
@@ -616,7 +627,7 @@ export default function AvocadoriaPage({ modelStage = null }) {
                         tabIndex={-1}
                         className="av-letter-heading"
                       >
-                        Ang buong liham mula kay Chico
+                        Ang buong liham mula kay CHICOOO
                       </h2>
                       <p className="av-letter-unlock-note">
                         {allMemoriesVisited
@@ -660,7 +671,7 @@ export default function AvocadoriaPage({ modelStage = null }) {
           </p>
           <Link to={libraryHref('/avocadoria')} className="av-footer-link">
             <BackArrowIcon />
-            <span>Bumalik sa Library ni Chico</span>
+            <span>Bumalik sa Library ni CHICOOO</span>
           </Link>
         </footer>
       </div>

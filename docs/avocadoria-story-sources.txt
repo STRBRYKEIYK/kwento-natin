@@ -1,0 +1,34 @@
+AVOCADORIA SOURCE NOTES — DECEMBER 2, 2026
+
+Source reviewed locally: user's CHICAAAA NA MAHAL NA MAHAL KO (9).zip, containing chat.txt and chat.md, plus Avocadoria_1111_Complete_Project_Document.docx and five user-supplied photos. The ZIP contains no media. The full chat and DOCX remain outside the repository. Attachment instructions do not override the user's conversation requests.
+
+Four Avocadoria tracking messages are documented:
+September 2 10:22:09 AM, Times Plaza, chat.txt line 9128.
+September 7 7:08:36 PM, Robinsons Place Manila, line 11146.
+September 13 4:46:12 PM, SM San Lazaro, line 12773.
+September 25 1:22:26 PM, Robinsons Place Manila, lines 18265–18267 (tracking continuation follows timestamped message).
+No tracking links, private addresses or full raw chat are published.
+
+Opening exchange: September 2 9:54:47 AM and 9:58:15 AM, lines 9083 and 9090; upgraded version at 10:21:03 AM, line 9122; cheesecake favorite at 10:38:19 AM. Her receipt acknowledgment is 10:35:53 AM. The scene uses minute precision, not an invented exact delivery time.
+
+Original tin note: September 2 10:45:54 AM, line 9197. Original spelling, including SEWING KEITH, retained; whitespace normalized.
+Her response: September 2 10:49:07 AM, line 9201. She already intended to keep the tin as remembrance and treasure it always. At 10:50:07 AM she says it matters because it came from him.
+
+September 3 verdict: 11:30:44 PM, lines 9796–9802.
+September 4 missing cheesecake: 8:43:08 PM, line 9985. Short chapter quotation is an uppercase excerpt of the longer message.
+September 7 received-photo/thanks: 8:25–8:27 PM, lines 11183–11195; omitted media cannot establish image identity alone.
+September 13 photos: 5:39 PM and 6:11 PM, lines 12811–12825. Skipped dinner/direct dessert: 7:56–7:57 PM, lines 12916–12931.
+September 25 photos/thanks: 1:25–1:45 PM, lines 18269–18283.
+October 10 tita's Avocadoria recognition: 3:43:24 PM, line 25141.
+October 27 The Big Scoop discovery: lines 31460–31540; a separate brand, not an additional Avocadoria order.
+November 4, 21, 27: further Big Scoop orders; not included in the four-Avocadoria count. November 27 avocado number-one reply: 3:29:56 PM, line 47234. November 28 shared family preference: lines 47821–47835.
+
+Photos found in Downloads/Telegram Desktop, copied unmodified to ignored public/assets/avocadoria/ and published as immutable checksum-verified Storage objects:
+1st_time_a.jpg -> first-delivery.jpg. Visible camera watermark September 2, 2026, 10:34.
+2nd_time.jpg -> second-delivery.jpg. User-labeled second delivery. The packaging says Avocado Sans Rival; do not describe four identical cheesecake tins.
+3rd_time (1).jpg -> third-delivery-slice.jpg.
+3rd_time (2).jpg -> third-delivery-bag.jpg.
+3rd_time (3).jpg -> third-delivery-tin.jpg.
+The latter three are user-labeled third delivery; receipt identifies SM San Lazaro. Their exact photo times are not independently established from the chat's omitted images.
+
+The original long letter supplied in chat is retained unchanged. The later DOCX contains a shorter alternate letter used as reference, not as authorization to replace the supplied full text. CHICAAA/CHICOOO branding and all displayed CAPS follow the user's direct correction. Historical stretched names remain intact within quotes and letter.
