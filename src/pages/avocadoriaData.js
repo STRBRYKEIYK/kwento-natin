@@ -12,23 +12,113 @@ export const AVOCADORIA_ORIGINAL_NOTE = 'I LOVEEE YOUUU SO MUCHHH CHICAAA PLEASE
 export const AVOCADORIA_CHICA_REPLY = "YESSSS NAMAN KAHIT HINDI MO SABIHIN CHICOOO ITATABI KO YON REMEMBRANCE YON E HAHAHHAHAHAHA I'LL TREASURE IT ALWAYS MY LOVEEE";
 
 export const AVOCADORIA_PHOTOS = [
-  { id: 'first-tin', memoryId: 'first-delivery', src: '/assets/avocadoria/first-delivery.jpg', alt: 'Ang unang Avocadoria cheesecake tin na hawak ni CHICAAA, may September 2, 2026 10:34 timestamp.', caption: 'Ang unang lata · September 2, 2026, 10:34 AM sa mismong larawan.' },
-  { id: 'second-tin', memoryId: 'second-delivery', src: '/assets/avocadoria/second-delivery.jpg', alt: 'Bukas na Avocado Sans Rival tin at berdeng Avocadoria bag.', caption: 'Ikalawang padala · larawang tinukoy ni CHICOOO; Avocado Sans Rival ang nasa lata.' },
-  { id: 'third-slice', memoryId: 'comfort-food', src: '/assets/avocadoria/third-delivery-slice.jpg', alt: 'Isang slice ng avocado cheesecake sa asul na plato, katabi ng bukas na lata.', caption: 'Ikatlong padala · isang slice bago ang susunod na subo.' },
-  { id: 'third-bag', memoryId: 'comfort-food', src: '/assets/avocadoria/third-delivery-bag.jpg', alt: 'Avocadoria paper bag na may SM San Lazaro branch receipt.', caption: 'Ikatlong padala · ang paper bag mula sa SM San Lazaro.' },
-  { id: 'third-tin', memoryId: 'comfort-food', src: '/assets/avocadoria/third-delivery-tin.jpg', alt: 'Bukas na avocado cheesecake tin sa harap ng Avocadoria paper bag.', caption: 'Ikatlong padala · cheesecake na naging comfort food.' },
+  { id: 'first-tin', memoryId: 'first-delivery', src: '/assets/avocadoria/first-delivery.jpg', alt: 'Ang unang Avocadoria cheesecake tin na hawak ni CHICAAA, may September 2, 2026 10:34 timestamp.', caption: 'OUR FIRST AVOCADORIA, CHICAAA · SEPTEMBER 2, 2026, 10:34 AM SA PHOTO MOOOO.' },
+  { id: 'second-tin', memoryId: 'second-delivery', src: '/assets/avocadoria/second-delivery.jpg', alt: 'Bukas na Avocado Sans Rival tin at berdeng Avocadoria bag.', caption: 'OUR SECOND DELIVERY PHOTO · AVOCADO SANS RIVAL NAMAN ITOOO, MY LOVEEE.' },
+  { id: 'third-slice', memoryId: 'comfort-food', src: '/assets/avocadoria/third-delivery-slice.jpg', alt: 'Isang slice ng avocado cheesecake sa asul na plato, katabi ng bukas na lata.', caption: 'THIRD DELIVERY PHOTO · ONE SLICE OF YOUR COMFORT FOOD, CHICAAA KOOOO.' },
+  { id: 'third-bag', memoryId: 'comfort-food', src: '/assets/avocadoria/third-delivery-bag.jpg', alt: 'Avocadoria paper bag na may SM San Lazaro branch receipt.', caption: 'THIRD DELIVERY PHOTO · GALING SM SAN LAZARO, WITH LOVE FROM YOUR CHICOOO.' },
+  { id: 'third-tin', memoryId: 'comfort-food', src: '/assets/avocadoria/third-delivery-tin.jpg', alt: 'Bukas na avocado cheesecake tin sa harap ng Avocadoria paper bag.', caption: 'THIRD DELIVERY PHOTO · READY NA ULIT ANG CHEESECAKE MOOOO. MWUAAAA!' },
 ];
 
 export const AVOCADORIA_MEMORIES = [
-  { id: 'first-delivery', date: '2026-09-02', stamp: 'SEP 02', title: 'Ang unang lata', branch: 'Times Plaza', time: '10:22 AM', kind: 'delivery', body: 'Nagsimula sa avocado na may gatas lang. Nagpadala si CHICOOO ng Avocadoria cheesecake habang nagsisimula ka sa trabaho — at saka niya nalaman na mahilig ka rin pala sa cheesecake. Dalawang paborito, isang sorpresa. May birthday greeting pa mula kay kuyang Grab rider, at tanong mo kung bayad na dahil sa dating COD joke ni CHICOOO.', quote: 'SABI MO AVOCADO NA MAY GATAS LANG GUSTO MO, PERO SYEMPRE I HAD TO GIVE YOU THE UPGRADED VERSION.' },
-  { id: 'verdict', date: '2026-09-03', stamp: 'SEP 03', title: 'Ang hatol ni CHICAAA', branch: '', time: '11:30 PM', kind: 'memory', body: 'Kinabukasan, bigla mong naalala kung gaano kasarap ang cheesecake. Pareho pala tayong mahilig sa avocado — at pati si Mama mo, gusto rin ang Avocadoria.', quote: 'SOBRANG SARAP NUNG AVOCADORIAAAA CHEESECAKE 😫' },
-  { id: 'disappearing-cheesecake', date: '2026-09-04', stamp: 'SEP 04', title: 'Ang nawawalang cheesecake', branch: '', time: '', kind: 'memory', body: 'Masaya kang umuwi, pero may plot twist: naubos na ni Kuya ang cheesecake at hindi ka man lang natirhan. Isang nakakatawang alaala sa ating munting dessert story.', quote: 'PAGKAUWI KO UBOS NA YUNG AVOCADORIA 😭' },
-  { id: 'second-delivery', date: '2026-09-07', stamp: 'SEP 07', title: 'Isa pang sorpresa', branch: 'Robinsons Place Manila', time: '7:08 PM', kind: 'delivery', body: 'Habang bumibiyahe pauwi si CHICOOO, nag-order siya ulit para sa iyo. Bandang 8:25 PM, nagpadala ka ng litrato at video, kasama ang isa na namang malambing na pasasalamat.', quote: '' },
-  { id: 'comfort-food', date: '2026-09-13', stamp: 'SEP 13', title: 'Comfort food mula kay CHICOOO', branch: 'SM San Lazaro', time: '4:46 PM', kind: 'delivery', body: 'May cheesecake na naman para sa iyo. Sa sarap, dumiretso ka na sa dessert sa halip na mag-dinner. Sabi nga ni CHICOOO: “YUNG MAIN COURSE YUN DIN ANG DESSERT.”', quote: 'I WANT YOU TO HAVE A COMFORT FOOD MY LOVEEEE' },
-  { id: 'fourth-delivery', date: '2026-09-25', stamp: 'SEP 25', title: 'Pang-apat na delivery', branch: 'Robinsons Place Manila', time: '1:22 PM', kind: 'delivery', body: 'Isa na namang afternoon surprise habang nagtatrabaho ka. May mga litrato, video, at pasasalamat kang ibinahagi — isang maliit na sandaling masayang binalikan ni CHICOOO.', quote: '' },
-  { id: 'avocadoria-guy', date: '2026-10-10', stamp: 'OCT 10', title: 'Ang Avocadoria guy', branch: '', time: '', kind: 'memory', body: 'Nang mapag-usapan si CHICOOO, nakilala siya ni Tita sa mga Grab delivery at Avocadoria. May sarili na palang munting title ang CHICOOO mo.', quote: 'AHHHH YUNG NAGPAPA GRAB TAPOS NAGBIBIGAY AVOCADORIA.' },
-  { id: 'big-scoop', date: '2026-10-27', stamp: 'OCT 27', title: 'Isa pang avocado favorite', branch: 'The Big Scoop', time: '', kind: 'memory', body: 'Nag-research si CHICOOO ng masarap na avocado ice cream at pinili ang The Big Scoop. Hindi pa niya alam na iyon din pala ang madalas ninyong orderin sa bahay. Natikman din niya iyon sa unang pagkakataon noong araw na iyon — isa pang paboritong puwedeng paghatian.', quote: '' },
-  { id: 'number-one', date: '2026-11-27', stamp: 'NOV 27', title: 'Avocado pa rin', branch: '', time: '', kind: 'memory', body: 'Kahit gusto mong subukan ang chocolate at strawberry ice cream, may isang lasa pa ring nangunguna. At siyempre, naaalala iyon ng CHICOOO mo.', quote: 'PERO AVOCADO PA RIN NO. 1.' },
+  {
+    "id": "first-delivery",
+    "date": "2026-09-02",
+    "stamp": "SEP 02",
+    "title": "THE UPGRADED VERSION",
+    "branch": "Times Plaza",
+    "time": "10:22 AM",
+    "kind": "delivery",
+    "body": "CHICAAA KOOOO, AVOCADO NA MAY GATAS LANG DAW ANG GUSTO MOOOO. PERO SYEMPRE, MAY UPGRADED VERSION AGAD ANG CHICOOO MO! NUNG DUMATING YUNG CHEESECAKE, SAKA KO NALAMAN NA FAVORITE MO RIN PALA YUN. TWO OF YOUR FAVORITES IN ONE SURPRISE! MAY BIRTHDAY GREETING PA SI KUYANG GRAB RIDER, TAPOS CHINECK MO KUNG BAYAD NA DAHIL SA COD JOKE KO. HSHSHSH!",
+    "quote": "SABI MO AVOCADO NA MAY GATAS LANG GUSTO MO, PERO SYEMPRE I HAD TO GIVE YOU THE UPGRADED VERSION."
+  },
+  {
+    "id": "verdict",
+    "date": "2026-09-03",
+    "stamp": "SEP 03",
+    "title": "YOUR VERDICT, CHICAAA",
+    "branch": "",
+    "time": "11:30 PM",
+    "kind": "memory",
+    "body": "THE NEXT NIGHT, BIGLA MO AKONG SINABIHAN KUNG GAANO KASARAP YUNG CHEESECAKE. ANG SAYA KO POOOO KASI MAY ISA TAYONG SHARED FAVORITE! TAPOS NALAMAN KO NA PATI SI MAMA MO, GUSTONG-GUSTO RIN PALA ANG AVOCADORIA. MWUAAAA!",
+    "quote": "SOBRANG SARAP NUNG AVOCADORIAAAA CHEESECAKE 😫"
+  },
+  {
+    "id": "disappearing-cheesecake",
+    "date": "2026-09-04",
+    "stamp": "SEP 04",
+    "title": "WAIT, UBOS NA?!",
+    "branch": "",
+    "time": "",
+    "kind": "memory",
+    "body": "YOU CAME HOME IN A GOOD MOOD, CHICAAA, TAPOS MAY PLOT TWIST PALA: NAUBOS NA NI KUYA YUNG CHEESECAKE! HINDI KA MAN LANG NATIRHANNNN. HSHSHSH! ISA ITO SA MGA LITTLE MOMENTS NATIN NA ANG KULIT BALIKAN.",
+    "quote": "PAGKAUWI KO UBOS NA YUNG AVOCADORIA 😭"
+  },
+  {
+    "id": "second-delivery",
+    "date": "2026-09-07",
+    "stamp": "SEP 07",
+    "title": "MAY PADATING ULIT, MY LOVEEE",
+    "branch": "Robinsons Place Manila",
+    "time": "7:08 PM",
+    "kind": "delivery",
+    "body": "PAUWI PA LANG AKO NOON, PERO MAY ISA NA NAMANG LITTLE SURPRISE NA PAPUNTA SA'YOOOO. BANDANG 8:25 PM, YOU SENT ME A PHOTO AND VIDEO, TAPOS NAG-THANK YOU KA ULIT. SABI MO PA, STOP NA RAW KASI ANG DAMI KO NANG GASTOS. I REMEMBER THAT TOO, MY LOVEEE. HINDI NAMAN KAILANGAN LAGING MAY PADALA PARA MAHALIN KITA.",
+    "quote": ""
+  },
+  {
+    "id": "comfort-food",
+    "date": "2026-09-13",
+    "stamp": "SEP 13",
+    "title": "YOUR COMFORT FOOD",
+    "branch": "SM San Lazaro",
+    "time": "4:46 PM",
+    "kind": "delivery",
+    "body": "I WANTED YOU TO HAVE A COMFORT FOOD, CHICAAA KOOOO. PAGKADATING, NAG-CHEESECAKE KA AGAD. LATER THAT NIGHT, SABI MO BUSOG KA PA KAYA DIRETSO DESSERT NA LANG INSTEAD OF DINNER. SABI KO NGA POOOO, YUNG MAIN COURSE YUN DIN ANG DESSERT! HSHSHSH!",
+    "quote": "I WANT YOU TO HAVE A COMFORT FOOD MY LOVEEEE"
+  },
+  {
+    "id": "fourth-delivery",
+    "date": "2026-09-25",
+    "stamp": "SEP 25",
+    "title": "ANOTHER AFTERNOON SURPRISE",
+    "branch": "Robinsons Place Manila",
+    "time": "1:22 PM",
+    "kind": "delivery",
+    "body": "NAG-START KA NA SA WORK NOON, CHICAAA. MAY ISA NA NAMANG AVOCADORIA NA PAPARATING SA'YO, TAPOS YOU SHARED PHOTOS AND A VIDEO WITH ME. NUNG 1:45 PM, NAG-THANK YOU KA ULIT. ANG SARAP BALIKAN NG MGA GANITONG LITTLE MOMENTS, MY LOVEEE.",
+    "quote": ""
+  },
+  {
+    "id": "avocadoria-guy",
+    "date": "2026-10-10",
+    "stamp": "OCT 10",
+    "title": "MAY TITLE NA PALA AKO!",
+    "branch": "",
+    "time": "",
+    "kind": "memory",
+    "body": "CHICAAA KOOOO, NUNG NAPAG-USAPAN NINYO AKO, NAKILALA AKO NI TITA SA MGA GRAB DELIVERY AT AVOCADORIA. MAY SARILI NA PALANG TITLE ANG CHICOOO MO DIYAN! HSHSHSH! A LITTLE DESSERT HAD BECOME PART OF OUR STORY.",
+    "quote": "AHHHH YUNG NAGPAPA GRAB TAPOS NAGBIBIGAY AVOCADORIA."
+  },
+  {
+    "id": "big-scoop",
+    "date": "2026-10-27",
+    "stamp": "OCT 27",
+    "title": "NEXT STOP: THE BIG SCOOP",
+    "branch": "The Big Scoop",
+    "time": "",
+    "kind": "memory",
+    "body": "NAG-RESEARCH PA AKO KUNG ANONG AVOCADO ICE CREAM ANG MASARAP, TAPOS THE BIG SCOOP ANG NAPILI KO. HINDI KO ALAM NA YUN DIN PALA ANG MADALAS NINYONG ORDERIN! NUNG NATIKMAN KO RIN FOR THE FIRST TIME THAT DAY, GETS KO NA POOOO KUNG BAKIT GUSTONG-GUSTO MO YUN. ONE MORE FAVORITE NA PWEDE NATING PAGHATIAN.",
+    "quote": ""
+  },
+  {
+    "id": "number-one",
+    "date": "2026-11-27",
+    "stamp": "NOV 27",
+    "title": "AVOCADO PA RIN NO. 1",
+    "branch": "",
+    "time": "",
+    "kind": "memory",
+    "body": "GUSTO MONG I-TRY YUNG CHOCOLATE AT STRAWBERRY, PERO MAY NILINAW KA AGAD SA AKIN, ASAWAAAA: AVOCADO PA RIN ANG NUMBER ONE MO! DON'T WORRY, CHICAAA KOOOO. NATATANDAAN PA RIN YAN NG CHICOOO MO. I LOVE YOUUU!",
+    "quote": "PERO AVOCADO PA RIN NO. 1."
+  }
 ];
 
 export const AVOCADORIA_LETTER = `CHICAAAA KOOOO,

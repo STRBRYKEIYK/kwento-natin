@@ -6,7 +6,7 @@ const invitations = [
   {
     path: 'avocadoria',
     title: '11:11 · AVOCADORIA — ANG LASA NG PAG-ALALA',
-    desc: 'ISANG LATA, APAT NA SURPRISE DELIVERY, AT TATLONG BUWAN NG MATATAMIS NA ALAALA. BUKSAN ANG SULAT NG CHICOOO MO.',
+    description: 'ISANG LATA, APAT NA SURPRISE DELIVERY, AT TATLONG BUWAN NG MATATAMIS NA ALAALA. BUKSAN ANG SULAT NG CHICOOO MO.',
     image: 'https://chica.keicodes.dev/assets/avocadoria/third-delivery-tin.jpg',
   },
   {

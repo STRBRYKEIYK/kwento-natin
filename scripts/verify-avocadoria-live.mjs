@@ -30,6 +30,9 @@ for (const host of ['https://chica.keicodes.dev', 'https://chica-keicodes-dev.we
     assert.equal(response.status,200);
     const html = await response.text();
     assert.ok(html.includes('<title>11:11 · AVOCADORIA — ANG LASA NG PAG-ALALA</title>'));
+    assert.match(html, /<meta name="description" content="ISANG LATA, APAT NA SURPRISE DELIVERY/);
+    assert.match(html, /<meta property="og:description" content="ISANG LATA, APAT NA SURPRISE DELIVERY/);
+    assert.ok(!html.includes('content="undefined"'));
     const entryPath = html.match(/<script\b[^>]*\bsrc="([^"]+\.js)"/)?.[1];
     assert.ok(entryPath);
     const entry = await fetch(new URL(entryPath,host)).then(response=>response.text());

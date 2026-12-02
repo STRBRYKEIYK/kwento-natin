@@ -42,22 +42,6 @@
   box-sizing: border-box;
 }
 
-.avocadoria-page .av-memory-photo {
-  margin: 1.5rem 0 0;
-}
-
-.avocadoria-page .av-memory-photo img,
-.avocadoria-page .av-model-fallback {
-  display: block;
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-}
-
-.avocadoria-page .av-model-fallback {
-  max-height: 420px;
-}
-
 .avocadoria-page button,
 .avocadoria-page a {
   font-family: inherit;
@@ -178,11 +162,12 @@
   font-family: var(--av-serif);
   font-style: italic;
   font-weight: 400;
-  font-size: clamp(42px, 11.5vw, 76px);
-  line-height: 0.98;
-  letter-spacing: -0.02em;
+  font-size: clamp(36px, 10.6vw, 72px);
+  line-height: 1.02;
+  letter-spacing: 0.01em;
   color: var(--av-avocado);
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 .avocadoria-page .av-subtitle {
@@ -196,13 +181,15 @@
 .avocadoria-page .av-user-tag {
   display: inline-block;
   margin: 16px auto 0;
-  padding: 10px 18px;
-  border-radius: 999px;
+  padding: 11px 18px;
+  border-radius: 20px;
   background: var(--av-cream-bright);
   border: 1px dashed var(--av-biscuit);
   font-family: var(--av-hand);
   font-size: 22px;
-  line-height: 1.25;
+  line-height: 1.28;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
   color: var(--av-avocado);
   box-shadow: 0 4px 14px rgba(53, 71, 44, 0.06);
 }
@@ -237,9 +224,11 @@
 .avocadoria-page .av-ledger-item dd {
   margin-top: 4px;
   font-family: var(--av-serif);
-  font-size: 22px;
+  font-size: clamp(19px, 4.4vw, 22px);
   line-height: 1.15;
+  letter-spacing: 0.01em;
   color: var(--av-avocado);
+  overflow-wrap: anywhere;
 }
 
 .avocadoria-page .av-ledger-note {
@@ -378,13 +367,25 @@
 }
 
 .avocadoria-page .av-model-stage.is-failed .av-model-viewer {
-  opacity: 0.16;
-  pointer-events: none;
+  display: none;
+}
+
+.avocadoria-page .av-model-fallback {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 420px;
+  object-fit: contain;
+  border-radius: 14px;
+  padding: 8px;
+  background: rgba(251, 248, 239, 0.82);
+  border: 1px solid rgba(180, 155, 114, 0.5);
 }
 
 .avocadoria-page .av-model-status {
   position: absolute;
-  inset: 16px 14px auto;
+  left: 14px;
+  right: 14px;
   top: 50%;
   transform: translateY(-56%);
   z-index: 4;
@@ -402,6 +403,15 @@
   gap: 10px;
   font-size: 16px;
   color: var(--av-avocado-deep);
+}
+
+.avocadoria-page .av-model-stage.is-failed .av-model-status {
+  position: static;
+  transform: none;
+  width: 100%;
+  max-width: 100%;
+  margin: 2px 0 0;
+  box-shadow: 0 8px 20px rgba(33, 46, 27, 0.1);
 }
 
 .avocadoria-page .av-model-status span {
@@ -686,9 +696,11 @@
   font-family: var(--av-serif);
   font-style: italic;
   font-weight: 400;
-  font-size: clamp(32px, 8vw, 44px);
-  line-height: 1.05;
+  font-size: clamp(30px, 7.6vw, 44px);
+  line-height: 1.08;
+  letter-spacing: 0.01em;
   color: var(--av-avocado);
+  overflow-wrap: anywhere;
 }
 
 .avocadoria-page .av-section-intro {
@@ -929,6 +941,18 @@
   color: var(--av-biscuit-deep);
 }
 
+.avocadoria-page .av-receipt-photo-tag {
+  font-family: var(--av-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(245, 239, 223, 0.9);
+  border: 1px solid rgba(180, 155, 114, 0.55);
+  color: var(--av-avocado);
+}
+
 .avocadoria-page .av-receipt-state {
   display: inline-flex;
   align-items: center;
@@ -949,7 +973,9 @@
   font-family: var(--av-serif);
   font-size: 26px;
   line-height: 1.15;
+  letter-spacing: 0.01em;
   color: var(--av-avocado-deep);
+  overflow-wrap: anywhere;
 }
 
 .avocadoria-page .av-receipt-meta {
@@ -986,6 +1012,58 @@
   overflow-wrap: anywhere;
 }
 
+/* RECEIPT ARCHIVAL PHOTOS */
+.avocadoria-page .av-memory-photos {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.avocadoria-page .av-memory-photo {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 10px 12px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fffdf7 0%, #f7f0df 100%);
+  border: 1px solid rgba(180, 155, 114, 0.6);
+  box-shadow: 0 8px 20px rgba(53, 71, 44, 0.08);
+}
+
+.avocadoria-page .av-memory-photo-frame {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--av-cream);
+  border: 1px solid rgba(53, 71, 44, 0.1);
+}
+
+.avocadoria-page .av-memory-photo-frame img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: min(68vh, 480px);
+  object-fit: contain;
+}
+
+.avocadoria-page .av-memory-photo-caption {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed rgba(180, 155, 114, 0.48);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.03em;
+  color: var(--av-avocado);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
 /* ORIGINAL NOTE BRIDGE + LETTER */
 .avocadoria-page .av-letter-section {
   display: flex;
@@ -1003,7 +1081,7 @@
 }
 
 .avocadoria-page .av-bridge-card .av-section-kicker {
-  color: var(--av-sage);
+  color: #c4d49e;
 }
 
 .avocadoria-page .av-bridge-title {
@@ -1013,6 +1091,7 @@
   font-weight: 400;
   font-size: clamp(28px, 7vw, 38px);
   line-height: 1.1;
+  letter-spacing: 0.01em;
   color: var(--av-cream-bright);
 }
 
@@ -1026,6 +1105,21 @@
   line-height: 1.6;
   color: #fffcf4;
   overflow-wrap: anywhere;
+}
+
+.avocadoria-page .av-bridge-reply {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px dashed rgba(212, 189, 144, 0.45);
+}
+
+.avocadoria-page .av-bridge-card .av-bridge-reply-kicker {
+  color: #eed6a4;
+}
+
+.avocadoria-page .av-bridge-quote.is-reply {
+  background: rgba(230, 198, 135, 0.14);
+  border-left-color: #e6c687;
 }
 
 .avocadoria-page .av-bridge-note {
@@ -1091,9 +1185,11 @@
   font-family: var(--av-serif);
   font-style: italic;
   font-weight: 400;
-  font-size: clamp(32px, 8vw, 46px);
-  line-height: 1.06;
+  font-size: clamp(30px, 7.6vw, 46px);
+  line-height: 1.08;
+  letter-spacing: 0.01em;
   color: var(--av-avocado);
+  text-transform: uppercase;
 }
 
 .avocadoria-page .av-letter-heading:focus {
@@ -1133,14 +1229,18 @@
   font-style: italic;
   font-size: 26px;
   line-height: 1.25;
+  letter-spacing: 0.01em;
   color: var(--av-avocado);
+  text-transform: uppercase;
 }
 
 .avocadoria-page .av-letter-paragraph.is-signoff {
   font-family: var(--av-hand);
   font-size: 27px;
-  line-height: 1.25;
+  line-height: 1.28;
+  letter-spacing: 0.02em;
   color: var(--av-avocado);
+  text-transform: uppercase;
 }
 
 /* FOOTER */
@@ -1210,6 +1310,19 @@
 
   .avocadoria-page .av-receipt-item.is-expanded {
     grid-column: 1 / -1;
+  }
+
+  .avocadoria-page .av-memory-photos.is-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .avocadoria-page .av-memory-photos.is-gallery .av-memory-photo:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .avocadoria-page .av-memory-photos.is-gallery .av-memory-photo-frame img {
+    max-height: 440px;
   }
 
   .avocadoria-page .av-letter-sheet {

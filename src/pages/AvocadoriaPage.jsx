@@ -13,13 +13,13 @@ import {
 import '../library/styles.css';
 import './AvocadoriaPage.css';
 
-const PAGE_TITLE = '11:11 Special · Regalo 09 — Ang lasa ng pag-alala';
+const PAGE_TITLE = '11:11 SPECIAL · REGALO 09 — ANG LASA NG PAG-ALALA';
 
 const LEDGER_FACTS = [
-  { label: 'Unang padala', value: 'September 02, 2026', note: 'Our first Avocadoria' },
-  { label: 'Lumipas na oras', value: 'Three calendar months', note: '91 elapsed days' },
-  { label: 'Mga order', value: '4 orders', note: 'Across 3 branches' },
-  { label: 'Paborito natin', value: 'Avocado', note: 'Nagsimula sa abokado at gatas' },
+  { label: 'FIRST DELIVERY', value: 'SEPTEMBER 02, 2026', note: 'OUR FIRST AVOCADORIA' },
+  { label: 'HOW LONG IT’S BEEN', value: 'THREE MONTHS NA', note: '91 DAYS SINCE SEPT 02' },
+  { label: 'AVOCADORIA ORDERS', value: '4 ORDERS', note: 'ACROSS 3 BRANCHES' },
+  { label: 'ALWAYS NO. 1', value: 'AVOCADO', note: 'AVOCADO NA MAY GATAS TO CHEESECAKE' },
 ];
 
 function BackArrowIcon() {
@@ -89,7 +89,7 @@ function AvocadoriaTinFallback({ opened }) {
         className="av-tin-fallback-svg"
         viewBox="0 0 420 320"
         role="img"
-        aria-label="Ilustrasyon ng vintage avocado keepsake tin para sa Regalo 09"
+        aria-label="ILUSTRASYON NG VINTAGE AVOCADO KEEPSAKE TIN PARA SA REGALO 09 NINA CHICAAA AT CHICOOO"
       >
         <defs>
           <linearGradient id={gradBody} x1="0%" y1="0%" x2="100%" y2="100%">
@@ -127,10 +127,11 @@ function AvocadoriaTinFallback({ opened }) {
           textAnchor="middle"
           fontFamily="Instrument Serif, Georgia, serif"
           fontStyle="italic"
-          fontSize="26"
+          fontSize="23"
+          letterSpacing="1.2"
           fill="#35472c"
         >
-          Avocadoria
+          AVOCADORIA
         </text>
         <text
           x="210"
@@ -223,14 +224,14 @@ export default function AvocadoriaPage({ modelStage = null }) {
   const handleOpen = () => {
     setOpened(true);
     setAnnouncement(
-      `Nabuksan ang selyong papel ng lata. ${totalMemories} na resibo ng alaala ang naghihintay sa loob.`,
+      `BUKAS NA ANG SELYONG PAPEL, CHICAAA KOOOO. ${totalMemories} LITTLE MEMORIES ARE WAITING INSIDE.`,
     );
   };
 
   const handleCollapse = () => {
     setOpened(false);
     setAnnouncement(
-      `Naitiklop muna ang selyong papel. Nananatiling naka-save ang ${visitedCount} sa ${totalMemories} na nabuksang alaala.`,
+      `NAITIKLOP MUNA ANG PAPEL. SAVED PA RIN YUNG ${visitedCount} OF ${totalMemories} NA NABUKSAN MO, MY LOVEEE.`,
     );
   };
 
@@ -239,7 +240,7 @@ export default function AvocadoriaPage({ modelStage = null }) {
     setOpened(true);
     setDirectReadUnlocked(true);
     setAnnouncement(
-      `Binuksan ang buong liham gamit ang direct-read shortcut. ${visitedCount} sa ${totalMemories} na alaala ang nabisita.`,
+      `BUKAS NA YUNG FULL LETTER FOR YOU, CHICAAA KOOOO. ${visitedCount} OF ${totalMemories} MEMORIES OPENED.`,
     );
     if (opened && letterRevealed) {
       shouldFocusLetterRef.current = false;
@@ -262,18 +263,18 @@ export default function AvocadoriaPage({ modelStage = null }) {
       if (nextVisitedCount >= totalMemories) {
         shouldFocusLetterRef.current = true;
         setAnnouncement(
-          `Nabuksan ang alaala: ${memory.title}. Lahat ng ${totalMemories} na alaala ay nabisita na — nabuksan na ang buong liham.`,
+          `OPENED: ${memory.title.toUpperCase()}. ALL ${totalMemories} MEMORIES OPENED — BUKAS NA ANG FULL LETTER KO FOR YOU!`,
         );
       } else {
         setAnnouncement(
-          `Nabuksan ang alaala: ${memory.title}. ${nextVisitedCount} sa ${totalMemories} na alaala ang nabisita.`,
+          `OPENED: ${memory.title.toUpperCase()}. ${nextVisitedCount} OF ${totalMemories} MEMORIES OPENED.`,
         );
       }
     } else {
       setAnnouncement(
         isAlreadyExpanded
-          ? `Naisara ang tala para sa ${memory.title}.`
-          : `Muling binuksan ang tala para sa ${memory.title}.`,
+          ? `CLOSED ${memory.title.toUpperCase()}.`
+          : `REOPENED ${memory.title.toUpperCase()}.`,
       );
     }
   };
@@ -294,26 +295,27 @@ export default function AvocadoriaPage({ modelStage = null }) {
       </div>
 
       <div className="av-shell">
-        <nav className="av-nav" aria-label="Pagbabalik sa Library">
+        <nav className="av-nav" aria-label="PAGBABALIK SA LIBRARY">
           <Link to={libraryHref('/avocadoria')} className="av-back-link">
             <BackArrowIcon />
             <span>Library ni CHICOOO</span>
           </Link>
 
-          <span className="av-nav-pill">11:11 · Regalo 09</span>
+          <span className="av-nav-pill">11:11 · REGALO 09</span>
         </nav>
 
         <header className="av-hero">
           <p className="av-eyebrow">11:11 SPECIAL · REGALO 09 · DECEMBER 2, 2026</p>
-          <h1 className="av-title">Ang lasa ng pag-alala</h1>
+          <h1 className="av-title">ANG LASA NG PAG-ALALA</h1>
           <p className="av-subtitle">
-            Nagsimula sa abokado at gatas. Nauwi sa isang munting tradisyon nating dalawa.
+            IT STARTED WITH AVOCADO NA MAY GATAS LANG. HANGGANG SA NAGING LITTLE TRADITION NA
+            NATING DALAWA, MY LOVEEE.
           </p>
           <p className="av-user-tag">
-            Para kay CHICAAA, mula kay CHICOOO. Buksan ang lata. Balikan ang ating kuwento.
+            FOR YOU, CHICAAA KOOOO — FROM YOUR CHICOOO. OPEN THE TIN AT BALIKAN NATIN ANG ATING STORY.
           </p>
 
-          <dl className="av-ledger" aria-label="Buod ng ating Avocadoria timeline">
+          <dl className="av-ledger" aria-label="BUOD NG ATING AVOCADORIA TIMELINE">
             {LEDGER_FACTS.map((fact) => (
               <div key={fact.label} className="av-ledger-item">
                 <dt>{fact.label}</dt>
@@ -330,22 +332,22 @@ export default function AvocadoriaPage({ modelStage = null }) {
               <div className="av-stage-header">
                 <span className="av-stage-kicker">
                   <AvocadoLeafMark className="av-stage-leaf" />
-                  <span>Keepsake Exhibit · Avocado Tin</span>
+                  <span>OUR KEEPSAKE · AVOCADO TIN</span>
                 </span>
                 <span className="av-stage-status">
-                  {opened ? 'Selyong papel: bukas' : 'Selyong papel: nakasara'}
+                  {opened ? 'BUKAS NA, MY LOVEEE' : 'SEALED FOR CHICAAA'}
                 </span>
               </div>
 
               <h2 id="av-stage-heading" className="av-sr-only">
-                Sentral na eksibit ng Avocadoria tin
+                OUR AVOCADORIA KEEPSAKE TIN
               </h2>
 
               <div className="av-stage-frame">
                 <div className="av-stage-pedestal" aria-hidden="true" />
                 <div className="av-stage-slot">{renderedModelStage}</div>
 
-                {/* Honest layered paper & ribbon wrapper around the single-mesh tin */}
+                {/* Layered paper & ribbon wrapper around the avocado tin */}
                 <div className={`av-paper-wrapper${opened ? ' is-opened' : ' is-sealed'}`}>
                   <div className="av-paper-flap av-paper-flap-left" aria-hidden="true" />
                   <div className="av-paper-flap av-paper-flap-right" aria-hidden="true" />
@@ -354,10 +356,10 @@ export default function AvocadoriaPage({ modelStage = null }) {
                     <div className="av-seal-band">
                       <div className="av-seal-perforation" aria-hidden="true" />
                       <div className="av-seal-copy">
-                        <span className="av-seal-stamp">REGALO 09 · PARA KAY CHICA</span>
+                        <span className="av-seal-stamp">REGALO 09 · PARA KAY CHICAAA</span>
                         <p>
-                          Dati, cheesecake ang laman. Ngayon, mga alaala natin at isang sulat
-                          mula sa Chicooo mo.
+                          DATI, CHEESECAKE ANG LAMAN NITOOO. NGAYON, OUR MEMORIES NA AT ISANG
+                          SULAT FROM YOUR CHICOOO. I LOVE YOUUU!
                         </p>
                       </div>
                       <div className="av-stage-actions">
@@ -383,10 +385,10 @@ export default function AvocadoriaPage({ modelStage = null }) {
                   ) : (
                     <div className="av-opened-tray">
                       <div className="av-opened-tray-copy">
-                        <span className="av-seal-stamp">NABUKSAN ANG SELYONG PAPEL</span>
+                        <span className="av-seal-stamp">OPENED FOR YOU, CHICAAA KOOOO</span>
                         <p>
-                          Nasa ibaba ang unang kuwentuhan, siyam na dated memory receipts, at ang
-                          buong liham.
+                          NASA IBABA YUNG FIRST CHAT NATIN, NINE LITTLE MEMORY CARDS, AT ANG SULAT
+                          KO PARA SA’YOOOO.
                         </p>
                       </div>
                       <div className="av-stage-actions">
@@ -421,14 +423,13 @@ export default function AvocadoriaPage({ modelStage = null }) {
               {/* 1. FIRST-TASTE EXCHANGE */}
               <section className="av-section av-first-taste" aria-labelledby="av-first-taste-heading">
                 <div className="av-section-head">
-                  <p className="av-section-kicker">SEPTEMBER 02, 2026 · UNANG PAGKAKATAON</p>
+                  <p className="av-section-kicker">SEPTEMBER 02, 2026 · OUR VERY FIRST</p>
                   <h2 id="av-first-taste-heading" className="av-section-title">
-                    Ang unang pagtikim
+                    ANG UNANG PAGTIKIM
                   </h2>
                   <p className="av-section-intro">
-                    Unang dokumentadong padala noong Setyembre 2 — tatlong buwan ang lumipas bago
-                    ang gabing ito. Mula sa simpleng abokado at gatas hanggang sa isang sorpresang
-                    cheesecake.
+                    REMEMBER THIS MORNING, CHICAAA KOOOO? TWO OF YOUR FAVORITES IN ONE LITTLE
+                    SURPRISE.
                   </p>
                 </div>
 
@@ -454,23 +455,23 @@ export default function AvocadoriaPage({ modelStage = null }) {
               {/* 2. 9 DATED MEMORY RECEIPTS */}
               <section className="av-section av-memories" aria-labelledby="av-memories-heading">
                 <div className="av-section-head">
-                  <p className="av-section-kicker">SEPT 02 – NOV 27, 2026 · KEEPSAKE JOURNAL</p>
+                  <p className="av-section-kicker">SEPT 02 – NOV 27, 2026 · OUR LITTLE RECEIPTS</p>
                   <h2 id="av-memories-heading" className="av-section-title">
-                    Siyam na resibo ng alaala
+                    SIYAM NA RESIBO NG ALAALA
                   </h2>
                   <p className="av-section-intro">
-                    Buksan ang bawat petsa para balikan ang mga delivery, tawa, at kuwento sa
-                    pagitan natin. Kapag nabisita na ang lahat ng siyam, kusang magbubukas ang
-                    buong liham.
+                    BUKSAN MO ISA-ISA YUNG NINE DATES PARA BALIKAN ANG MGA DELIVERY, TAWA, AT
+                    MOMENTS NATIN, ASAWAAAA. PAG NABUKSAN MO NA LAHAT, MAGBUBUKAS NA YUNG FULL
+                    LETTER KO FOR YOU.
                   </p>
                 </div>
 
                 <div className="av-progress-card">
                   <div className="av-progress-row">
                     <div>
-                      <span className="av-progress-label">Nabisitang alaala</span>
+                      <span className="av-progress-label">MEMORIES OPENED</span>
                       <p className="av-progress-count">
-                        <strong>{visitedCount}</strong> sa {totalMemories} ang nabuksan
+                        <strong>{visitedCount}</strong> OF {totalMemories} OPENED NA
                       </p>
                     </div>
 
@@ -480,17 +481,17 @@ export default function AvocadoriaPage({ modelStage = null }) {
                         className="av-btn-secondary av-shortcut-inline"
                         onClick={handleDirectRead}
                       >
-                        <span>Basahin agad ang liham</span>
+                        <span>BASAHIN AGAD ANG LIHAM</span>
                       </button>
                     ) : (
-                      <span className="av-progress-done">Bukas na ang liham ✓</span>
+                      <span className="av-progress-done">OPEN NA ANG LETTER ✓</span>
                     )}
                   </div>
 
                   <div
                     className="av-progress-track"
                     role="progressbar"
-                    aria-label="Bilang ng mga nabuksang alaala"
+                    aria-label="BILANG NG MGA NABUKSANG ALAALA"
                     aria-valuemin={0}
                     aria-valuemax={totalMemories}
                     aria-valuenow={visitedCount}
@@ -502,7 +503,8 @@ export default function AvocadoriaPage({ modelStage = null }) {
                   </div>
 
                   <p className="av-receipt-disclaimer">
-                    Apat na padala. Tatlong sangay. Isang munting tradisyon nating dalawa.
+                    4 ORDERS · 3 BRANCHES · 91 DAYS FROM OUR FIRST ONE — HANGGANG SA NAGING LITTLE
+                    TRADITION NA NATING DALAWA.
                   </p>
                 </div>
 
@@ -511,8 +513,9 @@ export default function AvocadoriaPage({ modelStage = null }) {
                     const isExpanded = expandedIds.includes(memory.id);
                     const isVisited = visitedIds.includes(memory.id);
                     const panelId = `av-receipt-panel-${memory.id}`;
-                    const kindLabel = memory.kind === 'delivery' ? 'Documented Delivery' : 'Memory Note';
+                    const kindLabel = memory.kind === 'delivery' ? 'DELIVERY' : 'MEMORY';
                     const metaParts = [memory.date, memory.branch, memory.time].filter(Boolean);
+                    const memoryPhotos = AVOCADORIA_PHOTOS.filter((photo) => photo.memoryId === memory.id);
 
                     return (
                       <li
@@ -538,12 +541,18 @@ export default function AvocadoriaPage({ modelStage = null }) {
                                 <span className={`av-receipt-kind is-${memory.kind}`}>
                                   {kindLabel}
                                 </span>
+                                {memoryPhotos.length > 0 && (
+                                  <span className="av-receipt-photo-tag">
+                                    {memoryPhotos.length}{' '}
+                                    {memoryPhotos.length === 1 ? 'PHOTO' : 'PHOTOS'}
+                                  </span>
+                                )}
                               </span>
 
                               <span className="av-receipt-state">
                                 <ReceiptIcon className="av-receipt-icon" />
                                 <span>
-                                  {isExpanded ? 'Isara' : isVisited ? 'Nabuksan ✓' : 'Buksan'}
+                                  {isExpanded ? 'ISARA' : isVisited ? 'OPENED ✓' : 'BUKSAN'}
                                 </span>
                               </span>
                             </span>
@@ -564,12 +573,29 @@ export default function AvocadoriaPage({ modelStage = null }) {
                                   “{memory.quote}”
                                 </blockquote>
                               )}
-                              {AVOCADORIA_PHOTOS.filter(photo => photo.memoryId === memory.id).map(photo => (
-                                <figure key={photo.id} className="av-memory-photo">
-                                  <img src={mediaUrl(photo.src)} alt={photo.alt} loading="lazy" decoding="async" />
-                                  <figcaption className="av-receipt-copy">{photo.caption}</figcaption>
-                                </figure>
-                              ))}
+                              {memoryPhotos.length > 0 && (
+                                <div
+                                  className={`av-memory-photos${
+                                    memoryPhotos.length > 1 ? ' is-gallery' : ''
+                                  }`}
+                                >
+                                  {memoryPhotos.map((photo) => (
+                                    <figure key={photo.id} className="av-memory-photo">
+                                      <div className="av-memory-photo-frame">
+                                        <img
+                                          src={mediaUrl(photo.src)}
+                                          alt={photo.alt}
+                                          loading="lazy"
+                                          decoding="async"
+                                        />
+                                      </div>
+                                      <figcaption className="av-memory-photo-caption">
+                                        {photo.caption}
+                                      </figcaption>
+                                    </figure>
+                                  ))}
+                                </div>
+                              )}
                             </div>
                           )}
                         </article>
@@ -582,34 +608,45 @@ export default function AvocadoriaPage({ modelStage = null }) {
               {/* 3. ORIGINAL NOTE BRIDGE + COMPLETE LETTER */}
               <section className="av-section av-letter-section" aria-labelledby="av-bridge-heading">
                 <article className="av-bridge-card">
-                  <p className="av-section-kicker">SEPTEMBER 02, 2026 · 10:45 AM · ANG TULAY SA LIHAM</p>
+                  <p className="av-section-kicker">SEPTEMBER 02, 2026 · 10:45 AM · MY NOTE SA FIRST TIN</p>
                   <h2 id="av-bridge-heading" className="av-bridge-title">
-                    Ang orihinal na tala sa unang lata
+                    ANG ORIHINAL NA TALA SA UNANG LATA
                   </h2>
                   <blockquote className="av-bridge-quote">“{AVOCADORIA_ORIGINAL_NOTE}”</blockquote>
                   <p className="av-bridge-note">
-                    Kasama ang totoong typo na “SEWING KEITH” — dahil simula pa lang noong umagang
-                    iyon, naisip ko nang puwedeng paglagyan ng mga sulat ang latang ito.
+                    WITH THE REAL “SEWING KEITH” TYPO PA TALAGA! HSHSHSH! SIMULA PA LANG NOONG
+                    MORNING NA YUN, GUSTO KO NANG PAGLAGYAN MO NG MGA LETTERS ANG LATANG ITOOO.
                   </p>
-                  <p className="av-section-kicker">SEPTEMBER 02, 2026 · 10:49 AM · ANG SAGOT NI CHICAAA</p>
-                  <blockquote className="av-bridge-quote">“{AVOCADORIA_CHICA_REPLY}”</blockquote>
+
+                  <div className="av-bridge-reply">
+                    <p className="av-section-kicker av-bridge-reply-kicker">
+                      SEPTEMBER 02, 2026 · 10:49 AM · YOUR SWEET REPLY, CHICAAA KOOOO
+                    </p>
+                    <blockquote className="av-bridge-quote is-reply">
+                      “{AVOCADORIA_CHICA_REPLY}”
+                    </blockquote>
+                    <p className="av-bridge-note">
+                      EVEN WITHOUT ME SAYING IT, CHICAAA KOOOO, ALAM MO NA AGAD NA ITATABI AT
+                      IINGATAN MO ANG LATA AS REMEMBRANCE. MWUAAAA!
+                    </p>
+                  </div>
                 </article>
 
                 {!letterRevealed ? (
                   <div className="av-letter-locked">
                     <SealIcon className="av-locked-seal" />
-                    <h3>Nakaselyo pa ang buong liham</h3>
+                    <h3>WAITING PA ANG FULL LETTER FOR YOU</h3>
                     <p>
-                      May {remainingMemories} pang alaala na hindi pa nabubuksan ({visitedCount} sa{' '}
-                      {totalMemories} ang nabisita). Buksan ang natitirang mga resibo sa itaas o
-                      gamitin ang shortcut sa ibaba para basahin agad.
+                      MAY {remainingMemories} PANG MEMORY CARD NA HINDI PA NABUBUKSAN ({visitedCount}{' '}
+                      OF {totalMemories} OPENED NA), MY LOVEEE. OPEN THE REST ABOVE OR CLICK BELOW
+                      IF YOU WANT TO READ MY LETTER RIGHT AWAY.
                     </p>
                     <button
                       type="button"
                       className="av-btn-primary"
                       onClick={handleDirectRead}
                     >
-                      <span>Basahin agad ang buong liham</span>
+                      <span>BASAHIN AGAD ANG BUONG LIHAM</span>
                     </button>
                   </div>
                 ) : (
@@ -619,7 +656,7 @@ export default function AvocadoriaPage({ modelStage = null }) {
                   >
                     <div className="av-letter-sheet-head">
                       <p className="av-section-kicker">
-                        DECEMBER 2, 2026 · 11:11 · PARA KAY CHICAAA
+                        DECEMBER 2, 2026 · 11:11 · FOR MY CHICAAA
                       </p>
                       <h2
                         id="av-letter-heading"
@@ -631,8 +668,8 @@ export default function AvocadoriaPage({ modelStage = null }) {
                       </h2>
                       <p className="av-letter-unlock-note">
                         {allMemoriesVisited
-                          ? `Nabuksan matapos bisitahin ang lahat ng ${totalMemories} na alaala.`
-                          : 'Isang munting lata, maraming matatamis na alaala.'}
+                          ? 'NABUKSAN MO NA LAHAT NG NINE MEMORIES NATIN, MY LOVEEE.'
+                          : 'ONE LITTLE TIN, FULL OF SWEET MEMORIES WITH YOU, ASAWAAAA.'}
                       </p>
                     </div>
 
@@ -664,14 +701,14 @@ export default function AvocadoriaPage({ modelStage = null }) {
 
         <footer className="av-footer">
           <p className="av-footer-title">
-            11:11 Special · Regalo 09 · December 2, 2026
+            11:11 SPECIAL · REGALO 09 · DECEMBER 2, 2026
           </p>
           <p className="av-footer-meta">
-            September 02 – December 02, 2026 · Three calendar months · 91 elapsed days
+            SEPTEMBER 02 – DECEMBER 02, 2026 · THREE MONTHS NA · 91 DAYS · 4 ORDERS · 3 BRANCHES
           </p>
           <Link to={libraryHref('/avocadoria')} className="av-footer-link">
             <BackArrowIcon />
-            <span>Bumalik sa Library ni CHICOOO</span>
+            <span>BUMALIK SA LIBRARY NI CHICOOO</span>
           </Link>
         </footer>
       </div>

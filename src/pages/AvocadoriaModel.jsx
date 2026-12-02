@@ -71,12 +71,18 @@ export default function AvocadoriaModel({ opened, onOpen }) {
     <model-viewer key={attempt} ref={viewer} class="av-model-viewer"
       src={attempt ? `${MODEL}?retry=${attempt}` : MODEL}
       alt="ANG AVOCADORIA TIN NA NAGING LALAGYAN NG MGA ALAALA NINA CHICOOO AT CHICAAA."
-      onPointerDown={event => { pointerStart.current = [event.clientX, event.clientY]; }}
+      onPointerDown={event => {
+        pointerStart.current = event.isPrimary === false ? null : { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+      }}
+      onPointerMove={event => {
+        const start = pointerStart.current;
+        if (start && event.pointerId === start.id && Math.hypot(event.clientX - start.x, event.clientY - start.y) >= 8) start.moved = true;
+      }}
       onPointerCancel={() => { pointerStart.current = null; }}
       onPointerUp={event => {
         const start = pointerStart.current;
         pointerStart.current = null;
-        if (loaded && !opened && start && Math.hypot(event.clientX - start[0], event.clientY - start[1]) < 8) onOpen?.();
+        if (loaded && !opened && start && event.pointerId === start.id && !start.moved && Math.hypot(event.clientX - start.x, event.clientY - start.y) < 8) onOpen?.();
       }}
       style={{ width: '100%', height: '100%', minHeight: '320px', display: failed ? 'none' : 'block' }}
       auto-rotate={!opened && !reducedMotion ? '' : undefined} rotation-per-second="8deg"

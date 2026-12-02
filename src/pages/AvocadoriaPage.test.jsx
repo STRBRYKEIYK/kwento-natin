@@ -15,7 +15,7 @@ describe('Avocadoria keepsake', () => {
     expect(screen.getByText(`“${AVOCADORIA_ORIGINAL_NOTE}”`)).toBeInTheDocument();
     expect(screen.getByText(`“${AVOCADORIA_CHICA_REPLY}”`)).toBeInTheDocument();
     const memory = AVOCADORIA_MEMORIES[0];
-    const first = screen.getByRole('button', { name: new RegExp(memory.title) });
+    const first = screen.getByRole('button', { name: name => name.includes(memory.title) });
     fireEvent.click(first);
     fireEvent.click(first);
     fireEvent.click(first);
@@ -24,7 +24,7 @@ describe('Avocadoria keepsake', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Buksan ang lata' }));
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
     for (const item of AVOCADORIA_MEMORIES.slice(1)) {
-      fireEvent.click(screen.getByRole('button', { name: new RegExp(item.title) }));
+      fireEvent.click(screen.getByRole('button', { name: name => name.includes(item.title) }));
     }
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '9');
     for (const photo of AVOCADORIA_PHOTOS) expect(screen.getByRole('img', { name: photo.alt })).toBeInTheDocument();
