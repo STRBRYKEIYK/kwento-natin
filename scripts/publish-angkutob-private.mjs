@@ -1,11 +1,10 @@
 import { readFile, writeFile } from 'node:fs/promises';
-import { randomBytes, createHash } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { resolve } from 'node:path';
 import { firebaseAccessToken } from './firebase-auth.mjs';
 import { hashKeepsakeCode } from '../functions/src/auth/keepsake.js';
 
 const project = 'chica-keicodes-dev';
-const bucket = `${project}.firebasestorage.app`;
 const base = `https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents/_privateKeepsakes/angkutob`;
 const dir = resolve('.local-angkutob');
 const token = await firebaseAccessToken();
@@ -18,6 +17,8 @@ const assertDenied = async url => {
 await assertDenied(base);
 await assertDenied(`${base}/content/story`);
 const content = JSON.parse(await readFile(resolve(dir, 'content.json'), 'utf8'));
+if (content.evidence?.length) throw new Error('Chat screenshots were removed by the owner. Do not republish them.');
+if (/SUPPLIED CHAT EXPORT|SUPPLIED SCREENSHOT|EXCERPT FROM/i.test(JSON.stringify(content))) throw new Error('Remove source labels from reader-facing copy before publication.');
 let access;
 try { access = JSON.parse(await readFile(resolve(dir, 'access.json'), 'utf8')); }
 catch (error) { if (error.code !== 'ENOENT') throw error; access = { code: randomBytes(18).toString('base64url'), salt: randomBytes(16).toString('hex'), version: randomBytes(16).toString('hex') }; }
@@ -29,20 +30,6 @@ const patch = async (url, value) => {
 };
 // Store the document as a JSON string; the Admin SDK decodes it only after authentication.
 await patch(`${base}/content/story`, { json: JSON.stringify(content) });
-for (let i = 1; i <= 3; i++) {
-  const bytes = await readFile(resolve(dir, `image${i}.png`));
-  const name = `_private/keepsakes/angkutob/image${i}.png`;
-  const metadata = { name, contentType: 'image/png', cacheControl: 'private,no-store', metadata: { sha256: createHash('sha256').update(bytes).digest('hex') } };
-  const boundary = `private-${randomBytes(12).toString('hex')}`;
-  const body = Buffer.concat([Buffer.from(`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: image/png\r\n\r\n`), bytes, Buffer.from(`\r\n--${boundary}--\r\n`)]);
-  const response = await fetch(`https://storage.googleapis.com/upload/storage/v1/b/${bucket}/o?uploadType=multipart&name=${encodeURIComponent(name)}`, { method: 'POST', headers: { ...authorization, 'Content-Type': `multipart/related; boundary=${boundary}` }, body, signal: AbortSignal.timeout(60000) });
-  if (!response.ok) throw new Error(`Private image upload failed (${response.status})`);
-  const uploaded = await response.json();
-  if (Number(uploaded.size) !== bytes.length || uploaded.md5Hash !== createHash('md5').update(bytes).digest('base64') || uploaded.metadata?.firebaseStorageDownloadTokens) throw new Error('Private image metadata mismatch');
-  await assertDenied(`https://storage.googleapis.com/${bucket}/${name}`);
-  await assertDenied(`https://firebasestorage.googleapis.com/v0/b/${bucket}/o/${encodeURIComponent(name)}?alt=media`);
-  console.log(`Private screenshot ${i}: checksum verified; public access denied.`);
-}
 await patch(base, { salt: access.salt, codeHash: await hashKeepsakeCode(access.code, access.salt), version: access.version });
 await assertDenied(base);
 await assertDenied(`${base}/content/story`);

@@ -41,13 +41,11 @@ for(const host of ['https://chica.keicodes.dev','https://chica-keicodes-dev.web.
     const response=await requireStatus(host+basePath,200,{headers:{Cookie:cookie}});
     const actual=await response.json(); assert.deepEqual(actual,content);
     assert.ok(Number(response.headers.get('x-keepsake-expires'))>Date.now());
-    for(let i=1;i<=3;i++) {
-      const image=await requireStatus(host+basePath+`/image/image${i}`,200,{headers:{Cookie:cookie}});
-      assert.equal(sha(Buffer.from(await image.arrayBuffer())),sha(await readFile(`.local-angkutob/image${i}.png`)));
-    }
+    assert.equal(actual.evidence?.length || 0, 0, 'Removed chat screenshots must stay absent');
+    for(let i=1;i<=3;i++) await requireStatus(host+basePath+`/image/image${i}`,404,{headers:{Cookie:cookie}});
     await requireStatus(host+basePath+'/lock',200,{method:'POST',headers:{Origin:host,Cookie:cookie}});
     await requireStatus(host+basePath,401,{headers:{Cookie:cookie}});
     await requireStatus(host+basePath+'/image/image1',401,{headers:{Cookie:cookie}});
   }
-  console.log(`PASS ${host}/angkutob/ — tested build, generic preview, anonymous denial${privateMode?', complete private story, original screenshots and revoked session':''}.`);
+  console.log(`PASS ${host}/angkutob/ — tested build, generic preview, anonymous denial${privateMode?', complete letters, removed screenshots and revoked session':''}.`);
 }
