@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" fill="none" role="img" aria-label="11:11 — Para sa atin: isang nakaselyong liham na para sa ating dalawa lang.">
+  <defs>
+    <radialGradient id="akBgGrad" cx="50%" cy="46%" r="70%">
+      <stop offset="0%" stop-color="#252e3f" />
+      <stop offset="56%" stop-color="#19202d" />
+      <stop offset="100%" stop-color="#111620" />
+    </radialGradient>
+    <radialGradient id="akLampHalo" cx="50%" cy="47%" r="44%">
+      <stop offset="0%" stop-color="#e7be82" stop-opacity="0.34" />
+      <stop offset="48%" stop-color="#c99652" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#19202d" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="akPaperBack" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fcf8ef" />
+      <stop offset="60%" stop-color="#f4ebda" />
+      <stop offset="100%" stop-color="#e5d7be" />
+    </linearGradient>
+    <linearGradient id="akEnvelopeBody" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffdf8" />
+      <stop offset="58%" stop-color="#f7efe0" />
+      <stop offset="100%" stop-color="#e9dcc4" />
+    </linearGradient>
+    <linearGradient id="akFlapGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#fffdf9" />
+      <stop offset="100%" stop-color="#efe3cd" />
+    </linearGradient>
+    <radialGradient id="akWaxSeal" cx="38%" cy="34%" r="68%">
+      <stop offset="0%" stop-color="#c77265" />
+      <stop offset="58%" stop-color="#9e4d45" />
+      <stop offset="100%" stop-color="#6e312c" />
+    </radialGradient>
+    <linearGradient id="akGoldLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d7a866" stop-opacity="0" />
+      <stop offset="20%" stop-color="#d7a866" stop-opacity="0.7" />
+      <stop offset="80%" stop-color="#d7a866" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#d7a866" stop-opacity="0" />
+    </linearGradient>
+    <pattern id="akFineWeave" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#e4c694" stroke-opacity="0.06" stroke-width="1" />
+    </pattern>
+    <filter id="akEnvelopeShadow" x="-16%" y="-16%" width="132%" height="142%">
+      <feDropShadow dx="0" dy="24" stdDeviation="22" flood-color="#070a10" flood-opacity="0.52" />
+    </filter>
+    <filter id="akSealShadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#3c1b18" flood-opacity="0.34" />
+    </filter>
+  </defs>
+
+  <!-- Midnight Sanctuary Backdrop -->
+  <rect width="1200" height="900" fill="url(#akBgGrad)" />
+  <rect width="1200" height="900" fill="url(#akFineWeave)" />
+
+  <!-- Outer Archival Frame -->
+  <rect x="38" y="36" width="1124" height="828" rx="26" fill="none" stroke="#d7a866" stroke-opacity="0.34" stroke-width="1.6" />
+  <rect x="54" y="52" width="1092" height="796" rx="18" fill="none" stroke="#d7a866" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="6 6" />
+
+  <!-- Corner Brackets -->
+  <g stroke="#e0b97e" stroke-opacity="0.58" stroke-width="1.6" stroke-linecap="round">
+    <path d="M84 114 V82 H116" />
+    <path d="M1116 114 V82 H1084" />
+    <path d="M84 786 V818 H116" />
+    <path d="M1116 786 V818 H1084" />
+  </g>
+
+  <!-- Subtle Starlight Points -->
+  <g fill="#f0d5a4" fill-opacity="0.55">
+    <circle cx="218" cy="212" r="2.2" />
+    <circle cx="984" cy="226" r="2.5" />
+    <circle cx="256" cy="642" r="1.8" />
+    <circle cx="944" cy="656" r="2.2" />
+    <circle cx="328" cy="176" r="1.4" />
+    <circle cx="876" cy="184" r="1.6" />
+  </g>
+
+  <!-- Warm Candlelight Halo & Abstract Concentric Rings -->
+  <circle cx="600" cy="442" r="330" fill="url(#akLampHalo)" />
+  <circle cx="600" cy="442" r="276" fill="none" stroke="#e4c28a" stroke-opacity="0.14" stroke-width="1.2" />
+  <circle cx="600" cy="442" r="218" fill="none" stroke="#e4c28a" stroke-opacity="0.2" stroke-width="1" stroke-dasharray="4 8" />
+
+  <!-- Top Header -->
+  <text x="600" y="128" text-anchor="middle" font-family="Courier New, monospace" font-size="16" font-weight="700" letter-spacing="6" fill="#e5c38b">11:11 · PARA SA ATIN</text>
+  <line x1="416" y1="152" x2="784" y2="152" stroke="url(#akGoldLine)" stroke-width="1.4" />
+
+  <!-- Tucked Back Stationery Sheet -->
+  <g transform="translate(600 448) rotate(-4.5)">
+    <rect x="-258" y="-176" width="516" height="332" rx="18" fill="url(#akPaperBack)" fill-opacity="0.92" stroke="#c8ab7b" stroke-width="1.4" />
+    <rect x="-240" y="-158" width="480" height="296" rx="12" fill="none" stroke="#b9965e" stroke-opacity="0.32" stroke-width="1" />
+  </g>
+
+  <!-- Primary Sealed Envelope -->
+  <g transform="translate(600 456) rotate(1.5)" filter="url(#akEnvelopeShadow)">
+    <rect x="-266" y="-168" width="532" height="336" rx="20" fill="url(#akEnvelopeBody)" stroke="#c7a876" stroke-width="2" />
+    <rect x="-248" y="-150" width="496" height="300" rx="13" fill="none" stroke="#d2b688" stroke-opacity="0.55" stroke-width="1.1" />
+
+    <!-- Bottom Fold Lines -->
+    <path d="M-256 158 L-24 -8 M256 158 L24 -8" stroke="#cbb084" stroke-opacity="0.7" stroke-width="1.5" />
+    <path d="M-254 156 L-56 14 Q0 -26 56 14 L254 156" fill="#efe3cd" fill-opacity="0.45" />
+
+    <!-- Upper Sealed Flap -->
+    <path d="M-262 -156 L-18 22 Q0 35 18 22 L262 -156" fill="url(#akFlapGrad)" stroke="#c5a470" stroke-width="1.8" stroke-linejoin="round" />
+    <path d="M-240 -148 L-14 14 Q0 24 14 14 L240 -148" fill="none" stroke="#d7bd93" stroke-opacity="0.65" stroke-width="1" stroke-dasharray="4 5" />
+
+    <!-- Soft Silk Ribbon Tie -->
+    <path d="M-266 26 H266" stroke="#b67d3b" stroke-opacity="0.22" stroke-width="16" />
+    <path d="M-266 26 H266" stroke="#c99858" stroke-opacity="0.5" stroke-width="1.4" />
+
+    <!-- Embossed Wax Seal -->
+    <g transform="translate(0 26)" filter="url(#akSealShadow)">
+      <circle cx="0" cy="0" r="42" fill="url(#akWaxSeal)" stroke="#e7d0b2" stroke-width="2.2" />
+      <circle cx="0" cy="0" r="33" fill="none" stroke="#f5e7d2" stroke-opacity="0.5" stroke-width="1.2" />
+      <path d="M0 14 C0 14 -16 4 -16 -6 C-16 -13 -8 -16 0 -8 C8 -16 16 -13 16 -6 C16 4 0 14 0 14 Z" fill="#fbf3e4" />
+    </g>
+
+    <!-- Minimal Tucked Tag -->
+    <g transform="translate(154 98) rotate(-5)">
+      <rect x="-66" y="-22" width="132" height="44" rx="8" fill="#fbf6eb" stroke="#c7a876" stroke-width="1.3" />
+      <circle cx="-50" cy="0" r="3.5" fill="#b67d3b" />
+      <text x="6" y="5" text-anchor="middle" font-family="Courier New, monospace" font-size="13" font-weight="700" letter-spacing="2.8" fill="#5e472d">PRIBADO</text>
+    </g>
+  </g>
+
+  <!-- Bottom Caption (Generic Public Teaser Only) -->
+  <text x="600" y="742" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="30" fill="#f6ecda">Isang munting kwento na para sa ating dalawa lang.</text>
+  <line x1="454" y1="768" x2="746" y2="768" stroke="url(#akGoldLine)" stroke-width="1.2" />
+  <text x="600" y="804" text-anchor="middle" font-family="Courier New, monospace" font-size="13.5" font-weight="700" letter-spacing="4.2" fill="#cfa972">SEALED KEEPSAKE · 11:11</text>
+</svg>

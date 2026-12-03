@@ -4,6 +4,12 @@ import { mediaUrl } from '../functions/src/shared/media.js';
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const invitations = [
   {
+    path: 'angkutob',
+    title: '11:11 · PARA SA ATIN',
+    description: 'ISANG MUNTING KWENTO NA PARA SA ATING DALAWA LANG.',
+    image: 'https://chica.keicodes.dev/menu/img/angkutob.svg',
+  },
+  {
     path: 'avocadoria',
     title: '11:11 · AVOCADORIA — ANG LASA NG PAG-ALALA',
     description: 'ISANG LATA, APAT NA SURPRISE DELIVERY, AT TATLONG BUWAN NG MATATAMIS NA ALAALA. BUKSAN ANG SULAT NG CHICOOO MO.',
@@ -96,12 +102,13 @@ const invitations = [
 ];
 
 for (const { path, title, description, image } of invitations) {
-  const page = html
+  let page = html
   .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
   .replace(/(<meta name="description" content=")[^"]*/, `$1${description}`)
   .replace(/(<meta property="og:title" content=")[^"]*/, `$1${title}`)
   .replace(/(<meta property="og:description" content=")[^"]*/, `$1${description}`)
   .replace(/(<meta property="og:image" content=")[^"]*/, `$1${mediaUrl(image).replaceAll('&','&amp;')}`);
+  if (path === 'angkutob') page = page.replace('</head>', '    <meta name="robots" content="noindex,nofollow,noarchive" />\n    <meta name="referrer" content="no-referrer" />\n  </head>');
   const directory = new URL(`../dist/${path}/`, import.meta.url);
   await mkdir(directory, { recursive: true });
   await writeFile(new URL('index.html', directory), page);

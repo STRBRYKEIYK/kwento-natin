@@ -30,6 +30,7 @@ const PhotoboothPage = lazy(() => import('./pages/PhotoboothPage.jsx'));
 const KwintasModel = lazy(() => import('./pages/KwintasModel.jsx'));
 const AvocadoriaPage = lazy(() => import('./pages/AvocadoriaPage.jsx'));
 const AvocadoriaModel = lazy(() => import('./pages/AvocadoriaModel.jsx'));
+const AngKutobRoute = lazy(() => import('./pages/AngKutobRoute.jsx'));
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -58,6 +59,7 @@ createRoot(document.getElementById('root')).render(
           <Route path="/tickets" element={<TicketsPage />} />
           <Route path="/photobooth" element={<PhotoboothPage />} />
           <Route path="/avocadoria" element={<AvocadoriaPage modelStage={({ opened, onOpen }) => <AvocadoriaModel opened={opened} onOpen={onOpen} />} />} />
+          <Route path="/angkutob" element={<AngKutobRoute />} />
           <Route path="/333" element={<Navigate to="/aircon" replace />} />
           <Route path="/third" element={
             <MotionConfig reducedMotion="user">
