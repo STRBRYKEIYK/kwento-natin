@@ -11,6 +11,18 @@ const content = {
   evidence: [1, 2, 3].map(i => ({ id: `image${i}`, src: `/date/api/keepsake/angkutob/image/image${i}`, caption: `Private screenshot ${i}` })),
   letters: [{ id: 'one', title: 'First private letter', paragraphs: ['Dear one', 'First complete paragraph', 'A final paragraph', 'With love', 'Writer'] }, { id: 'two', title: 'Second private letter', paragraphs: ['Dear two', 'Second complete paragraph', 'Another final paragraph', 'With love', 'Writer two'] }],
   closing: { quote: 'Private closing', paragraphs: ['Private signoff'] },
+  experience: {
+    kicker: 'PRIVATE EXPERIENCE', shoeLabels: { left: 'PERSON ONE', right: 'PERSON TWO', little: 'LITTLE ONE' },
+    beforeLine: 'A PRIVATE BEFORE LINE', afterLine: 'A PRIVATE AFTER LINE', revealLine: 'A PRIVATE REVEAL LINE',
+    revealAction: 'Reveal fixture', replayAction: 'Replay fixture', nextAction: 'Next fixture act', previousAction: 'Previous fixture act',
+    letterHeading: 'Private envelopes', sceneDescription: 'A symbolic fixture scene', progressLabel: 'Fixture acts',
+    stages: [
+      { id: 'us', kicker: 'ACT ONE', title: 'First fixture act', paragraphs: ['First act reflection'], chapterIds: ['first'] },
+      { id: 'date', kicker: 'ACT TWO', title: 'Second fixture act', paragraphs: ['Second act reflection'], chapterIds: [] },
+      { id: 'third', kicker: 'ACT THREE', title: 'Third fixture act', paragraphs: ['Third act reflection'], chapterIds: [] },
+      { id: 'letters', kicker: 'ACT FOUR', title: 'Fourth fixture act', paragraphs: ['Fourth act reflection'], chapterIds: [] },
+    ],
+  },
 };
 const show = props => render(<MemoryRouter><AngKutobPage {...props} /></MemoryRouter>);
 describe('private keepsake design', () => {
@@ -39,18 +51,36 @@ describe('private keepsake design', () => {
     expect(screen.queryByText('First complete paragraph')).not.toBeInTheDocument();
     expect(screen.getByText('Second complete paragraph')).toBeInTheDocument();
   });
-  it('opens genuine protected screenshots with keyboard browsing, Escape and restored focus', () => {
+  it('never restores the removed chat screenshot gallery, even if legacy evidence exists in a payload', () => {
     show({ content });
-    const trigger = screen.getByRole('button', { name: 'Private screenshot 1' });
-    fireEvent.click(trigger);
-    const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByRole('img')).toHaveAttribute('src', content.evidence[0].src);
-    expect(within(dialog).getByRole('button', { name: 'Isara' })).toHaveFocus();
-    fireEvent.keyDown(document, { key: 'ArrowRight' });
-    expect(within(dialog).getByRole('img')).toHaveAttribute('src', content.evidence[1].src);
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(trigger).toHaveFocus();
+    expect(screen.queryByRole('img', { name: 'Private screenshot 1' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Private screenshot 1' })).not.toBeInTheDocument();
+    expect(document.querySelector('img[src*="/image/image"]')).toBeNull();
+  });
+  it('moves through all four acts, reveals the third pair deliberately and replays from the beginning', () => {
+    show({ content });
+    const experience = content.experience;
+    expect(screen.getByTestId('shoe-scene')).toHaveAttribute('data-third-visible', 'false');
+    expect(screen.getByRole('heading', { name: experience.stages[0].title })).toBeInTheDocument();
+    expect(screen.queryByText(experience.revealLine)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: experience.nextAction, exact: true }));
+    expect(screen.getByRole('heading', { name: experience.stages[1].title })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: experience.previousAction, exact: true }));
+    expect(screen.getByRole('heading', { name: experience.stages[0].title })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: experience.nextAction, exact: true }));
+    fireEvent.click(screen.getByRole('button', { name: experience.nextAction, exact: true }));
+    expect(screen.getByRole('heading', { name: experience.stages[2].title })).toBeInTheDocument();
+    expect(screen.queryByText(experience.revealLine)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: experience.revealAction, exact: true }));
+    expect(screen.getByTestId('shoe-scene')).toHaveAttribute('data-third-visible', 'true');
+    expect(screen.getByRole('img')).toHaveAccessibleName(/PERSON ONE.*LITTLE ONE.*PERSON TWO/);
+    expect(screen.getByText(experience.revealLine)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: experience.nextAction, exact: true }));
+    expect(screen.getByRole('heading', { name: experience.stages[3].title })).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: experience.replayAction, exact: true })[0]);
+    expect(screen.getByRole('heading', { name: experience.stages[0].title })).toBeInTheDocument();
+    expect(screen.queryByText(experience.revealLine)).not.toBeInTheDocument();
+    expect(screen.getByTestId('shoe-scene')).toHaveAttribute('data-third-visible', 'false');
   });
   it('removes private content and open dialogs when the parent locks', () => {
     const onLock = vi.fn(), page = show({ content, onLock });

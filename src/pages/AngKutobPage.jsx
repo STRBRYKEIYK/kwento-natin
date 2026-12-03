@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { libraryHref } from '../library/keepsakeLink.js';
+import AngKutobShoeScene from './AngKutobShoeScene.jsx';
 import '../library/styles.css';
 import './AngKutobPage.css';
 
@@ -84,28 +85,34 @@ function WaxSealIcon({ className = '' }) {
   );
 }
 
-function ExpandIcon({ className = '' }) {
+function SparkRevealIcon({ className = '' }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
-        d="M15 4H20V9M9 20H4V15M20 4L14 10M4 20L10 14"
+        d="M12 3L14.2 9.8L21 12L14.2 14.2L12 21L9.8 14.2L3 12L9.8 9.8L12 3Z"
         stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
+        strokeWidth="1.6"
         strokeLinejoin="round"
       />
     </svg>
   );
 }
 
-function CloseIcon() {
+function ReplayIcon({ className = '' }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
-        d="M6 6L18 18M18 6L6 18"
+        d="M5.5 9.5C6.8 6.4 9.8 4.5 13.2 4.8C17.1 5.1 20 8.5 19.7 12.4C19.4 16.3 16 19.2 12.1 18.9C9.4 18.7 7.1 17 6.1 14.6"
         stroke="currentColor"
-        strokeWidth="1.9"
+        strokeWidth="1.7"
         strokeLinecap="round"
+      />
+      <path
+        d="M5 4.8V9.8H10"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   );
@@ -117,7 +124,7 @@ function ChevronIcon({ direction = 'right' }) {
       <path
         d={direction === 'left' ? 'M15 6L9 12L15 18' : 'M9 6L15 12L9 18'}
         stroke="currentColor"
-        strokeWidth="1.9"
+        strokeWidth="1.8"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -208,28 +215,6 @@ function SealedNoteArtwork() {
   );
 }
 
-function LightCircleMotif() {
-  return (
-    <div className="ak-light-motif" aria-hidden="true">
-      <svg viewBox="0 0 180 68" fill="none" className="ak-light-svg">
-        <circle cx="74" cy="34" r="24" stroke="#b67d3b" strokeOpacity="0.48" strokeWidth="1.3" />
-        <circle cx="106" cy="34" r="24" stroke="#3c4c63" strokeOpacity="0.42" strokeWidth="1.3" />
-        <circle
-          cx="90"
-          cy="34"
-          r="30"
-          stroke="#b67d3b"
-          strokeOpacity="0.22"
-          strokeWidth="1"
-          strokeDasharray="3 5"
-        />
-        <circle cx="90" cy="34" r="4" fill="#b67d3b" />
-        <circle cx="90" cy="34" r="9" fill="#d7a662" fillOpacity="0.2" />
-      </svg>
-    </div>
-  );
-}
-
 function EnvelopeFlapArtwork({ opened, variant }) {
   return (
     <svg
@@ -238,12 +223,12 @@ function EnvelopeFlapArtwork({ opened, variant }) {
       preserveAspectRatio="none"
       aria-hidden="true"
     >
-      <path d="M0 0 L200 66 L400 0" fill="currentColor" fillOpacity="0.16" />
-      <path d="M0 0 L200 64 L400 0" stroke="currentColor" strokeOpacity="0.46" strokeWidth="1.4" fill="none" />
+      <path d="M0 0 L200 66 L400 0" fill="currentColor" fillOpacity="0.14" />
+      <path d="M0 0 L200 64 L400 0" stroke="currentColor" strokeOpacity="0.48" strokeWidth="1.4" fill="none" />
       <path
         d="M22 0 L200 54 L378 0"
         stroke="currentColor"
-        strokeOpacity="0.26"
+        strokeOpacity="0.28"
         strokeWidth="1"
         strokeDasharray="4 5"
         fill="none"
@@ -267,19 +252,17 @@ export default function AngKutobPage({
   const [showCode, setShowCode] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [localError, setLocalError] = useState('');
+  const [stageIndex, setStageIndex] = useState(0);
+  const [thirdRevealed, setThirdRevealed] = useState(false);
   const [openLetterIds, setOpenLetterIds] = useState([]);
-  const [activeChapterId, setActiveChapterId] = useState('');
-  const [activeEvidenceIndex, setActiveEvidenceIndex] = useState(null);
   const [announcement, setAnnouncement] = useState('');
 
   const codeInputRef = useRef(null);
   const unlockedHeadingRef = useRef(null);
-  const storySectionRef = useRef(null);
+  const theaterSectionRef = useRef(null);
   const lettersSectionRef = useRef(null);
   const lettersHeadingRef = useRef(null);
-  const lightboxCloseRef = useRef(null);
-  const lightboxDialogRef = useRef(null);
-  const lightboxTriggerRef = useRef(null);
+  const letterOpenerRefs = useRef({});
   const wasUnlockedRef = useRef(Boolean(content));
 
   const isUnlocked = Boolean(content);
@@ -288,21 +271,61 @@ export default function AngKutobPage({
   const backHref = useMemo(() => libraryHref('/angkutob'), []);
 
   const labels = content?.labels || {};
+  const experience = content?.experience || {};
   const introParagraphs = Array.isArray(content?.intro) ? content.intro : [];
   const chapters = useMemo(
     () => (Array.isArray(content?.chapters) ? content.chapters : []),
     [content],
   );
-  const evidence = useMemo(
-    () => (Array.isArray(content?.evidence) ? content.evidence : []),
-    [content],
-  );
+  const chapterById = useMemo(() => {
+    const map = new Map();
+    chapters.forEach((chapter) => {
+      if (chapter?.id) map.set(chapter.id, chapter);
+    });
+    return map;
+  }, [chapters]);
+
   const letters = useMemo(
     () => (Array.isArray(content?.letters) ? content.letters : []),
     [content],
   );
   const centerpiece = content?.centerpiece || null;
   const closing = content?.closing || null;
+
+  const stages = useMemo(() => {
+    if (Array.isArray(experience.stages) && experience.stages.length > 0) {
+      return experience.stages;
+    }
+    return [
+      {
+        id: 'us',
+        kicker: '01',
+        title: content?.title || '',
+        paragraphs: introParagraphs,
+        chapterIds: chapters.map((chapter) => chapter.id),
+      },
+    ];
+  }, [experience.stages, content?.title, introParagraphs, chapters]);
+
+  const safeStageIndex = Math.min(Math.max(0, stageIndex), Math.max(0, stages.length - 1));
+  const currentStage = stages[safeStageIndex] || stages[0];
+  const isFirstStage = safeStageIndex === 0;
+  const isLastStage = safeStageIndex >= stages.length - 1;
+  const isThirdStage = currentStage?.id === 'third';
+  const isLettersStage = currentStage?.id === 'letters';
+  const isThirdVisible = (isThirdStage && thirdRevealed) || isLettersStage;
+
+  const currentStageChapters = useMemo(() => {
+    if (!Array.isArray(currentStage?.chapterIds)) return [];
+    return currentStage.chapterIds
+      .map((id) => chapterById.get(id))
+      .filter(Boolean);
+  }, [currentStage, chapterById]);
+
+  const shoeLabels = experience.shoeLabels || {};
+  const stageCaptionLine = isThirdVisible
+    ? experience.afterLine || ''
+    : experience.beforeLine || '';
 
   useEffect(() => {
     const previousTitle = document.title;
@@ -311,7 +334,7 @@ export default function AngKutobPage({
 
     document.title = PUBLIC_PAGE_TITLE;
     if (themeMeta) {
-      themeMeta.content = content ? '#f6f0e4' : '#171d29';
+      themeMeta.content = content ? '#f6ede0' : '#171d29';
     }
 
     return () => {
@@ -331,107 +354,27 @@ export default function AngKutobPage({
       setCode('');
       setShowCode(false);
       setLocalError('');
-      setActiveChapterId(chapters[0]?.id || '');
       if (justUnlocked) {
+        setStageIndex(0);
+        setThirdRevealed(false);
         unlockedHeadingRef.current?.focus();
       }
     } else if (justLocked) {
+      setStageIndex(0);
+      setThirdRevealed(false);
       setOpenLetterIds([]);
-      setActiveEvidenceIndex(null);
       setAnnouncement('');
       codeInputRef.current?.focus();
     }
-  }, [isUnlocked, chapters]);
+  }, [isUnlocked]);
 
-  useEffect(() => {
-    if (!isUnlocked || chapters.length === 0 || typeof IntersectionObserver === 'undefined') {
-      return undefined;
-    }
-
-    const elements = chapters
-      .map((chapter) => document.getElementById(`ak-chapter-${chapter.id}`))
-      .filter(Boolean);
-
-    if (elements.length === 0) return undefined;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target?.dataset?.chapterId) {
-          setActiveChapterId(visible[0].target.dataset.chapterId);
-        }
-      },
-      { rootMargin: '-18% 0px -55% 0px', threshold: [0.2, 0.5] },
-    );
-
-    elements.forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
-  }, [isUnlocked, chapters]);
-
-  const closeEvidenceDialog = useCallback(() => {
-    setActiveEvidenceIndex(null);
-    const trigger = lightboxTriggerRef.current;
-    lightboxTriggerRef.current = null;
-    if (trigger && typeof trigger.focus === 'function') {
-      trigger.focus();
-    }
-  }, []);
-
-  useEffect(() => {
-    if (activeEvidenceIndex === null) return undefined;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    lightboxCloseRef.current?.focus();
-
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        closeEvidenceDialog();
-        return;
-      }
-
-      if (evidence.length > 1 && event.key === 'ArrowRight') {
-        event.preventDefault();
-        setActiveEvidenceIndex((current) =>
-          current === null ? null : (current + 1) % evidence.length,
-        );
-        return;
-      }
-
-      if (evidence.length > 1 && event.key === 'ArrowLeft') {
-        event.preventDefault();
-        setActiveEvidenceIndex((current) =>
-          current === null ? null : (current - 1 + evidence.length) % evidence.length,
-        );
-        return;
-      }
-
-      if (event.key === 'Tab' && lightboxDialogRef.current) {
-        const focusables = lightboxDialogRef.current.querySelectorAll(
-          'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
-        );
-        if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [activeEvidenceIndex, evidence.length, closeEvidenceDialog]);
+  const scrollToElement = (element) => {
+    if (!element || typeof element.scrollIntoView !== 'function') return;
+    element.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -464,59 +407,76 @@ export default function AngKutobPage({
     }
   };
 
-  const scrollToElement = (element) => {
-    if (!element || typeof element.scrollIntoView !== 'function') return;
-    element.scrollIntoView({
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-      block: 'start',
-    });
+  const handleSelectStage = (nextIndex) => {
+    const bounded = Math.min(Math.max(0, nextIndex), stages.length - 1);
+    const targetStage = stages[bounded];
+    setStageIndex(bounded);
+    if (targetStage?.id === 'letters') {
+      setThirdRevealed(true);
+    }
+    if (targetStage?.kicker || targetStage?.title) {
+      setAnnouncement(`${targetStage.kicker || ''} ${targetStage.title || ''}`.trim());
+    }
   };
 
-  const handleContinueToStory = () => {
-    scrollToElement(storySectionRef.current);
+  const handlePreviousStage = () => {
+    if (isFirstStage) return;
+    handleSelectStage(safeStageIndex - 1);
   };
 
-  const handleDirectToLetters = () => {
+  const handleNextStage = () => {
+    if (isLastStage) return;
+    handleSelectStage(safeStageIndex + 1);
+  };
+
+  const handleRevealThird = () => {
+    setThirdRevealed(true);
+    const spoken = [experience.afterLine, experience.revealLine].filter(Boolean).join(' ');
+    if (spoken) {
+      setAnnouncement(spoken);
+    }
+  };
+
+  const handleReplay = () => {
+    setStageIndex(0);
+    setThirdRevealed(false);
+    scrollToElement(theaterSectionRef.current);
+    if (stages[0]?.title) {
+      setAnnouncement(`${experience.replayAction || 'ULITIN'}: ${stages[0].title}`);
+    }
+  };
+
+  const handleDirectRead = () => {
     if (letters.length > 0) {
       setOpenLetterIds(letters.map((letter) => letter.id));
     }
     scrollToElement(lettersSectionRef.current);
     lettersHeadingRef.current?.focus({ preventScroll: true });
-    if (labels.letters) {
-      setAnnouncement(labels.letters);
+    const headingText = experience.letterHeading || labels.letters;
+    if (headingText) {
+      setAnnouncement(headingText);
     }
-  };
-
-  const handleJumpToChapter = (chapterId) => {
-    setActiveChapterId(chapterId);
-    const target = document.getElementById(`ak-chapter-${chapterId}`);
-    scrollToElement(target);
   };
 
   const handleToggleLetter = (letter) => {
     const isCurrentlyOpen = openLetterIds.includes(letter.id);
-    setOpenLetterIds((prev) =>
-      isCurrentlyOpen ? prev.filter((id) => id !== letter.id) : [...prev, letter.id],
-    );
-    setAnnouncement(
-      isCurrentlyOpen
-        ? `${labels.closeLetter || 'ITUPI MUNA'}: ${letter.title}`
-        : `${labels.openLetter || 'BUKSAN ANG LIHAM'}: ${letter.title}`,
-    );
-  };
-
-  const openEvidenceDialog = (index, triggerElement) => {
-    lightboxTriggerRef.current = triggerElement;
-    setActiveEvidenceIndex(index);
+    if (isCurrentlyOpen) {
+      setOpenLetterIds((prev) => prev.filter((id) => id !== letter.id));
+      setAnnouncement(`${labels.closeLetter || 'ITUPI MUNA'}: ${letter.title}`);
+      letterOpenerRefs.current[letter.id]?.focus();
+    } else {
+      setOpenLetterIds((prev) => (prev.includes(letter.id) ? prev : [...prev, letter.id]));
+      setAnnouncement(`${labels.openLetter || 'BUKSAN ANG LIHAM'}: ${letter.title}`);
+    }
   };
 
   if (!isUnlocked) {
     return (
-      <div className="angkutob-page is-locked">
+      <div className="angkutob-page is-locked" data-state="locked">
         <div className="ak-ambient-glow" aria-hidden="true" />
 
         <div className="ak-shell ak-locked-shell">
-          <nav className="ak-nav ak-nav-locked" aria-label="Pagbabalik sa Library">
+          <nav className="ak-nav ak-nav-locked" aria-label="PAGBABALIK SA LIBRARY">
             <Link to={backHref} className="ak-back-link">
               <BackArrowIcon />
               <span>BALIK SA LIBRARY</span>
@@ -559,7 +519,7 @@ export default function AngKutobPage({
                     disabled={isBusy}
                     aria-invalid={Boolean(visibleError)}
                     aria-describedby={visibleError ? errorId : undefined}
-                    placeholder="Ilagay ang pribadong code"
+                    placeholder="ILAGAY ANG PRIBADONG CODE"
                   />
 
                   <button
@@ -567,7 +527,7 @@ export default function AngKutobPage({
                     className="ak-visibility-btn"
                     onClick={() => setShowCode((prev) => !prev)}
                     aria-pressed={showCode}
-                    aria-label={showCode ? 'Itago ang code' : 'Ipakita ang code'}
+                    aria-label={showCode ? 'ITAGO ANG CODE' : 'IPAKITA ANG CODE'}
                     disabled={isBusy}
                   >
                     <EyeIcon open={showCode} />
@@ -595,6 +555,7 @@ export default function AngKutobPage({
                   <button
                     type="button"
                     className="ak-btn-retry-lock"
+                    data-action="retry-lock"
                     onClick={handleLock}
                     disabled={isBusy}
                   >
@@ -610,10 +571,15 @@ export default function AngKutobPage({
     );
   }
 
-  const activeEvidence = activeEvidenceIndex !== null ? evidence[activeEvidenceIndex] : null;
-
   return (
-    <div className="angkutob-page is-unlocked">
+    <div
+      className={`angkutob-page is-unlocked is-stage-${currentStage?.id || 'us'}${
+        isThirdVisible ? ' is-third-revealed' : ''
+      }`}
+      data-state="unlocked"
+      data-stage={currentStage?.id || 'us'}
+      data-third-revealed={String(isThirdVisible)}
+    >
       <div className="ak-paper-texture" aria-hidden="true" />
 
       <div className="ak-sr-only" aria-live="polite" role="status">
@@ -629,10 +595,12 @@ export default function AngKutobPage({
             </Link>
 
             <div className="ak-nav-right">
-              <span className="ak-time-pill" aria-hidden="true">
-                11:11
-              </span>
-              <button type="button" className="ak-lock-btn" onClick={handleLock}>
+              <button
+                type="button"
+                className="ak-lock-btn"
+                data-action="lock-session"
+                onClick={handleLock}
+              >
                 <LockIcon className="ak-btn-icon" />
                 <span>{labels.lock || 'ITABI AT I-LOCK'}</span>
               </button>
@@ -641,136 +609,236 @@ export default function AngKutobPage({
         </header>
 
         <main className="ak-main">
-          {/* OPENING HERO */}
-          <section className="ak-hero" aria-labelledby="ak-main-title">
-            <LightCircleMotif />
+          {/* EDITORIAL MASTHEAD */}
+          <section className="ak-masthead" aria-labelledby="ak-main-title">
+            {(experience.kicker || content.date) && (
+              <p className="ak-masthead-kicker">{experience.kicker || content.date}</p>
+            )}
 
-            {content.date && <p className="ak-hero-date">{content.date}</p>}
-
-            <h1 id="ak-main-title" ref={unlockedHeadingRef} tabIndex={-1} className="ak-hero-title">
+            <h1 id="ak-main-title" ref={unlockedHeadingRef} tabIndex={-1} className="ak-masthead-title">
               {content.title}
             </h1>
 
-            {content.subtitle && <p className="ak-hero-subtitle">{content.subtitle}</p>}
+            {content.subtitle && <p className="ak-masthead-subtitle">{content.subtitle}</p>}
 
             {introParagraphs.length > 0 && (
-              <div className="ak-hero-intro">
+              <div className="ak-masthead-intro">
                 {introParagraphs.map((paragraph, index) => (
                   <p key={index}>{paragraph}</p>
                 ))}
               </div>
             )}
 
-            <div className="ak-hero-actions">
-              {chapters.length > 0 && (
+            {letters.length > 0 && (
+              <div className="ak-masthead-actions">
                 <button
                   type="button"
-                  className="ak-btn-primary"
-                  onClick={handleContinueToStory}
+                  className="ak-btn-direct"
+                  data-action="direct-read"
+                  onClick={handleDirectRead}
                 >
-                  <span>{labels.continue || 'ITULOY'}</span>
-                </button>
-              )}
-
-              {letters.length > 0 && (
-                <button
-                  type="button"
-                  className="ak-btn-secondary"
-                  onClick={handleDirectToLetters}
-                >
+                  <WaxSealIcon className="ak-btn-icon" />
                   <span>{labels.directRead || 'DIRETSO SA MGA LIHAM'}</span>
                 </button>
+              </div>
+            )}
+          </section>
+
+          {/* CENTRAL 4-ACT INTERACTIVE SHOE THEATER */}
+          <section
+            id="ak-theater"
+            ref={theaterSectionRef}
+            className="ak-theater"
+            aria-label={experience.progressLabel || labels.story || 'KWENTO'}
+          >
+            {/* COMPACT 4-ACT STEP NAVIGATION */}
+            {stages.length > 1 && (
+              <nav
+                className="ak-stage-nav"
+                aria-label={experience.progressLabel || labels.story || 'MGA KABANATA'}
+              >
+                {stages.map((stage, index) => {
+                  const isActive = index === safeStageIndex;
+                  const isCompleted = index < safeStageIndex;
+                  return (
+                    <button
+                      key={stage.id}
+                      type="button"
+                      className={`ak-stage-tab${isActive ? ' is-active' : ''}${
+                        isCompleted ? ' is-visited' : ''
+                      }`}
+                      data-stage-nav={stage.id}
+                      aria-current={isActive ? 'step' : undefined}
+                      onClick={() => handleSelectStage(index)}
+                    >
+                      <span className="ak-stage-tab-num">
+                        {index + 1}
+                      </span>
+                      <span className="ak-stage-tab-text">{stage.title}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            )}
+
+            {/* BESPOKE STATEFUL SHOE SCENE */}
+            <div className="ak-theater-frame">
+              <AngKutobShoeScene
+                stageId={currentStage?.id || 'us'}
+                thirdVisible={isThirdVisible}
+                leftLabel={shoeLabels.left || ''}
+                rightLabel={shoeLabels.right || ''}
+                littleLabel={shoeLabels.little || ''}
+                sceneDescription={experience.sceneDescription || ''}
+              />
+
+              {/* POETIC SENTIMENT LINE + ACT 3 REVEAL ACTION */}
+              <div className="ak-stage-sentiment">
+                {stageCaptionLine && <p className="ak-sentiment-main">{stageCaptionLine}</p>}
+
+                {isThirdVisible && experience.revealLine && (
+                  <p className="ak-sentiment-reveal">{experience.revealLine}</p>
+                )}
+
+                {isThirdStage && !thirdRevealed && (
+                  <div className="ak-reveal-wrap">
+                    <button
+                      type="button"
+                      className="ak-btn-reveal"
+                      data-action="reveal-third"
+                      onClick={handleRevealThird}
+                    >
+                      <SparkRevealIcon className="ak-btn-icon" />
+                      <span>{experience.revealAction || 'BUKSAN'}</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* ACTIVE ACT NARRATIVE FOLIO */}
+              {currentStage && (
+                <article className="ak-act-folio" aria-live="polite">
+                  <div className="ak-act-head">
+                    {currentStage.kicker && (
+                      <p className="ak-act-kicker">{currentStage.kicker}</p>
+                    )}
+                    <h2 className="ak-act-title">{currentStage.title}</h2>
+                  </div>
+
+                  {Array.isArray(currentStage.paragraphs) && currentStage.paragraphs.length > 0 && (
+                    <div className="ak-act-paragraphs">
+                      {currentStage.paragraphs.map((paragraph, index) => (
+                        <p key={index}>{paragraph}</p>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* CHRONOLOGICAL STORY CHAPTERS MAPPED TO THIS ACT */}
+                  {currentStageChapters.length > 0 && (
+                    <div className="ak-act-chapters">
+                      {currentStageChapters.map((chapter) => (
+                        <section
+                          key={chapter.id}
+                          className="ak-memory-entry"
+                          data-chapter={chapter.id}
+                          aria-labelledby={`ak-ch-${chapter.id}`}
+                        >
+                          {chapter.date && <p className="ak-memory-date">{chapter.date}</p>}
+                          <h3 id={`ak-ch-${chapter.id}`} className="ak-memory-title">
+                            {chapter.title}
+                          </h3>
+                          <div className="ak-memory-body">
+                            {(Array.isArray(chapter.paragraphs) ? chapter.paragraphs : []).map(
+                              (paragraph, pIndex) => (
+                                <p key={pIndex}>{paragraph}</p>
+                              ),
+                            )}
+                          </div>
+                          {chapter.quote && (
+                            <figure className="ak-memory-quote-wrap">
+                              <blockquote className="ak-memory-quote">“{chapter.quote}”</blockquote>
+                              {chapter.attribution && (
+                                <figcaption className="ak-memory-attr">
+                                  {chapter.attribution}
+                                </figcaption>
+                              )}
+                            </figure>
+                          )}
+                        </section>
+                      ))}
+                    </div>
+                  )}
+
+                  {isLettersStage && letters.length > 0 && (
+                    <div className="ak-act-letters-cue">
+                      <button
+                        type="button"
+                        className="ak-btn-reveal"
+                        onClick={() => {
+                          scrollToElement(lettersSectionRef.current);
+                          lettersHeadingRef.current?.focus({ preventScroll: true });
+                        }}
+                      >
+                        <WaxSealIcon className="ak-btn-icon" />
+                        <span>{experience.letterHeading || labels.letters || 'MGA LIHAM'}</span>
+                      </button>
+                    </div>
+                  )}
+                </article>
               )}
+
+              {/* THEATER STEP CONTROLS: PREVIOUS / NEXT / REPLAY */}
+              <div className="ak-theater-controls">
+                <button
+                  type="button"
+                  className="ak-ctrl-btn"
+                  data-action="previous-stage"
+                  onClick={handlePreviousStage}
+                  disabled={isFirstStage}
+                >
+                  <ChevronIcon direction="left" />
+                  <span>{experience.previousAction || 'NAKARAAN'}</span>
+                </button>
+
+                {(!isFirstStage || thirdRevealed) && (
+                  <button
+                    type="button"
+                    className="ak-ctrl-btn is-replay"
+                    data-action="replay-story"
+                    onClick={handleReplay}
+                  >
+                    <ReplayIcon className="ak-btn-icon" />
+                    <span>{experience.replayAction || 'ULITIN'}</span>
+                  </button>
+                )}
+
+                {!isLastStage && (
+                  <button
+                    type="button"
+                    className="ak-ctrl-btn is-next"
+                    data-action="next-stage"
+                    onClick={handleNextStage}
+                  >
+                    <span>{experience.nextAction || 'SUSUNOD'}</span>
+                    <ChevronIcon direction="right" />
+                  </button>
+                )}
+              </div>
             </div>
           </section>
 
-          {/* CHRONOLOGICAL STORY CHAPTERS */}
-          {chapters.length > 0 && (
-            <section
-              id="ak-story"
-              ref={storySectionRef}
-              className="ak-section ak-story-section"
-              aria-labelledby="ak-story-heading"
-            >
-              <div className="ak-section-head">
-                <h2 id="ak-story-heading" className="ak-section-kicker">
-                  {labels.story || 'KWENTO'}
-                </h2>
-                <div className="ak-section-rule" aria-hidden="true" />
-              </div>
-
-              {chapters.length > 1 && (
-                <nav className="ak-chapter-rail" aria-label={labels.story || 'KWENTO'}>
-                  {chapters.map((chapter, index) => {
-                    const isActive = activeChapterId === chapter.id;
-                    return (
-                      <button
-                        key={chapter.id}
-                        type="button"
-                        className={`ak-rail-pill${isActive ? ' is-active' : ''}`}
-                        aria-current={isActive ? 'step' : undefined}
-                        onClick={() => handleJumpToChapter(chapter.id)}
-                      >
-                        <span className="ak-rail-num">{String(index + 1).padStart(2, '0')}</span>
-                        <span className="ak-rail-label">{chapter.date}</span>
-                      </button>
-                    );
-                  })}
-                </nav>
-              )}
-
-              <ol className="ak-chapter-list">
-                {chapters.map((chapter, index) => (
-                  <li key={chapter.id} className="ak-chapter-item">
-                    <article
-                      id={`ak-chapter-${chapter.id}`}
-                      data-chapter-id={chapter.id}
-                      className="ak-chapter-card"
-                    >
-                      <div className="ak-chapter-meta">
-                        <span className="ak-chapter-index">
-                          {String(index + 1).padStart(2, '0')}
-                        </span>
-                        {chapter.date && <span className="ak-chapter-date">{chapter.date}</span>}
-                      </div>
-
-                      <h3 className="ak-chapter-title">{chapter.title}</h3>
-
-                      <div className="ak-chapter-body">
-                        {(Array.isArray(chapter.paragraphs) ? chapter.paragraphs : []).map(
-                          (paragraph, pIndex) => (
-                            <p key={pIndex}>{paragraph}</p>
-                          ),
-                        )}
-                      </div>
-
-                      {chapter.quote && (
-                        <figure className="ak-chapter-quote-block">
-                          <blockquote className="ak-chapter-quote">“{chapter.quote}”</blockquote>
-                          {chapter.attribution && (
-                            <figcaption className="ak-chapter-attribution">
-                              {chapter.attribution}
-                            </figcaption>
-                          )}
-                        </figure>
-                      )}
-                    </article>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
-
-          {/* EMOTIONAL CENTERPIECE */}
+          {/* EMOTIONAL CENTERPIECE REASSURANCE */}
           {centerpiece && (
-            <section className="ak-section ak-centerpiece-section" aria-label={centerpiece.attribution || labels.story || 'GITNA'}>
+            <section
+              id="ak-centerpiece"
+              className="ak-section ak-centerpiece-section"
+              aria-label={centerpiece.attribution || labels.story || 'GITNA'}
+            >
               <article className="ak-centerpiece-card">
                 <div className="ak-centerpiece-halo" aria-hidden="true" />
                 <div className="ak-centerpiece-inner">
                   {centerpiece.quote && (
-                    <blockquote className="ak-centerpiece-quote">
-                      “{centerpiece.quote}”
-                    </blockquote>
+                    <blockquote className="ak-centerpiece-quote">“{centerpiece.quote}”</blockquote>
                   )}
 
                   {centerpiece.attribution && (
@@ -793,69 +861,24 @@ export default function AngKutobPage({
             </section>
           )}
 
-          {/* SUPPORTING VISUAL EVIDENCE */}
-          {evidence.length > 0 && (
-            <section
-              id="ak-evidence"
-              className="ak-section ak-evidence-section"
-              aria-labelledby="ak-evidence-heading"
-            >
-              <div className="ak-section-head">
-                <h2 id="ak-evidence-heading" className="ak-section-kicker">
-                  {labels.evidence || 'MGA LARAWAN'}
-                </h2>
-                <div className="ak-section-rule" aria-hidden="true" />
-              </div>
-
-              <div className="ak-evidence-grid">
-                {evidence.map((item, index) => (
-                  <figure key={item.id || index} className="ak-evidence-card">
-                    <button
-                      type="button"
-                      className="ak-evidence-trigger"
-                      onClick={(event) => openEvidenceDialog(index, event.currentTarget)}
-                      aria-label={item.caption}
-                    >
-                      <span className="ak-evidence-frame">
-                        <img
-                          src={item.src}
-                          alt={item.caption}
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      </span>
-                      <span className="ak-evidence-zoom-hint" aria-hidden="true">
-                        <ExpandIcon className="ak-zoom-icon" />
-                        <span>{String(index + 1).padStart(2, '0')}</span>
-                      </span>
-                    </button>
-                    {item.caption && (
-                      <figcaption className="ak-evidence-caption">{item.caption}</figcaption>
-                    )}
-                  </figure>
-                ))}
-              </div>
-            </section>
-          )}
-
           {/* TWO PRIVATE ENVELOPES */}
           {letters.length > 0 && (
             <section
               id="ak-letters"
               ref={lettersSectionRef}
-              className="ak-section ak-letters-section"
+              className={`ak-section ak-letters-section${isLettersStage ? ' is-act-focus' : ''}`}
               aria-labelledby="ak-letters-heading"
             >
-              <div className="ak-section-head">
+              <div className="ak-letters-intro-head">
+                <p className="ak-letters-kicker">{labels.letters || 'MGA LIHAM'}</p>
                 <h2
                   id="ak-letters-heading"
                   ref={lettersHeadingRef}
                   tabIndex={-1}
-                  className="ak-section-kicker"
+                  className="ak-letters-heading"
                 >
-                  {labels.letters || 'MGA LIHAM'}
+                  {experience.letterHeading || labels.letters || 'MGA LIHAM'}
                 </h2>
-                <div className="ak-section-rule" aria-hidden="true" />
               </div>
 
               <div className="ak-envelopes-stack">
@@ -863,12 +886,14 @@ export default function AngKutobPage({
                   const isOpen = openLetterIds.includes(letter.id);
                   const panelId = `ak-letter-panel-${letter.id}`;
                   const titleId = `ak-letter-title-${letter.id}`;
-                  const variant = index === 0 ? 'primary' : 'secondary';
+                  const variant = index === 0 ? 'rose' : 'gold';
                   const paragraphs = Array.isArray(letter.paragraphs) ? letter.paragraphs : [];
 
                   return (
                     <article
                       key={letter.id}
+                      data-envelope={letter.id}
+                      data-open={String(isOpen)}
                       className={`ak-envelope-card is-${variant}${isOpen ? ' is-open' : ' is-sealed'}`}
                     >
                       <div className="ak-envelope-cover">
@@ -877,7 +902,7 @@ export default function AngKutobPage({
                         <div className="ak-envelope-header">
                           <div className="ak-envelope-heading-group">
                             <span className="ak-envelope-index">
-                              {String(index + 1).padStart(2, '0')}
+                              {index + 1}
                             </span>
                             <h3 id={titleId} className="ak-envelope-title">
                               {letter.title}
@@ -885,6 +910,9 @@ export default function AngKutobPage({
                           </div>
 
                           <button
+                            ref={(node) => {
+                              letterOpenerRefs.current[letter.id] = node;
+                            }}
                             type="button"
                             className="ak-envelope-toggle"
                             aria-expanded={isOpen}
@@ -990,89 +1018,29 @@ export default function AngKutobPage({
             <span>{labels.back || 'BALIK SA LIBRARY'}</span>
           </Link>
 
-          <button type="button" className="ak-footer-lock" onClick={handleLock}>
-            <LockIcon className="ak-btn-icon" />
-            <span>{labels.lock || 'ITABI AT I-LOCK'}</span>
-          </button>
+          <div className="ak-footer-right">
+            <button
+              type="button"
+              className="ak-footer-replay"
+              data-action="replay-story-footer"
+              onClick={handleReplay}
+            >
+              <ReplayIcon className="ak-btn-icon" />
+              <span>{experience.replayAction || 'ULITIN'}</span>
+            </button>
+
+            <button
+              type="button"
+              className="ak-footer-lock"
+              data-action="lock-session-footer"
+              onClick={handleLock}
+            >
+              <LockIcon className="ak-btn-icon" />
+              <span>{labels.lock || 'ITABI AT I-LOCK'}</span>
+            </button>
+          </div>
         </footer>
       </div>
-
-      {/* ACCESSIBLE EVIDENCE LIGHTBOX DIALOG */}
-      {activeEvidence && (
-        <div
-          className="ak-lightbox-backdrop"
-          role="presentation"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) {
-              closeEvidenceDialog();
-            }
-          }}
-        >
-          <div
-            ref={lightboxDialogRef}
-            className="ak-lightbox-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="ak-lightbox-caption"
-          >
-            <div className="ak-lightbox-bar">
-              <span className="ak-lightbox-counter">
-                {String(activeEvidenceIndex + 1).padStart(2, '0')} /{' '}
-                {String(evidence.length).padStart(2, '0')}
-              </span>
-
-              <button
-                ref={lightboxCloseRef}
-                type="button"
-                className="ak-lightbox-close"
-                onClick={closeEvidenceDialog}
-                aria-label="Isara"
-              >
-                <CloseIcon />
-                <span>ISARA</span>
-              </button>
-            </div>
-
-            <div className="ak-lightbox-stage">
-              <img src={activeEvidence.src} alt={activeEvidence.caption} />
-            </div>
-
-            <p id="ak-lightbox-caption" className="ak-lightbox-caption">
-              {activeEvidence.caption}
-            </p>
-
-            {evidence.length > 1 && (
-              <div className="ak-lightbox-nav">
-                <button
-                  type="button"
-                  className="ak-lightbox-step"
-                  onClick={() =>
-                    setActiveEvidenceIndex(
-                      (activeEvidenceIndex - 1 + evidence.length) % evidence.length,
-                    )
-                  }
-                  aria-label="Nakaraang larawan"
-                >
-                  <ChevronIcon direction="left" />
-                  <span>NAKARAAN</span>
-                </button>
-
-                <button
-                  type="button"
-                  className="ak-lightbox-step"
-                  onClick={() =>
-                    setActiveEvidenceIndex((activeEvidenceIndex + 1) % evidence.length)
-                  }
-                  aria-label="Susunod na larawan"
-                >
-                  <span>SUSUNOD</span>
-                  <ChevronIcon direction="right" />
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -42,6 +42,8 @@ for(const host of ['https://chica.keicodes.dev','https://chica-keicodes-dev.web.
     const actual=await response.json(); assert.deepEqual(actual,content);
     assert.ok(Number(response.headers.get('x-keepsake-expires'))>Date.now());
     assert.equal(actual.evidence?.length || 0, 0, 'Removed chat screenshots must stay absent');
+    assert.equal(actual.experience?.stages?.length, 4, 'The private keepsake must contain all four shoe-story acts');
+    assert.doesNotMatch(JSON.stringify(actual), /SUPPLIED CHAT EXPORT|SUPPLIED SCREENSHOT|EXCERPT FROM/);
     for(let i=1;i<=3;i++) await requireStatus(host+basePath+`/image/image${i}`,404,{headers:{Cookie:cookie}});
     await requireStatus(host+basePath+'/lock',200,{method:'POST',headers:{Origin:host,Cookie:cookie}});
     await requireStatus(host+basePath,401,{headers:{Cookie:cookie}});
