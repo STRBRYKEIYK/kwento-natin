@@ -1,0 +1,3 @@
+Claude Opus CLI independently reviewed the structural GLB facts. It recommended treating the supplied model as a static single asset until visually inspected; one node does not establish that two plushies are depicted. It flagged the 151 MB download and requested a visual render, primitive/island inspection and skins/joints checks.
+
+Codex adjudication: one node/mesh prevents independent node transforms within this asset as supplied, but does not preclude instancing the entire asset twice. No animation alone does not prove absence of a skeleton; inspect skins separately. A shared material does not itself prove figures cannot be tinted with separately cloned materials. Do not overstate these structural observations as visual identification.

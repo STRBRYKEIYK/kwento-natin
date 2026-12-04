@@ -1,0 +1,203 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "Tripo"
+  },
+  "extensionsUsed": [
+    "KHR_materials_volume",
+    "FB_ngon_encoding"
+  ],
+  "accessors": [
+    {
+      "bufferView": 3,
+      "byteOffset": 0,
+      "componentType": 5126,
+      "count": 2518277,
+      "type": "VEC3",
+      "max": [
+        0.30155423283576965,
+        1.0,
+        0.3414982855319977
+      ],
+      "min": [
+        -0.30155423283576965,
+        0.0,
+        -0.3414982855319977
+      ]
+    },
+    {
+      "bufferView": 4,
+      "byteOffset": 0,
+      "componentType": 5126,
+      "count": 2518277,
+      "type": "VEC3",
+      "max": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "min": [
+        -1.0,
+        -1.0,
+        -1.0
+      ]
+    },
+    {
+      "bufferView": 5,
+      "byteOffset": 0,
+      "componentType": 5126,
+      "count": 2518277,
+      "type": "VEC2",
+      "max": [
+        1.0,
+        1.0
+      ],
+      "min": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bufferView": 6,
+      "byteOffset": 0,
+      "componentType": 5125,
+      "count": 14611416,
+      "type": "SCALAR",
+      "max": [
+        2518276
+      ],
+      "min": [
+        0
+      ]
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 151437236
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 3703452
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 3703452,
+      "byteLength": 2263230
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 5966684,
+      "byteLength": 6440021
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 12406708,
+      "byteLength": 30219324,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 42626032,
+      "byteLength": 30219324,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 72845356,
+      "byteLength": 20146216,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 92991572,
+      "byteLength": 58445664,
+      "target": 34963
+    }
+  ],
+  "images": [
+    {
+      "name": "138df8e1-36d8-45b2-b243-f2b75d5f3e00_basecolor.jpg",
+      "bufferView": 0,
+      "mimeType": "image/jpeg"
+    },
+    {
+      "name": "138df8e1-36d8-45b2-b243-f2b75d5f3e00_rm.jpg",
+      "bufferView": 1,
+      "mimeType": "image/jpeg"
+    },
+    {
+      "name": "138df8e1-36d8-45b2-b243-f2b75d5f3e00_normal.png",
+      "bufferView": 2,
+      "mimeType": "image/png"
+    }
+  ],
+  "materials": [
+    {
+      "name": "tripo_material_0a2fa5e9-af77-463c-91ef-4567ec8015f4",
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 1
+        }
+      },
+      "normalTexture": {
+        "index": 2
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "meshes[0]",
+      "primitives": [
+        {
+          "mode": 4,
+          "material": 0,
+          "indices": 3,
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          }
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "tripo_node_0a2fa5e9-af77-463c-91ef-4567ec8015f4",
+      "mesh": 0
+    }
+  ],
+  "samplers": [
+    {},
+    {},
+    {}
+  ],
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "source": 0,
+      "sampler": 0
+    },
+    {
+      "source": 1,
+      "sampler": 1
+    },
+    {
+      "source": 2,
+      "sampler": 2
+    }
+  ],
+  "scene": 0
+}
