@@ -33,6 +33,7 @@ export const LIB = [
     { title: 'A Lego House', time: '3:33', blurb: 'ONE LITTLE PIECE AT A TIME. MAY TAHANAN TAYONG BINUBUO, MAY MGA PANGARAP TAYONG TUTUPARIN, AT PAGMAMAHAL NA AALAGAAN.', href: '/lego-house', made: '2026-11-27', stamp: 'NOV 27', img: '/menu/img/lego-house.svg', iw: 1200, ih: 900 },
     { title: 'Biyahe Natin', time: '11:11', blurb: 'TWO HELMETS, ONE ADV 160 RS, COUNTLESS ROADS TO EXPLORE. BAWAT KILOMETRO, MAGKASAMA. MAY PAHINGA, MAY PAGKAIN, AT MAY EXTRA YAKAP.', href: '/biyahe', made: '2026-11-27', stamp: 'NOV 27', img: '/menu/img/biyahe.svg', iw: 1200, ih: 900 },
     { title: 'Para sa Atin', time: '11:11', blurb: 'ISANG MUNTING KWENTO NA PARA SA ATING DALAWA LANG. MAY PRIBADONG LIHAM NA NAKATABI RITO.', href: '/angkutob', made: '2026-12-03', stamp: 'DEC 3', img: '/menu/img/angkutob.svg', iw: 1200, ih: 900 },
+    { title: 'Someday, Side by Side', time: '11:11', blurb: 'ANG KWENTO NI CHICOBARA AT CHICABARA. DALAWANG MUNTING KASAMA, ISANG PANGARAP NA MAGKATABI SA IISANG TAHANAN.', href: '/sidebyside', made: '2026-12-04', stamp: 'DEC 4', img: '/menu/img/sidebyside.svg', iw: 1200, ih: 900 },
   ] },
   { id: 'lambing', no: '05', title: 'LAMBING', lines: ['LAMBING'], ts: 0.17, sub: 'MGA MUNTING SORPRESA SA ORAS NATIN', theme: 'red', h: 204, fs: 14, pages: [
     { title: 'Mga Oras Natin', blurb: "Lahat ng 10:10, 11:11 at 5:55 na pinadala ko sa'yo, nandito na. Pumili ka ng oras, buksan mo isa-isa.", href: '/oras', made: '2026-11-16', stamp: 'NOV 16', img: '/menu/img/oras-lib.jpg', iw: 600, ih: 450 },

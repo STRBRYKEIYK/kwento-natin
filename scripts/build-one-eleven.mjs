@@ -4,6 +4,12 @@ import { mediaUrl } from '../functions/src/shared/media.js';
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const invitations = [
   {
+    path: 'sidebyside',
+    title: '11:11 PM · SOMEDAY, SIDE BY SIDE',
+    description: 'ANG KWENTO NI CHICOBARA AT CHICABARA. DALAWANG MUNTING KASAMA, ISANG PANGARAP NA MAGKATABI. PARA SA CHICAAAA KO.',
+    image: 'https://chica.keicodes.dev/assets/sidebyside/chicobara-tulips.jpg',
+  },
+  {
     path: 'angkutob',
     title: '11:11 · PARA SA ATIN',
     description: 'ISANG MUNTING KWENTO NA PARA SA ATING DALAWA LANG.',
