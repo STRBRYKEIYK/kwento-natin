@@ -16,6 +16,7 @@ required.push('kwintas/index.html', 'models/kwintas.glb', 'menu/img/kwintas.svg'
 required.push('letters/index.html');
 required.push('tickets/index.html', 'menu/img/tickets.svg');
 required.push('avocadoria/index.html', 'models/avocadoria.glb', 'menu/img/avocadoria.svg');
+required.push('sidebyside/index.html', 'menu/img/sidebyside.svg');
 for (const file of required) await access(resolve(root, 'main', file));
 const avocadoria = await readFile(resolve(root, 'main/avocadoria/index.html'), 'utf8');
 assert.ok(avocadoria.includes('content="ISANG LATA, APAT NA SURPRISE DELIVERY'), 'Avocadoria link preview description is missing');
@@ -86,7 +87,11 @@ assert.ok(necklaceModel.size < 13 * 1024**2, 'The optimized necklace model excee
 assert.ok(scooterModel.size < 13 * 1024**2, 'The optimized scooter model exceeds 13 MB');
 const avocadoriaModel = await stat(resolve(root, 'main/models/avocadoria.glb'));
 assert.ok(avocadoriaModel.size < 11 * 1024**2, 'The optimized avocadoria model exceeds 11 MB');
+const capybaraFiles = (await readdir(resolve(root, 'main/assets'))).filter(name => /^sidebyside-capybara-web-.*\.glb$/.test(name));
+assert.equal(capybaraFiles.length, 1, 'Exactly one optimized capybara model must be emitted');
+const capybaraModel = await stat(resolve(root, 'main/assets', capybaraFiles[0]));
+assert.ok(capybaraModel.size < 7 * 1024**2, 'The optimized capybara model exceeds 7 MB');
 const rideScenery = await stat(resolve(root, 'main/scenes/biyahe-ride-realistic.png'));
 const stopScenery = await stat(resolve(root, 'main/scenes/biyahe-stop-realistic.png'));
-assert.ok(total - coupleModel.size - ringModel.size - scooterModel.size - necklaceModel.size - avocadoriaModel.size - rideScenery.size - stopScenery.size < 25 * 1024**2,'The six hosting bundles excluding the supplied models and generated scenery unexpectedly exceed 25 MB');
+assert.ok(total - coupleModel.size - ringModel.size - scooterModel.size - necklaceModel.size - avocadoriaModel.size - capybaraModel.size - rideScenery.size - stopScenery.size < 25 * 1024**2,'The six hosting bundles excluding the supplied models and generated scenery unexpectedly exceed 25 MB');
 console.log(`Verified six sites, API routing, recordings, albums, and shared messages (${count} files, ${Math.round(total / 1024 ** 2)} MB).`);

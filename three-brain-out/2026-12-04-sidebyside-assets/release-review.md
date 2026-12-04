@@ -1,0 +1,7 @@
+Build authorized after the asset-only inspection. Antigravity/Gemini 4 Neon Medium implemented page, CSS and SVG and completed two observed layout/accessibility refinements. Codex integrated the actual photos, exact supplied letter, optimized model and release wiring. Claude Opus independently reviewed the complete page/model/data/upload sources.
+
+Claude review adjudication: apparent mojibake was introduced by the PowerShell review-input decoding, not source bytes. All three source files have zero mojibake/replacement markers; actual browser screenshots preserve Unicode. main.jsx passes the model render function and together state correctly. The GLB was moved from public to src/assets so it is emitted once. Replay/reunion focus and technical jargon corrected by Antigravity. Wish remains hidden in the chapter until reunion. Runtime tests and real Chromium desktop/phone checks pass.
+
+173 frontend tests passed across 40 files; 15 backend tests passed. Actual browser verification at 1440px and 390px: two models loaded, reunion reduced separation, four original photos decoded, full 15-paragraph supplied letter rendered, no JS errors and no horizontal overflow. Final shared window is unclipped. Raw exports and research contact sheets are not included in Hosting or the release commit.
+
+Model derivative: gltfpack 1.3, simplify ratio0.02/error0.003/permissive, unquantized; texture resize glTF Transform4.5.1 to1024px. Original151439292bytes preserved in Downloads. Final6518652bytes/169628triangles, one geometry instanced twice.
