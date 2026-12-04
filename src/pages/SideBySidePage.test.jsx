@@ -15,7 +15,7 @@ describe('Someday, Side by Side', () => {
     expect(screen.queryByRole('heading', { name: 'HAPPY THREE MONTHS OF CHICOBARA' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'PAGTABIHIN SILA SA IISANG KWARTO' }));
     expect(screen.getByTestId('model-state')).toHaveTextContent('TOGETHER');
-    expect(screen.getByRole('heading', { name: 'MAGKATABI NA SILANG DALAWA' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'MAGKAHARAP AT MAGKATABI NA SILANG DALAWA' })).toBeInTheDocument();
     expect(screen.getAllByText(`“${SIDE_BY_SIDE_WISH}”`).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('button', { name: 'BASAHIN ANG BUONG LIHAM' }));
     const heading = screen.getByRole('heading', { name: 'HAPPY THREE MONTHS OF CHICOBARA' });

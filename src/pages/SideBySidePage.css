@@ -650,14 +650,14 @@
   gap: 28px;
   padding: 0 2px;
   transition:
-    max-width 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    gap 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    padding 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    max-width 1.6s cubic-bezier(0.25, 0.85, 0.35, 1),
+    gap 1.6s cubic-bezier(0.25, 0.85, 0.35, 1),
+    padding 1.6s cubic-bezier(0.25, 0.85, 0.35, 1);
 }
 
 .sidebyside-page .sbs-diorama-box.is-reunited .sbs-model-pair,
 .sidebyside-page .sbs-model-pair.is-together {
-  max-width: 364px;
+  max-width: 276px;
   gap: 0;
   padding: 0;
 }
@@ -671,8 +671,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: visible;
+  transform-origin: 50% 82%;
+  transition: transform 1.6s cubic-bezier(0.25, 0.85, 0.35, 1);
 }
 
 .sidebyside-page .sbs-model-chicobara {
@@ -689,11 +690,69 @@
 }
 
 .sidebyside-page .sbs-diorama-box.is-reunited .sbs-model-chicobara {
-  transform: translateX(4px);
+  transform: translateX(14px) rotate(3.5deg);
 }
 
 .sidebyside-page .sbs-diorama-box.is-reunited .sbs-model-chicabara {
-  transform: translateX(-4px);
+  transform: translateX(-14px) rotate(-3.5deg);
+}
+
+/* TASTEFUL KISS HEART CUE ABOVE MEETING NOSES (NON-INTERACTIVE) */
+.sidebyside-page .sbs-kiss-cue {
+  position: absolute;
+  top: 26%;
+  left: 50%;
+  z-index: 3;
+  transform: translate(-50%, 10px) scale(0.6);
+  pointer-events: none;
+  opacity: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    opacity 0.55s ease 0s,
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0s;
+}
+
+.sidebyside-page .sbs-diorama-box.is-reunited .sbs-kiss-cue {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+  transition:
+    opacity 0.6s ease 1.15s,
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 1.15s;
+}
+
+.sidebyside-page .sbs-kiss-heart {
+  display: block;
+  color: var(--sbs-tulip);
+  filter: drop-shadow(0 4px 8px rgba(53, 33, 21, 0.22));
+}
+
+.sidebyside-page .sbs-kiss-heart-main {
+  width: 24px;
+  height: 24px;
+}
+
+.sidebyside-page .sbs-kiss-heart-spark {
+  width: 14px;
+  height: 14px;
+  margin-left: -4px;
+  margin-top: -16px;
+  color: var(--sbs-lamp);
+}
+
+.sidebyside-page .sbs-diorama-box.is-reunited .sbs-kiss-heart-main {
+  animation: sbs-kiss-float 2.8s ease-in-out 1.75s infinite;
+}
+
+@keyframes sbs-kiss-float {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.08);
+  }
 }
 
 .sidebyside-page .sbs-model-unit model-viewer,
@@ -1251,9 +1310,17 @@
 
   .sidebyside-page .sbs-diorama-box.is-reunited .sbs-model-pair,
   .sidebyside-page .sbs-model-pair.is-together {
-    max-width: 316px;
+    max-width: 248px;
     gap: 0;
     padding: 0;
+  }
+
+  .sidebyside-page .sbs-diorama-box.is-reunited .sbs-model-chicobara {
+    transform: translateX(10px) rotate(3deg);
+  }
+
+  .sidebyside-page .sbs-diorama-box.is-reunited .sbs-model-chicabara {
+    transform: translateX(-10px) rotate(-3deg);
   }
 
   .sidebyside-page .sbs-model-unit {
@@ -1292,7 +1359,10 @@
   .sidebyside-page *::before,
   .sidebyside-page *::after {
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
   }
 }

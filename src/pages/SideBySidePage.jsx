@@ -233,7 +233,7 @@ export default function SideBySidePage({ modelStage = null }) {
     pendingFocusRef.current = 'separate';
     setTogether(true);
     setAnnouncement(
-      'MAGKATABI NA SI CHICOBARA AT SI CHICABARA SA IISANG KWARTO. BUKAS NA RIN ANG SEPTEMBER 13 WISH NI CHICA AT ANG BUONG LIHAM NI CHICO.',
+      'HUMARAP AT NAGTABI NA SI CHICOBARA AT SI CHICABARA SA IISANG KWARTO. BUKAS NA RIN ANG SEPTEMBER 13 WISH NI CHICA AT ANG BUONG LIHAM NI CHICO.',
     );
   };
 
@@ -313,11 +313,11 @@ export default function SideBySidePage({ modelStage = null }) {
 
               <div className="sbs-diorama-topbar">
                 <h2 id="sbs-diorama-heading" className="sbs-diorama-heading">
-                  {together ? 'MAGKATABI NA SILANG DALAWA' : 'MAGKAHIWALAY PA NGAYON'}
+                  {together ? 'MAGKAHARAP AT MAGKATABI NA SILANG DALAWA' : 'MAGKAHIWALAY PA NGAYON'}
                 </h2>
                 <span className={`sbs-status-badge${together ? ' is-reunited' : ''}`}>
                   <HeartIcon className="sbs-status-heart" />
-                  <span>{together ? 'REUNITED · SIDE BY SIDE' : 'TWO ROOMS APART'}</span>
+                  <span>{together ? 'REUNITED · SWEET KISS' : 'TWO ROOMS APART'}</span>
                 </span>
               </div>
 
@@ -378,6 +378,12 @@ export default function SideBySidePage({ modelStage = null }) {
 
                 {/* Interactive 3D model pair or fallback */}
                 <div className="sbs-stage-slot">{renderedModelStage}</div>
+
+                {/* Tasteful non-interactive kiss heart cue that appears as their noses meet */}
+                <div className="sbs-kiss-cue" aria-hidden="true">
+                  <HeartIcon className="sbs-kiss-heart sbs-kiss-heart-main" />
+                  <HeartIcon className="sbs-kiss-heart sbs-kiss-heart-spark" />
+                </div>
               </div>
 
               <div className="sbs-plush-nameplates" aria-hidden="true">

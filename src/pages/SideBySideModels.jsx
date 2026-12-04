@@ -8,8 +8,10 @@ export function loadSideBySideViewer() {
   return viewerModule;
 }
 
-function Plush({ name, kind, poster }) {
+function Plush({ name, kind, poster, together }) {
   const viewer = useRef(null);
+  const previousOrbit = useRef(null);
+  const wasTogether = useRef(false);
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState('loading');
   const [progress, setProgress] = useState(0);
@@ -36,6 +38,32 @@ function Plush({ name, kind, poster }) {
     };
   }, [attempt]);
 
+  useEffect(() => {
+    if (status !== 'loaded') return;
+    const element = viewer.current;
+    let cancelled = false;
+    if (together) {
+      if (!wasTogether.current) previousOrbit.current = element.getCameraOrbit?.() || null;
+    } else if (!wasTogether.current) {
+      return;
+    }
+    wasTogether.current = together;
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    element.interpolationDecay = reducedMotion ? 0 : 220;
+    // The viewer interpolates from its actual current orbit over the shortest
+    // arc, including user drags and an interrupted previous transition.
+    const saved = previousOrbit.current;
+    element.cameraOrbit = together
+      ? `${kind === 'chicobara' ? -90 : 90}deg 78deg 2.8m`
+      : saved ? `${saved.theta}rad ${saved.phi}rad ${saved.radius}m` : '0deg 78deg 2.8m';
+    if (reducedMotion) {
+      Promise.resolve(element.updateComplete).then(() => {
+        if (!cancelled) element.jumpCameraToGoal?.();
+      });
+    }
+    return () => { cancelled = true; };
+  }, [together, status, attempt, kind]);
+
   return <div className={`sbs-model-unit sbs-model-${kind} is-${status}`}>
     <model-viewer key={attempt} ref={viewer} src={attempt ? `${modelUrl}?retry=${attempt}` : modelUrl}
       poster={mediaUrl(poster)} alt={`${name}, ISANG LIGHT BROWN NA CAPYBARA NA MAY NAKAPIKIT NA MATA.`}
@@ -58,7 +86,7 @@ function Plush({ name, kind, poster }) {
 // Two instances of the same reference model represent the matching plushies.
 export default function SideBySideModels({ together = false }) {
   return <div className={`sbs-model-pair${together ? ' is-together' : ''}`}>
-    <Plush name="CHICOBARA" kind="chicobara" poster="/assets/sidebyside/chicobara-tulips.jpg" />
-    <Plush name="CHICABARA" kind="chicabara" poster="/assets/sidebyside/chicabara-flowers.jpg" />
+    <Plush name="CHICOBARA" kind="chicobara" poster="/assets/sidebyside/chicobara-tulips.jpg" together={together} />
+    <Plush name="CHICABARA" kind="chicabara" poster="/assets/sidebyside/chicabara-flowers.jpg" together={together} />
   </div>;
 }
