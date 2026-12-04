@@ -6,7 +6,7 @@ import { SIDE_BY_SIDE_LETTER, SIDE_BY_SIDE_PHOTOS, SIDE_BY_SIDE_WISH } from '../
 
 const directory = '.firebase-hosting/main/assets';
 const files = await readdir(directory);
-const patterns = [/^SideBySidePage-.*\.js$/, /^SideBySidePage-.*\.css$/, /^SideBySideModels-.*\.js$/, /^LibraryPage-.*\.js$/, /^sidebyside-capybara-web-.*\.glb$/];
+const patterns = [/^SideBySidePage-.*\.js$/, /^SideBySidePage-.*\.css$/, /^SideBySideModels-.*\.js$/, /^LibraryPage-.*\.js$/, /^sidebyside-capybara-web-.*\.glb$/, /^libraryData-.*\.js$/];
 const artifacts = patterns.map(pattern => files.find(file => pattern.test(file)));
 assert.ok(artifacts.every(Boolean), 'Missing built page, model, library or styles');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -33,7 +33,7 @@ for (const host of ['https://chica.keicodes.dev', 'https://chica-keicodes-dev.we
   }
   for (const paragraph of SIDE_BY_SIDE_LETTER) for (const line of paragraph.split('\n')) assert.ok(bundles[artifacts[0]].includes(line), 'Missing full letter content');
   assert.ok(bundles[artifacts[0]].includes(SIDE_BY_SIDE_WISH));
-  assert.ok(bundles[artifacts[3]].includes('/sidebyside'));
+  assert.ok(bundles[artifacts[5]].includes('/sidebyside'));
   assert.ok(!bundles[artifacts[0]].includes('DALAWANG INSTANCE'));
   const cover = await get(`${host}/menu/img/sidebyside.svg`);
   assert.match(cover.type, /image\/svg\+xml/);
