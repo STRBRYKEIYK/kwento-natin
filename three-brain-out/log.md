@@ -14,3 +14,4 @@
 [2026-12-03 23:00 Asia/Manila] route=adversarial-review target=private-keepsake-auth result=read-back-and-abort-fixes; PATCH-format-claim-rejected-by-official-docs
 [2026-12-04 Asia/Manila] route=asset-inspection target=sidebyside Codex=inventory+GLB Claude=structural-review Gemini=Antigravity-photo-review scope=locate-only applicationChanges=none deployed=false
 [2026-12-05 22:51 Asia/Manila] route=design-build-review target=gantsilyo brains=Codex,Antigravity-Gemini,Claude tests=180+15 browser=360,390,1440
+[2026-12-05 22:57:55 Asia/Manila] target=gantsilyo released=4af897f firebase=hosting+chicaApi live=both-hosts-pass browser=360,390,1440-pass deadline=met
