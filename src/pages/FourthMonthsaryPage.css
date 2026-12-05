@@ -35,10 +35,14 @@
   color: var(--fm-ink);
   font-family: var(--fm-sans);
   font-size: 16px;
-  text-transform: none;
+  text-transform: uppercase;
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
   box-sizing: border-box;
+}
+
+.fm-page button {
+  text-transform: uppercase;
 }
 
 .fm-page *,
