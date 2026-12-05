@@ -185,14 +185,23 @@
   color: var(--gnt-blue-deep);
 }
 
+.gantsilyo-page .gnt-kicker {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.85);
+  border: 1px solid rgba(45, 131, 155, 0.24);
+  box-shadow: 0 4px 12px rgba(35, 49, 59, 0.05);
+}
+
 .gantsilyo-page .gnt-hero-title {
-  margin: 0;
+  margin: 4px 0 0;
   font-family: var(--gnt-serif);
-  font-size: clamp(2.35rem, 6.2vw, 4.1rem);
+  font-size: clamp(2.45rem, 6.5vw, 4.35rem);
   font-weight: 400;
-  line-height: 1.02;
-  letter-spacing: 0.02em;
+  line-height: 0.99;
+  letter-spacing: 0.015em;
   color: var(--gnt-ink);
+  text-shadow: 0 2px 18px rgba(182, 148, 107, 0.2);
 }
 
 .gantsilyo-page .gnt-hero-subtitle {
@@ -476,6 +485,12 @@
 .gantsilyo-page .gnt-flower-dock-btn.is-discovered::after {
   background: var(--gnt-blue);
   border-color: var(--gnt-blue);
+  box-shadow: 0 0 0 3px rgba(45, 131, 155, 0.16);
+}
+
+.gantsilyo-page .gnt-flower-dock-btn:hover .gnt-flower-glyph-wrap,
+.gantsilyo-page .gnt-flower-dock-btn.is-active .gnt-flower-glyph-wrap {
+  transform: scale(1.08) rotate(-4deg);
 }
 
 .gantsilyo-page .gnt-flower-dock-btn.is-active {
@@ -673,14 +688,36 @@
 
 /* PROGRESS BAR & STATUS */
 .gantsilyo-page .gnt-progress-bar {
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px dashed rgba(182, 148, 107, 0.36);
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed rgba(182, 148, 107, 0.4);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
   text-align: center;
+}
+
+.gantsilyo-page .gnt-progress-track {
+  width: min(100%, 240px);
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(45, 131, 155, 0.14);
+  overflow: hidden;
+}
+
+.gantsilyo-page .gnt-progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--gnt-blue-soft) 0%, var(--gnt-blue) 60%, var(--gnt-blue-deep) 100%);
+  transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gantsilyo-page .gnt-progress-bar.is-complete .gnt-progress-status {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(45, 131, 155, 0.12);
 }
 
 .gantsilyo-page .gnt-stitch-dots {
@@ -748,6 +785,28 @@
   box-shadow:
     0 16px 34px rgba(35, 49, 59, 0.08),
     inset 0 0 0 5px rgba(250, 245, 236, 0.72);
+}
+
+.gantsilyo-page .gnt-appreciation-card.has-selection {
+  border-color: rgba(45, 131, 155, 0.46);
+  box-shadow:
+    0 18px 38px rgba(30, 95, 115, 0.11),
+    inset 0 0 0 5px rgba(242, 248, 250, 0.85);
+}
+
+.gantsilyo-page .gnt-note-content {
+  animation: gnt-note-reveal 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes gnt-note-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .gantsilyo-page .gnt-card-stitch-corner {
@@ -822,30 +881,86 @@
   position: relative;
   min-width: 0;
   max-width: 100%;
+  overflow: hidden;
   text-align: center;
   background:
     linear-gradient(155deg, rgba(255, 253, 248, 0.98) 0%, rgba(244, 236, 222, 0.95) 100%);
   border: 1.5px dashed rgba(45, 131, 155, 0.44);
   border-radius: 26px;
-  padding: 34px 20px;
+  padding: 36px 20px 34px;
   box-shadow:
-    0 16px 36px rgba(35, 49, 59, 0.08),
-    inset 0 0 0 7px rgba(255, 253, 248, 0.75);
+    0 18px 40px rgba(35, 49, 59, 0.09),
+    inset 0 0 0 7px rgba(255, 253, 248, 0.78);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 12px;
 }
 
+.gantsilyo-page .gnt-letter-folded::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 76px;
+  background: linear-gradient(
+    to bottom right,
+    rgba(45, 131, 155, 0.07) 0%,
+    rgba(45, 131, 155, 0.07) 49.5%,
+    transparent 50%
+  ),
+  linear-gradient(
+    to bottom left,
+    rgba(45, 131, 155, 0.07) 0%,
+    rgba(45, 131, 155, 0.07) 49.5%,
+    transparent 50%
+  );
+  pointer-events: none;
+}
+
 .gantsilyo-page .gnt-envelope-seal {
-  width: 56px;
-  height: 56px;
+  position: relative;
+  z-index: 1;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   padding: 6px;
-  background: linear-gradient(145deg, #f3f9fb 0%, #e1eff4 100%);
-  border: 1.5px solid rgba(45, 131, 155, 0.34);
-  box-shadow: 0 8px 18px rgba(30, 95, 115, 0.14);
+  background: linear-gradient(145deg, #f3f9fb 0%, #dfeef3 100%);
+  border: 1.5px solid rgba(45, 131, 155, 0.38);
+  box-shadow:
+    0 8px 20px rgba(30, 95, 115, 0.16),
+    inset 0 0 0 3px rgba(255, 253, 248, 0.75);
   margin-bottom: 4px;
+}
+
+.gantsilyo-page .gnt-plaid-strip {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  margin-bottom: 20px;
+  opacity: 0.75;
+  background-color: #f3efe6;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(61, 146, 168, 0.42) 0 12px, transparent 12px 24px),
+    repeating-linear-gradient(0deg, rgba(45, 131, 155, 0.28) 0 4px, transparent 4px 8px);
+  border: 1px solid rgba(45, 131, 155, 0.22);
+}
+
+.gantsilyo-page .gnt-letter-endmark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: min(100%, 220px);
+  margin: 28px auto 0;
+}
+
+.gantsilyo-page .gnt-endmark-bloom {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  opacity: 0.9;
 }
 
 .gantsilyo-page .gnt-letter-folded-title {
@@ -983,11 +1098,15 @@
   top: -11px;
   left: 50%;
   transform: translateX(-50%) rotate(-2deg);
-  width: 96px;
+  width: 104px;
   height: 24px;
   border-radius: 4px;
-  background: rgba(114, 178, 195, 0.42);
-  border: 1px solid rgba(45, 131, 155, 0.24);
+  background-color: rgba(243, 239, 230, 0.78);
+  background-image:
+    repeating-linear-gradient(90deg, rgba(61, 146, 168, 0.34) 0 8px, transparent 8px 16px),
+    repeating-linear-gradient(0deg, rgba(45, 131, 155, 0.24) 0 8px, transparent 8px 16px);
+  border: 1px solid rgba(45, 131, 155, 0.26);
+  box-shadow: 0 3px 8px rgba(35, 49, 59, 0.08);
   backdrop-filter: blur(2px);
 }
 
@@ -1020,20 +1139,34 @@
 }
 
 .gantsilyo-page .gnt-memory-card {
+  position: relative;
   min-width: 0;
   max-width: 100%;
+  overflow: hidden;
   background:
-    radial-gradient(circle at 90% 12%, rgba(114, 187, 206, 0.1), transparent 46%),
+    radial-gradient(circle at 90% 12%, rgba(114, 187, 206, 0.12), transparent 46%),
     var(--gnt-cream-card);
   border: 1.5px solid rgba(182, 148, 107, 0.44);
   border-radius: 22px;
   padding: 26px 20px;
   box-shadow:
-    0 14px 30px rgba(35, 49, 59, 0.07),
-    inset 0 0 0 5px rgba(250, 245, 236, 0.72);
+    0 16px 32px rgba(35, 49, 59, 0.08),
+    inset 0 0 0 5px rgba(250, 245, 236, 0.75);
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.gantsilyo-page .gnt-memory-card::after {
+  content: '“';
+  position: absolute;
+  top: -8px;
+  right: 16px;
+  font-family: var(--gnt-serif);
+  font-size: 120px;
+  line-height: 1;
+  color: rgba(45, 131, 155, 0.09);
+  pointer-events: none;
 }
 
 .gantsilyo-page .gnt-memory-date {

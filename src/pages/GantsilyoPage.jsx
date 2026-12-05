@@ -603,7 +603,16 @@ export default function GantsilyoPage({ modelStage = null } = {}) {
                 )}
 
                 {/* PROGRESS BAR & LIVE STATUS */}
-                <div className="gnt-progress-bar">
+                <div className={`gnt-progress-bar${allDiscovered ? ' is-complete' : ''}`}>
+                  <div className="gnt-progress-track" aria-hidden="true">
+                    <span
+                      className="gnt-progress-fill"
+                      style={{
+                        width: `${totalFlowers > 0 ? Math.round((discoveredCount / totalFlowers) * 100) : 0}%`,
+                      }}
+                    />
+                  </div>
+
                   <div className="gnt-stitch-dots" aria-hidden="true">
                     {flowers.map((flower, index) => {
                       const isDone = discoveredIds.includes(flower.id);
@@ -630,38 +639,43 @@ export default function GantsilyoPage({ modelStage = null } = {}) {
 
               {/* RIGHT / BOTTOM: ACTIVE APPRECIATION CARD */}
               <div className="gnt-note-column">
-                <article className="gnt-appreciation-card" aria-live="polite">
+                <article
+                  className={`gnt-appreciation-card${activeFlower ? ' has-selection' : ''}`}
+                  aria-live="polite"
+                >
                   <div className="gnt-card-stitch-corner gnt-corner-tl" aria-hidden="true" />
                   <div className="gnt-card-stitch-corner gnt-corner-br" aria-hidden="true" />
 
-                  {activeFlower ? (
-                    <>
-                      <p className="gnt-note-kicker">
-                        BULAKLAK 0{activeIndex + 1} SA 0{totalFlowers} · PINAPAHALAGAHAN KO SA&apos;YO
-                      </p>
-                      <h3 className="gnt-note-title">{activeFlower.title}</h3>
-                      <div className="gnt-yarn-divider" aria-hidden="true" />
-                      <p className="gnt-note-body">{activeFlower.body}</p>
-                      <p className="gnt-note-handwritten">
-                        {allDiscovered
-                          ? 'NABUKSAN MO NA LAHAT NG BULAKLAK — HANDA NA ANG SULAT SA IBABA.'
-                          : `MAY ${totalFlowers - discoveredCount} PANG BULAKLAK NA NAGHIHINTAY SA BOUQUET.`}
-                      </p>
-                    </>
-                  ) : (
-                    <>
-                      <p className="gnt-note-kicker">MUNTING PAALALA MULA SA BOUQUET</p>
-                      <h3 className="gnt-note-title">BAWAT BULAKLAK, MAY DAHILAN</h3>
-                      <div className="gnt-yarn-divider" aria-hidden="true" />
-                      <p className="gnt-note-body">
-                        PINDUTIN ANG ALINMAN SA LIMANG CROCHET FLOWERS PARA MABASA KUNG ANO ANG
-                        PINAKAPINAPAHALAGAHAN NG CHICOOO MO SA PARAAN MO NG PAGMAMAHAL.
-                      </p>
-                      <p className="gnt-note-handwritten">
-                        PAGKATAPOS NG LIMA, MAGBUBUKAS ANG BUONG SULAT SA IBABA.
-                      </p>
-                    </>
-                  )}
+                  <div key={activeId || 'intro'} className="gnt-note-content">
+                    {activeFlower ? (
+                      <>
+                        <p className="gnt-note-kicker">
+                          BULAKLAK 0{activeIndex + 1} SA 0{totalFlowers} · PINAPAHALAGAHAN KO SA&apos;YO
+                        </p>
+                        <h3 className="gnt-note-title">{activeFlower.title}</h3>
+                        <div className="gnt-yarn-divider" aria-hidden="true" />
+                        <p className="gnt-note-body">{activeFlower.body}</p>
+                        <p className="gnt-note-handwritten">
+                          {allDiscovered
+                            ? 'NABUKSAN MO NA LAHAT NG BULAKLAK — HANDA NA ANG SULAT SA IBABA.'
+                            : `MAY ${totalFlowers - discoveredCount} PANG BULAKLAK NA NAGHIHINTAY SA BOUQUET.`}
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="gnt-note-kicker">MUNTING PAALALA MULA SA BOUQUET</p>
+                        <h3 className="gnt-note-title">BAWAT BULAKLAK, MAY DAHILAN</h3>
+                        <div className="gnt-yarn-divider" aria-hidden="true" />
+                        <p className="gnt-note-body">
+                          PINDUTIN ANG ALINMAN SA LIMANG CROCHET FLOWERS PARA MABASA KUNG ANO ANG
+                          PINAKAPINAPAHALAGAHAN NG CHICOOO MO SA PARAAN MO NG PAGMAMAHAL.
+                        </p>
+                        <p className="gnt-note-handwritten">
+                          PAGKATAPOS NG LIMA, MAGBUBUKAS ANG BUONG SULAT SA IBABA.
+                        </p>
+                      </>
+                    )}
+                  </div>
                 </article>
 
                 <div className="gnt-note-shortcut-row">
@@ -687,6 +701,7 @@ export default function GantsilyoPage({ modelStage = null } = {}) {
           >
             {letterOpen ? (
               <article className="gnt-letter-sheet">
+                <div className="gnt-plaid-strip" aria-hidden="true" />
                 <div className="gnt-letter-ribbon-pin" aria-hidden="true">
                   <span className="gnt-ribbon-pin-dot" />
                   <span className="gnt-ribbon-pin-text">11:11 PM · DECEMBER 5, 2026</span>
@@ -718,6 +733,14 @@ export default function GantsilyoPage({ modelStage = null } = {}) {
                       </p>
                     );
                   })}
+                </div>
+
+                <div className="gnt-letter-endmark" aria-hidden="true">
+                  <span className="gnt-crest-line" />
+                  <span className="gnt-endmark-bloom">
+                    <YarnFlowerGlyph variant="blue" discovered active={false} uid={`${uid}-end`} />
+                  </span>
+                  <span className="gnt-crest-line" />
                 </div>
               </article>
             ) : (

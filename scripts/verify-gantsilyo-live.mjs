@@ -6,7 +6,7 @@ import { GANTSILYO_LETTER, GANTSILYO_FLOWERS, GANTSILYO_PHOTO, GANTSILYO_MEMORY 
 
 const directory = '.firebase-hosting/main/assets';
 const files = await readdir(directory);
-const patterns = [/^GantsilyoPage-.*\.js$/, /^GantsilyoPage-.*\.css$/, /^LibraryPage-.*\.js$/, /^libraryData-.*\.js$/, /^GantsilyoModel-.*\.js$/];
+const patterns = [/^GantsilyoPage-.*\.js$/, /^GantsilyoPage-.*\.css$/, /^LibraryPage-.*\.js$/, /^libraryData-.*\.js$/, /^GantsilyoModel-.*\.js$/, /^gantsilyoData-.*\.js$/];
 const artifacts = patterns.map(pattern => files.find(file => pattern.test(file)));
 assert.ok(artifacts.every(Boolean), 'Missing page, library or style artifact');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -15,7 +15,8 @@ async function get(url) {
   assert.equal(response.status, 200, `HTTP ${response.status}: ${url}`);
   return { bytes: Buffer.from(await response.arrayBuffer()), type: response.headers.get('content-type') || '' };
 }
-for (const host of ['https://chica.keicodes.dev', 'https://chica-keicodes-dev.web.app']) {
+const hosts = process.env.GANTSILYO_VERIFY_HOST ? [process.env.GANTSILYO_VERIFY_HOST] : ['https://chica.keicodes.dev', 'https://chica-keicodes-dev.web.app'];
+for (const host of hosts) {
   const html = (await get(`${host}/gantsilyo/`)).bytes.toString('utf8');
   assert.ok(html.includes('<title>11:11 PM · THE FLOWERS THAT NEVER WILT</title>'));
   assert.ok(!html.includes('content="undefined"'));
@@ -30,7 +31,7 @@ for (const host of ['https://chica.keicodes.dev', 'https://chica-keicodes-dev.we
     assert.equal(sha(result.bytes), sha(await readFile(`${directory}/${file}`)), `Live mismatch: ${file}`);
     bundles[file] = result.bytes.toString('utf8');
   }
-  const page = bundles[artifacts[0]];
+  const page = bundles[artifacts[0]] + bundles[artifacts[5]];
   for (const paragraph of GANTSILYO_LETTER) for (const line of paragraph.split('\n')) assert.ok(page.includes(line), 'Missing letter content');
   for (const flower of GANTSILYO_FLOWERS) assert.ok(page.includes(flower.body), 'Missing flower note');
   assert.ok(page.includes(GANTSILYO_MEMORY.quote));

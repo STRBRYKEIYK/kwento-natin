@@ -1,3 +1,5 @@
 Gemini 4 Neon Medium via Antigravity in VS Code designed and implemented GantsilyoPage.jsx, GantsilyoPage.css and gantsilyo.svg. Delivered five flower interactions, distinct progress, full letter reveal with focus, direct-reading shortcut, original-photo section, cream/blue woven aesthetic, uppercase copy and reduced-motion support. Codex integrated the supplied model, data, Storage media, library and route.
 
 Verification found a mobile min-content sizing issue when the real model was injected; screenshot and reproduction saved privately under .local-gantsilyo and refinement instructions in docs/gantsilyo-mobile-fix.txt.
+
+Antigravity completed the mobile correction and a requested visual polish: bounded grid tracks and cards, wrapped labels, two-column phone flower cards, centered fifth card, visible model loading/retry/reset controls, full photo containment, model-aware section heading, rosette crest, stitched cards and folded-letter seal. Only its assigned JSX/CSS files changed. Final dev-browser verification passed at 360px, 390px and 1440px, including card/text bounds, real model load, focus, all five unique notes, complete letter and forced model failure.

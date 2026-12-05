@@ -1,0 +1,21 @@
+{
+  "optimization": "Draco geometry, 2048px WebP, no simplification",
+  "triangles": 4916644,
+  "assets": [
+    {
+      "source": "Downloads/FFLOWER.glb",
+      "bytes": 152065036,
+      "sha256": "a5ed63228dcbf0e18c8ae83213f48ecf4ecbb72be686e9570c47768603b6a766"
+    },
+    {
+      "source": "public/models/gantsilyo.glb",
+      "bytes": 12197948,
+      "sha256": "13361b8f701f1f40f3f286aec9984fcd40f6acbbd425c4038cb80abc803de8fb"
+    },
+    {
+      "source": "public/assets/gantsilyo/bouquet-today.jpg",
+      "bytes": 860533,
+      "sha256": "5355ae07d397916a48418e0c99ed0ec3259c7b5112876d6247fceab1dea7082e"
+    }
+  ]
+}

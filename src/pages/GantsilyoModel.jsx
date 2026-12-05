@@ -3,7 +3,7 @@ import { mediaUrl } from '../media.js';
 import { GANTSILYO_PHOTO } from './gantsilyoData.js';
 
 const MODEL = `${import.meta.env.DEV ? '/public' : ''}/models/gantsilyo.glb`;
-export const GANTSILYO_ORBIT = '0deg 65deg 105%';
+export const GANTSILYO_ORBIT = '180deg 65deg 105%';
 
 export default function GantsilyoModel() {
   const viewer = useRef(null);
