@@ -386,16 +386,10 @@ export const FOURTH_CHAPTERS = [
     ],
     "songs": [
       {
-        "id": "forevermore",
-        "title": "Forevermore",
-        "src": "/assets/audio/forevermore.mp3",
-        "note": "MULA SA PLAYLIST NATIN, PINILI PARA SA BUKAS NA IPINAPANALANGIN NATIN NGAYONG DECEMBER."
-      },
-      {
-        "id": "tangerine-boulevard",
-        "title": "Tangerine Boulevard",
-        "src": "/assets/audio/tangerine-boulevard.mp3",
-        "note": "MULA SA PLAYLIST NATIN, PARA SA PAGBABASA NG SULAT NGAYONG FOURTH MONTHSARY."
+        "id": "tara",
+        "title": "Tara",
+        "src": "/assets/fourth-monthsary/tara.m4a",
+        "note": "TARA · IV OF SPADES. PARA SA DISYEMBRE NATIN, ASAWAAAA."
       }
     ],
     "memories": [
