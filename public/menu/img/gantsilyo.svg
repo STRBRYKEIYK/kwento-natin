@@ -138,6 +138,17 @@
       <ellipse cx="0" cy="-108" rx="30" ry="13" />
     </g>
 
+    <!-- White Velvet Lily & Deep Moss-Green Stem Rising Above the Crochet Daisies -->
+    <g filter="url(#gntBloomShadow)">
+      <path d="M-2 -118 C-28 -166 -74 -194 -94 -184 C-78 -154 -44 -128 -6 -108 Z" fill="url(#gntWhitePetal)" stroke="#c7cfd3" stroke-width="2" />
+      <path d="M2 -118 C28 -166 74 -194 94 -184 C78 -154 44 -128 6 -108 Z" fill="url(#gntWhitePetal)" stroke="#c7cfd3" stroke-width="2" />
+      <path d="M-4 -116 C-24 -178 -10 -224 0 -232 C10 -224 24 -178 4 -116 Z" fill="url(#gntWhitePetal)" stroke="#c7cfd3" stroke-width="2" />
+      <path d="M-2 -110 C-42 -136 -76 -136 -86 -120 C-56 -110 -26 -104 -2 -104 Z" fill="url(#gntWhitePetal)" stroke="#c7cfd3" stroke-width="1.8" />
+      <path d="M2 -110 C42 -136 76 -136 86 -120 C56 -110 26 -104 2 -104 Z" fill="url(#gntWhitePetal)" stroke="#c7cfd3" stroke-width="1.8" />
+      <path d="M4 -108 C12 -148 38 -182 78 -196" fill="none" stroke="#3f5e3e" stroke-width="12" stroke-linecap="round" />
+      <path d="M4 -108 C12 -148 38 -182 78 -196" fill="none" stroke="#5b7e58" stroke-width="4" stroke-linecap="round" opacity="0.7" />
+    </g>
+
     <!-- Five Blue & White Crochet Flowers Nestled in Dome -->
     <use href="#gntBlueFlower" transform="translate(-72 -118) scale(1.02) rotate(-10)" />
     <use href="#gntWhiteFlower" transform="translate(68 -120) scale(1.02) rotate(10)" />

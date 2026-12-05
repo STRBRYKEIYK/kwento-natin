@@ -42,6 +42,32 @@ function BackArrowIcon() {
   );
 }
 
+function BotanicalDivider() {
+  return (
+    <div className="gnt-botanical-divider" aria-hidden="true">
+      <span className="gnt-botanical-line" />
+      <svg className="gnt-botanical-sprig" viewBox="0 0 64 20" fill="none">
+        <path
+          d="M6 10 C14 4 22 4 28 10 C22 16 14 16 6 10 Z"
+          fill="#4a6b48"
+          fillOpacity="0.32"
+          stroke="#3f5e3e"
+          strokeWidth="1.2"
+        />
+        <path
+          d="M58 10 C50 4 42 4 36 10 C42 16 50 16 58 10 Z"
+          fill="#4a6b48"
+          fillOpacity="0.32"
+          stroke="#3f5e3e"
+          strokeWidth="1.2"
+        />
+        <circle cx="32" cy="10" r="4.2" fill="#2d839b" stroke="#fffdf8" strokeWidth="1.4" />
+      </svg>
+      <span className="gnt-botanical-line" />
+    </div>
+  );
+}
+
 function EnvelopeIcon({ className = '' }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -479,6 +505,7 @@ export default function GantsilyoPage({ modelStage = null } = {}) {
               THE FLOWERS THAT NEVER WILT
             </h1>
             <p className="gnt-hero-subtitle">A BOUQUET FROM THE WOMAN I LOVE</p>
+            <BotanicalDivider />
             <p className="gnt-hero-intro">
               ANG MGA SARIWANG BULAKLAK, DUMARATING ANG ARAW NA NALALANTA. PERO ANG CROCHET
               BOUQUET NA IBINIGAY MO SA AKIN, NANANATILI — ISANG TAHIMIK AT MAGANDANG PAALALA
@@ -653,7 +680,7 @@ export default function GantsilyoPage({ modelStage = null } = {}) {
                           BULAKLAK 0{activeIndex + 1} SA 0{totalFlowers} · PINAPAHALAGAHAN KO SA&apos;YO
                         </p>
                         <h3 className="gnt-note-title">{activeFlower.title}</h3>
-                        <div className="gnt-yarn-divider" aria-hidden="true" />
+                        <BotanicalDivider />
                         <p className="gnt-note-body">{activeFlower.body}</p>
                         <p className="gnt-note-handwritten">
                           {allDiscovered
@@ -665,7 +692,7 @@ export default function GantsilyoPage({ modelStage = null } = {}) {
                       <>
                         <p className="gnt-note-kicker">MUNTING PAALALA MULA SA BOUQUET</p>
                         <h3 className="gnt-note-title">BAWAT BULAKLAK, MAY DAHILAN</h3>
-                        <div className="gnt-yarn-divider" aria-hidden="true" />
+                        <BotanicalDivider />
                         <p className="gnt-note-body">
                           PINDUTIN ANG ALINMAN SA LIMANG CROCHET FLOWERS PARA MABASA KUNG ANO ANG
                           PINAKAPINAPAHALAGAHAN NG CHICOOO MO SA PARAAN MO NG PAGMAMAHAL.

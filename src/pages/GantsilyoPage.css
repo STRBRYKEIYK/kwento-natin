@@ -1,21 +1,23 @@
 /* 11:11 SPECIAL · THE FLOWERS THAT NEVER WILT — WARM CREAM & CROCHET YARN KEEPSAKE */
 
 .gantsilyo-page {
-  --gnt-cream: #f7f0e3;
-  --gnt-cream-soft: #fbf7ef;
+  --gnt-cream: #f6efe2;
+  --gnt-cream-soft: #fcf9f2;
   --gnt-cream-card: #fffdf8;
-  --gnt-cream-deep: #ede2cf;
-  --gnt-ink: #23313b;
-  --gnt-ink-soft: #435562;
-  --gnt-ink-muted: #5d6f7b;
+  --gnt-cream-deep: #eadec9;
+  --gnt-ink: #1f2d36;
+  --gnt-ink-soft: #3d4f5c;
+  --gnt-ink-muted: #5b6d79;
   --gnt-blue: #2d839b;
-  --gnt-blue-deep: #1e5f73;
-  --gnt-blue-soft: #63b2c6;
+  --gnt-blue-deep: #1b5a6e;
+  --gnt-blue-soft: #68b5c8;
   --gnt-blue-tint: rgba(45, 131, 155, 0.11);
-  --gnt-oat: #b6946b;
-  --gnt-oat-soft: rgba(182, 148, 107, 0.24);
-  --gnt-line: rgba(35, 49, 59, 0.15);
-  --gnt-line-strong: rgba(35, 49, 59, 0.28);
+  --gnt-moss: #3f5e3e;
+  --gnt-moss-soft: rgba(63, 94, 62, 0.14);
+  --gnt-oat: #b89262;
+  --gnt-oat-soft: rgba(184, 146, 98, 0.28);
+  --gnt-line: rgba(31, 45, 54, 0.14);
+  --gnt-line-strong: rgba(31, 45, 54, 0.26);
 
   --gnt-serif: 'Instrument Serif', Georgia, serif;
   --gnt-hand: 'Caveat', Georgia, cursive;
@@ -27,9 +29,10 @@
   min-height: 100dvh;
   overflow-x: clip;
   background:
-    radial-gradient(ellipse 88% 42% at 50% 0%, rgba(114, 187, 206, 0.16), transparent 64%),
-    radial-gradient(ellipse 68% 36% at 14% 38%, rgba(217, 193, 154, 0.24), transparent 62%),
-    radial-gradient(ellipse 68% 36% at 88% 58%, rgba(45, 131, 155, 0.08), transparent 60%),
+    radial-gradient(ellipse 92% 38% at 50% -4%, rgba(246, 224, 184, 0.42), transparent 64%),
+    radial-gradient(ellipse 68% 36% at 10% 34%, rgba(114, 187, 206, 0.16), transparent 62%),
+    radial-gradient(ellipse 66% 36% at 90% 56%, rgba(63, 94, 62, 0.08), transparent 60%),
+    radial-gradient(ellipse 80% 42% at 50% 100%, rgba(217, 193, 154, 0.28), transparent 68%),
     linear-gradient(180deg, var(--gnt-cream-soft) 0%, var(--gnt-cream) 48%, var(--gnt-cream-deep) 100%);
   color: var(--gnt-ink);
   color-scheme: light;
@@ -125,11 +128,54 @@
 }
 
 .gantsilyo-page .gnt-nav-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.72);
+  border: 1px solid rgba(184, 146, 98, 0.28);
   font-family: var(--gnt-mono);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.14em;
   color: var(--gnt-ink-muted);
+}
+
+.gantsilyo-page .gnt-nav-stamp::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gnt-blue);
+  box-shadow: 0 0 0 3px rgba(45, 131, 155, 0.18);
+}
+
+.gantsilyo-page .gnt-botanical-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: min(100%, 200px);
+  margin: 6px 0 4px;
+}
+
+.gantsilyo-page .gnt-appreciation-card .gnt-botanical-divider {
+  justify-content: flex-start;
+  width: min(100%, 170px);
+  margin: 12px 0 14px;
+}
+
+.gantsilyo-page .gnt-botanical-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(184, 146, 98, 0.55), transparent);
+}
+
+.gantsilyo-page .gnt-botanical-sprig {
+  width: 52px;
+  height: 16px;
+  flex-shrink: 0;
 }
 
 /* MAIN LAYOUT */
@@ -255,29 +301,37 @@
 }
 
 .gantsilyo-page .gnt-btn-primary {
-  background: linear-gradient(135deg, var(--gnt-blue) 0%, var(--gnt-blue-deep) 100%);
+  background: linear-gradient(135deg, #3590a9 0%, var(--gnt-blue-deep) 100%);
   color: #fffdf8;
-  box-shadow: 0 10px 24px rgba(30, 95, 115, 0.24);
+  border-color: rgba(255, 253, 248, 0.22);
+  box-shadow:
+    0 12px 26px rgba(27, 90, 110, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
 
 .gantsilyo-page .gnt-btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 28px rgba(30, 95, 115, 0.3);
+  box-shadow:
+    0 16px 32px rgba(27, 90, 110, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .gantsilyo-page .gnt-btn-shortcut,
 .gantsilyo-page .gnt-btn-secondary {
-  background: var(--gnt-cream-card);
+  background: linear-gradient(180deg, #fffdf9 0%, #f8f2e6 100%);
   color: var(--gnt-blue-deep);
-  border-color: rgba(45, 131, 155, 0.38);
-  box-shadow: 0 6px 18px rgba(35, 49, 59, 0.08);
+  border-color: rgba(45, 131, 155, 0.42);
+  box-shadow:
+    0 8px 20px rgba(31, 45, 54, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .gantsilyo-page .gnt-btn-shortcut:hover,
 .gantsilyo-page .gnt-btn-secondary:hover {
-  background: #f2f8fa;
+  background: linear-gradient(180deg, #f3f9fb 0%, #e9f4f7 100%);
   border-color: var(--gnt-blue);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(27, 90, 110, 0.14);
 }
 
 /* SECTION HEADERS */
@@ -336,11 +390,12 @@
   width: 100%;
   min-width: 0;
   max-width: 100%;
-  border-radius: 18px;
-  padding: 12px 10px 14px;
+  border-radius: 20px;
+  padding: 14px 12px 16px;
   background:
-    radial-gradient(circle at 50% 38%, rgba(255, 253, 248, 0.96), rgba(235, 224, 206, 0.78));
-  border: 1px dashed rgba(45, 131, 155, 0.3);
+    radial-gradient(circle at 50% 34%, rgba(255, 253, 248, 0.98) 0%, rgba(242, 234, 220, 0.86) 66%, rgba(226, 236, 238, 0.56) 100%);
+  border: 1.5px solid rgba(184, 146, 98, 0.32);
+  box-shadow: inset 0 2px 16px rgba(31, 45, 54, 0.05);
 }
 
 .gantsilyo-page .gnt-viewer-shell {
@@ -1086,11 +1141,13 @@
   min-width: 0;
   max-width: 100%;
   margin: 0;
-  background: var(--gnt-cream-card);
-  border: 1.5px solid rgba(182, 148, 107, 0.44);
-  border-radius: 20px;
-  padding: 14px 14px 20px;
-  box-shadow: 0 18px 36px rgba(35, 49, 59, 0.1);
+  background: linear-gradient(180deg, #fffdf9 0%, #f9f3e8 100%);
+  border: 1.5px solid rgba(184, 146, 98, 0.48);
+  border-radius: 22px;
+  padding: 16px 16px 22px;
+  box-shadow:
+    0 20px 42px rgba(31, 45, 54, 0.11),
+    inset 0 0 0 5px rgba(255, 253, 248, 0.85);
 }
 
 .gantsilyo-page .gnt-photo-tape {
