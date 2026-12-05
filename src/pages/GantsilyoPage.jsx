@@ -12,6 +12,11 @@ import '../library/styles.css';
 import './GantsilyoPage.css';
 
 const PAGE_TITLE = '11:11 SPECIAL · THE FLOWERS THAT NEVER WILT';
+const EARLIER_BOUQUET_PHOTO = {
+  src: '/assets/sidebyside/chicabara-flowers.jpg',
+  alt: 'ANG BLUE AT WHITE NA CROCHET BOUQUET NA IBINIGAY MO SA AKIN, SA UNANG LARAWANG INIINGATAN KO.',
+  caption: 'MULA PA NOONG SIMULA, INIINGATAN KO NA ANG MGA BULAKLAK MO.',
+};
 
 const FLOWER_VISUALS = [
   { variant: 'blue', slotClass: 'gnt-flower-slot-0', tilt: -10 },
@@ -475,10 +480,19 @@ export default function GantsilyoPage({ modelStage = null } = {}) {
   };
 
   const photoSrc = GANTSILYO_PHOTO?.src ? mediaUrl(GANTSILYO_PHOTO.src) : '';
+  const earlierPhotoSrc = mediaUrl(EARLIER_BOUQUET_PHOTO.src);
 
   return (
     <div className="gantsilyo-page">
       <div className="gnt-fabric-grain" aria-hidden="true" />
+      <div className="gnt-ambient-petals" aria-hidden="true">
+        <span className="gnt-petal gnt-petal-1" />
+        <span className="gnt-petal gnt-petal-2" />
+        <span className="gnt-petal gnt-petal-3" />
+        <span className="gnt-petal gnt-petal-4" />
+        <span className="gnt-petal gnt-petal-5" />
+        <span className="gnt-petal gnt-petal-6" />
+      </div>
 
       <div className="gnt-shell">
         {/* TOP NAVIGATION */}
@@ -805,24 +819,43 @@ export default function GantsilyoPage({ modelStage = null } = {}) {
             </div>
 
             <div className="gnt-keepsake-grid">
-              {photoSrc && (
-                <figure className="gnt-photo-mount">
-                  <div className="gnt-photo-tape" aria-hidden="true" />
-                  <div className="gnt-photo-frame">
-                    <img
-                      src={photoSrc}
-                      alt={GANTSILYO_PHOTO.alt}
-                      className="gnt-photo-img"
-                      loading="lazy"
-                    />
-                  </div>
-                  {GANTSILYO_PHOTO.caption && (
+              <div className="gnt-photo-gallery">
+                {photoSrc && (
+                  <figure className="gnt-photo-mount gnt-photo-primary">
+                    <div className="gnt-photo-tape" aria-hidden="true" />
+                    <div className="gnt-photo-frame">
+                      <img
+                        src={photoSrc}
+                        alt={GANTSILYO_PHOTO.alt}
+                        className="gnt-photo-img"
+                        loading="lazy"
+                      />
+                    </div>
+                    {GANTSILYO_PHOTO.caption && (
+                      <figcaption className="gnt-photo-caption">
+                        {GANTSILYO_PHOTO.caption}
+                      </figcaption>
+                    )}
+                  </figure>
+                )}
+
+                {earlierPhotoSrc && (
+                  <figure className="gnt-photo-mount gnt-photo-companion">
+                    <div className="gnt-photo-tape gnt-tape-cream" aria-hidden="true" />
+                    <div className="gnt-photo-frame">
+                      <img
+                        src={earlierPhotoSrc}
+                        alt={EARLIER_BOUQUET_PHOTO.alt}
+                        className="gnt-photo-img"
+                        loading="lazy"
+                      />
+                    </div>
                     <figcaption className="gnt-photo-caption">
-                      {GANTSILYO_PHOTO.caption}
+                      {EARLIER_BOUQUET_PHOTO.caption}
                     </figcaption>
-                  )}
-                </figure>
-              )}
+                  </figure>
+                )}
+              </div>
 
               {GANTSILYO_MEMORY && (
                 <aside className="gnt-memory-card" aria-labelledby="gnt-memory-heading">

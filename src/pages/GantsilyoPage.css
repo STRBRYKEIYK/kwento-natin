@@ -75,6 +75,105 @@
   background-size: 24px 24px, 24px 24px, 12px 12px;
 }
 
+/* AMBIENT DRIFTING CROCHET PETALS & SUNLIT MOTES */
+.gantsilyo-page .gnt-ambient-petals {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.gantsilyo-page .gnt-petal {
+  position: absolute;
+  border-radius: 62% 38% 58% 42% / 44% 56% 44% 56%;
+  opacity: 0;
+  animation: gnt-petal-drift 16s ease-in-out infinite;
+}
+
+.gantsilyo-page .gnt-petal-1 {
+  width: 14px;
+  height: 18px;
+  left: 10%;
+  top: 12%;
+  background: radial-gradient(circle at 35% 35%, #8fd3e3, #3f98b0);
+  animation-delay: 0s;
+  animation-duration: 15s;
+}
+
+.gantsilyo-page .gnt-petal-2 {
+  width: 12px;
+  height: 15px;
+  left: 84%;
+  top: 18%;
+  background: radial-gradient(circle at 35% 35%, #ffffff, #e8dfd0);
+  border: 1px solid rgba(45, 131, 155, 0.2);
+  animation-delay: -4s;
+  animation-duration: 18s;
+}
+
+.gantsilyo-page .gnt-petal-3 {
+  width: 10px;
+  height: 14px;
+  left: 22%;
+  top: 52%;
+  background: radial-gradient(circle at 35% 35%, #739470, #3f5e3e);
+  animation-delay: -8s;
+  animation-duration: 19s;
+}
+
+.gantsilyo-page .gnt-petal-4 {
+  width: 15px;
+  height: 18px;
+  left: 76%;
+  top: 48%;
+  background: radial-gradient(circle at 35% 35%, #8fd3e3, #2d839b);
+  animation-delay: -2.5s;
+  animation-duration: 17s;
+}
+
+.gantsilyo-page .gnt-petal-5 {
+  width: 11px;
+  height: 14px;
+  left: 14%;
+  top: 78%;
+  background: radial-gradient(circle at 35% 35%, #fffdf8, #dfd4c2);
+  border: 1px solid rgba(184, 146, 98, 0.25);
+  animation-delay: -10s;
+  animation-duration: 20s;
+}
+
+.gantsilyo-page .gnt-petal-6 {
+  width: 13px;
+  height: 16px;
+  left: 88%;
+  top: 74%;
+  background: radial-gradient(circle at 35% 35%, #7bc7d9, #358ca4);
+  animation-delay: -6.5s;
+  animation-duration: 16.5s;
+}
+
+@keyframes gnt-petal-drift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -18px, 0) rotate(0deg) scale(0.85);
+  }
+  20% {
+    opacity: 0.34;
+  }
+  50% {
+    opacity: 0.26;
+    transform: translate3d(16px, 34px, 0) rotate(120deg) scale(1);
+  }
+  80% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-12px, 84px, 0) rotate(240deg) scale(0.85);
+  }
+}
+
 .gantsilyo-page .gnt-shell {
   position: relative;
   z-index: 1;
@@ -217,6 +316,38 @@
   height: 44px;
   flex-shrink: 0;
   filter: drop-shadow(0 6px 12px rgba(30, 95, 115, 0.18));
+  animation: gnt-float-gentle 5.5s ease-in-out infinite;
+}
+
+.gantsilyo-page .gnt-hero > * {
+  animation: gnt-hero-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.gantsilyo-page .gnt-hero > :nth-child(2) { animation-delay: 0.06s; }
+.gantsilyo-page .gnt-hero > :nth-child(3) { animation-delay: 0.12s; }
+.gantsilyo-page .gnt-hero > :nth-child(4) { animation-delay: 0.18s; }
+.gantsilyo-page .gnt-hero > :nth-child(5) { animation-delay: 0.22s; }
+.gantsilyo-page .gnt-hero > :nth-child(6) { animation-delay: 0.28s; }
+.gantsilyo-page .gnt-hero > :nth-child(7) { animation-delay: 0.34s; }
+
+@keyframes gnt-float-gentle {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(5deg);
+  }
+}
+
+@keyframes gnt-hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .gantsilyo-page .gnt-kicker,
@@ -683,6 +814,22 @@
   transform: translateY(-2px);
 }
 
+.gantsilyo-page .gnt-flower-dock-btn.is-active .gnt-flower-glyph-wrap {
+  animation: gnt-bloom-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes gnt-bloom-pop {
+  0% {
+    transform: scale(0.88) rotate(-8deg);
+  }
+  55% {
+    transform: scale(1.14) rotate(5deg);
+  }
+  100% {
+    transform: scale(1.06) rotate(-3deg);
+  }
+}
+
 .gantsilyo-page .gnt-flower-tag {
   display: inline-flex;
   align-items: center;
@@ -987,6 +1134,24 @@
     0 8px 20px rgba(30, 95, 115, 0.16),
     inset 0 0 0 3px rgba(255, 253, 248, 0.75);
   margin-bottom: 4px;
+  animation: gnt-seal-breathe 4.2s ease-in-out infinite;
+}
+
+@keyframes gnt-seal-breathe {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow:
+      0 8px 20px rgba(30, 95, 115, 0.16),
+      0 0 0 0 rgba(45, 131, 155, 0.24),
+      inset 0 0 0 3px rgba(255, 253, 248, 0.75);
+  }
+  50% {
+    transform: scale(1.045);
+    box-shadow:
+      0 10px 24px rgba(30, 95, 115, 0.22),
+      0 0 0 8px rgba(45, 131, 155, 0),
+      inset 0 0 0 3px rgba(255, 253, 248, 0.85);
+  }
 }
 
 .gantsilyo-page .gnt-plaid-strip {
@@ -1133,7 +1298,15 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
-  align-items: center;
+  align-items: start;
+}
+
+.gantsilyo-page .gnt-photo-gallery {
+  min-width: 0;
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
 }
 
 .gantsilyo-page .gnt-photo-mount {
@@ -1148,6 +1321,23 @@
   box-shadow:
     0 20px 42px rgba(31, 45, 54, 0.11),
     inset 0 0 0 5px rgba(255, 253, 248, 0.85);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.gantsilyo-page .gnt-photo-mount:hover {
+  transform: translateY(-3px) rotate(0deg);
+  box-shadow:
+    0 24px 48px rgba(31, 45, 54, 0.14),
+    inset 0 0 0 5px rgba(255, 253, 248, 0.92);
+}
+
+.gantsilyo-page .gnt-tape-cream {
+  transform: translateX(-50%) rotate(2deg);
+  background-color: rgba(246, 236, 217, 0.82);
+  background-image:
+    repeating-linear-gradient(90deg, rgba(184, 146, 98, 0.26) 0 8px, transparent 8px 16px),
+    repeating-linear-gradient(0deg, rgba(63, 94, 62, 0.14) 0 8px, transparent 8px 16px);
+  border-color: rgba(184, 146, 98, 0.32);
 }
 
 .gantsilyo-page .gnt-photo-tape {
@@ -1365,8 +1555,23 @@
   }
 
   .gantsilyo-page .gnt-keepsake-grid {
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
     gap: 32px;
+    align-items: start;
+  }
+
+  .gantsilyo-page .gnt-photo-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+
+  .gantsilyo-page .gnt-photo-primary {
+    transform: rotate(-1.1deg);
+  }
+
+  .gantsilyo-page .gnt-photo-companion {
+    transform: translateY(14px) rotate(1.1deg);
   }
 
   .gantsilyo-page .gnt-appreciation-card,
@@ -1377,6 +1582,10 @@
 
 /* REDUCED MOTION */
 @media (prefers-reduced-motion: reduce) {
+  .gantsilyo-page .gnt-ambient-petals {
+    display: none;
+  }
+
   .gantsilyo-page *,
   .gantsilyo-page *::before,
   .gantsilyo-page *::after {
