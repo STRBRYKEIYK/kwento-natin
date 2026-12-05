@@ -11,7 +11,7 @@ import {
 } from './fourthMonthsaryData.js';
 import './FourthMonthsaryPage.css';
 
-const PAGE_TITLE = 'Four Months, A Thousand Little Things · 12:12';
+const PAGE_TITLE = 'FOUR MONTHS, A THOUSAND LITTLE THINGS · 12:12';
 const INITIAL_GALLERY_COUNT = 6;
 const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
