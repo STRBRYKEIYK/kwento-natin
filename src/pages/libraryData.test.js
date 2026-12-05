@@ -17,7 +17,7 @@ describe('library shelf', () => {
   });
 
   it('keeps every keepsake exactly once, with no repeated title', () => {
-    expect(ALL).toHaveLength(37);
+    expect(ALL).toHaveLength(38);
     expect(new Set(ALL.map(page => page.href)).size).toBe(ALL.length);
     expect(new Set(ALL.map(page => page.title.toLowerCase())).size).toBe(ALL.length);
   });
@@ -76,7 +76,7 @@ describe('book contents', () => {
     expect(hrefsOf('lambing')).toEqual(['/oras', '/555', '/1212-stars', '/aircon', '/matamis', '/tabi', '/hapon', '/yakap']);
   });
   it('REGALO holds the gifts', () => {
-    expect(hrefsOf('regalo')).toEqual(['/vouchers', '/regalo/garden', '/regalo/moments', '/regalo/chicaaa', '/avocadoria']);
+    expect(hrefsOf('regalo')).toEqual(['/vouchers', '/regalo/garden', '/regalo/moments', '/regalo/chicaaa', '/avocadoria', '/gantsilyo']);
   });
 });
 
@@ -92,7 +92,7 @@ describe('links back into the library', () => {
     expect(resolveLibraryTarget('sulat', 3)).toEqual({ id: 'alaala', page: 1 });
     expect(resolveLibraryTarget('oras', 7)).toEqual({ id: 'pangarap', page: 2 });
     expect(resolveLibraryTarget('oras', 0)).toEqual({ id: 'lambing', page: 0 });
-    expect(resolveLibraryTarget('regalo', 99)).toEqual({ id: 'regalo', page: 5 });
+    expect(resolveLibraryTarget('regalo', 99)).toEqual({ id: 'regalo', page: 6 });
     expect(resolveLibraryTarget('nope', 1)).toBeNull();
   });
 

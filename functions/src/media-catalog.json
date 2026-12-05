@@ -9469,6 +9469,15 @@
       "md5": "/AqTmpuQ6G19NxOsXYNZcg==",
       "generation": "1796222738631317",
       "verified": true
+    },
+    "5355ae07d397916a48418e0c99ed0ec3259c7b5112876d6247fceab1dea7082e": {
+      "object": "library/sha256/5355ae07d397916a48418e0c99ed0ec3259c7b5112876d6247fceab1dea7082e.jpg",
+      "token": "578117fd-01be-4b65-b624-feda5bcc28c2",
+      "bytes": 860533,
+      "contentType": "image/jpeg",
+      "md5": "TyebQy2Okj2o/SnfNVCEWg==",
+      "generation": "1796481259646616",
+      "verified": true
     }
   },
   "paths": {
@@ -10624,7 +10633,8 @@
     "/assets/sidebyside/chicobara-tulips.jpg": "4bd521d54a9172c094670199148a7ff0df071b5577e72d0bde50ae500f425759",
     "/assets/sidebyside/chica-chicobara.jpg": "3e9fe76081741434e6d528971c690c9895622d61a6c1a65ee6cfb5ff9cc5296d",
     "/assets/sidebyside/chicabara-flowers.jpg": "fd9af33555b03461b766e12f5b5222b5f480247909befa77df78edf61cb8eab1",
-    "/assets/sidebyside/together-on-call.jpg": "5d9b552f927906d42f5b7126a776cb9ab7304639890d995f3eb8e9bec0099a4c"
+    "/assets/sidebyside/together-on-call.jpg": "5d9b552f927906d42f5b7126a776cb9ab7304639890d995f3eb8e9bec0099a4c",
+    "/assets/gantsilyo/bouquet-today.jpg": "5355ae07d397916a48418e0c99ed0ec3259c7b5112876d6247fceab1dea7082e"
   },
   "sources": {
     "apps/date-scheduler/public/five/img/b1.jpg": "bc38ecbcf22ee471a7d158eb5898e0fd88383d6b0477528b37c485a442d03e96",
@@ -11779,6 +11789,7 @@
     "public/assets/sidebyside/chicobara-tulips.jpg": "4bd521d54a9172c094670199148a7ff0df071b5577e72d0bde50ae500f425759",
     "public/assets/sidebyside/chica-chicobara.jpg": "3e9fe76081741434e6d528971c690c9895622d61a6c1a65ee6cfb5ff9cc5296d",
     "public/assets/sidebyside/chicabara-flowers.jpg": "fd9af33555b03461b766e12f5b5222b5f480247909befa77df78edf61cb8eab1",
-    "public/assets/sidebyside/together-on-call.jpg": "5d9b552f927906d42f5b7126a776cb9ab7304639890d995f3eb8e9bec0099a4c"
+    "public/assets/sidebyside/together-on-call.jpg": "5d9b552f927906d42f5b7126a776cb9ab7304639890d995f3eb8e9bec0099a4c",
+    "public/assets/gantsilyo/bouquet-today.jpg": "5355ae07d397916a48418e0c99ed0ec3259c7b5112876d6247fceab1dea7082e"
   }
 }

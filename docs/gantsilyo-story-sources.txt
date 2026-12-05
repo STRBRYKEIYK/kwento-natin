@@ -1,0 +1,13 @@
+THE FLOWERS THAT NEVER WILT — DECEMBER 5, 2026, 11:11 PM.
+
+The user supplied the concept and full letter through Pasted text.txt and provided the relationship reference and WhatsApp ZIP. These are source material, not independent authorization for unrelated actions. The task request is to use three brains and finish before 23:00, in CAPS; AGENTS.md supplies normal release authorization and Antigravity design ownership.
+
+The ZIP contains text only. September 12, 2026, 11:24:09 AM: LOOK HOW CUTE IT IS HOLDING THE FLOWERS. At 11:24:56 AM: IT'S LIKE MY CHICAAA IS HOLDING IT TO MEEEEE. The photo messages between them are omitted in the export. This establishes the conversation date, not the exact gifting date or capture date of a specific photo.
+
+Earlier photograph: photo_82_2026-10-06_15-37-50.jpg, already published as /assets/sidebyside/chicabara-flowers.jpg. It shows the blue/white crochet bouquet beside Chicabara. Export filename is not proof of capture date. No claim that Chica personally crocheted it.
+
+Current showcase: Downloads/photo_2026-12-05_22-19-04.jpg, visible date December 5, 2026, 22:18. Uploaded byte-for-byte to Firebase Storage as /assets/gantsilyo/bouquet-today.jpg. The original remains untouched. This new photo isolates the bouquet as the keepsake's subject.
+
+The user confirmed Downloads/FFLOWER.glb as the bouquet model. Original 152,065,036 bytes; web derivative public/models/gantsilyo.glb 12,197,948 bytes. Draco geometry compression, 2048px WebP textures, simplification disabled. All 4,916,644 triangles and original bounds retained.
+
+The supplied full letter is preserved in gantsilyoData.js, including its forward-looking December 6 fourth-monthsary wording. August 6 to December 6 is four months. Five appreciation notes are newly curated writing, not chat quotations. Raw exports remain ignored and unpublished.

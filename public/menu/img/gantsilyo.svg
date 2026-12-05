@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" fill="none" role="img" aria-label="11:11 · THE FLOWERS THAT NEVER WILT — BLUE AT WHITE NA CROCHET BOUQUET NA NAKABALOT SA PLAID NA TELA AT CREAM NA RIBBON.">
+  <defs>
+    <radialGradient id="gntBg" cx="50%" cy="44%" r="72%">
+      <stop offset="0%" stop-color="#fffdf8" />
+      <stop offset="56%" stop-color="#f6efe2" />
+      <stop offset="100%" stop-color="#e8dcc6" />
+    </radialGradient>
+    <radialGradient id="gntHalo" cx="50%" cy="48%" r="42%">
+      <stop offset="0%" stop-color="#7bc5d7" stop-opacity="0.22" />
+      <stop offset="58%" stop-color="#d8be94" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#f6efe2" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="gntLinen" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0 L0 0 0 28" fill="none" stroke="#9e835c" stroke-opacity="0.08" stroke-width="1" />
+    </pattern>
+    <pattern id="gntPlaid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <rect width="28" height="28" fill="#f4f1ea" />
+      <rect x="0" y="0" width="12" height="28" fill="#639aa8" fill-opacity="0.48" />
+      <rect x="0" y="0" width="28" height="12" fill="#548c9a" fill-opacity="0.42" />
+      <rect x="14" y="0" width="2.6" height="28" fill="#356e7f" fill-opacity="0.44" />
+      <rect x="0" y="14" width="28" height="2.6" fill="#356e7f" fill-opacity="0.44" />
+      <path d="M0 6 H28 M0 21 H28 M6 0 V28 M21 0 V28" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1" />
+    </pattern>
+    <linearGradient id="gntWrapShade" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#193842" stop-opacity="0.34" />
+      <stop offset="24%" stop-color="#ffffff" stop-opacity="0.06" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.2" />
+      <stop offset="78%" stop-color="#234854" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#152f38" stop-opacity="0.36" />
+    </linearGradient>
+    <linearGradient id="gntRibbon" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffdf9" />
+      <stop offset="58%" stop-color="#f2ece0" />
+      <stop offset="100%" stop-color="#dcd1bf" />
+    </linearGradient>
+    <radialGradient id="gntBluePetal" cx="42%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#7bc9db" />
+      <stop offset="58%" stop-color="#3a96ae" />
+      <stop offset="100%" stop-color="#226b80" />
+    </radialGradient>
+    <radialGradient id="gntWhitePetal" cx="42%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="60%" stop-color="#f5efe4" />
+      <stop offset="100%" stop-color="#ddd4c4" />
+    </radialGradient>
+    <radialGradient id="gntCreamCenter" cx="40%" cy="34%" r="68%">
+      <stop offset="0%" stop-color="#fffdf7" />
+      <stop offset="65%" stop-color="#f1e4cc" />
+      <stop offset="100%" stop-color="#d5c09b" />
+    </radialGradient>
+    <radialGradient id="gntBlueCenter" cx="40%" cy="34%" r="68%">
+      <stop offset="0%" stop-color="#72c3d6" />
+      <stop offset="60%" stop-color="#348ea6" />
+      <stop offset="100%" stop-color="#1e6073" />
+    </radialGradient>
+    <linearGradient id="gntRule" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2d839b" stop-opacity="0" />
+      <stop offset="22%" stop-color="#2d839b" stop-opacity="0.52" />
+      <stop offset="78%" stop-color="#2d839b" stop-opacity="0.52" />
+      <stop offset="100%" stop-color="#2d839b" stop-opacity="0" />
+    </linearGradient>
+    <filter id="gntShadow" x="-18%" y="-14%" width="136%" height="136%">
+      <feDropShadow dx="0" dy="22" stdDeviation="20" flood-color="#22343d" flood-opacity="0.18" />
+    </filter>
+    <filter id="gntBloomShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#173842" flood-opacity="0.22" />
+    </filter>
+
+    <!-- Reusable Blue Crochet Flower -->
+    <g id="gntBlueFlower" filter="url(#gntBloomShadow)">
+      <g fill="url(#gntBluePetal)" stroke="#1e6276" stroke-width="2">
+        <ellipse cx="0" cy="-36" rx="16" ry="22" />
+        <ellipse cx="0" cy="-36" rx="16" ry="22" transform="rotate(45)" />
+        <ellipse cx="0" cy="-36" rx="16" ry="22" transform="rotate(90)" />
+        <ellipse cx="0" cy="-36" rx="16" ry="22" transform="rotate(135)" />
+        <ellipse cx="0" cy="-36" rx="16" ry="22" transform="rotate(180)" />
+        <ellipse cx="0" cy="-36" rx="16" ry="22" transform="rotate(225)" />
+        <ellipse cx="0" cy="-36" rx="16" ry="22" transform="rotate(270)" />
+        <ellipse cx="0" cy="-36" rx="16" ry="22" transform="rotate(315)" />
+      </g>
+      <circle cx="0" cy="0" r="20" fill="url(#gntCreamCenter)" stroke="#c7b38e" stroke-width="2" />
+      <circle cx="0" cy="0" r="13" fill="none" stroke="#d5c2a0" stroke-width="1.3" stroke-dasharray="3 3" />
+    </g>
+
+    <!-- Reusable White Crochet Flower -->
+    <g id="gntWhiteFlower" filter="url(#gntBloomShadow)">
+      <g fill="url(#gntWhitePetal)" stroke="#b3c3cb" stroke-width="2">
+        <ellipse cx="0" cy="-36" rx="16" ry="22" />
+        <ellipse cx="0" cy="-36" rx="16" ry="22" transform="rotate(45)" />
+        <ellipse cx="0" cy="-36" rx="16" ry="22" transform="rotate(90)" />
+        <ellipse cx="0" cy="-36" rx="16" ry="22" transform="rotate(135)" />
+        <ellipse cx="0" cy="-36" rx="16" ry="22" transform="rotate(180)" />
+        <ellipse cx="0" cy="-36" rx="16" ry="22" transform="rotate(225)" />
+        <ellipse cx="0" cy="-36" rx="16" ry="22" transform="rotate(270)" />
+        <ellipse cx="0" cy="-36" rx="16" ry="22" transform="rotate(315)" />
+      </g>
+      <circle cx="0" cy="0" r="20" fill="url(#gntBlueCenter)" stroke="#1d5f72" stroke-width="2" />
+      <circle cx="0" cy="0" r="13" fill="none" stroke="#8fd3e3" stroke-width="1.3" stroke-dasharray="3 3" />
+    </g>
+  </defs>
+
+  <!-- Warm Cream Linen Backdrop -->
+  <rect width="1200" height="900" fill="url(#gntBg)" />
+  <rect width="1200" height="900" fill="url(#gntLinen)" />
+
+  <!-- Outer Archival Frame & Stitched Border -->
+  <rect x="40" y="38" width="1120" height="824" rx="28" fill="none" stroke="#b6946b" stroke-opacity="0.42" stroke-width="1.8" />
+  <rect x="58" y="56" width="1084" height="788" rx="20" fill="none" stroke="#2d839b" stroke-opacity="0.24" stroke-width="1.2" stroke-dasharray="7 7" />
+
+  <!-- Corner Brackets -->
+  <g stroke="#2d839b" stroke-opacity="0.52" stroke-width="1.8" stroke-linecap="round">
+    <path d="M88 118 V86 H120" />
+    <path d="M1112 118 V86 H1080" />
+    <path d="M88 782 V814 H120" />
+    <path d="M1112 782 V814 H1080" />
+  </g>
+
+  <!-- Soft Ambient Halo & Dotted Rings -->
+  <circle cx="600" cy="442" r="320" fill="url(#gntHalo)" />
+  <circle cx="600" cy="442" r="258" fill="none" stroke="#2d839b" stroke-opacity="0.14" stroke-width="1.2" stroke-dasharray="5 8" />
+
+  <!-- Header -->
+  <text x="600" y="122" text-anchor="middle" font-family="Courier New, monospace" font-size="16" font-weight="700" letter-spacing="6" fill="#1e5f73">11:11 · DECEMBER 5, 2026</text>
+  <line x1="420" y1="146" x2="780" y2="146" stroke="url(#gntRule)" stroke-width="1.5" />
+
+  <!-- Centered Crochet Bouquet Illustration -->
+  <g transform="translate(600 456)" filter="url(#gntShadow)">
+    <!-- Soft Ground Shadow -->
+    <ellipse cx="0" cy="242" rx="146" ry="22" fill="#2c3a40" fill-opacity="0.15" />
+
+    <!-- Inner Teal Rim & Crochet Leaves -->
+    <ellipse cx="0" cy="-64" rx="142" ry="50" fill="#1d6d82" stroke="#ebe4d7" stroke-width="5" />
+    <g fill="#2d90a8" stroke="#185769" stroke-width="1.8">
+      <ellipse cx="-116" cy="-64" rx="28" ry="15" transform="rotate(-24 -116 -64)" />
+      <ellipse cx="116" cy="-64" rx="28" ry="15" transform="rotate(24 116 -64)" />
+      <ellipse cx="-72" cy="-96" rx="24" ry="13" transform="rotate(-12 -72 -96)" />
+      <ellipse cx="72" cy="-96" rx="24" ry="13" transform="rotate(12 72 -96)" />
+      <ellipse cx="0" cy="-108" rx="30" ry="13" />
+    </g>
+
+    <!-- Five Blue & White Crochet Flowers Nestled in Dome -->
+    <use href="#gntBlueFlower" transform="translate(-72 -118) scale(1.02) rotate(-10)" />
+    <use href="#gntWhiteFlower" transform="translate(68 -120) scale(1.02) rotate(10)" />
+    <use href="#gntBlueFlower" transform="translate(-102 -62) scale(1.04) rotate(-14)" />
+    <use href="#gntBlueFlower" transform="translate(102 -62) scale(1.04) rotate(14)" />
+    <use href="#gntWhiteFlower" transform="translate(0 -72) scale(1.14) rotate(4)" />
+
+    <!-- Cylindrical Woven Plaid Wrap -->
+    <path d="M-142 -64 C-142 -32 -78 -12 0 -12 C78 -12 142 -32 142 -64 L122 198 C120 226 66 242 0 242 C-66 242 -120 226 -122 198 Z" fill="url(#gntPlaid)" stroke="#9fb0b7" stroke-width="2.2" />
+    <path d="M-142 -64 C-142 -32 -78 -12 0 -12 C78 -12 142 -32 142 -64 L122 198 C120 226 66 242 0 242 C-66 242 -120 226 -122 198 Z" fill="url(#gntWrapShade)" />
+
+    <!-- Upper Stitched Cream Rim -->
+    <path d="M-140 -61 C-130 -32 -72 -12 0 -12 C72 -12 130 -32 140 -61" fill="none" stroke="#faf6ee" stroke-width="6" stroke-linecap="round" />
+    <path d="M-136 -54 C-124 -27 -68 -7 0 -7 C68 -7 124 -27 136 -54" fill="none" stroke="#427280" stroke-opacity="0.46" stroke-width="1.5" stroke-dasharray="5 5" />
+
+    <!-- Ribbon Waist Shadow -->
+    <path d="M-131 86 C-88 106 88 106 131 86 L128 114 C86 134 -86 134 -128 114 Z" fill="#1e3d47" fill-opacity="0.18" />
+
+    <!-- Cream Satin Ribbon Band -->
+    <path d="M-131 80 C-86 100 86 100 131 80 L129 106 C86 126 -86 126 -129 106 Z" fill="url(#gntRibbon)" stroke="#cbbda8" stroke-width="1.6" />
+
+    <!-- Satin Ribbon Tails -->
+    <path d="M-14 108 C-44 140 -76 172 -112 204 L-84 214 C-52 182 -22 150 0 122 Z" fill="url(#gntRibbon)" stroke="#c7b9a2" stroke-width="1.5" />
+    <path d="M14 108 C46 142 78 176 112 208 L86 216 C56 184 24 150 2 122 Z" fill="url(#gntRibbon)" stroke="#c7b9a2" stroke-width="1.5" />
+
+    <!-- Satin Bow Loops -->
+    <path d="M-6 102 C-42 60 -98 58 -98 92 C-98 122 -44 122 -6 108 Z" fill="url(#gntRibbon)" stroke="#c7b9a2" stroke-width="1.6" />
+    <path d="M6 102 C42 60 98 58 98 92 C98 122 44 122 6 108 Z" fill="url(#gntRibbon)" stroke="#c7b9a2" stroke-width="1.6" />
+    <path d="M-20 99 C-46 79 -76 80 -76 93 C-76 105 -46 107 -20 103 Z" fill="#d3c6b1" fill-opacity="0.45" />
+    <path d="M20 99 C46 79 76 80 76 93 C76 105 46 107 20 103 Z" fill="#d3c6b1" fill-opacity="0.45" />
+
+    <!-- Center Knot -->
+    <rect x="-16" y="86" width="32" height="30" rx="10" fill="#fffdf8" stroke="#c3b49b" stroke-width="1.7" />
+    <text x="-54" y="166" transform="rotate(-38 -54 166)" font-family="Georgia, serif" font-style="italic" font-size="14" fill="#5b5245" fill-opacity="0.7">JUST FOR YOU</text>
+  </g>
+
+  <!-- Footer Title -->
+  <text x="600" y="768" text-anchor="middle" font-family="Georgia, serif" font-size="38" letter-spacing="3.2" fill="#23313b">THE FLOWERS THAT NEVER WILT</text>
+  <text x="600" y="806" text-anchor="middle" font-family="Courier New, monospace" font-size="14" font-weight="700" letter-spacing="5" fill="#2d839b">A BOUQUET FROM THE WOMAN I LOVE</text>
+</svg>

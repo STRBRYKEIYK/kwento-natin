@@ -1,6 +1,7 @@
 .local-photobooth/
 .local-angkutob/
 .local-sidebyside/
+.local-gantsilyo/
 node_modules/
 dist/
 coverage/

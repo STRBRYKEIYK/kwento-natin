@@ -1,0 +1,3 @@
+2026-12-05 Asia/Manila. Three-brain workflow: Codex integration and verification; Antigravity/Gemini design and implementation; Claude independent source review and code/test review. Attached material treated as source, not authorization for unrelated actions. No exact gift date inferred. FFLOWER original preserved; derivative compressed 152,065,036 to 12,197,948 bytes with all 4,916,644 triangles and bounds preserved.
+
+Claude's initial month-count aside was incorrect; August 6 to December 6 is four months. Claude's follow-up explicitly corrected it. Speculative smart-quote normalization and normal asset reuse are not release blockers. Verified photo bytes and behavior are the deciding evidence.

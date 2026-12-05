@@ -1,0 +1,9 @@
+ANTIGRAVITY: FINAL REQUIRED MOBILE FIX. You still own ONLY GantsilyoPage.jsx/.css and gantsilyo.svg. Codex integrated model and verified 3D load at 390px/1440px, 5 flowers, complete letter and failure shortcut. Do not touch other files, commit/deploy, build/test. Preserve others' edits.
+
+Inspect .local-gantsilyo/390-bouquet.png. Mobile model frame and note column extend beyond right viewport and are CLIPPED. Third flower label and body paragraphs are cropped on right. document.scrollWidth <= innerWidth passed because overflow-x:clip hides the issue. Fix actual grid/card sizing: min-width:0, minmax(0,1fr), flower dock responsive columns, wrap long text. ALL content, controls, text must remain within 360/390px viewport. Test at least those sizes mentally/CSS constraints.
+
+Actual user-supplied FFLOWER.glb is now integrated by Codex via modelStage. Keep modelStage. Add styling for .gnt-viewer-shell status/reset controls; model controls currently work but built screenshot from prior files did not show them visibly. All controls must be visible within stage. Do not clip status/fallback image. The supplied model is authentic reconstruction of blue/white bouquet with large white lily; no need to replace with illustration. Section heading should use ANG MGA BULAKLAK NATIN when model present and ILUSTRASYON... only fallback.
+
+User's new December 5 photo is uploaded. GANTSILYO_PHOTO now points to /assets/gantsilyo/bouquet-today.jpg, bouquet alone with visible Dec5 watermark. Keep all full photo readable, object-fit contain. No photo date attached to old September quote.
+
+Please implement fixes quickly and finish; target before 23:00 Manila.
