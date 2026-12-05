@@ -2,6 +2,7 @@
 .local-angkutob/
 .local-sidebyside/
 .local-gantsilyo/
+.local-fourth/
 node_modules/
 dist/
 coverage/

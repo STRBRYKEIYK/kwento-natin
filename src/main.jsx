@@ -35,6 +35,7 @@ const SideBySidePage = lazy(() => import('./pages/SideBySidePage.jsx'));
 const SideBySideModels = lazy(() => import('./pages/SideBySideModels.jsx'));
 const GantsilyoPage = lazy(() => import('./pages/GantsilyoPage.jsx'));
 const GantsilyoModel = lazy(() => import('./pages/GantsilyoModel.jsx'));
+const FourthMonthsaryPage = lazy(() => import('./pages/FourthMonthsaryPage.jsx'));
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -64,6 +65,7 @@ createRoot(document.getElementById('root')).render(
           <Route path="/photobooth" element={<PhotoboothPage />} />
           <Route path="/avocadoria" element={<AvocadoriaPage modelStage={({ opened, onOpen }) => <AvocadoriaModel opened={opened} onOpen={onOpen} />} />} />
           <Route path="/angkutob" element={<AngKutobRoute />} />
+          <Route path="/four-months" element={<FourthMonthsaryPage />} />
           <Route path="/gantsilyo" element={<GantsilyoPage modelStage={<Suspense fallback={null}><GantsilyoModel /></Suspense>} />} />
           <Route path="/sidebyside" element={<SideBySidePage modelStage={({ together }) => <Suspense fallback={null}><SideBySideModels together={together} /></Suspense>} />} />
           <Route path="/333" element={<Navigate to="/aircon" replace />} />

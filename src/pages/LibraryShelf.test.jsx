@@ -24,7 +24,7 @@ describe('Library bookshelf and index', () => {
     expect(spines.map(el => el.getAttribute('data-book'))).toEqual([
       'liham', 'alaala', 'petsa', 'pangarap', 'lambing', 'regalo',
     ]);
-    expect(container.querySelector('.shelf-note')).toHaveTextContent('6 LIBRO · 38 PAHINA');
+    expect(container.querySelector('.shelf-note')).toHaveTextContent('6 LIBRO · 39 PAHINA');
   });
 
   it('opens the table of contents and turns to any indexed page when clicked', () => {
@@ -39,16 +39,20 @@ describe('Library bookshelf and index', () => {
       'Ang Kwintas Natin',
       'Two Tickets, One Love Story',
       'Our Love Beyond the Frames',
+      'Four Months, A Thousand Little Things',
     ]);
 
     fireEvent.click(rows[1]);
-    expect(reader.querySelector('.rd-count')).toHaveTextContent('PAHINA 2 / 3');
+    expect(reader.querySelector('.rd-count')).toHaveTextContent('PAHINA 2 / 4');
     const activeLeaf = [...reader.querySelectorAll('.leaf')].find(lf => !lf.hasAttribute('inert'));
     expect(activeLeaf.querySelector('h3')).toHaveTextContent('Two Tickets, One Love Story');
     expect(activeLeaf.querySelector('.pg-time')).toHaveTextContent('11:11');
     expect(activeLeaf.querySelector('.pg-stamp')).toHaveTextContent('NOV 30');
 
     fireEvent.click(within(reader).getByRole('button', { name: 'Susunod na pahina' }));
+    fireEvent.click(within(reader).getByRole('button', { name: 'Susunod na pahina' }));
+    const monthsaryLeaf = [...reader.querySelectorAll('.leaf')].find(lf => !lf.hasAttribute('inert'));
+    expect(monthsaryLeaf.querySelector('h3')).toHaveTextContent('Four Months, A Thousand Little Things');
     fireEvent.click(within(reader).getByRole('button', { name: 'Susunod na pahina' }));
     expect(reader.querySelector('.rd-count')).toHaveTextContent('TAPOS NA');
     expect(within(reader).getByRole('button', { name: 'BALIK SA NILALAMAN' })).toBeInTheDocument();
@@ -57,13 +61,13 @@ describe('Library bookshelf and index', () => {
   it('resolves both legacy #sulat-3 links and current ?book=alaala&p=3 links', () => {
     history.replaceState(null, '', '/#sulat-3');
     const first = render(<LibraryPage />);
-    expect(first.container.querySelector('.rd-title')).toHaveTextContent('ALAALA · 3 PAHINA');
-    expect(first.container.querySelector('.rd-count')).toHaveTextContent('PAHINA 1 / 3');
+    expect(first.container.querySelector('.rd-title')).toHaveTextContent('ALAALA · 4 PAHINA');
+    expect(first.container.querySelector('.rd-count')).toHaveTextContent('PAHINA 1 / 4');
     first.unmount();
 
     history.replaceState(null, '', '/?book=alaala&p=3');
     const second = render(<LibraryPage />);
-    expect(second.container.querySelector('.rd-count')).toHaveTextContent('PAHINA 3 / 3');
+    expect(second.container.querySelector('.rd-count')).toHaveTextContent('PAHINA 3 / 4');
     const activeLeaf = [...second.container.querySelectorAll('.leaf')].find(lf => !lf.hasAttribute('inert'));
     expect(activeLeaf.querySelector('h3')).toHaveTextContent('Our Love Beyond the Frames');
   });

@@ -247,7 +247,7 @@
 }
 
 .photobooth-page .pb-eyebrow {
-  margin-top: 14px;
+  margin-top: 10px;
   font-family: var(--pb-mono);
   font-size: 14px;
   line-height: 1.45;
@@ -274,7 +274,7 @@
 }
 
 .photobooth-page .pb-lede {
-  margin-top: 14px;
+  margin-top: 10px;
   max-width: 58ch;
   font-size: 16px;
   line-height: 1.62;
@@ -325,7 +325,7 @@
   background: linear-gradient(180deg, #cb334b 0%, #991f34 100%);
 }
 
-/* THUMB-FRIENDLY STICKY SECTION JUMP BAR — ALL 4 FIT AT 320-430PX WITHOUT SWIPING */
+/* THUMB-FRIENDLY STICKY SECTION JUMP BAR — 2×2 AT 320PX, INLINE AT 375PX+ */
 .photobooth-page .pb-jump-nav {
   position: sticky;
   top: env(safe-area-inset-top, 0px);
@@ -333,7 +333,7 @@
   margin: 0 calc(max(14px, env(safe-area-inset-left, 0px)) * -1) 18px;
   padding: 8px max(10px, env(safe-area-inset-right, 0px)) 8px max(10px, env(safe-area-inset-left, 0px));
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
   gap: 6px;
   background: rgba(19, 14, 13, 0.9);
@@ -439,14 +439,14 @@
   color: var(--pb-brass-soft);
 }
 
-/* MOBILE BOOTH FLOW: SESSION SWITCHER -> PRINTED STRIP -> ACTIONS -> STATUS */
+/* MOBILE BOOTH FLOW: STRIP FIRST -> ACTIONS -> SESSION SWITCHER -> STATUS */
 .photobooth-page .pb-booth-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
-    'batch'
     'strip'
     'actions'
+    'batch'
     'lens';
   gap: 14px;
   padding: 14px;
@@ -522,7 +522,7 @@
 
 .photobooth-page .pb-batch-meta small {
   font-family: var(--pb-mono);
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0.12em;
   color: var(--pb-brass-soft);
 }
@@ -998,7 +998,7 @@
 }
 
 .photobooth-page .pb-story-card {
-  padding: 18px 16px;
+  padding: 16px 12px;
   border-radius: 16px;
   border: 1px solid var(--pb-line);
   background: linear-gradient(180deg, rgba(36, 23, 21, 0.92), rgba(20, 13, 13, 0.96));
@@ -1149,7 +1149,7 @@
 }
 
 .photobooth-page .pb-chapter {
-  padding: 16px 14px;
+  padding: 14px 10px;
   border-radius: 18px;
   border: 1px solid var(--pb-line);
   background: linear-gradient(180deg, rgba(34, 23, 21, 0.86), rgba(20, 14, 13, 0.94));
@@ -1177,9 +1177,9 @@
   background: rgba(224, 180, 103, 0.14);
   border: 1px solid var(--pb-line-strong);
   font-family: var(--pb-mono);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   color: var(--pb-brass-soft);
 }
 
@@ -1264,12 +1264,12 @@
   position: absolute;
   top: 6px;
   left: 6px;
-  padding: 2px 7px;
+  padding: 3px 8px;
   border-radius: 999px;
   background: rgba(16, 11, 10, 0.82);
   border: 1px solid rgba(224, 180, 103, 0.42);
   font-family: var(--pb-mono);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--pb-brass-soft);
 }
@@ -1427,8 +1427,8 @@
 
 .photobooth-page .pb-video-tag {
   font-family: var(--pb-mono);
-  font-size: 13px;
-  letter-spacing: 0.08em;
+  font-size: 14px;
+  letter-spacing: 0.06em;
   color: var(--pb-muted);
 }
 
@@ -1545,7 +1545,7 @@
   border: 1.5px dashed rgba(245, 216, 158, 0.56);
   background: rgba(142, 30, 49, 0.24);
   font-family: var(--pb-mono);
-  font-size: 13px;
+  font-size: 14px;
   letter-spacing: 0.1em;
   color: var(--pb-brass-soft);
 }
@@ -1730,8 +1730,8 @@
   justify-content: space-between;
   gap: 8px;
   font-family: var(--pb-mono);
-  font-size: 13px;
-  letter-spacing: 0.1em;
+  font-size: 14px;
+  letter-spacing: 0.08em;
   color: var(--pb-brass);
 }
 
@@ -1838,7 +1838,7 @@
   border: 1px solid rgba(224, 180, 103, 0.34);
   background: rgba(255, 248, 236, 0.05);
   font-family: var(--pb-mono);
-  font-size: 13px;
+  font-size: 14px;
   letter-spacing: 0.08em;
   color: var(--pb-brass-soft);
 }
@@ -2067,8 +2067,12 @@
   color: #fff9f0;
 }
 
-/* >= 375px PHONES: SIDE-BY-SIDE COMPACT SESSION SWITCHER */
+/* >= 375px PHONES: INLINE JUMP NAV + SIDE-BY-SIDE SESSION SWITCHER */
 @media (min-width: 375px) {
+  .photobooth-page .pb-jump-nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
   .photobooth-page .pb-batch-tabs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2076,6 +2080,14 @@
   .photobooth-page .pb-batch-btn {
     padding: 10px;
     gap: 10px;
+  }
+
+  .photobooth-page .pb-chapter {
+    padding: 14px 12px;
+  }
+
+  .photobooth-page .pb-story-card {
+    padding: 16px 14px;
   }
 }
 
