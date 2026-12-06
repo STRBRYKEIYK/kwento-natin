@@ -42,7 +42,7 @@ export function useTahananAudio() {
         audio.pause();
         setPlaying(false);
         setStatus('error');
-        setError('Hindi ma-load ang kanta. Subukan ulit o pumili ng ibang kanta.');
+        setError('HINDI MA-LOAD ANG KANTA. SUBUKAN ULIT O PUMILI NG IBANG KANTA.');
       },
     };
     for (const [name, handler] of Object.entries(events)) audio.addEventListener(name, handler);
@@ -106,8 +106,8 @@ export function useTahananAudio() {
       setPlaying(false);
       setStatus('error');
       setError(reason.name === 'NotAllowedError'
-        ? 'Pindutin ang play para simulan ang kanta.'
-        : 'Hindi ma-play ang kanta. Subukan ulit o pumili ng ibang kanta.');
+        ? 'PINDUTIN ANG PLAY PARA SIMULAN ANG KANTA.'
+        : 'HINDI MA-PLAY ANG KANTA. SUBUKAN ULIT O PUMILI NG IBANG KANTA.');
     });
   }, []);
 

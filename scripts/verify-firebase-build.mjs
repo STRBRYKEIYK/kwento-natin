@@ -20,6 +20,7 @@ required.push('sidebyside/index.html', 'menu/img/sidebyside.svg');
 required.push('gantsilyo/index.html', 'models/gantsilyo.glb', 'menu/img/gantsilyo.svg');
 required.push('four-months/index.html', 'menu/img/fourth-monthsary.svg');
 required.push('tahanan/index.html', 'menu/img/tahanan.svg');
+required.push('models/tahanan/capybara.glb', 'models/tahanan/flowers.glb', 'models/tahanan/avocadoria.glb', 'models/tahanan/manifest.json');
 for (const file of required) await access(resolve(root, 'main', file));
 const tahanan = await readFile(resolve(root, 'main/tahanan/index.html'), 'utf8');
 assert.ok(tahanan.includes('<title>11:11 PM · TAHANAN — PARA SA AKING CHICAAAA</title>'));
@@ -107,5 +108,11 @@ const rideScenery = await stat(resolve(root, 'main/scenes/biyahe-ride-realistic.
 const stopScenery = await stat(resolve(root, 'main/scenes/biyahe-stop-realistic.png'));
 const bouquetModel = await stat(resolve(root, 'main/models/gantsilyo.glb'));
 assert.ok(bouquetModel.size < 13 * 1024**2, 'The optimized crochet bouquet exceeds 13 MB');
-assert.ok(total - coupleModel.size - ringModel.size - scooterModel.size - necklaceModel.size - avocadoriaModel.size - capybaraModel.size - bouquetModel.size - rideScenery.size - stopScenery.size < 25 * 1024**2,'The six hosting bundles excluding the supplied models and generated scenery unexpectedly exceed 25 MB');
+let tahananModelBytes = 0;
+for (const name of ['capybara', 'flowers', 'avocadoria']) {
+  const model = await stat(resolve(root, `main/models/tahanan/${name}.glb`));
+  assert.ok(model.size < 2 * 1024**2, `Tahanan ${name} exceeds 2 MB`);
+  tahananModelBytes += model.size;
+}
+assert.ok(total - tahananModelBytes - coupleModel.size - ringModel.size - scooterModel.size - necklaceModel.size - avocadoriaModel.size - capybaraModel.size - bouquetModel.size - rideScenery.size - stopScenery.size < 25 * 1024**2,'The six hosting bundles excluding the supplied models and generated scenery unexpectedly exceed 25 MB');
 console.log(`Verified six sites, API routing, recordings, albums, and shared messages (${count} files, ${Math.round(total / 1024 ** 2)} MB).`);

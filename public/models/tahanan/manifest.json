@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "purpose": "Mobile derivatives for Tahanan; original model files remain unchanged.",
+  "models": [
+    {
+      "id": "capybara",
+      "source": "src/assets/sidebyside-capybara-web.glb",
+      "sourceSha256": "12b4178ba6379e70e20e968b76e76948c88fb1c5baaf0b911c22b5cd12f83621",
+      "sourceBytes": 6518652,
+      "sourceTriangles": 169628,
+      "file": "capybara.glb",
+      "sha256": "d17185622a2bac07c9292399ea130d72a636c322eda9e38064c2e2fba664c7d3",
+      "bytes": 1018684,
+      "triangles": 169628,
+      "bounds": {
+        "min": [
+          -0.30108797550201416,
+          0.00031084861257113516,
+          -0.3411252796649933
+        ],
+        "max": [
+          0.3008740544319153,
+          0.9995958805084229,
+          0.3412894904613495
+        ]
+      }
+    },
+    {
+      "id": "flowers",
+      "source": "public/models/gantsilyo.glb",
+      "sourceSha256": "13361b8f701f1f40f3f286aec9984fcd40f6acbbd425c4038cb80abc803de8fb",
+      "sourceBytes": 12197948,
+      "sourceTriangles": 4916644,
+      "file": "flowers.glb",
+      "sha256": "f2fabbf8c9bf3a3ce2b7fbdfdd97eb32f59d6a90d613f2e5a48d435c1d551d7c",
+      "bytes": 1603140,
+      "triangles": 349998,
+      "bounds": {
+        "min": [
+          -0.28489309549331665,
+          0.00006103888154029846,
+          -0.29834556579589844
+        ],
+        "max": [
+          0.2848968505859375,
+          0.9995116591453552,
+          0.2984697222709656
+        ]
+      }
+    },
+    {
+      "id": "avocadoria",
+      "source": "public/models/avocadoria.glb",
+      "sourceSha256": "a63172278fa26d835520f387726b5386d007ba58b2e28c66fff4daa508f1aa08",
+      "sourceBytes": 10539012,
+      "sourceTriangles": 4948874,
+      "file": "avocadoria.glb",
+      "sha256": "8f3b20feed4f868adce1fa3a38afc9b509711c74840c0afd5674777490009ca6",
+      "bytes": 1221456,
+      "triangles": 299998,
+      "bounds": {
+        "min": [
+          -0.5,
+          0,
+          -0.4987567961215973
+        ],
+        "max": [
+          0.5,
+          0.3723982274532318,
+          0.4988016188144684
+        ]
+      }
+    }
+  ]
+}

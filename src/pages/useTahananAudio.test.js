@@ -42,7 +42,7 @@ describe('Tahanan record player', () => {
     audio.failNext = new Error('Offline');
     await act(async () => result.current.togglePlayback());
     expect(result.current.status).toBe('error');
-    expect(result.current.error).toMatch(/Hindi ma-play/);
+    expect(result.current.error).toMatch(/HINDI MA-PLAY/);
     act(() => result.current.retry());
     expect(result.current.error).toBe('');
     expect(result.current.playing).toBe(false);

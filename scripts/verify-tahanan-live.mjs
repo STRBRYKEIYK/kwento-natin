@@ -18,6 +18,12 @@ async function get(url) {
 const hosts = process.env.TAHANAN_VERIFY_HOST
   ? [process.env.TAHANAN_VERIFY_HOST]
   : ['https://chica.keicodes.dev', 'https://chica-keicodes-dev.web.app'];
+const modelManifest = JSON.parse(await readFile('public/models/tahanan/manifest.json', 'utf8'));
+for (const model of modelManifest.models) {
+  assert.equal(sha(await readFile(`public/models/tahanan/${model.file}`)), model.sha256, 'Mobile model checksum changed');
+  assert.equal(sha(await readFile(model.source)), model.sourceSha256, 'Original model was changed');
+  assert.ok(model.triangles < 650000 && model.bytes < 4 * 1024 ** 2, 'Mobile model budget exceeded');
+}
 
 for (const host of hosts) {
   const html = (await get(`${host}/tahanan/`)).bytes.toString('utf8');
@@ -53,6 +59,10 @@ for (const host of hosts) {
   const cover = await get(`${host}/menu/img/tahanan.svg`);
   assert.match(cover.type, /image\/svg\+xml/);
   assert.equal(sha(cover.bytes), sha(await readFile('public/menu/img/tahanan.svg')));
+  for (const model of modelManifest.models) {
+    const result = await get(`${host}/models/tahanan/${model.file}`);
+    assert.equal(sha(result.bytes), model.sha256, `Live model mismatch: ${model.file}`);
+  }
   console.log(`PASS ${host}/tahanan/ — current route, room/dependency hashes, complete letter, four places, songs, finale, library and cover`);
 }
 

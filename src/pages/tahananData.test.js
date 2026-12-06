@@ -10,4 +10,16 @@ describe('Tahanan home keepsakes', () => {
     }
     expect(new Set(TAHANAN_SONGS.map(track => track.id)).size).toBe(TAHANAN_SONGS.length);
   });
+
+  it('keeps all display copy uppercase without changing media URLs and IDs', () => {
+    const preserved = new Set(['id', 'src', 'href', 'date']);
+    function check(value, key = '') {
+      if (typeof value === 'string' && !preserved.has(key)) expect(value).toBe(value.toUpperCase());
+      else if (Array.isArray(value)) value.forEach(item => check(item));
+      else if (value && typeof value === 'object') Object.entries(value).forEach(([name, item]) => check(item, name));
+    }
+    check(TAHANAN_JOURNEY);
+    check(TAHANAN_GALLERY);
+    check(TAHANAN_SONGS);
+  });
 });

@@ -11,13 +11,14 @@ function showPage(props = {}) {
 }
 
 function placeButton(place) {
-  return within(screen.getByRole('group', { name: 'Mga sulok ng tahanan' }))
+  return within(screen.getByRole('group', { name: 'MGA SULOK NG TAHANAN' }))
     .getByRole('button', { name: new RegExp(place.label) });
 }
 
-function sceneStub({ entered, activePlace, finale, onSelectPlace }) {
-  return <div data-testid="room" data-entered={String(entered)} data-place={activePlace} data-finale={String(finale)}>
+function sceneStub({ entered, activePlace, finale, onSelectPlace, onInteract, resetViewKey }) {
+  return <div data-testid="room" data-entered={String(entered)} data-place={activePlace} data-finale={String(finale)} data-reset={resetViewKey}>
     <button onClick={() => onSelectPlace('bintana')}>Visit the window from the scene</button>
+    <button onClick={() => onInteract('flowers')}>OPEN THE FLOWERS FROM THE SCENE</button>
   </div>;
 }
 
@@ -34,50 +35,57 @@ describe('Tahanan cinematic home', () => {
     expect(document.querySelector('#th-letter-heading')).not.toHaveFocus();
     expect(currentAudio().playCalls).toBe(0);
     expect(screen.getByTestId('room')).toHaveAttribute('data-entered', 'false');
-    fireEvent.click(screen.getByRole('button', { name: 'Pumasok sa tahanan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'PUMASOK SA TAHANAN' }));
     expect(screen.getByTestId('room')).toHaveAttribute('data-entered', 'true');
     for (const place of TAHANAN_JOURNEY) {
       fireEvent.click(placeButton(place));
       fireEvent.click(placeButton(place));
       expect(placeButton(place)).toHaveAttribute('aria-pressed', 'true');
       expect(screen.getByTestId('room')).toHaveAttribute('data-place', place.id);
-      expect(screen.getByText(place.body)).toBeVisible();
+      expect(screen.queryByText(place.body)).not.toBeInTheDocument();
       expectCompleteLetter();
     }
-    expect(document.querySelector('.th-hud-progress')).toHaveTextContent('4 / 4 sulok');
+    expect(document.querySelector('.th-hud-progress')).toHaveTextContent('4 / 4 SULOK');
     fireEvent.click(placeButton(TAHANAN_JOURNEY[0]));
     fireEvent.click(screen.getByRole('button', { name: 'Visit the window from the scene' }));
     expect(placeButton(TAHANAN_JOURNEY[3])).toHaveAttribute('aria-pressed', 'true');
-    expect(within(screen.getByRole('group', { name: 'Mga sulok ng tahanan' }))
+    expect(within(screen.getByRole('group', { name: 'MGA SULOK NG TAHANAN' }))
       .getAllByRole('button').filter(button => button.getAttribute('aria-pressed') === 'true')).toHaveLength(1);
+    expect(document.querySelector('.th-discovery-panel')).toBeNull();
+    expect(document.querySelector('.th-turntable-section')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'IBALIK ANG TINGIN' }));
+    expect(screen.getByTestId('room')).toHaveAttribute('data-reset', '1');
+    fireEvent.click(screen.getByRole('button', { name: 'OPEN THE FLOWERS FROM THE SCENE' }));
+    expect(within(screen.getByRole('dialog')).getByText(TAHANAN_JOURNEY[3].body)).toBeVisible();
     expect(currentAudio().playCalls).toBe(0);
   });
 
   it('makes the finale available without completing the tour and can replay the arrival', async () => {
     const user = userEvent.setup();
     showPage({ roomStage: sceneStub });
-    await user.click(screen.getByRole('button', { name: 'Pumasok sa tahanan' }));
-    expect(document.querySelector('.th-hud-progress')).toHaveTextContent('1 / 4 sulok');
-    await user.click(screen.getByRole('button', { name: 'Ang 11:11 natin' }));
+    await user.click(screen.getByRole('button', { name: 'PUMASOK SA TAHANAN' }));
+    expect(document.querySelector('.th-hud-progress')).toHaveTextContent('1 / 4 SULOK');
+    await user.click(screen.getByRole('button', { name: 'ANG 11:11 NATIN' }));
     expect(screen.getByText(TAHANAN_FINALE.body)).toBeVisible();
     expect(screen.getByTestId('room')).toHaveAttribute('data-finale', 'true');
     expectCompleteLetter();
-    await user.click(screen.getAllByRole('button', { name: 'Balikan mula sa pintuan' })[0]);
+    await user.click(screen.getAllByRole('button', { name: 'BALIKAN MULA SA PINTUAN' })[0]);
     expect(screen.getByTestId('room')).toHaveAttribute('data-entered', 'false');
     expect(screen.getByTestId('room')).toHaveAttribute('data-finale', 'false');
-    expect(screen.getByRole('button', { name: 'Pumasok sa tahanan' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'PUMASOK SA TAHANAN' })).toBeVisible();
   });
 
   it('opens the photo wall, traps focus, browses photos, and returns focus when closed', async () => {
     const user = userEvent.setup();
     showPage();
-    const opener = screen.getByRole('button', { name: 'Buksan ang mga litrato' });
+    await user.click(screen.getByRole('button', { name: 'PUMASOK SA TAHANAN' }));
+    const opener = screen.getByRole('button', { name: 'BUKSAN ANG LARAWAN 1' });
     await user.click(opener);
-    const dialog = screen.getByRole('dialog', { name: 'Mga litrato natin' });
-    const close = within(dialog).getByRole('button', { name: 'Isara' });
+    const dialog = screen.getByRole('dialog', { name: 'MGA LITRATO SA PASILYO' });
+    const close = within(dialog).getByRole('button', { name: 'ISARA' });
     expect(close).toHaveFocus();
     await user.keyboard('{Shift>}{Tab}{/Shift}');
-    expect(within(dialog).getByRole('button', { name: /Susunod/ })).toHaveFocus();
+    expect(within(dialog).getByRole('button', { name: /SUSUNOD/ })).toHaveFocus();
     await user.keyboard('{Tab}');
     expect(close).toHaveFocus();
     await user.keyboard('{ArrowRight}');
@@ -91,14 +99,16 @@ describe('Tahanan cinematic home', () => {
     const user = userEvent.setup();
     const { unmount } = showPage();
     const audio = currentAudio();
-    await user.click(screen.getByRole('button', { name: 'Pumasok sa tahanan' }));
+    await user.click(screen.getByRole('button', { name: 'PUMASOK SA TAHANAN' }));
     await user.click(placeButton(TAHANAN_JOURNEY[2]));
     expect(audio.playCalls).toBe(0);
-    await user.click(screen.getByRole('button', { name: 'I-play' }));
-    expect(screen.getByRole('button', { name: 'I-pause' })).toBeVisible();
-    await user.click(within(screen.getByRole('group', { name: 'Mga kanta sa sala' })).getByRole('button', { name: 'Paru-Paro' }));
+    await user.click(screen.getByRole('button', { name: 'BUKSAN ANG PLAKA' }));
+    await user.click(screen.getByRole('button', { name: 'I-PLAY' }));
+    expect(screen.getByRole('button', { name: 'I-PAUSE' })).toBeVisible();
+    await user.click(within(screen.getByRole('group', { name: 'MGA KANTA SA SALA' })).getByRole('button', { name: 'PARU-PARO' }));
     expect(audio.paused).toBe(true);
     expect(audio.playCalls).toBe(1);
+    await user.click(screen.getByRole('button', { name: 'ISARA' }));
     await user.click(placeButton(TAHANAN_JOURNEY[3]));
     expect(audio.playCalls).toBe(1);
     unmount();

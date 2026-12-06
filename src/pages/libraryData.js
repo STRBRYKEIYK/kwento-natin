@@ -45,7 +45,7 @@ export const LIB = [
     { title: 'Tabi Muna Tayo', time: '1:11', blurb: 'Isang tahimik na sandali, magkatabi, at isang malumanay na liham mula sa Chicooo mo. Para sa Chicaaa ko.', href: '/tabi', made: '2026-11-27', stamp: 'NOV 27', img: '/menu/img/tabi.svg', iw: 1200, ih: 900 },
     { title: 'Hapon Natin', time: '12:12', blurb: 'Isang picnic para sa dalawa, isang bulaklak, at liham ni Chico sa gitna ng araw. Tabi muna tayo, asawa ko.', href: '/hapon', made: '2026-11-27', stamp: 'NOV 27', img: '/menu/img/hapon.svg', iw: 1200, ih: 900 },
     { title: 'Yakap', time: '12:12', blurb: 'Isang capybara, isang puso, mga tulips, at yakap ng Chico mo. May munting sulat na para sa’yo lang.', href: '/yakap', made: '2026-11-27', stamp: 'NOV 27', img: '/menu/img/yakap.png', iw: 1200, ih: 900 },
-    { title: 'Tahanan', time: '11:11', blurb: 'PUMASOK SA TAHANANG PINAPANGARAP NATIN. MGA TUNAY NA ALAALA, MGA KANTA, AT ISANG 11:11 NA GUSTO KONG MAKASAMA KA.', href: '/tahanan', made: '2026-12-06', stamp: 'DEC 6', img: '/menu/img/tahanan.svg', iw: 1200, ih: 900 },
+    { title: 'TAHANAN', time: '11:11', blurb: 'TUMINGIN SA PALIGID AT PINDUTIN ANG MGA ALAALA SA APAT NA SILID. MGA LITRATO, MGA KANTA, SI CHICOBARA AT CHICABARA, AT MGA REGALONG INIINGATAN NATIN.', href: '/tahanan', made: '2026-12-06', stamp: 'DEC 6', img: '/menu/img/tahanan.svg', iw: 1200, ih: 900 },
   ] },
   { id: 'regalo', no: '06', title: 'REGALO', lines: ['REGALO'], ts: 0.19, sub: 'MGA BAGAY NA PWEDE MONG KUNIN', theme: 'paper', h: 192, fs: 14, pages: [
     { title: 'Love Voucher Book', blurb: 'Pitong voucher at isang nakatagong surprise. I-redeem mo kahit anong oras, walang expiration.', href: '/vouchers', made: '2026-11-16', stamp: 'NOV 16', img: '/menu/img/regalo.jpg', iw: 600, ih: 450 },
