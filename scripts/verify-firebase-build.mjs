@@ -19,7 +19,12 @@ required.push('avocadoria/index.html', 'models/avocadoria.glb', 'menu/img/avocad
 required.push('sidebyside/index.html', 'menu/img/sidebyside.svg');
 required.push('gantsilyo/index.html', 'models/gantsilyo.glb', 'menu/img/gantsilyo.svg');
 required.push('four-months/index.html', 'menu/img/fourth-monthsary.svg');
+required.push('tahanan/index.html', 'menu/img/tahanan.svg');
 for (const file of required) await access(resolve(root, 'main', file));
+const tahanan = await readFile(resolve(root, 'main/tahanan/index.html'), 'utf8');
+assert.ok(tahanan.includes('<title>11:11 PM · TAHANAN — PARA SA AKING CHICAAAA</title>'));
+assert.ok(tahanan.includes('noindex,nofollow,noarchive'));
+assert.ok(!tahanan.includes('content="undefined"'));
 const fourth = await readFile(resolve(root, 'main/four-months/index.html'), 'utf8');
 assert.ok(fourth.includes('<title>12:12 AM · FOUR MONTHS, A THOUSAND LITTLE THINGS</title>'));
 assert.ok(fourth.includes('APAT NA BUWAN. MGA MUNTING ALAALA.'));

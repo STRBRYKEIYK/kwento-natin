@@ -24,7 +24,7 @@ describe('Library bookshelf and index', () => {
     expect(spines.map(el => el.getAttribute('data-book'))).toEqual([
       'liham', 'alaala', 'petsa', 'pangarap', 'lambing', 'regalo',
     ]);
-    expect(container.querySelector('.shelf-note')).toHaveTextContent('6 LIBRO · 39 PAHINA');
+    expect(container.querySelector('.shelf-note')).toHaveTextContent('6 LIBRO · 40 PAHINA');
   });
 
   it('opens the table of contents and turns to any indexed page when clicked', () => {

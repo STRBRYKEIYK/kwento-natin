@@ -4,6 +4,12 @@ import { mediaUrl } from '../functions/src/shared/media.js';
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const invitations = [
   {
+    path: 'tahanan',
+    title: '11:11 PM · TAHANAN — PARA SA AKING CHICAAAA',
+    description: 'ISANG TAHIMIK NA ILAW AT ISANG LIHAM BAGO MATULOG. SA LAHAT NG LUGAR, SA’YO AKO PAYAPA. HAPPY FOURTH MONTHSARY, CHICAAAA KO.',
+    image: 'https://chica.keicodes.dev/menu/img/tahanan.svg',
+  },
+  {
     path: 'four-months',
     title: '12:12 AM · FOUR MONTHS, A THOUSAND LITTLE THINGS',
     description: 'APAT NA BUWAN. MGA MUNTING ALAALA. ISANG KWENTO NATIN. PARA SA AKING CHICAAAA — DECEMBER 6, 2026.',
@@ -126,7 +132,7 @@ for (const { path, title, description, image } of invitations) {
   .replace(/(<meta property="og:title" content=")[^"]*/, `$1${title}`)
   .replace(/(<meta property="og:description" content=")[^"]*/, `$1${description}`)
   .replace(/(<meta property="og:image" content=")[^"]*/, `$1${mediaUrl(image).replaceAll('&','&amp;')}`);
-  if (['angkutob', 'four-months'].includes(path)) page = page.replace('</head>', '    <meta name="robots" content="noindex,nofollow,noarchive" />\n    <meta name="referrer" content="no-referrer" />\n  </head>');
+  if (['angkutob', 'four-months', 'tahanan'].includes(path)) page = page.replace('</head>', '    <meta name="robots" content="noindex,nofollow,noarchive" />\n    <meta name="referrer" content="no-referrer" />\n  </head>');
   const directory = new URL(`../dist/${path}/`, import.meta.url);
   await mkdir(directory, { recursive: true });
   await writeFile(new URL('index.html', directory), page);

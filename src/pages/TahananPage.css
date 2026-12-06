@@ -1,0 +1,1056 @@
+/* TAHANAN — 11:11 PM SPECIAL KEEPSAKE (DECEMBER 6, 2026)
+ * Warm Espresso-Walnut & Tungsten Amber Bedside Lamp Atmosphere
+ * Strictly scoped to .tahanan-page and .th-* selectors.
+ */
+
+.tahanan-page {
+  --th-bg: #120e0b;
+  --th-bg-deep: #0c0907;
+  --th-surface: #1b1511;
+  --th-sheet: #19130f;
+  --th-ink: #f5ecdf;
+  --th-ink-soft: #e2d4c2;
+  --th-muted: #baa690;
+  --th-amber: #e6a95c;
+  --th-amber-bright: #f7cf92;
+  --th-amber-deep: #9e672c;
+  --th-sage: #93a38c;
+  --th-line: rgba(230, 169, 92, 0.2);
+  --th-line-strong: rgba(247, 207, 146, 0.42);
+  --th-focus: #f8d49c;
+
+  --th-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --th-body: Georgia, 'Times New Roman', serif;
+  --th-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --th-mono: 'Courier Prime', 'Courier New', monospace;
+  --th-hand: 'Caveat', Georgia, cursive;
+
+  --th-warmth: 1;
+  --th-room-opacity: 0.92;
+  --th-aura-scale: 1.04;
+  --th-aura-opacity: 0.9;
+  --th-shade-brightness: 1.06;
+  --th-cone-opacity: 0.96;
+
+  position: relative;
+  min-height: 100svh;
+  min-height: 100dvh;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  isolation: isolate;
+  color-scheme: dark;
+  background-color: var(--th-bg);
+  background-image:
+    radial-gradient(ellipse 90% 48% at 50% 0%, rgba(164, 102, 42, 0.16), transparent 68%),
+    linear-gradient(180deg, #16110d 0%, var(--th-bg) 42%, var(--th-bg-deep) 100%);
+  color: var(--th-ink);
+  font-family: var(--th-sans);
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  box-sizing: border-box;
+}
+
+/* State-driven warm light modulation */
+.tahanan-page[data-lamp-state='pauwi'] {
+  --th-room-opacity: 0.38;
+  --th-aura-scale: 0.84;
+  --th-aura-opacity: 0.44;
+  --th-shade-brightness: 0.78;
+  --th-cone-opacity: 0.42;
+}
+
+.tahanan-page[data-lamp-state='kwento'] {
+  --th-room-opacity: 0.68;
+  --th-aura-scale: 0.95;
+  --th-aura-opacity: 0.7;
+  --th-shade-brightness: 0.94;
+  --th-cone-opacity: 0.72;
+}
+
+.tahanan-page[data-lamp-state='pahinga'] {
+  --th-room-opacity: 1;
+  --th-aura-scale: 1.06;
+  --th-aura-opacity: 0.95;
+  --th-shade-brightness: 1.08;
+  --th-cone-opacity: 1;
+}
+
+.tahanan-page *,
+.tahanan-page *::before,
+.tahanan-page *::after {
+  box-sizing: border-box;
+}
+
+.tahanan-page a,
+.tahanan-page button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tahanan-page :is(a, button, [tabindex='-1']):focus-visible {
+  outline: 2px solid var(--th-focus);
+  outline-offset: 4px;
+}
+
+/* Subtle matte plaster / warm linen grain */
+.th-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23f5e4c8' filter='url(%23n)' opacity='.75' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+}
+
+/* Live ambient tungsten wash across the upper room */
+.th-room-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--th-room-opacity);
+  background:
+    radial-gradient(ellipse 68% 48% at 72% 24%, rgba(235, 168, 86, 0.2), transparent 68%),
+    radial-gradient(ellipse 56% 42% at 24% 16%, rgba(196, 128, 56, 0.09), transparent 70%);
+  transition: opacity 0.75s cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+
+.th-shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+/* ============================================================================
+ * TOP BAR
+ * ========================================================================== */
+.th-topbar {
+  min-height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--th-line);
+}
+
+.th-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 4px 8px 0;
+  color: var(--th-ink-soft);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 0.25s ease;
+}
+
+.th-back:hover {
+  color: var(--th-amber-bright);
+}
+
+.th-stamp {
+  margin: 0;
+  font-family: var(--th-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--th-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.th-stamp-time {
+  color: var(--th-amber-bright);
+}
+
+/* ============================================================================
+ * OPENING — DESKTOP EDITORIAL 2-COL, MOBILE UNIFIED LAMP + DIMMER SCENE
+ * ========================================================================== */
+.th-main {
+  padding-bottom: 48px;
+}
+
+.th-opening {
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+  grid-template-areas:
+    'title lamp'
+    'story lamp'
+    'dimmer dimmer';
+  column-gap: 56px;
+  row-gap: 0;
+  align-items: start;
+  padding: 56px 0 0;
+}
+
+.th-title-block {
+  grid-area: title;
+  min-width: 0;
+  align-self: end;
+}
+
+.th-story-block {
+  grid-area: story;
+  min-width: 0;
+  align-self: start;
+  padding-bottom: 48px;
+}
+
+.th-hero-stage {
+  grid-area: lamp;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  align-self: center;
+  padding-bottom: 48px;
+}
+
+.th-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 22px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--th-amber);
+}
+
+.th-eyebrow-rule {
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.th-title {
+  margin: 0;
+  font-family: var(--th-serif);
+  font-size: clamp(58px, 8.2vw, 112px);
+  font-weight: 400;
+  line-height: 0.94;
+  letter-spacing: 0.04em;
+  color: var(--th-ink);
+  text-shadow: 0 10px 42px rgba(230, 169, 92, 0.16);
+}
+
+.th-subtitle {
+  margin: 18px 0 0;
+  font-family: var(--th-serif);
+  font-style: italic;
+  font-size: clamp(22px, 2.3vw, 28px);
+  line-height: 1.3;
+  color: var(--th-amber-bright);
+}
+
+.th-hook {
+  margin: 26px 0 0;
+  padding-left: 18px;
+  border-left: 2px solid var(--th-line-strong);
+  font-family: var(--th-body);
+  font-style: italic;
+  font-size: clamp(18px, 1.7vw, 21px);
+  line-height: 1.65;
+  color: var(--th-ink);
+  max-width: 34ch;
+}
+
+.th-intro {
+  margin: 18px 0 0;
+  font-size: 16.5px;
+  line-height: 1.78;
+  color: var(--th-muted);
+  max-width: 44ch;
+}
+
+.th-hero-actions {
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.th-read-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: 1px solid var(--th-line-strong);
+  background: rgba(230, 169, 92, 0.1);
+  color: var(--th-ink);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.th-read-link:hover {
+  background: rgba(230, 169, 92, 0.19);
+  border-color: var(--th-amber-bright);
+  transform: translateY(-1px);
+}
+
+.th-read-arrow {
+  color: var(--th-amber-bright);
+  font-size: 16px;
+}
+
+/* ============================================================================
+ * LAMP ALCOVE & INTERACTIVE BEDSIDE LAMP
+ * ========================================================================== */
+.th-alcove {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  border-radius: 230px 230px 18px 18px;
+  border: 1px solid var(--th-line);
+  background:
+    radial-gradient(ellipse 84% 62% at 50% 42%, rgba(235, 166, 84, 0.14), transparent 72%),
+    linear-gradient(180deg, #1d1611 0%, #15100c 68%, #100c09 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 226, 179, 0.12),
+    0 28px 68px rgba(4, 3, 2, 0.62);
+  padding: 20px 18px 18px;
+  overflow: hidden;
+}
+
+.th-lamp-trigger {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 4px 8px;
+  margin: 0;
+  border: 0;
+  border-radius: 210px 210px 12px 12px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: center;
+}
+
+.th-lamp-aura {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  width: 82%;
+  aspect-ratio: 1;
+  transform: translateX(-50%) scale(var(--th-aura-scale));
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 212, 140, 0.42) 0%,
+    rgba(230, 158, 72, 0.18) 44%,
+    transparent 74%
+  );
+  opacity: var(--th-aura-opacity);
+  pointer-events: none;
+  transition: opacity 0.7s cubic-bezier(0.22, 0.7, 0.2, 1),
+    transform 0.7s cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+
+.th-lamp-svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  overflow: visible;
+}
+
+.th-svg-halo,
+.th-svg-cone,
+.th-svg-pool,
+.th-svg-ceramic-glow {
+  opacity: var(--th-cone-opacity);
+  transition: opacity 0.7s cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+
+.th-svg-shade,
+.th-svg-bulb {
+  filter: brightness(var(--th-shade-brightness));
+  transition: filter 0.65s cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+
+.th-svg-cord {
+  transform-box: fill-box;
+  transform-origin: top center;
+  transition: transform 0.35s cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+
+.th-lamp-trigger:hover .th-svg-cord,
+.th-lamp-trigger:focus-visible .th-svg-cord {
+  transform: translateY(3px) rotate(-2deg);
+}
+
+.th-lamp-cue {
+  position: relative;
+  z-index: 1;
+  margin-top: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--th-muted);
+  transition: color 0.25s ease;
+}
+
+.th-lamp-cue-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--th-amber);
+  box-shadow: 0 0 10px rgba(247, 207, 146, 0.75);
+}
+
+.th-lamp-trigger:hover .th-lamp-cue,
+.th-lamp-trigger:focus-visible .th-lamp-cue {
+  color: var(--th-amber-bright);
+}
+
+/* ============================================================================
+ * SIGNATURE INTERACTION — 3-STOP EVENING LAMP DIMMER
+ * ========================================================================== */
+.th-dimmer-band {
+  grid-area: dimmer;
+  min-width: 0;
+  padding: 36px 0 40px;
+  border-top: 1px solid var(--th-line);
+  border-bottom: 1px solid var(--th-line);
+}
+
+.th-dimmer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.th-section-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--th-amber);
+}
+
+.th-warmth-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.th-warmth-bar {
+  width: 24px;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(230, 169, 92, 0.18);
+  transition: background-color 0.45s ease, box-shadow 0.45s ease;
+}
+
+.th-warmth-bar.is-lit {
+  background: var(--th-amber-bright);
+  box-shadow: 0 0 10px rgba(247, 207, 146, 0.5);
+}
+
+.th-dimmer-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.th-dimmer-btn {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 12px 16px;
+  border: 1px solid var(--th-line);
+  border-radius: 6px;
+  background: rgba(29, 22, 17, 0.65);
+  color: var(--th-muted);
+  font-family: var(--th-sans);
+  cursor: pointer;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.th-dimmer-btn:hover {
+  border-color: var(--th-line-strong);
+  color: var(--th-ink);
+  background: rgba(38, 29, 22, 0.85);
+}
+
+.th-dimmer-btn.is-active {
+  border-color: var(--th-amber-bright);
+  background: linear-gradient(
+    180deg,
+    rgba(230, 169, 92, 0.18) 0%,
+    rgba(230, 169, 92, 0.08) 100%
+  );
+  color: var(--th-ink);
+  box-shadow: 0 0 24px rgba(230, 169, 92, 0.14);
+}
+
+.th-dimmer-btn.is-active::after {
+  content: '';
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: -1px;
+  height: 2px;
+  background: var(--th-amber-bright);
+  box-shadow: 0 0 10px rgba(247, 207, 146, 0.7);
+}
+
+.th-dimmer-num {
+  font-family: var(--th-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--th-amber);
+}
+
+.th-dimmer-name {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* Live moment readout */
+.th-moment-readout {
+  margin-top: 28px;
+  max-width: 64ch;
+}
+
+.th-moment-title {
+  margin: 0;
+  font-family: var(--th-serif);
+  font-size: clamp(28px, 3.2vw, 38px);
+  font-weight: 400;
+  line-height: 1.18;
+  color: var(--th-ink);
+}
+
+.th-moment-body {
+  margin: 12px 0 0;
+  font-size: 16.5px;
+  line-height: 1.78;
+  color: var(--th-ink-soft);
+}
+
+.th-moment-whisper {
+  margin: 14px 0 0;
+  font-family: var(--th-hand);
+  font-size: clamp(22px, 2.5vw, 27px);
+  line-height: 1.38;
+  color: var(--th-amber-bright);
+}
+
+/* ============================================================================
+ * FULL LOVE LETTER — ALWAYS OPEN, CALM EDITORIAL STATIONERY
+ * ========================================================================== */
+.th-letter {
+  margin: 64px auto 0;
+  max-width: 740px;
+  padding: 56px 56px 52px;
+  background: linear-gradient(180deg, rgba(31, 24, 19, 0.88) 0%, rgba(23, 18, 14, 0.92) 100%);
+  border: 1px solid var(--th-line);
+  border-radius: 4px;
+  box-shadow: 0 24px 64px rgba(5, 4, 3, 0.45);
+}
+
+.th-letter-header {
+  text-align: left;
+}
+
+.th-letter-title {
+  margin: 14px 0 0;
+  font-family: var(--th-serif);
+  font-size: clamp(32px, 4.2vw, 48px);
+  font-weight: 400;
+  line-height: 1.12;
+  color: var(--th-ink);
+  scroll-margin-top: 28px;
+}
+
+.th-letter-rule {
+  margin: 26px 0 32px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.th-letter-rule span:first-child,
+.th-letter-rule span:last-child {
+  height: 1px;
+  background: var(--th-line);
+}
+
+.th-letter-rule span:first-child {
+  width: 48px;
+}
+
+.th-letter-rule span:last-child {
+  flex: 1;
+}
+
+.th-letter-diamond {
+  width: 6px;
+  height: 6px;
+  background: var(--th-amber);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+.th-letter-body {
+  max-width: 58ch;
+}
+
+.th-salutation {
+  margin: 0 0 22px;
+  font-family: var(--th-serif);
+  font-style: italic;
+  font-size: clamp(24px, 2.6vw, 28px);
+  line-height: 1.35;
+  color: var(--th-amber-bright);
+}
+
+.th-letter-paragraph {
+  margin: 0 0 22px;
+  font-family: var(--th-body);
+  font-size: 17.5px;
+  line-height: 1.92;
+  color: var(--th-ink);
+}
+
+.th-letter-paragraph:last-child {
+  margin-bottom: 0;
+}
+
+.th-letter-signoff {
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid var(--th-line);
+}
+
+.th-signoff-label {
+  margin: 0;
+  font-family: var(--th-body);
+  font-style: italic;
+  font-size: 17px;
+  color: var(--th-ink-soft);
+}
+
+.th-signature {
+  margin: 6px 0 0;
+  font-family: var(--th-hand);
+  font-size: clamp(32px, 3.8vw, 40px);
+  line-height: 1.2;
+  color: var(--th-amber-bright);
+}
+
+.th-closing {
+  margin: 18px 0 0;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--th-muted);
+}
+
+/* ============================================================================
+ * BEFORE-SLEEP REMINDERS — EDITORIAL TYPOGRAPHIC STRIP
+ * ========================================================================== */
+.th-reminders {
+  margin-top: 72px;
+  padding-top: 36px;
+  border-top: 1px solid var(--th-line);
+}
+
+.th-reminders-list {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.th-reminder-item {
+  min-width: 0;
+  padding-top: 16px;
+  border-top: 1px solid rgba(230, 169, 92, 0.14);
+}
+
+.th-reminder-num {
+  display: inline-block;
+  font-family: var(--th-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--th-sage);
+  margin-bottom: 10px;
+}
+
+.th-reminder-title {
+  margin: 0;
+  font-family: var(--th-serif);
+  font-size: 25px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--th-ink);
+}
+
+.th-reminder-body {
+  margin: 10px 0 0;
+  font-size: 16px;
+  line-height: 1.72;
+  color: var(--th-muted);
+}
+
+/* ============================================================================
+ * FOOTER
+ * ========================================================================== */
+.th-footer {
+  margin-top: 56px;
+  padding: 26px 0 44px;
+  border-top: 1px solid var(--th-line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.th-footer-stamp {
+  margin: 0;
+  font-family: var(--th-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--th-muted);
+}
+
+.th-footer-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 0;
+  color: var(--th-amber-bright);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: opacity 0.25s ease;
+}
+
+.th-footer-back:hover {
+  opacity: 0.82;
+}
+
+/* ============================================================================
+ * RESPONSIVE — TABLET, MOBILE (320px–430px), AND SHORT-HEIGHT PHONES
+ * ========================================================================== */
+@media (max-width: 959px) {
+  .th-shell {
+    padding: 0 28px;
+  }
+
+  .th-opening {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'title'
+      'lamp'
+      'dimmer'
+      'story';
+    column-gap: 0;
+    padding: 28px 0 0;
+  }
+
+  .th-title-block {
+    text-align: center;
+  }
+
+  .th-eyebrow {
+    justify-content: center;
+  }
+
+  .th-hero-stage {
+    padding: 20px 0 0;
+  }
+
+  .th-alcove {
+    max-width: 380px;
+  }
+
+  .th-dimmer-band {
+    padding: 22px 0 28px;
+    border-top: 0;
+    border-bottom: 1px solid var(--th-line);
+  }
+
+  .th-story-block {
+    padding: 28px 0 0;
+  }
+
+  .th-reminders-list {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .th-shell {
+    padding: 0 20px;
+  }
+
+  .th-topbar {
+    min-height: 58px;
+    gap: 12px;
+    padding: 6px 0;
+  }
+
+  .th-back {
+    font-size: 11px;
+    letter-spacing: 0.13em;
+    gap: 6px;
+  }
+
+  .th-stamp {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.32;
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+  }
+
+  .th-stamp-sep {
+    display: none;
+  }
+
+  .th-stamp-time {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+  }
+
+  .th-opening {
+    padding: 18px 0 0;
+  }
+
+  .th-eyebrow {
+    margin-bottom: 8px;
+    font-size: 10.5px;
+    letter-spacing: 0.18em;
+  }
+
+  .th-eyebrow-rule {
+    width: 20px;
+  }
+
+  .th-title {
+    font-size: clamp(44px, 12.8vw, 60px);
+    line-height: 0.96;
+  }
+
+  .th-subtitle {
+    margin-top: 6px;
+    font-size: 18.5px;
+  }
+
+  .th-hero-stage {
+    padding: 14px 0 0;
+  }
+
+  .th-alcove {
+    max-width: 330px;
+    border-radius: 170px 170px 14px 14px;
+    padding: 10px 10px 10px;
+  }
+
+  .th-lamp-trigger {
+    padding: 2px 2px 4px;
+  }
+
+  .th-lamp-svg {
+    max-width: 220px;
+  }
+
+  .th-lamp-cue {
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+  }
+
+  .th-dimmer-band {
+    padding: 16px 0 24px;
+  }
+
+  .th-dimmer-head {
+    margin-bottom: 12px;
+  }
+
+  .th-dimmer-controls {
+    gap: 8px;
+  }
+
+  .th-dimmer-btn {
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    min-height: 52px;
+    padding: 8px 6px;
+  }
+
+  .th-dimmer-name {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+  }
+
+  .th-moment-readout {
+    margin-top: 20px;
+  }
+
+  .th-moment-title {
+    font-size: 26px;
+  }
+
+  .th-moment-body {
+    font-size: 16px;
+    line-height: 1.72;
+  }
+
+  .th-story-block {
+    padding: 24px 0 0;
+  }
+
+  .th-hook {
+    margin-top: 0;
+    padding-left: 14px;
+    font-size: 18px;
+  }
+
+  .th-intro {
+    margin-top: 14px;
+    font-size: 16px;
+  }
+
+  .th-hero-actions {
+    margin-top: 22px;
+  }
+
+  /* Wide, comfortable, non-nested mobile reading surface */
+  .th-letter {
+    margin: 40px -20px 0;
+    padding: 40px 20px 44px;
+    border-left: 0;
+    border-right: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: linear-gradient(180deg, rgba(29, 22, 17, 0.72) 0%, rgba(20, 15, 12, 0.84) 100%);
+  }
+
+  .th-letter-paragraph {
+    font-size: 17px;
+    line-height: 1.88;
+  }
+
+  .th-reminders {
+    margin-top: 48px;
+  }
+}
+
+@media (max-width: 360px) {
+  .th-shell {
+    padding: 0 16px;
+  }
+
+  .th-back {
+    font-size: 10.5px;
+    letter-spacing: 0.09em;
+  }
+
+  .th-stamp {
+    font-size: 9.5px;
+    letter-spacing: 0.07em;
+  }
+
+  .th-stamp-time {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+
+  .th-lamp-svg {
+    max-width: 196px;
+  }
+
+  .th-letter {
+    margin: 36px -16px 0;
+    padding: 36px 16px 40px;
+  }
+
+  .th-dimmer-name {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+}
+
+/* Short-height phones: keep lamp + 3 dimmer buttons together above the fold */
+@media (max-height: 700px) and (max-width: 959px) {
+  .th-opening {
+    padding: 12px 0 0;
+  }
+
+  .th-title {
+    font-size: clamp(38px, 11vw, 48px);
+  }
+
+  .th-subtitle {
+    font-size: 16.5px;
+  }
+
+  .th-hero-stage {
+    padding: 10px 0 0;
+  }
+
+  .th-lamp-svg {
+    max-width: 178px;
+  }
+
+  .th-dimmer-band {
+    padding: 12px 0 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tahanan-page,
+  .tahanan-page * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

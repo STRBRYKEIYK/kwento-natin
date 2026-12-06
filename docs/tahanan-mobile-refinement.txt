@@ -1,0 +1,15 @@
+REFINE IMPLEMENTATION NOW. User asks for exceptional UI/UX. Initial tests for all four Tahanan interactions pass; browser QA confirms no overflow at 320/360/390/430/768/1440px, >=44px controls, and visible lamp glow changes. Codex owns all test/integration files. You still own ONLY TahananPage.jsx/CSS and tahanan.svg. Preserve others' edits. No tests/build/commit/deploy.
+
+Inspect actual rendered screenshots if available:
+C:/Users/keith/AppData/Local/Temp/kwento-tahanan-qa/screenshots/top-390.png
+C:/Users/keith/AppData/Local/Temp/kwento-tahanan-qa/screenshots/top-1440.png
+C:/Users/keith/AppData/Local/Temp/kwento-tahanan-qa/screenshots/letter-390.png
+Preview http://127.0.0.1:5173/tahanan/ is running.
+
+Observed issues to fix with your design judgment:
+1. A white 8px border surrounds the entire page on a direct fresh visit. Default body margin is still active. Give the mounted page a clean edge-to-edge walnut canvas and appropriate browser theme color; restore any body margin/background or theme meta changes on unmount. Do not introduce permanent global style collisions for other routes.
+2. At 390x844, the first screen shows hero copy followed by a big lamp; the three settings are below the fold and invisible while viewing the lamp. Improve the mobile composition so the lamp and controls feel like ONE scene. Prioritize title/subtitle + lamp + settings early, then intro/hook/readout; user should see and use the light without scrolling back and forth between separated controls and lamp. You decide markup and layout; preserve desktop composition. You can relocate dimmer controls directly beneath lamp on mobile, but avoid duplicate interactive groups or live regions. Keep all data/body copy, direct letter jump, accessibility labels and behavior.
+3. Mobile header stamp currently wraps PM onto its own line and library link awkwardly breaks. Make the date/time and back link look deliberate at 320-430px, e.g. intentional two-line date/time or shorter visible date with full accessible stamp. Keep >=44px link.
+4. Keep the generous, beautiful warm lamp illustration and editorial reading style. Body text >=16px, all ten letter paragraphs preserved, reduced motion, zero horizontal overflow. Preserve role group name 'Mga sandali ng gabi', lamp aria-label 'Palitan ang liwanag', one role=status, and letter class/heading focus contract.
+
+Complete the refinement in the three owned files and report done. Existing index.html already loads Instrument Serif, DM Sans, Courier Prime, Caveat etc via Google Fonts; local font files do not exist. No new font download integration needed.

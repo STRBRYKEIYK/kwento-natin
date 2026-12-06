@@ -1,0 +1,12 @@
+Rescue: axe-core label-content-name-mismatch on new Tahanan lamp button.
+User asks for the most beautiful UI/UX. Antigravity owns UI/UX; Codex owns integration/tests/release. Do not edit files. Diagnose root cause and return a minimal correction for Antigravity.
+
+Relevant source: src/pages/TahananPage.jsx, TahananPage.css, tahananData.js.
+The native button .th-lamp-trigger has aria-label="Palitan ang liwanag". Its decorative BedsideLampSvg is aria-hidden="true" and contains a visible SVG <text>11:11</text> on the illustrated plaque. A visible cue span also aria-hidden="true" now says Palitan ang liwanag. Originally it said Pindutin ang ilaw. After matching the visible cue with the aria-label, axe-core WCAG 2.1 still flags label-content-name-mismatch on .th-lamp-trigger.
+
+Failure: AssertionError Accessibility violations at 390px: [{"id":"label-content-name-mismatch","impact":"serious","description":"Ensure that elements labelled through their content must have their visible text as part of their accessible name","nodes":[{"target":[".th-lamp-trigger"],"summary":"Fix any of the following: Text inside the element is not included in the accessible name"}]}].
+
+Run 1: cue Pindutin ang ilaw vs aria-label Palitan ang liwanag -> same violation.
+Run 2: cue Palitan ang liwanag vs aria-label Palitan ang liwanag -> same violation.
+
+Full suite 192 tests passes; production Firebase build + API/consolidation checks pass. Browser QA passes overflow, fonts, all target sizes, state changes and letter focus at 320/360px; stops at 390px axe audit. Need preserve actual lamp button behavior/keyboard and beautiful illustrated plaque without suppressing the accessibility rule or weakening audit. Provide file:line-specific root cause, recommended fix and how to validate. Cap response at 400 words. Do not build, test, edit, deploy, or request permission.
