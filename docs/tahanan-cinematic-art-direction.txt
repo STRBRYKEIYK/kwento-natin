@@ -1,0 +1,25 @@
+STATUS: DEFERRED FOLLOW-UP. Computer control was stopped before this brief was delivered to Antigravity. The user subsequently requested deployment of the current functional cinematic build. The refinements below are proposed future work and are not claims about the current release.
+
+ART-DIRECTION FOLLOW-UP. The functionality already passes browser checks at 320/360/390/430/768/1440, including actual WebGL, room changes, gallery, real audio and no-WebGL fallback. User rejected the old experience as too simple and wants special. Codex inspected ACTUAL rendered screenshots; the first 3D pass still looks like a dark, bare low-poly blockout. The personal photo-wall frames are empty colored rectangles; room surfaces are nearly black, garden is two green spheres, entrance is an almost invisible door behind a large text overlay.
+
+You still own ONLY TahananPage.jsx/CSS, TahananRoom.jsx, tahanan.svg. Preserve data/audio/main/tests edits. No builds/tests/commit/push/deploy. Codex handles verification/release. Inspect these screenshots:
+C:/Users/keith/AppData/Local/Temp/kwento-tahanan-qa/cinematic/arrival-1440.png
+C:/Users/keith/AppData/Local/Temp/kwento-tahanan-qa/cinematic/entered-1440.png
+C:/Users/keith/AppData/Local/Temp/kwento-tahanan-qa/cinematic/kusina-390.png
+C:/Users/keith/AppData/Local/Temp/kwento-tahanan-qa/cinematic/bintana-1440.png
+Running preview http://127.0.0.1:5173/tahanan/.
+
+PRIORITY ART DIRECTION (you choose exact aesthetics):
+1. Make the room warm and richly legible: lift lighting substantially, preserve contrast and soft shadows, believable wood/plaster/linen surfaces instead of unlit brown slabs. Procedural small CanvasTextures for wood grain, woven rug/fabric and subtle plaster are welcome; no external model or large downloads. Refined geometry, soft furniture edges, cushions, books, mugs/plates, greenery with stems/leaves, warm sconces, curtains, architectural trim and grounded furniture shadows can make it feel inhabited. Composition must still read clearly at phone size. Keep GPU cost reasonable, render on demand, dispose textures/resources.
+2. REAL MEMORIES ON THE WALL: use the four actual TAHANAN_GALLERY photo refs as TextureLoader images (mediaUrl from ../media.js; crossOrigin anonymous) inside frame planes with correct aspect ratio / UV containment and matte backing. All sources already verified in Storage and CORS configured. A photograph must never be arbitrarily stretched or cropped. Their thumbnails may be loaded at this modest count. Handle failed image load gracefully with intentional artwork, never blank empty frames presented as finished memories. Ignore stale texture callbacks on unmount and dispose textures. Empty color rectangles do not make it personal.
+3. A cinematic arrival with a visibly crafted front door / inviting warm threshold and house context. Current screenshot is almost entirely black with centered text over a barely discernible door. Make the scene itself inviting and recognizably a home; position the dedication/CTA so she can appreciate it. Improve final wide shot so home feels coherent and emotionally rewarding, not just a camera reset.
+4. Make mobile discoveries readable: at 390px screenshot, the giant previous photo sits below navigation before any heading or personal note. Put the selected place heading/note BEFORE its photo/gallery on phones, or integrate a compact legible discovery sheet close to the scene. Keep comfortable width and avoid forcing a long scroll to learn what a room means.
+
+SMALL QUALITY FIXES WHILE REFINING:
+- Current stageProps does not pass the fallback element from updated brief. Add fallback:<DefaultRoomScene entered={entered} activePlace={activePlace} finale={finale}/> so main.jsx Suspense has a beautiful immediate scene while room JS loads.
+- Give current place photo img a key tied to its src so switching rooms never displays the previous room's image under a new caption while the next image loads. A thoughtful lightweight loading treatment is welcome.
+- Gallery effect currently focuses Close on every image navigation because it depends on galleryIndex; focus Close only when opening, preserve focused Next/Previous during browsing. Lock background scrolling while modal is open and restore prior overflow on close/unmount.
+- Enter button disappears after activation; put focus on the active place navigation button on entry so keyboard users continue naturally. Do not move focus on every ordinary room selection.
+- Preserve all tested labels/contracts: Pumasok sa tahanan; group Mga sulok ng tahanan with four place labels; Ang 11:11 natin; Buksan ang mga litrato; dialog Mga litrato natin; I-play/I-pause; gallery Isara / Nakaraan / Susunod; Basahin ang liham and #th-letter-heading; full ten paragraphs .th-letter-paragraph; distinct progress and scene state.
+
+Complete the refined, beautiful implementation and cover. This is substantial art-direction work: use the real screenshots to make it look special. Finish the four owned files and report done.

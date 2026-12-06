@@ -1,231 +1,165 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { mediaUrl } from '../media.js';
 import { libraryHref } from './libraryData.js';
 import {
-  TAHANAN_LAMP_STATES,
+  TAHANAN_FINALE,
+  TAHANAN_GALLERY,
+  TAHANAN_JOURNEY,
   TAHANAN_LETTER,
   TAHANAN_META,
   TAHANAN_REMINDERS,
+  TAHANAN_SONGS,
 } from './tahananData.js';
+import { useTahananAudio } from './useTahananAudio.js';
 import './TahananPage.css';
 
-const CYCLE_ORDER = ['pahinga', 'pauwi', 'kwento'];
 const REMINDER_NUMERALS = ['I', 'II', 'III'];
 
-function BedsideLampSvg() {
+function formatTime(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+  const total = Math.floor(seconds);
+  const mins = Math.floor(total / 60);
+  const secs = total % 60;
+  return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+}
+
+function DefaultRoomScene({ entered, activePlace, finale }) {
+  const mode = !entered ? 'outside' : finale ? 'finale' : activePlace || 'alaala';
+
   return (
-    <svg
-      className="th-lamp-svg"
-      viewBox="0 0 360 400"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-    >
-      <defs>
-        {/* Ambient room halo behind the shade */}
-        <radialGradient id="th-halo-grad" cx="50%" cy="42%" r="50%">
-          <stop offset="0%" stopColor="#ffd79a" stopOpacity="0.62" />
-          <stop offset="38%" stopColor="#e59e4c" stopOpacity="0.24" />
-          <stop offset="72%" stopColor="#9c5b24" stopOpacity="0.06" />
-          <stop offset="100%" stopColor="#14100d" stopOpacity="0" />
-        </radialGradient>
+    <div className="th-fallback-scene" data-scene-mode={mode}>
+      <svg
+        className="th-fallback-svg"
+        viewBox="0 0 960 540"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="th-d-wall" x1="480" y1="0" x2="480" y2="540" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#1b1410" />
+            <stop offset="56%" stopColor="#261c15" />
+            <stop offset="100%" stopColor="#130e0b" />
+          </linearGradient>
+          <linearGradient id="th-d-floor" x1="480" y1="350" x2="480" y2="540" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#2c1f16" />
+            <stop offset="100%" stopColor="#120c09" />
+          </linearGradient>
+          <radialGradient id="th-d-glow" cx="50%" cy="44%" r="54%">
+            <stop offset="0%" stopColor="#f8cc82" stopOpacity="0.48" />
+            <stop offset="48%" stopColor="#cf853a" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#140f0c" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="th-d-garden" x1="760" y1="90" x2="760" y2="310" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#17202b" />
+            <stop offset="58%" stopColor="#24333d" />
+            <stop offset="100%" stopColor="#1d2c26" />
+          </linearGradient>
+          <radialGradient id="th-d-lamp" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#fff1cc" stopOpacity="0.92" />
+            <stop offset="50%" stopColor="#e7a24f" stopOpacity="0.34" />
+            <stop offset="100%" stopColor="#e7a24f" stopOpacity="0" />
+          </radialGradient>
+        </defs>
 
-        {/* Downward light cone cast onto the tabletop */}
-        <linearGradient id="th-cone-grad" x1="180" y1="205" x2="180" y2="368" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#ffdfa8" stopOpacity="0.46" />
-          <stop offset="45%" stopColor="#e7a24f" stopOpacity="0.16" />
-          <stop offset="100%" stopColor="#e7a24f" stopOpacity="0" />
-        </linearGradient>
+        <rect width="960" height="540" fill="url(#th-d-wall)" />
+        <polygon points="0,540 165,356 795,356 960,540" fill="url(#th-d-floor)" />
+        <line x1="165" y1="356" x2="795" y2="356" stroke="rgba(232,178,108,0.22)" strokeWidth="1.5" />
+        <line x1="165" y1="54" x2="165" y2="356" stroke="rgba(232,178,108,0.14)" strokeWidth="1.2" />
+        <line x1="795" y1="54" x2="795" y2="356" stroke="rgba(232,178,108,0.14)" strokeWidth="1.2" />
 
-        {/* Warm pleated linen shade surface */}
-        <linearGradient id="th-shade-grad" x1="92" y1="145" x2="268" y2="145" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#8d5d34" />
-          <stop offset="18%" stopColor="#cfa066" />
-          <stop offset="38%" stopColor="#f7d69e" />
-          <stop offset="50%" stopColor="#fff0cc" />
-          <stop offset="62%" stopColor="#f5d196" />
-          <stop offset="82%" stopColor="#c9975d" />
-          <stop offset="100%" stopColor="#7f522c" />
-        </linearGradient>
+        <rect x="0" y="0" width="960" height="36" fill="#17100c" />
+        <line x1="0" y1="36" x2="960" y2="36" stroke="rgba(232,178,108,0.2)" strokeWidth="1" />
 
-        {/* Inner underside glow of the shade */}
-        <radialGradient id="th-under-shade" cx="50%" cy="45%" r="55%">
-          <stop offset="0%" stopColor="#fff7df" />
-          <stop offset="55%" stopColor="#f1ba6b" />
-          <stop offset="100%" stopColor="#7a4c25" />
-        </radialGradient>
+        <circle className="th-fb-room-glow" cx="480" cy="255" r="340" fill="url(#th-d-glow)" />
 
-        {/* Glowing filament bulb */}
-        <radialGradient id="th-bulb-grad" cx="50%" cy="45%" r="55%">
-          <stop offset="0%" stopColor="#fffdf4" />
-          <stop offset="60%" stopColor="#ffe09e" />
-          <stop offset="100%" stopColor="#e69e46" />
-        </radialGradient>
-
-        {/* Brushed brass stem and accents */}
-        <linearGradient id="th-brass-grad" x1="170" y1="200" x2="190" y2="200" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#7c5b31" />
-          <stop offset="35%" stopColor="#e6c07d" />
-          <stop offset="55%" stopColor="#f6dda6" />
-          <stop offset="80%" stopColor="#a97e46" />
-          <stop offset="100%" stopColor="#5d4222" />
-        </linearGradient>
-
-        {/* Sculpted warm stoneware ceramic base */}
-        <linearGradient id="th-ceramic-grad" x1="130" y1="295" x2="230" y2="305" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#271c16" />
-          <stop offset="28%" stopColor="#5c4230" />
-          <stop offset="46%" stopColor="#946a47" />
-          <stop offset="62%" stopColor="#4f3728" />
-          <stop offset="85%" stopColor="#261b15" />
-          <stop offset="100%" stopColor="#19120e" />
-        </linearGradient>
-
-        {/* Warm specular highlight on ceramic shoulder */}
-        <radialGradient id="th-ceramic-glint" cx="44%" cy="22%" r="48%">
-          <stop offset="0%" stopColor="#ffdca2" stopOpacity="0.65" />
-          <stop offset="55%" stopColor="#e09a4e" stopOpacity="0.18" />
-          <stop offset="100%" stopColor="#271c16" stopOpacity="0" />
-        </radialGradient>
-
-        {/* Tabletop warm reflection pool */}
-        <radialGradient id="th-table-pool" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#f8cc84" stopOpacity="0.34" />
-          <stop offset="52%" stopColor="#d18b3f" stopOpacity="0.12" />
-          <stop offset="100%" stopColor="#14100d" stopOpacity="0" />
-        </radialGradient>
-
-        {/* Plinth brass gradient */}
-        <linearGradient id="th-plinth-grad" x1="126" y1="342" x2="234" y2="342" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#5a4021" />
-          <stop offset="30%" stopColor="#cfa463" />
-          <stop offset="50%" stopColor="#f3d699" />
-          <stop offset="75%" stopColor="#9d743e" />
-          <stop offset="100%" stopColor="#4a3319" />
-        </linearGradient>
-      </defs>
-
-      {/* Atmospheric glow behind lamp */}
-      <circle className="th-svg-halo" cx="180" cy="164" r="158" fill="url(#th-halo-grad)" />
-
-      {/* Downward light cone */}
-      <path
-        className="th-svg-cone"
-        d="M104 205 L256 205 L332 362 L28 362 Z"
-        fill="url(#th-cone-grad)"
-      />
-
-      {/* Tabletop surface pool */}
-      <ellipse className="th-svg-pool" cx="180" cy="352" rx="148" ry="20" fill="url(#th-table-pool)" />
-
-      {/* Tabletop horizon line */}
-      <line x1="20" y1="351" x2="340" y2="351" stroke="rgba(230, 169, 92, 0.22)" strokeWidth="1" />
-
-      {/* Ground shadow directly under lamp plinth */}
-      <ellipse cx="180" cy="352" rx="64" ry="8" fill="#090705" opacity="0.72" />
-
-      {/* Turned brass finial at top of shade */}
-      <rect x="177.5" y="76" width="5" height="10" rx="2" fill="url(#th-brass-grad)" />
-      <circle cx="180" cy="72" r="5.5" fill="url(#th-brass-grad)" />
-      <circle cx="178.5" cy="70.5" r="1.6" fill="#fff2cf" opacity="0.75" />
-
-      {/* Underside of shade + glowing bulb */}
-      <ellipse cx="180" cy="205" rx="84" ry="13" fill="url(#th-under-shade)" />
-      <path
-        d="M170 201 C170 212 174 218 180 218 C186 218 190 212 190 201 Z"
-        fill="url(#th-bulb-grad)"
-        className="th-svg-bulb"
-      />
-
-      {/* Brass lamp stem & collar */}
-      <rect x="175" y="214" width="10" height="44" rx="2" fill="url(#th-brass-grad)" />
-      <ellipse cx="180" cy="256" rx="14" ry="4" fill="url(#th-brass-grad)" />
-
-      {/* Hanging brass pull-cord & acorn bead */}
-      <g className="th-svg-cord">
-        <line x1="214" y1="208" x2="214" y2="254" stroke="#d5ab6a" strokeWidth="1.4" strokeDasharray="2 2.2" />
-        <ellipse cx="214" cy="259" rx="4.5" ry="6.2" fill="url(#th-brass-grad)" />
-        <circle cx="212.7" cy="257" r="1.4" fill="#fff0ca" opacity="0.7" />
-      </g>
-
-      {/* Sculpted ceramic vessel base */}
-      <path
-        d="M167 256 C150 264 134 282 134 306 C134 324 143 335 150 339 L210 339 C217 335 226 324 226 306 C226 282 210 264 193 256 Z"
-        fill="url(#th-ceramic-grad)"
-      />
-      <path
-        d="M167 256 C150 264 134 282 134 306 C134 324 143 335 150 339 L210 339 C217 335 226 324 226 306 C226 282 210 264 193 256 Z"
-        fill="url(#th-ceramic-glint)"
-        className="th-svg-ceramic-glow"
-      />
-
-      {/* Stepped brass base plinth */}
-      <rect x="136" y="338" width="88" height="7" rx="3.5" fill="url(#th-plinth-grad)" />
-      <rect x="128" y="344" width="104" height="7" rx="3.5" fill="url(#th-plinth-grad)" />
-
-      {/* Main pleated linen shade */}
-      <path
-        className="th-svg-shade"
-        d="M124 88 Q180 82 236 88 L264 205 Q180 216 96 205 Z"
-        fill="url(#th-shade-grad)"
-      />
-
-      {/* Delicate architectural shade pleats */}
-      <g stroke="rgba(96, 56, 24, 0.28)" strokeWidth="1" opacity="0.82">
-        <line x1="138" y1="86.5" x2="117" y2="207" />
-        <line x1="152" y1="85.5" x2="138" y2="209.5" />
-        <line x1="166" y1="85" x2="159" y2="210.5" />
-        <line x1="180" y1="84.8" x2="180" y2="211" />
-        <line x1="194" y1="85" x2="201" y2="210.5" />
-        <line x1="208" y1="85.5" x2="222" y2="209.5" />
-        <line x1="222" y1="86.5" x2="243" y2="207" />
-      </g>
-
-      {/* Soft top and bottom linen trim bands */}
-      <path
-        d="M124 88 Q180 82 236 88"
-        stroke="#f2cf94"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        opacity="0.72"
-      />
-      <path
-        d="M96 205 Q180 216 264 205"
-        stroke="#f5d49b"
-        strokeWidth="2"
-        strokeLinecap="round"
-        opacity="0.78"
-      />
-
-      {/* Subtle brass 11:11 bedside plaque resting in the light pool */}
-      <g transform="translate(248, 326)">
-        <rect
-          x="0"
-          y="0"
-          width="58"
-          height="24"
-          rx="4"
-          fill="#1b1510"
-          stroke="rgba(232, 182, 110, 0.45)"
-          strokeWidth="1"
-        />
-        <g stroke="#f2cc8f" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M13.2 8.8 L15 7.2 V16.8 M13.2 16.8 H16.8" />
-          <path d="M20.7 8.8 L22.5 7.2 V16.8 M20.7 16.8 H24.3" />
-          <path d="M33.7 8.8 L35.5 7.2 V16.8 M33.7 16.8 H37.3" />
-          <path d="M41.2 8.8 L43 7.2 V16.8 M41.2 16.8 H44.8" />
+        {/* 01 PASILYO: Left photo memory wall */}
+        <g className={`th-fb-spot${mode === 'alaala' || mode === 'finale' ? ' is-lit' : ''}`}>
+          <rect x="44" y="138" width="44" height="58" rx="3" fill="#2c2119" stroke="#d8a869" strokeWidth="2" />
+          <rect x="50" y="144" width="32" height="46" fill="#4f3b2c" />
+          <rect x="98" y="118" width="46" height="62" rx="3" fill="#2c2119" stroke="#e8be80" strokeWidth="2" />
+          <rect x="104" y="124" width="34" height="50" fill="#684c37" />
+          <rect x="56" y="208" width="76" height="50" rx="3" fill="#2c2119" stroke="#d8a869" strokeWidth="2" />
+          <rect x="62" y="214" width="64" height="38" fill="#59412f" />
+          <rect x="34" y="286" width="114" height="10" rx="2" fill="#3a281c" />
         </g>
-        <circle cx="29" cy="10" r="1.05" fill="#f2cc8f" />
-        <circle cx="29" cy="14.6" r="1.05" fill="#f2cc8f" />
-      </g>
-    </svg>
+
+        {/* 02 KUSINA: Oak table & two mugs */}
+        <g className={`th-fb-spot${mode === 'kusina' || mode === 'finale' ? ' is-lit' : ''}`}>
+          <line x1="312" y1="36" x2="312" y2="152" stroke="#c89a5b" strokeWidth="2" />
+          <path d="M278 178 Q312 146 346 178 Z" fill="#e6b067" />
+          <circle cx="312" cy="186" r="76" fill="url(#th-d-lamp)" opacity="0.55" />
+          <rect x="228" y="302" width="168" height="14" rx="4" fill="#5a3c27" />
+          <rect x="246" y="316" width="10" height="72" fill="#3c2719" />
+          <rect x="368" y="316" width="10" height="72" fill="#3c2719" />
+          <rect x="288" y="282" width="18" height="20" rx="3" fill="#efe2cf" />
+          <path d="M306 287 C312 287 312 297 306 297" stroke="#efe2cf" strokeWidth="2.5" fill="none" />
+          <rect x="318" y="282" width="18" height="20" rx="3" fill="#9fb098" />
+          <path d="M336 287 C342 287 342 297 336 297" stroke="#9fb098" strokeWidth="2.5" fill="none" />
+        </g>
+
+        {/* 03 SALA: Sofa, credenza, record player & bedside lamp */}
+        <g className={`th-fb-spot${mode === 'sala' || mode === 'finale' ? ' is-lit' : ''}`}>
+          <ellipse cx="520" cy="442" rx="184" ry="38" fill="#33251c" stroke="rgba(232,178,108,0.22)" strokeWidth="1.5" />
+          <rect x="430" y="302" width="186" height="58" rx="12" fill="#6b5645" />
+          <rect x="422" y="332" width="202" height="38" rx="10" fill="#826a56" />
+          <rect x="448" y="312" width="38" height="28" rx="7" fill="#a86d4c" />
+          <rect x="546" y="312" width="38" height="28" rx="7" fill="#778971" />
+          <rect x="462" y="388" width="118" height="36" rx="4" fill="#3e2a1d" stroke="rgba(232,178,108,0.25)" />
+          <rect x="488" y="374" width="66" height="14" rx="2" fill="#231914" stroke="#d5a667" strokeWidth="1.2" />
+          <ellipse cx="516" cy="376" rx="18" ry="5" fill="#120f0d" stroke="#8a6b42" strokeWidth="1" />
+          <circle cx="516" cy="376" r="3" fill="#e6a95c" />
+          <circle cx="660" cy="252" r="88" fill="url(#th-d-lamp)" opacity="0.65" />
+          <path d="M642 222 L678 222 L688 264 L632 264 Z" fill="#f5cf93" />
+          <rect x="657" y="264" width="6" height="44" fill="#d3a664" />
+          <ellipse cx="660" cy="312" rx="18" ry="6" fill="#593f2d" />
+        </g>
+
+        {/* 04 BINTANA: Arched evening garden window & crochet blooms */}
+        <g className={`th-fb-spot${mode === 'bintana' || mode === 'finale' ? ' is-lit' : ''}`}>
+          <path d="M726 312 L726 168 A72 72 0 0 1 870 168 L870 312 Z" fill="url(#th-d-garden)" stroke="#d8aa6b" strokeWidth="4" />
+          <line x1="798" y1="96" x2="798" y2="312" stroke="#c89a5c" strokeWidth="3" />
+          <line x1="726" y1="212" x2="870" y2="212" stroke="#c89a5c" strokeWidth="3" />
+          <circle cx="762" cy="282" r="24" fill="#283d30" />
+          <circle cx="834" cy="278" r="28" fill="#22362a" />
+          <circle cx="774" cy="242" r="4.5" fill="#f7cf8d" opacity="0.88" />
+          <circle cx="826" cy="232" r="4" fill="#f7cf8d" opacity="0.76" />
+          <rect x="716" y="310" width="164" height="12" rx="3" fill="#4f3624" />
+          <rect x="772" y="286" width="14" height="24" rx="4" fill="#d9cab8" />
+          <circle cx="775" cy="280" r="6" fill="#7eb6cc" />
+          <circle cx="784" cy="278" r="5.5" fill="#f3eee6" />
+        </g>
+
+        {!entered && (
+          <g className="th-fb-doorway">
+            <rect x="0" y="0" width="280" height="540" fill="#0f0b08" opacity="0.82" />
+            <rect x="680" y="0" width="280" height="540" fill="#0f0b08" opacity="0.82" />
+            <path d="M280 540 L280 120 A200 110 0 0 1 680 120 L680 540" fill="none" stroke="rgba(232,178,108,0.42)" strokeWidth="3" />
+          </g>
+        )}
+      </svg>
+    </div>
   );
 }
 
-export default function TahananPage() {
-  const [activeId, setActiveId] = useState('pahinga');
-  const letterHeadingRef = useRef(null);
+export default function TahananPage({ roomStage } = {}) {
+  const [entered, setEntered] = useState(false);
+  const [activePlace, setActivePlace] = useState(TAHANAN_JOURNEY[0].id);
+  const [visitedPlaces, setVisitedPlaces] = useState(() => new Set());
+  const [finale, setFinale] = useState(false);
+  const [galleryIndex, setGalleryIndex] = useState(null);
 
+  const letterHeadingRef = useRef(null);
+  const stageSectionRef = useRef(null);
+  const galleryDialogRef = useRef(null);
+  const galleryCloseRef = useRef(null);
+  const galleryOpenerRef = useRef(null);
+
+  const audio = useTahananAudio(TAHANAN_SONGS);
+  const selectedTrack = audio?.selectedTrack ?? TAHANAN_SONGS[0];
+
+  // Restore document title, body/html backgrounds & margins, and theme-color on unmount
   useEffect(() => {
     const previousTitle = document.title;
     const previousBodyMargin = document.body.style.margin;
@@ -257,19 +191,65 @@ export default function TahananPage() {
     };
   }, []);
 
+  const currentPlaceIndex = Math.max(
+    0,
+    TAHANAN_JOURNEY.findIndex((p) => p.id === activePlace)
+  );
+  const currentPlace = TAHANAN_JOURNEY[currentPlaceIndex] ?? TAHANAN_JOURNEY[0];
   const [stampDate, stampTime] = TAHANAN_META.stamp.split(' · ');
 
-  const activeState =
-    TAHANAN_LAMP_STATES.find((item) => item.id === activeId) ?? TAHANAN_LAMP_STATES[2];
-
-  const handleCycleLamp = () => {
-    setActiveId((current) => {
-      const idx = CYCLE_ORDER.indexOf(current);
-      return CYCLE_ORDER[(idx + 1) % CYCLE_ORDER.length];
+  const handleEnterHome = useCallback(() => {
+    setEntered(true);
+    setFinale(false);
+    setVisitedPlaces((prev) => {
+      const next = new Set(prev);
+      next.add(activePlace);
+      return next;
     });
-  };
+  }, [activePlace]);
 
-  const handleJumpToLetter = (event) => {
+  const handleSelectPlace = useCallback((placeId) => {
+    setEntered(true);
+    setFinale(false);
+    setActivePlace(placeId);
+    setVisitedPlaces((prev) => {
+      const next = new Set(prev);
+      next.add(placeId);
+      return next;
+    });
+  }, []);
+
+  const handleStepPlace = useCallback(
+    (delta) => {
+      const nextIndex =
+        (currentPlaceIndex + delta + TAHANAN_JOURNEY.length) % TAHANAN_JOURNEY.length;
+      handleSelectPlace(TAHANAN_JOURNEY[nextIndex].id);
+    },
+    [currentPlaceIndex, handleSelectPlace]
+  );
+
+  const handleOpenFinale = useCallback(() => {
+    setEntered(true);
+    setFinale(true);
+  }, []);
+
+  const handleReplayArrival = useCallback(() => {
+    setFinale(false);
+    setEntered(false);
+    setActivePlace(TAHANAN_JOURNEY[0].id);
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (stageSectionRef.current && typeof stageSectionRef.current.scrollIntoView === 'function') {
+      stageSectionRef.current.scrollIntoView({
+        behavior: prefersReduced ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    }
+  }, []);
+
+  const handleJumpToLetter = useCallback((event) => {
     event.preventDefault();
     const heading = letterHeadingRef.current;
     if (!heading) return;
@@ -286,13 +266,97 @@ export default function TahananPage() {
       });
     }
     heading.focus({ preventScroll: true });
+  }, []);
+
+  // Gallery modal controls with Escape close, focus trap, and return focus to opener
+  const openGalleryAt = useCallback((index, openerEl) => {
+    galleryOpenerRef.current = openerEl ?? document.activeElement;
+    setGalleryIndex(index);
+  }, []);
+
+  const closeGallery = useCallback(() => {
+    setGalleryIndex(null);
+    const opener = galleryOpenerRef.current;
+    if (opener && typeof opener.focus === 'function') {
+      opener.focus();
+    }
+  }, []);
+
+  const stepGallery = useCallback((delta) => {
+    setGalleryIndex((idx) => {
+      if (idx === null) return null;
+      return (idx + delta + TAHANAN_GALLERY.length) % TAHANAN_GALLERY.length;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (galleryIndex === null) return undefined;
+
+    if (galleryCloseRef.current) {
+      galleryCloseRef.current.focus();
+    }
+
+    function onKeyDown(e) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeGallery();
+        return;
+      }
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepGallery(-1);
+        return;
+      }
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stepGallery(1);
+        return;
+      }
+      if (e.key === 'Tab' && galleryDialogRef.current) {
+        const focusables = galleryDialogRef.current.querySelectorAll(
+          'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    }
+
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [galleryIndex, closeGallery, stepGallery]);
+
+  const activePhoto = galleryIndex !== null ? TAHANAN_GALLERY[galleryIndex] : null;
+  const stageProps = {
+    entered,
+    activePlace,
+    onSelectPlace: handleSelectPlace,
+    mood: 'pahinga',
+    finale,
   };
+
+  const liveAnnouncement = !entered
+    ? `${TAHANAN_META.title}. ${TAHANAN_META.subtitle}`
+    : finale
+      ? `11:11 Finale: ${TAHANAN_FINALE.title}`
+      : `${currentPlace.number} ${currentPlace.label}: ${currentPlace.title}`;
+
+  const duration = Number.isFinite(audio?.duration) && audio.duration > 0 ? audio.duration : 0;
+  const currentTime = Number.isFinite(audio?.currentTime) ? audio.currentTime : 0;
 
   return (
     <div
       className="tahanan-page"
-      data-lamp-state={activeState.id}
-      style={{ '--th-warmth': activeState.warmth }}
+      data-entered={entered ? 'true' : 'false'}
+      data-place={activePlace}
+      data-finale={finale ? 'true' : 'false'}
     >
       <div className="th-grain" aria-hidden="true" />
       <div className="th-room-glow" aria-hidden="true" />
@@ -317,109 +381,343 @@ export default function TahananPage() {
         </header>
 
         <main className="th-main">
-          <section className="th-opening" aria-labelledby="th-page-title">
-            <div className="th-title-block">
-              <p className="th-eyebrow">
-                <span className="th-eyebrow-rule" aria-hidden="true" />
-                <span>{TAHANAN_META.dedication}</span>
-              </p>
-
-              <h1 id="th-page-title" className="th-title">
-                {TAHANAN_META.title}
-              </h1>
-
-              <p className="th-subtitle">{TAHANAN_META.subtitle}</p>
-            </div>
-
-            <div className="th-story-block">
-              <p className="th-hook">{TAHANAN_META.hook}</p>
-
-              <p className="th-intro">{TAHANAN_META.introduction}</p>
-
-              <div className="th-hero-actions">
-                <a
-                  href="#th-letter-heading"
-                  className="th-read-link"
-                  onClick={handleJumpToLetter}
-                >
-                  <span>Basahin ang liham</span>
-                  <span className="th-read-arrow" aria-hidden="true">
-                    ↓
-                  </span>
-                </a>
+          {/* ACT 1 & STAGE VIEWPORT */}
+          <section
+            ref={stageSectionRef}
+            className="th-stage-section"
+            aria-labelledby="th-page-title"
+          >
+            <div className="th-cinema-frame">
+              <div className="th-scene-layer">
+                {typeof roomStage === 'function' ? (
+                  roomStage(stageProps)
+                ) : (
+                  <DefaultRoomScene
+                    entered={entered}
+                    activePlace={activePlace}
+                    finale={finale}
+                  />
+                )}
               </div>
-            </div>
 
-            <div className="th-hero-stage">
-              <div className="th-alcove">
-                <button
-                  type="button"
-                  className="th-lamp-trigger"
-                  aria-label="Palitan ang liwanag"
-                  onClick={handleCycleLamp}
-                >
-                  <span className="th-lamp-aura" aria-hidden="true" />
-                  <BedsideLampSvg />
-                  <span className="th-lamp-cue" aria-hidden="true">
-                    <span className="th-lamp-cue-dot" />
-                    <span>Palitan ang liwanag</span>
-                  </span>
-                </button>
-              </div>
-            </div>
-
-            <div className="th-dimmer-band">
-              <div className="th-dimmer-head">
-                <p id="th-dimmer-label" className="th-section-label">
-                  MGA SANDALI NG GABI
-                </p>
-                <div className="th-warmth-meter" aria-hidden="true">
-                  {TAHANAN_LAMP_STATES.map((item) => (
-                    <span
-                      key={item.id}
-                      className={`th-warmth-bar${
-                        activeState.warmth >= item.warmth ? ' is-lit' : ''
-                      }`}
-                    />
-                  ))}
+              {!entered ? (
+                <div className="th-doorstep-overlay">
+                  <div className="th-doorstep-card">
+                    <p className="th-eyebrow">
+                      <span className="th-eyebrow-rule" aria-hidden="true" />
+                      <span>{TAHANAN_META.dedication}</span>
+                    </p>
+                    <h1 id="th-page-title" className="th-title">
+                      {TAHANAN_META.title}
+                    </h1>
+                    <p className="th-subtitle">{TAHANAN_META.subtitle}</p>
+                    <p className="th-doorstep-intro">{TAHANAN_META.introduction}</p>
+                    <div className="th-doorstep-actions">
+                      <button
+                        type="button"
+                        className="th-enter-btn"
+                        onClick={handleEnterHome}
+                      >
+                        Pumasok sa tahanan
+                      </button>
+                      <a
+                        href="#th-letter-heading"
+                        className="th-shortcut-link"
+                        onClick={handleJumpToLetter}
+                      >
+                        Basahin ang liham
+                      </a>
+                    </div>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="th-stage-hud">
+                  <div className="th-hud-title-wrap">
+                    <h1 id="th-page-title" className="th-hud-title">
+                      {TAHANAN_META.title}
+                    </h1>
+                    <span className="th-hud-place">
+                      {finale
+                        ? '11:11 · ANG FINALE'
+                        : `${currentPlace.number} · ${currentPlace.label}`}
+                    </span>
+                  </div>
+                  <p className="th-hud-progress">
+                    {visitedPlaces.size} / {TAHANAN_JOURNEY.length} sulok
+                  </p>
+                </div>
+              )}
+            </div>
 
+            {/* SPATIAL NAVIGATION CONSOLE — ALWAYS ACCESSIBLE */}
+            <div className="th-nav-console">
               <div
-                className="th-dimmer-controls"
+                className="th-place-tabs"
                 role="group"
-                aria-label="Mga sandali ng gabi"
+                aria-label="Mga sulok ng tahanan"
               >
-                {TAHANAN_LAMP_STATES.map((item) => {
-                  const isActive = item.id === activeState.id;
+                {TAHANAN_JOURNEY.map((place) => {
+                  const isActive = entered && !finale && activePlace === place.id;
+                  const isVisited = visitedPlaces.has(place.id);
                   return (
                     <button
-                      key={item.id}
+                      key={place.id}
                       type="button"
-                      className={`th-dimmer-btn${isActive ? ' is-active' : ''}`}
+                      className={`th-place-btn${isActive ? ' is-active' : ''}${
+                        isVisited ? ' is-visited' : ''
+                      }`}
                       aria-pressed={isActive}
-                      onClick={() => setActiveId(item.id)}
+                      onClick={() => handleSelectPlace(place.id)}
                     >
-                      <span className="th-dimmer-num">{item.number}</span>
-                      <span className="th-dimmer-name">{item.label}</span>
+                      <span className="th-place-num">{place.number}</span>
+                      <span className="th-place-label">{place.label}</span>
                     </button>
                   );
                 })}
               </div>
 
-              <div
-                className="th-moment-readout"
-                role="status"
-                aria-live="polite"
-                aria-atomic="true"
-              >
-                <h2 className="th-moment-title">{activeState.title}</h2>
-                <p className="th-moment-body">{activeState.body}</p>
-                <p className="th-moment-whisper">{activeState.whisper}</p>
+              <div className="th-tour-actions">
+                {entered && (
+                  <>
+                    <div className="th-step-group">
+                      <button
+                        type="button"
+                        className="th-step-btn"
+                        onClick={() => handleStepPlace(-1)}
+                      >
+                        ← Nakaraan
+                      </button>
+                      <button
+                        type="button"
+                        className="th-step-btn"
+                        onClick={() => handleStepPlace(1)}
+                      >
+                        Susunod →
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      className={`th-finale-btn${finale ? ' is-active' : ''}`}
+                      aria-pressed={finale}
+                      onClick={handleOpenFinale}
+                    >
+                      Ang 11:11 natin
+                    </button>
+                  </>
+                )}
+
+                <a
+                  href="#th-letter-heading"
+                  className="th-inline-letter-link"
+                  onClick={handleJumpToLetter}
+                >
+                  Basahin ang liham
+                </a>
               </div>
             </div>
+
+            <p className="th-sr-only" role="status" aria-live="polite" aria-atomic="true">
+              {liveAnnouncement}
+            </p>
           </section>
 
+          {/* ACT 2 DISCOVERY OR ACT 3 FINALE */}
+          {finale ? (
+            <section className="th-finale-panel" aria-labelledby="th-finale-heading">
+              <p className="th-section-label">11:11 PM · SA TAMANG PANAHON</p>
+              <h2 id="th-finale-heading" className="th-finale-title">
+                {TAHANAN_FINALE.title}
+              </h2>
+              <p className="th-finale-body">{TAHANAN_FINALE.body}</p>
+              <p className="th-finale-invitation">{TAHANAN_FINALE.invitation}</p>
+              <div className="th-finale-actions">
+                <a
+                  href="#th-letter-heading"
+                  className="th-enter-btn"
+                  onClick={handleJumpToLetter}
+                >
+                  Basahin ang liham
+                </a>
+                <button
+                  type="button"
+                  className="th-secondary-btn"
+                  onClick={handleReplayArrival}
+                >
+                  Balikan mula sa pintuan
+                </button>
+              </div>
+            </section>
+          ) : (
+            <section
+              className="th-discovery-panel"
+              aria-labelledby="th-place-heading"
+            >
+              <div className="th-discovery-media">
+                <figure className="th-memory-figure">
+                  <div
+                    className={`th-photo-frame${
+                      currentPlace.id === 'alaala' ? ' is-strip' : ''
+                    }`}
+                  >
+                    <img
+                      src={mediaUrl(currentPlace.photo.src)}
+                      alt={currentPlace.photo.alt}
+                      className="th-memory-img"
+                      loading="lazy"
+                    />
+                  </div>
+                  <figcaption className="th-memory-caption">
+                    <span className="th-memory-tag">{currentPlace.memory}</span>
+                    <span>{currentPlace.photo.caption}</span>
+                  </figcaption>
+                </figure>
+
+                {currentPlace.id === 'alaala' && (
+                  <div className="th-gallery-strip">
+                    <p className="th-gallery-heading">MGA LITRATO SA PASILYO</p>
+                    <div className="th-gallery-thumbs">
+                      {TAHANAN_GALLERY.map((item, idx) => (
+                        <button
+                          key={item.src}
+                          type="button"
+                          className="th-thumb-btn"
+                          onClick={(e) => openGalleryAt(idx, e.currentTarget)}
+                        >
+                          <img
+                            src={mediaUrl(item.src)}
+                            alt={item.alt}
+                            className="th-thumb-img"
+                            loading="lazy"
+                          />
+                          <span className="th-thumb-cap">{item.caption}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="th-discovery-copy">
+                <p className="th-section-label">
+                  {currentPlace.number} · {currentPlace.label} · {currentPlace.object}
+                </p>
+                <h2 id="th-place-heading" className="th-place-title">
+                  {currentPlace.title}
+                </h2>
+                <p className="th-place-body">{currentPlace.body}</p>
+                <p className="th-place-whisper">{currentPlace.whisper}</p>
+                <p className="th-place-promise">{currentPlace.promise}</p>
+
+                <div className="th-place-footer-actions">
+                  {currentPlace.id === 'alaala' && (
+                    <button
+                      type="button"
+                      className="th-secondary-btn"
+                      onClick={(e) => openGalleryAt(0, e.currentTarget)}
+                    >
+                      Buksan ang mga litrato
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="th-text-action-btn"
+                    onClick={handleOpenFinale}
+                  >
+                    Pumunta sa 11:11 natin →
+                  </button>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* SINGLE BESPOKE VINYL RECORD PLAYER (POWERED BY useTahananAudio) */}
+          <section
+            className={`th-turntable-section${
+              entered && !finale && activePlace === 'sala' ? ' is-highlighted' : ''
+            }`}
+            aria-labelledby="th-player-heading"
+          >
+            <div className="th-turntable-header">
+              <div className="th-vinyl-visual" aria-hidden="true">
+                <div className={`th-vinyl-disc${audio?.playing ? ' is-spinning' : ''}`}>
+                  <span className="th-vinyl-grooves" />
+                  <span className="th-vinyl-label" />
+                </div>
+                <span className={`th-vinyl-arm${audio?.playing ? ' is-engaged' : ''}`} />
+              </div>
+              <div className="th-turntable-meta">
+                <p className="th-section-label">ANG PLAKA NATIN · ANG SALA</p>
+                <h2 id="th-player-heading" className="th-turntable-title">
+                  {selectedTrack.title}
+                </h2>
+                <p className="th-turntable-note">{selectedTrack.note}</p>
+              </div>
+            </div>
+
+            <div className="th-track-list" role="group" aria-label="Mga kanta sa sala">
+              {TAHANAN_SONGS.map((song) => {
+                const isSelected = selectedTrack.id === song.id;
+                return (
+                  <button
+                    key={song.id}
+                    type="button"
+                    className={`th-track-btn${isSelected ? ' is-selected' : ''}`}
+                    aria-pressed={isSelected}
+                    onClick={() => audio?.selectTrack?.(song.id)}
+                  >
+                    <span className="th-track-title">{song.title}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="th-player-controls">
+              <button
+                type="button"
+                className="th-play-btn"
+                onClick={() => audio?.togglePlayback?.()}
+              >
+                {audio?.playing ? 'I-pause' : 'I-play'}
+              </button>
+
+              <div className="th-seek-wrap">
+                <label htmlFor="th-seek-slider" className="th-sr-only">
+                  Oras ng kanta
+                </label>
+                <input
+                  id="th-seek-slider"
+                  type="range"
+                  className="th-seek-slider"
+                  min={0}
+                  max={duration}
+                  step={0.5}
+                  value={Math.min(currentTime, duration || 0)}
+                  disabled={!duration}
+                  onChange={(e) => audio?.seek?.(Number(e.target.value))}
+                />
+                <div className="th-time-row">
+                  <span>{formatTime(currentTime)}</span>
+                  <span>{formatTime(duration)}</span>
+                </div>
+              </div>
+            </div>
+
+            {(audio?.error || audio?.status === 'error') && (
+              <div className="th-audio-error" role="alert">
+                <p>{audio.error || 'Hindi ma-play ang kanta ngayon.'}</p>
+                <button
+                  type="button"
+                  className="th-secondary-btn"
+                  onClick={() => audio?.retry?.()}
+                >
+                  Subukan ulit
+                </button>
+              </div>
+            )}
+          </section>
+
+          {/* FULL LOVE LETTER — ALWAYS DIRECTLY READABLE */}
           <article className="th-letter" aria-labelledby="th-letter-heading">
             <header className="th-letter-header">
               <p className="th-section-label">LIHAM SA 11:11</p>
@@ -431,6 +729,7 @@ export default function TahananPage() {
               >
                 {TAHANAN_META.letterTitle}
               </h2>
+              <p className="th-letter-hook">{TAHANAN_META.hook}</p>
               <div className="th-letter-rule" aria-hidden="true">
                 <span />
                 <span className="th-letter-diamond" />
@@ -455,6 +754,7 @@ export default function TahananPage() {
             </footer>
           </article>
 
+          {/* BEFORE-SLEEP REMINDERS */}
           <section className="th-reminders" aria-labelledby="th-reminders-label">
             <p id="th-reminders-label" className="th-section-label">
               BAGO MATULOG
@@ -477,12 +777,80 @@ export default function TahananPage() {
           <p className="th-footer-stamp">
             {TAHANAN_META.title} · {TAHANAN_META.stamp}
           </p>
-          <Link to={libraryHref('/tahanan')} className="th-footer-back">
-            <span aria-hidden="true">←</span>
-            <span>BALIK SA LIBRARY</span>
-          </Link>
+          <div className="th-footer-links">
+            <button
+              type="button"
+              className="th-footer-replay"
+              onClick={handleReplayArrival}
+            >
+              Balikan mula sa pintuan
+            </button>
+            <Link to={libraryHref('/tahanan')} className="th-footer-back">
+              <span aria-hidden="true">←</span>
+              <span>BALIK SA LIBRARY</span>
+            </Link>
+          </div>
         </footer>
       </div>
+
+      {/* ACCESSIBLE PHOTO WALL GALLERY MODAL */}
+      {activePhoto && (
+        <div
+          className="th-gallery-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeGallery();
+          }}
+        >
+          <div
+            ref={galleryDialogRef}
+            className="th-gallery-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mga litrato natin"
+          >
+            <div className="th-gallery-dialog-head">
+              <p className="th-gallery-counter">
+                {galleryIndex + 1} / {TAHANAN_GALLERY.length}
+              </p>
+              <button
+                ref={galleryCloseRef}
+                type="button"
+                className="th-dialog-close"
+                onClick={closeGallery}
+              >
+                Isara
+              </button>
+            </div>
+
+            <div className="th-gallery-stage">
+              <img
+                src={mediaUrl(activePhoto.src)}
+                alt={activePhoto.alt}
+                className="th-gallery-full-img"
+              />
+            </div>
+
+            <p className="th-gallery-dialog-caption">{activePhoto.caption}</p>
+
+            <div className="th-gallery-dialog-nav">
+              <button
+                type="button"
+                className="th-secondary-btn"
+                onClick={() => stepGallery(-1)}
+              >
+                ← Nakaraan
+              </button>
+              <button
+                type="button"
+                className="th-secondary-btn"
+                onClick={() => stepGallery(1)}
+              >
+                Susunod →
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

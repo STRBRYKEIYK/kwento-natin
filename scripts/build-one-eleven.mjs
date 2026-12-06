@@ -6,7 +6,7 @@ const invitations = [
   {
     path: 'tahanan',
     title: '11:11 PM · TAHANAN — PARA SA AKING CHICAAAA',
-    description: 'ISANG TAHIMIK NA ILAW AT ISANG LIHAM BAGO MATULOG. SA LAHAT NG LUGAR, SA’YO AKO PAYAPA. HAPPY FOURTH MONTHSARY, CHICAAAA KO.',
+    description: 'PUMASOK SA TAHANANG PINAPANGARAP NATIN. MGA ALAALA, MGA KANTA, AT ISANG MUNTING PAGLAKAD SA BUKAS NATIN. HAPPY FOURTH MONTHSARY, CHICAAAA KO.',
     image: 'https://chica.keicodes.dev/menu/img/tahanan.svg',
   },
   {

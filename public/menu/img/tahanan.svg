@@ -1,182 +1,92 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" role="img" aria-label="Tahanan — A quiet lamp left on at 11:11">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" role="img" aria-label="Tahanan — Isang munting paglakad sa bukas natin">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="900" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#19130e" />
-      <stop offset="52%" stop-color="#120e0b" />
+    <linearGradient id="sky" x1="600" y1="0" x2="600" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#17120e" />
+      <stop offset="56%" stop-color="#120e0b" />
       <stop offset="100%" stop-color="#0b0806" />
     </linearGradient>
 
-    <radialGradient id="roomGlow" cx="50%" cy="38%" r="48%">
-      <stop offset="0%" stop-color="#f7c87e" stop-opacity="0.34" />
-      <stop offset="42%" stop-color="#c97d34" stop-opacity="0.14" />
+    <radialGradient id="homeGlow" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#f8cb82" stop-opacity="0.34" />
+      <stop offset="48%" stop-color="#c97d34" stop-opacity="0.14" />
       <stop offset="100%" stop-color="#120e0b" stop-opacity="0" />
     </radialGradient>
 
-    <linearGradient id="alcoveBg" x1="600" y1="110" x2="600" y2="730" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#221913" />
-      <stop offset="70%" stop-color="#15100c" />
-      <stop offset="100%" stop-color="#0e0a08" />
+    <linearGradient id="houseWall" x1="600" y1="220" x2="600" y2="660" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#281e17" />
+      <stop offset="100%" stop-color="#18120e" />
     </linearGradient>
 
-    <radialGradient id="lampHalo" cx="50%" cy="44%" r="50%">
-      <stop offset="0%" stop-color="#ffe0a6" stop-opacity="0.62" />
-      <stop offset="38%" stop-color="#e59e4c" stop-opacity="0.24" />
-      <stop offset="75%" stop-color="#9e5d24" stop-opacity="0.06" />
-      <stop offset="100%" stop-color="#15100c" stop-opacity="0" />
-    </radialGradient>
-
-    <linearGradient id="lightCone" x1="600" y1="435" x2="600" y2="680" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#ffe0a8" stop-opacity="0.46" />
-      <stop offset="48%" stop-color="#e6a04d" stop-opacity="0.16" />
-      <stop offset="100%" stop-color="#e6a04d" stop-opacity="0" />
+    <linearGradient id="warmWindow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe4ae" />
+      <stop offset="58%" stop-color="#e8a452" />
+      <stop offset="100%" stop-color="#9e5e26" />
     </linearGradient>
 
-    <linearGradient id="shadeGrad" x1="472" y1="340" x2="728" y2="340" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#8b5b33" />
-      <stop offset="18%" stop-color="#cfa066" />
-      <stop offset="38%" stop-color="#f7d69e" />
-      <stop offset="50%" stop-color="#fff1ce" />
-      <stop offset="62%" stop-color="#f5d196" />
-      <stop offset="82%" stop-color="#c9975d" />
-      <stop offset="100%" stop-color="#7d502b" />
+    <linearGradient id="doorSpill" x1="600" y1="450" x2="600" y2="710" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffe3ab" stop-opacity="0.72" />
+      <stop offset="55%" stop-color="#e59e4b" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#e59e4b" stop-opacity="0" />
     </linearGradient>
 
-    <radialGradient id="underShade" cx="50%" cy="45%" r="55%">
-      <stop offset="0%" stop-color="#fff7df" />
-      <stop offset="55%" stop-color="#f1ba6b" />
-      <stop offset="100%" stop-color="#7a4c25" />
-    </radialGradient>
-
-    <radialGradient id="bulbGrad" cx="50%" cy="45%" r="55%">
-      <stop offset="0%" stop-color="#fffdf4" />
-      <stop offset="60%" stop-color="#ffe09e" />
-      <stop offset="100%" stop-color="#e69e46" />
-    </radialGradient>
-
-    <linearGradient id="brassGrad" x1="588" y1="440" x2="612" y2="440" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#7c5b31" />
-      <stop offset="35%" stop-color="#e6c07d" />
-      <stop offset="55%" stop-color="#f6dda6" />
-      <stop offset="80%" stop-color="#a97e46" />
-      <stop offset="100%" stop-color="#5d4222" />
+    <linearGradient id="roofGrad" x1="600" y1="150" x2="600" y2="330" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3c2a1d" />
+      <stop offset="100%" stop-color="#211710" />
     </linearGradient>
-
-    <linearGradient id="ceramicGrad" x1="530" y1="560" x2="670" y2="575" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#271c16" />
-      <stop offset="28%" stop-color="#5c4230" />
-      <stop offset="46%" stop-color="#946a47" />
-      <stop offset="62%" stop-color="#4f3728" />
-      <stop offset="85%" stop-color="#261b15" />
-      <stop offset="100%" stop-color="#19120e" />
-    </linearGradient>
-
-    <radialGradient id="ceramicGlint" cx="44%" cy="22%" r="48%">
-      <stop offset="0%" stop-color="#ffdca2" stop-opacity="0.62" />
-      <stop offset="55%" stop-color="#e09a4e" stop-opacity="0.16" />
-      <stop offset="100%" stop-color="#271c16" stop-opacity="0" />
-    </radialGradient>
-
-    <linearGradient id="plinthGrad" x1="520" y1="646" x2="680" y2="646" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#5a4021" />
-      <stop offset="30%" stop-color="#cfa463" />
-      <stop offset="50%" stop-color="#f3d699" />
-      <stop offset="75%" stop-color="#9d743e" />
-      <stop offset="100%" stop-color="#4a3319" />
-    </linearGradient>
-
-    <radialGradient id="tablePool" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#f8cc84" stop-opacity="0.34" />
-      <stop offset="54%" stop-color="#d18b3f" stop-opacity="0.12" />
-      <stop offset="100%" stop-color="#14100d" stop-opacity="0" />
-    </radialGradient>
   </defs>
 
-  <!-- Background & ambient room light -->
-  <rect width="1200" height="900" fill="url(#bg)" />
-  <rect width="1200" height="900" fill="url(#roomGlow)" />
+  <!-- Night background & golden aura -->
+  <rect width="1200" height="900" fill="url(#sky)" />
+  <rect width="1200" height="900" fill="url(#homeGlow)" />
 
-  <!-- Subtle outer editorial border -->
+  <!-- Outer editorial brass border -->
   <rect x="44" y="44" width="1112" height="812" rx="4" fill="none" stroke="rgba(230, 169, 92, 0.22)" stroke-width="1.2" />
 
-  <!-- Arched bedside alcove -->
-  <path
-    d="M340 712 L340 350 A260 260 0 0 1 860 350 L860 712 Z"
-    fill="url(#alcoveBg)"
-    stroke="rgba(230, 169, 92, 0.24)"
-    stroke-width="1.4"
-  />
+  <!-- Ground horizon & soft garden silhouettes -->
+  <ellipse cx="305" cy="636" rx="110" ry="48" fill="#1b2920" opacity="0.85" />
+  <ellipse cx="895" cy="634" rx="116" ry="50" fill="#1b2920" opacity="0.85" />
+  <line x1="160" y1="654" x2="1040" y2="654" stroke="rgba(230, 169, 92, 0.26)" stroke-width="1.4" />
 
-  <!-- Atmospheric halo & downward light cone -->
-  <circle cx="600" cy="376" r="228" fill="url(#lampHalo)" />
-  <path d="M490 434 L710 434 L824 666 L376 666 Z" fill="url(#lightCone)" />
+  <!-- Warm garden lanterns -->
+  <circle cx="272" cy="596" r="6" fill="#f8d292" opacity="0.88" />
+  <circle cx="928" cy="592" r="6" fill="#f8d292" opacity="0.88" />
 
-  <!-- Tabletop reflection & horizon -->
-  <ellipse cx="600" cy="656" rx="220" ry="26" fill="url(#tablePool)" />
-  <line x1="376" y1="655" x2="824" y2="655" stroke="rgba(230, 169, 92, 0.28)" stroke-width="1.2" />
+  <!-- House silhouette -->
+  <rect x="332" y="328" width="536" height="326" rx="4" fill="url(#houseWall)" stroke="rgba(230, 169, 92, 0.32)" stroke-width="1.8" />
 
-  <!-- Lamp ground shadow -->
-  <ellipse cx="600" cy="656" rx="94" ry="11" fill="#080604" opacity="0.76" />
+  <!-- Pitched timber roof -->
+  <polygon points="282,334 600,148 918,334" fill="url(#roofGrad)" stroke="rgba(238, 188, 118, 0.42)" stroke-width="2" />
+  <polygon points="316,328 600,168 884,328" fill="none" stroke="rgba(238, 188, 118, 0.18)" stroke-width="1.2" />
 
-  <!-- Brass finial -->
-  <rect x="596" y="244" width="8" height="16" rx="3" fill="url(#brassGrad)" />
-  <circle cx="600" cy="238" r="8.5" fill="url(#brassGrad)" />
-  <circle cx="597.5" cy="235.5" r="2.4" fill="#fff2cf" opacity="0.78" />
+  <!-- Left glowing window (Pasilyo / Kusina warmth) -->
+  <rect x="382" y="410" width="126" height="142" rx="6" fill="url(#warmWindow)" stroke="#d9aa68" stroke-width="3" />
+  <line x1="445" y1="410" x2="445" y2="552" stroke="#362417" stroke-width="3" />
+  <line x1="382" y1="482" x2="508" y2="482" stroke="#362417" stroke-width="3" />
+  <!-- Two subtle mug silhouettes on sill -->
+  <rect x="404" y="532" width="12" height="16" rx="2" fill="#2d1e14" />
+  <rect x="422" y="532" width="12" height="16" rx="2" fill="#2d1e14" />
 
-  <!-- Underside of shade + glowing filament bulb -->
-  <ellipse cx="600" cy="434" rx="124" ry="18" fill="url(#underShade)" />
-  <path d="M585 429 C585 446 591 455 600 455 C609 455 615 446 615 429 Z" fill="url(#bulbGrad)" />
+  <!-- Right arched glowing window (Sala / Bintana lamp warmth) -->
+  <path d="M692 552 L692 464 A63 63 0 0 1 818 464 L818 552 Z" fill="url(#warmWindow)" stroke="#d9aa68" stroke-width="3" />
+  <line x1="755" y1="401" x2="755" y2="552" stroke="#362417" stroke-width="3" />
+  <line x1="692" y1="482" x2="818" y2="482" stroke="#362417" stroke-width="3" />
+  <!-- Subtle lampshade silhouette inside window -->
+  <path d="M776 492 L800 492 L806 516 L770 516 Z" fill="#2c1d13" opacity="0.65" />
 
-  <!-- Brass stem & collar -->
-  <rect x="593" y="448" width="14" height="64" rx="3" fill="url(#brassGrad)" />
-  <ellipse cx="600" cy="510" rx="21" ry="6" fill="url(#brassGrad)" />
+  <!-- Center arched welcoming doorway & golden light spill -->
+  <polygon points="544,654 656,654 736,718 464,718" fill="url(#doorSpill)" />
+  <path d="M544 654 L544 470 A56 56 0 0 1 656 470 L656 654 Z" fill="url(#warmWindow)" stroke="#e6b672" stroke-width="3.2" />
+  <!-- Slightly ajar wooden door -->
+  <path d="M544 654 L544 470 A56 56 0 0 1 596 420 L596 654 Z" fill="#3a2619" stroke="#c99858" stroke-width="1.6" />
+  <circle cx="584" cy="566" r="4" fill="#f3cf92" />
 
-  <!-- Hanging brass pull-cord -->
-  <line x1="650" y1="439" x2="650" y2="508" stroke="#d5ab6a" stroke-width="2" stroke-dasharray="3 3.2" />
-  <ellipse cx="650" cy="516" rx="6.5" ry="9" fill="url(#brassGrad)" />
-  <circle cx="648" cy="513" r="2" fill="#fff0ca" opacity="0.75" />
-
-  <!-- Sculpted ceramic vessel base -->
-  <path
-    d="M581 510 C556 522 532 549 532 585 C532 612 545 628 556 635 L644 635 C655 628 668 612 668 585 C668 549 644 522 619 510 Z"
-    fill="url(#ceramicGrad)"
-  />
-  <path
-    d="M581 510 C556 522 532 549 532 585 C532 612 545 628 556 635 L644 635 C655 628 668 612 668 585 C668 549 644 522 619 510 Z"
-    fill="url(#ceramicGlint)"
-  />
-
-  <!-- Stepped brass plinth -->
-  <rect x="535" y="634" width="130" height="10" rx="5" fill="url(#plinthGrad)" />
-  <rect x="522" y="643" width="156" height="11" rx="5.5" fill="url(#plinthGrad)" />
-
-  <!-- Pleated linen lampshade -->
-  <path
-    d="M518 262 Q600 253 682 262 L724 434 Q600 450 476 434 Z"
-    fill="url(#shadeGrad)"
-  />
-
-  <!-- Linen pleats -->
-  <g stroke="rgba(96, 56, 24, 0.28)" stroke-width="1.4" opacity="0.82">
-    <line x1="538" y1="260" x2="508" y2="437" />
-    <line x1="559" y1="258.5" x2="539" y2="440" />
-    <line x1="579" y1="257.8" x2="569" y2="442" />
-    <line x1="600" y1="257.5" x2="600" y2="442.5" />
-    <line x1="621" y1="257.8" x2="631" y2="442" />
-    <line x1="641" y1="258.5" x2="661" y2="440" />
-    <line x1="662" y1="260" x2="692" y2="437" />
-  </g>
-
-  <!-- Shade top & bottom trim -->
-  <path d="M518 262 Q600 253 682 262" fill="none" stroke="#f2cf94" stroke-width="2.4" stroke-linecap="round" opacity="0.74" />
-  <path d="M476 434 Q600 450 724 434" fill="none" stroke="#f5d49b" stroke-width="2.6" stroke-linecap="round" opacity="0.8" />
-
-  <!-- Brass 11:11 bedside plaque -->
-  <g transform="translate(702, 616)">
-    <rect x="0" y="0" width="90" height="36" rx="5" fill="#1a1410" stroke="rgba(232, 182, 110, 0.5)" stroke-width="1.3" />
-    <text x="45" y="24" text-anchor="middle" fill="#f3cd90" font-family="Georgia, 'Times New Roman', serif" font-size="20" letter-spacing="2.4">11:11</text>
-  </g>
+  <!-- Warm porch lantern & 11:11 gable plaque -->
+  <circle cx="600" cy="364" r="14" fill="#ffe6b2" opacity="0.92" />
+  <circle cx="600" cy="364" r="34" fill="#f7c87e" opacity="0.22" />
+  <rect x="554" y="256" width="92" height="36" rx="5" fill="#18120e" stroke="rgba(232, 182, 110, 0.52)" stroke-width="1.4" />
+  <text x="600" y="280" text-anchor="middle" fill="#f4ce90" font-family="Georgia, 'Times New Roman', serif" font-size="20" letter-spacing="2.4">11:11</text>
 
   <!-- Editorial title & stamp -->
-  <text x="600" y="778" text-anchor="middle" fill="#f5ecdf" font-family="Georgia, 'Times New Roman', serif" font-size="60" letter-spacing="10">TAHANAN</text>
+  <text x="600" y="778" text-anchor="middle" fill="#f6ede0" font-family="Georgia, 'Times New Roman', serif" font-size="60" letter-spacing="10">TAHANAN</text>
   <text x="600" y="818" text-anchor="middle" fill="#c9ab88" font-family="'Courier New', monospace" font-size="16" letter-spacing="5">DECEMBER 6, 2026 · 11:11 PM</text>
 </svg>
