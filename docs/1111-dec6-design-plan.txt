@@ -1,0 +1,203 @@
+11:11 PM SPECIAL KEEPSAKE — DESIGN PLAN (DECEMBER 6, 2026 · MANILA)
+Owner: Antigravity (Design / UI / UX) | Technical delivery & integration: Codex
+Status: Planning only — no source edits, no new photos or 3D models required.
+
+================================================================================
+1. TITLE, METADATA & SHELF FIT
+================================================================================
+- Title: TAHANAN
+- Optional Subtitle: A Quiet Lamp Left On at 11:11
+- Planned Route: /tahanan
+- Library Stamp: DEC 6 · 11:11
+- Planned Book: LAMBING (11:11 night ritual)
+- Relationship to /four-months:
+  /four-months (12:12, DEC 6) is the grand archival recap of Aug–Dec with photos
+  and songs. TAHANAN is its quiet late-night companion: after the celebration
+  settles, this is the soft 11:11 PM moment of coming home to each other.
+
+================================================================================
+2. CONCEPT
+================================================================================
+An intimate, lamp-lit bedside keepsake celebrating the quiet, ordinary rhythm
+of loving each other — coming home safely, asking how the day went, reminding
+each other to eat and rest, and praying for a simple, peaceful future together.
+
+Why it is distinct from existing keepsakes:
+- Not a timeline/photo/song recap (avoids /four-months).
+- Not a wish-folding window or starry sky (avoids /hiling and /1212-stars).
+- Not an envelope/corkboard unlock (avoids /letters).
+- Not a 3D model or room-merging diorama (avoids /tabi, /sidebyside, /gantsilyo,
+  /lego-house).
+- Zero raw chat logs, zero screenshots, zero invented facts, zero private
+  medical or family details. Purely present-tense appreciation of her presence.
+
+================================================================================
+3. EMOTIONAL HOOK
+================================================================================
+"Hindi lang sa malalaking araw kita mahal — mas lalo sa mga tahimik na gabi."
+("I don't only love you on milestone days — even more on quiet nights.")
+
+The title uses home as a metaphor for comfort and belonging. Leaving a warm
+lamp on at 11:11 PM turns an everyday gesture of care into a lasting symbol
+of who she is to him; it does not imply that they already live together.
+
+================================================================================
+4. VISUAL DIRECTION
+================================================================================
+Atmosphere: Late-night wooden bedside table bathed in warm tungsten lamplight.
+Unmistakably warm espresso-walnut and amber — distinct from /four-months
+(dark plum & rose), /hiling (indigo & peach), /tabi (cold navy), and
+/gantsilyo + /sidebyside + /letters (daytime cream/linen).
+
+Color Tokens (scoped to .tahanan-page / --th-*):
+- Background (deep walnut night):   #14100d
+- Elevated timber surface / card:   #1d1713
+- Letter paper (warm dusk card):    #221b16
+- Primary ink (warm linen):         #f4eadb
+- Secondary ink (muted sand):       #bda994
+- Accent (tungsten amber glow):     #e6a95c
+- Soft lamp halo:                   #f5ca8a
+- Subtle calm/faith accent (sage):  #8fa088
+- Hairline border:                  rgba(230, 169, 92, 0.22)
+
+Typography (uses existing project font stack — zero new font downloads):
+- Display & headings: 'Instrument Serif', Georgia, serif
+- Letter body:        Georgia, 'Times New Roman', serif (17-18px, 1.9 line-height,
+                      max-width 56ch, natural sentence case for gentle reading)
+- UI labels & stamps: 'DM Sans', system-ui, sans-serif (uppercase, tracked)
+- Evening whispers & signature: 'Caveat', cursive
+
+Hero Artwork (pure SVG + CSS light, no photos or 3D):
+- A minimal, tactile bedside lamp SVG (pleated warm linen shade, slim brass
+  stem, hanging pull-cord bead) casting a live CSS radial light cone onto a
+  quiet tabletop line, with a small brass "11:11" plate resting inside the glow.
+- Matching library cover SVG (/menu/img/tahanan.svg): warm walnut ground,
+  glowing amber lamp shade silhouette, soft cone of light, subtle "11:11" mark.
+
+================================================================================
+5. SHORT USER FLOW (FRICTIONLESS, ZERO GATES)
+================================================================================
+1. Arrive (Top Bar + Hero Lamp):
+   - Minimal header: "BALIK SA LIBRARY" link (via libraryHref) + "DEC 6 · 11:11".
+   - Centered lamp scene with title "TAHANAN", subtitle "A Quiet Lamp Left On
+     at 11:11", and a direct secondary link ("Basahin ang Liham ↓") that
+     smoothly scrolls to the letter anytime.
+2. Adjust the Evening Light (Optional Signature Interaction):
+   - Directly beneath the lamp sits the 3-stop Warmth Dimmer. She can play with
+     the lamp light immediately, after reading, or skip it entirely.
+3. Read the Letter (Always Open, Directly Readable):
+   - Full love letter sits right below in a calm, distraction-free reading
+     column — no lock, no time gate, no tap quota, no modal barrier.
+4. Quiet Closing (Three Ordinary Reminders + Prayerful Sign-off):
+   - A compact 3-item "Bago Matulog" (Before Sleep) strip echoing everyday care
+     (Uwi / Kain & Pahinga / Bukas Natin) and a calm footer back to the library.
+
+================================================================================
+6. ONE MEMORABLE INTERACTION: THE 11:11 LAMP DIMMER
+================================================================================
+A single, tactile 3-stop brass dimmer controlling the bedside lamp's warmth
+and revealing one quiet ordinary-life whisper per stop:
+
+- Stop 1 — PAUWI (Coming Home · Soft Dusk Glow, ~45% lamp warmth)
+  Whisper: "Nakarating ka na ba nang maayos? Baba mo muna ang pagod mo."
+- Stop 2 — KWENTO (How Was Your Day · Warm Amber Pool, ~75% lamp warmth)
+  Whisper: "Kumain ka na ba? Kwento mo lang ang araw mo—nandito ako, nakikinig."
+- Stop 3 — 11:11 · PAHINGA (Rest & Prayer · Full Golden Halo, 100% lamp warmth)
+  Whisper: "Sa tamang panahon ni Lord, isang tahimik na tahanan—at ikaw ang lagi
+  kong uuwian."
+
+Interaction details:
+- Rendered as 3 accessible native buttons in a labeled group (aria-pressed),
+  plus clicking/tapping the lamp shade or pull-cord cycles cleanly to the next
+  stop (1 -> 2 -> 3 -> 1).
+- Default initial state: Stop 3 (11:11 · PAHINGA), with Stops 1 and 2 inviting
+  her to soften or warm the light. The page is immediately lit and readable.
+- Changing stops smoothly updates CSS custom properties (--th-glow-opacity,
+  --th-glow-spread, --th-shade-lit) and updates the whisper inside an
+  aria-live="polite" region.
+- Explicit non-goals: no stars, no envelope unlock, no time gate, no scoring,
+  no compulsory 11-tap task, no autoplay audio.
+
+================================================================================
+7. DRAFT ORIGINAL LETTER OPENING & ENDING
+================================================================================
+[NOTE: Original drafts for review/editing — NOT historical chat quotes.
+Contains zero invented dates, places, or private family/medical details.]
+
+--- DRAFT OPENING ---
+Chicaaa ko,
+
+Apat na buwan na tayo ngayon, at bago pa tuluyang matapos ang
+Disyembre 6, gusto lang kitang tabihan sandali sa 11:11. Hindi na para isa-isahin
+lahat ng nangyari, kundi para magpasalamat lang sa simpleng katotohanan na
+nandiyan ka.
+
+Sa totoo lang, doon kita mas lalong minamahal — sa mga ordinaryong araw. Sa
+bawat "kumain ka na ba?", sa pagtatanong kung kamusta ang araw mo, sa mga
+simpleng paalala na magpahinga ka muna kapag pagod ka na. Ang gaan pala ng mundo
+kapag alam mong may uuwian ka, at may naghihintay din sa uwi mo.
+
+[Middle paragraph(s) to be finalized by writer: brief reflection on caring for
+each other through ordinary days, gratitude to Lord for her presence, and
+looking forward to a simple, peaceful home together.]
+
+--- DRAFT ENDING ---
+Wala akong hinihiling na engrande sa 11:11 na 'to. Ang dasal ko lang kay Lord,
+ingatan ka Niya araw-araw, bigyan ka ng mahimbing na pahinga ngayong gabi, at
+sa tamang panahon, dalhin tayo sa simple at payapang buhay na pinapangarap natin.
+
+Kahit anong pagod ng araw, laging may bukas na ilaw para sa'yo rito.
+Happy 4th monthsary, Chicaaa ko. Pahinga ka na mamaya, ha? Mahal na mahal kita.
+
+Laging sa'yo uuwi,
+Chicooo mo · 11:11 PM
+
+================================================================================
+8. MINIMAL V1 SCOPE (IMPLEMENTATION-READY)
+================================================================================
+1. Single self-contained page component + scoped CSS (e.g. TahananPage.jsx,
+   TahananPage.css) and matching cover SVG (public/menu/img/tahanan.svg).
+2. Minimal header with library back link and "DEC 6 · 11:11" stamp.
+3. Hero lamp stage (pure SVG lamp + CSS radial tungsten glow + brass "11:11"
+   tabletop plate) + title/subtitle + direct jump link to letter.
+4. 3-stop Evening Lamp Dimmer (PAUWI / KWENTO / 11:11 · PAHINGA) updating lamp
+   warmth tokens and polite live-region whisper; lamp tap also cycles stops.
+5. Directly visible, unobstructed love letter card in natural sentence case.
+6. Compact 3-note "Bago Matulog" footer strip (Uwi · Kain at Pahinga · Dasal)
+   reinforcing the ordinary-life themes without adding clutter.
+7. Library entry in libraryData.js (to be wired by Codex with route & tests).
+
+================================================================================
+9. MOBILE & ACCESSIBILITY
+================================================================================
+- Mobile-first single-column rhythm (375px–430px primary target):
+  - Compact lamp stage height on phones (clamp(220px, 34svh, 300px)) so title,
+    dimmer, and top of the letter feel immediately reachable without heavy scroll.
+  - Dimmer buttons wrap cleanly or sit in a 3-column grid with >= 44x44px tap
+    targets and clear active/pressed styling.
+  - Comfortable 20px horizontal page padding; zero horizontal overflow.
+- Contrast & Readability:
+  - Linen text (#f4eadb) on walnut/dusk surfaces (#14100d / #221b16) exceeds
+    12:1 contrast; muted sand (#bda994) exceeds 6.5:1.
+  - Letter body uses 17px–18px Georgia, line-height 1.9, sentence case.
+- Keyboard & Assistive Tech:
+  - Native <button> elements with aria-pressed for dimmer stops and visible
+    2px solid #f5ca8a :focus-visible rings.
+  - Whisper text uses aria-live="polite" and aria-atomic="true".
+  - Decorative lamp SVG marked aria-hidden="true" (interactive pull-cord/lamp
+    trigger has an explicit aria-label).
+- Motion & Sensory:
+  - @media (prefers-reduced-motion: reduce) disables glow transitions and
+    smooth scrolling; state changes remain instant and legible.
+  - No scroll hijacking, no autoplay sound, no flashing animations.
+
+================================================================================
+10. OPTIONAL LATER POLISH (POST-V1, NON-BLOCKING)
+================================================================================
+- Subtle CSS-only drifting warm dust motes inside the lamp cone (disabled under
+  prefers-reduced-motion).
+- Remember last chosen dimmer stop in localStorage so returning feels personal.
+- Gentle "Patayin muna ang ilaw / Buksan ulit" (soft night-light rest mode)
+  easter egg that dims chrome slightly while keeping letter text fully legible.
+- Optional ambient sound toggle (off by default, explicit user click only) if
+  a quiet rain/night audio track is ever added later.
