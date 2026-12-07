@@ -3,6 +3,7 @@
 .local-sidebyside/
 .local-gantsilyo/
 .local-fourth/
+/artifacts/plaka/
 node_modules/
 dist/
 coverage/

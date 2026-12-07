@@ -17,7 +17,7 @@ describe('library shelf', () => {
   });
 
   it('keeps every keepsake exactly once, with no repeated title', () => {
-    expect(ALL).toHaveLength(40);
+    expect(ALL).toHaveLength(41);
     expect(new Set(ALL.map(page => page.href)).size).toBe(ALL.length);
     expect(new Set(ALL.map(page => page.title.toLowerCase())).size).toBe(ALL.length);
   });
@@ -61,7 +61,7 @@ describe('library shelf', () => {
 
 describe('book contents', () => {
   it('LIHAM holds the letters and the song', () => {
-    expect(hrefsOf('liham')).toEqual(['/second', '/third', '/ilychicaaa', '/letters']);
+    expect(hrefsOf('liham')).toEqual(['/second', '/third', '/ilychicaaa', '/letters', '/plaka']);
   });
   it('ALAALA holds the memories we lived', () => {
     expect(hrefsOf('alaala')).toEqual(['/kwintas', '/tickets', '/photobooth', '/four-months']);

@@ -1,0 +1,1174 @@
+/* Chico Records — Warm Rustic Country-Folk Listening Room
+   All rules strictly scoped under .plaka-page */
+
+html:has(.plaka-page),
+body:has(.plaka-page) {
+  margin: 0;
+  padding: 0;
+  background: #17100b;
+}
+
+.plaka-page {
+  --plaka-wood-deep: #17100b;
+  --plaka-wood-mid: #231811;
+  --plaka-wood-warm: #322218;
+  --plaka-hairline: rgba(229, 206, 173, 0.14);
+  --plaka-hairline-strong: rgba(229, 206, 173, 0.28);
+  --plaka-ivory: #f6efe2;
+  --plaka-ivory-aged: #ece1cd;
+  --plaka-ivory-edge: #d1c1a4;
+  --plaka-ink: #1e1711;
+  --plaka-ink-soft: #433427;
+  --plaka-ink-muted: #755e49;
+  --plaka-cream-text: #f3eadb;
+  --plaka-cream-muted: #c2ae94;
+  --plaka-amber: #d89b54;
+  --plaka-amber-glow: rgba(216, 155, 84, 0.34);
+
+  position: relative;
+  min-height: 100svh;
+  width: 100%;
+  overflow-x: clip;
+  background:
+    radial-gradient(ellipse 75% 48% at 18% 4%, rgba(238, 198, 138, 0.14), transparent 62%),
+    radial-gradient(ellipse 65% 46% at 88% 20%, rgba(186, 132, 74, 0.08), transparent 60%),
+    linear-gradient(180deg, #241912 0%, #1c130d 48%, #150e0a 100%);
+  color: var(--plaka-cream-text);
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+  line-height: 1.55;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+}
+
+.plaka-page *,
+.plaka-page *::before,
+.plaka-page *::after {
+  box-sizing: border-box;
+}
+
+.plaka-page .plaka-room-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(247, 214, 162, 0.06), transparent 55%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 240, 215, 0.01) 0px,
+      rgba(255, 240, 215, 0.01) 1px,
+      transparent 1px,
+      transparent 7px
+    );
+  z-index: 0;
+}
+
+.plaka-page .plaka-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Top navigation bar — single clean row on mobile & desktop */
+.plaka-page .plaka-topbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: max(0.8rem, env(safe-area-inset-top)) 1rem 0.4rem;
+}
+
+.plaka-page .plaka-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.45rem 0.9rem 0.45rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid var(--plaka-hairline);
+  background: rgba(30, 21, 15, 0.65);
+  color: var(--plaka-cream-text);
+  text-decoration: none;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.plaka-page .plaka-back-link svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.plaka-page .plaka-back-link:hover {
+  background: rgba(50, 34, 24, 0.9);
+  border-color: var(--plaka-hairline-strong);
+}
+
+.plaka-page .plaka-back-link:focus-visible,
+.plaka-page button:focus-visible,
+.plaka-page input:focus-visible {
+  outline: 2px solid var(--plaka-amber);
+  outline-offset: 2px;
+}
+
+.plaka-page .plaka-catalog-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--plaka-cream-muted);
+  white-space: nowrap;
+}
+
+/* Main container */
+.plaka-page .plaka-main {
+  position: relative;
+  z-index: 2;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0.35rem 1rem 3.25rem;
+}
+
+/* Editorial arrival intro */
+.plaka-page .plaka-intro {
+  text-align: center;
+  max-width: 680px;
+  margin: 0.25rem auto 1.15rem;
+}
+
+.plaka-page .plaka-eyebrow {
+  margin: 0 0 0.3rem;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--plaka-cream-muted);
+}
+
+.plaka-page .plaka-title {
+  margin: 0;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.1rem, 7.2vw, 3.6rem);
+  line-height: 1.04;
+  letter-spacing: 0.005em;
+  color: var(--plaka-ivory);
+}
+
+.plaka-page .plaka-invitation {
+  margin: 0.4rem 0 0;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: clamp(1.06rem, 3.2vw, 1.32rem);
+  color: var(--plaka-cream-muted);
+}
+
+/* Whisper-thin editorial ritual rail (replaces bulky boxed step cards) */
+.plaka-page .plaka-ritual-steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.25rem;
+  list-style: none;
+  margin: 0 auto 1.35rem;
+  padding: 0;
+  max-width: 540px;
+}
+
+.plaka-page .plaka-ritual-steps::before {
+  content: '';
+  position: absolute;
+  left: 12.5%;
+  right: 12.5%;
+  top: 5px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(216, 155, 84, 0.12),
+    rgba(216, 155, 84, 0.26),
+    rgba(216, 155, 84, 0.12)
+  );
+  z-index: 0;
+}
+
+.plaka-page .plaka-step {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.42rem;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgba(194, 174, 148, 0.48);
+  transition: color 200ms ease;
+}
+
+.plaka-page .plaka-step-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(194, 174, 148, 0.34);
+  background: #1d140e;
+  transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.plaka-page .plaka-step.is-done {
+  color: var(--plaka-cream-muted);
+}
+
+.plaka-page .plaka-step.is-done .plaka-step-dot {
+  background: rgba(216, 155, 84, 0.72);
+  border-color: rgba(216, 155, 84, 0.85);
+}
+
+.plaka-page .plaka-step.is-current {
+  color: var(--plaka-ivory);
+}
+
+.plaka-page .plaka-step.is-current .plaka-step-dot {
+  background: var(--plaka-amber);
+  border-color: var(--plaka-ivory);
+  box-shadow: 0 0 0 4px rgba(216, 155, 84, 0.2);
+}
+
+.plaka-page .plaka-step-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.28rem;
+}
+
+.plaka-page .plaka-step-num {
+  font-size: 0.6rem;
+  opacity: 0.65;
+}
+
+/* Hero grid: 3D turntable stage + unified listening console */
+.plaka-page .plaka-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.1rem;
+  align-items: stretch;
+}
+
+.plaka-page .plaka-stage-card {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--plaka-hairline);
+  background: #231912;
+  box-shadow: 0 24px 56px rgba(6, 3, 2, 0.56);
+}
+
+/* 3D Scene Shell */
+.plaka-page .plaka-scene-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  min-height: 264px;
+  background: radial-gradient(circle at 38% 26%, #342419 0%, #231912 66%, #18100b 100%);
+}
+
+.plaka-page .plaka-scene-viewport {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.plaka-page .plaka-scene-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+
+/* Scene loading overlay */
+.plaka-page .plaka-scene-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(24, 17, 12, 0.78);
+  backdrop-filter: blur(6px);
+  z-index: 3;
+}
+
+.plaka-page .plaka-scene-loading-card {
+  width: 100%;
+  max-width: 290px;
+  padding: 1.1rem 1.25rem;
+  border-radius: 12px;
+  border: 1px solid var(--plaka-hairline);
+  background: rgba(34, 24, 17, 0.94);
+  text-align: center;
+}
+
+.plaka-page .plaka-scene-loading-eyebrow {
+  display: block;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.15em;
+  color: var(--plaka-cream-muted);
+  margin-bottom: 0.4rem;
+}
+
+.plaka-page .plaka-scene-loading-text {
+  margin: 0 0 0.7rem;
+  font-size: 0.88rem;
+  color: var(--plaka-ivory);
+}
+
+.plaka-page .plaka-scene-progress {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  accent-color: var(--plaka-amber);
+}
+
+/* Non-WebGL / Error cover-art fallback */
+.plaka-page .plaka-scene-fallback {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  width: 100%;
+  height: 100%;
+  min-height: 264px;
+  padding: 1.25rem 1rem 3.25rem;
+  background: radial-gradient(circle at 42% 30%, #3a291d 0%, #221710 75%);
+}
+
+.plaka-page .plaka-fallback-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 340px);
+}
+
+.plaka-page .plaka-fallback-cover {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: min(82%, 270px);
+  height: auto;
+  border-radius: 6px;
+  border: 1px solid rgba(224, 205, 175, 0.28);
+  box-shadow: 0 14px 30px rgba(8, 5, 3, 0.52);
+}
+
+.plaka-page .plaka-fallback-disc {
+  position: absolute;
+  right: 4%;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(
+      circle at center,
+      #141110 0px,
+      #141110 3px,
+      #221d19 4px,
+      #141110 5px
+    );
+  border: 1px solid rgba(236, 220, 194, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+  transition: transform 360ms ease, opacity 280ms ease;
+  z-index: 1;
+}
+
+.plaka-page .plaka-fallback-disc.is-tucked {
+  transform: translateX(-46px) scale(0.88);
+  opacity: 0.45;
+}
+
+.plaka-page .plaka-fallback-disc.is-slid {
+  transform: translateX(8px) scale(0.98);
+  opacity: 0.96;
+}
+
+.plaka-page .plaka-fallback-disc.is-mounted {
+  transform: translateX(18px) scale(1);
+  opacity: 1;
+}
+
+.plaka-page .plaka-fallback-disc.is-spinning {
+  animation: plaka-fallback-spin 1.8s linear infinite;
+}
+
+@keyframes plaka-fallback-spin {
+  from {
+    transform: translateX(18px) rotate(0deg);
+  }
+  to {
+    transform: translateX(18px) rotate(360deg);
+  }
+}
+
+.plaka-page .plaka-fallback-label {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--plaka-ivory-aged);
+  color: var(--plaka-ink);
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.48rem;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+}
+
+.plaka-page .plaka-fallback-note {
+  margin: 0;
+  max-width: 340px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--plaka-cream-muted);
+}
+
+/* Scene bottom status HUD — crisp, compact, unobtrusive */
+.plaka-page .plaka-scene-hud {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  max-width: calc(100% - 1.5rem);
+  padding: 0.36rem 0.74rem;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 206, 173, 0.18);
+  background: rgba(20, 14, 10, 0.78);
+  backdrop-filter: blur(8px);
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.69rem;
+  letter-spacing: 0.04em;
+  color: var(--plaka-cream-text);
+  line-height: 1.3;
+}
+
+.plaka-page .plaka-stylus-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #8c755e;
+  transition: background-color 220ms ease, box-shadow 220ms ease;
+}
+
+.plaka-page .plaka-stylus-dot.is-active {
+  background: var(--plaka-amber);
+  box-shadow: 0 0 10px rgba(216, 155, 84, 0.82);
+}
+
+/* Unified Listening Console (single cohesive right-hand column) */
+.plaka-page .plaka-console {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.05rem;
+  border-radius: 16px;
+  border: 1px solid var(--plaka-hairline);
+  background: linear-gradient(180deg, rgba(38, 27, 19, 0.84) 0%, rgba(28, 19, 13, 0.92) 100%);
+  box-shadow: 0 20px 44px rgba(6, 3, 2, 0.42);
+}
+
+/* Sleeve showcase inside console */
+.plaka-page .plaka-sleeve-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.plaka-page .plaka-sleeve-jacket {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #1c140e;
+  box-shadow: 0 12px 26px rgba(6, 3, 2, 0.45);
+}
+
+.plaka-page .plaka-sleeve-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.plaka-page .plaka-seal-band {
+  position: absolute;
+  left: 0.65rem;
+  bottom: 0.65rem;
+  padding: 0.24rem 0.6rem;
+  border-radius: 4px;
+  background: rgba(246, 239, 226, 0.95);
+  border: 1px solid rgba(90, 67, 48, 0.35);
+  color: var(--plaka-ink);
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.plaka-page .plaka-sleeve-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.plaka-page .plaka-hand-note {
+  font-family: 'Caveat', cursive;
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: var(--plaka-ivory);
+  line-height: 1.1;
+}
+
+.plaka-page .plaka-release-stamp {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  color: var(--plaka-cream-muted);
+}
+
+.plaka-page .plaka-console-divider {
+  height: 1px;
+  margin: 0.95rem 0;
+  background: linear-gradient(90deg, transparent, rgba(229, 206, 173, 0.2), transparent);
+}
+
+/* Tactile Control Deck inside console */
+.plaka-page .plaka-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.plaka-page .plaka-deck-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.plaka-page .plaka-deck-info {
+  min-width: 0;
+}
+
+.plaka-page .plaka-deck-side {
+  display: block;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: var(--plaka-amber);
+}
+
+.plaka-page .plaka-deck-sub {
+  margin: 0.18rem 0 0;
+  font-size: 0.86rem;
+  color: var(--plaka-ivory);
+}
+
+.plaka-page .plaka-status-badge {
+  flex-shrink: 0;
+  padding: 0.24rem 0.6rem;
+  border-radius: 999px;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  border: 1px solid var(--plaka-hairline);
+  background: rgba(50, 34, 24, 0.65);
+  color: var(--plaka-cream-muted);
+}
+
+.plaka-page .plaka-status-badge.is-playing {
+  border-color: rgba(216, 155, 84, 0.65);
+  background: rgba(216, 155, 84, 0.18);
+  color: #f8dbb1;
+}
+
+.plaka-page .plaka-status-badge.is-error {
+  border-color: rgba(196, 98, 76, 0.65);
+  background: rgba(163, 77, 57, 0.22);
+  color: #f4c6bc;
+}
+
+.plaka-page .plaka-primary-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.plaka-page .plaka-primary-btn {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.78rem 1.25rem;
+  border-radius: 10px;
+  border: 1px solid rgba(250, 240, 222, 0.55);
+  background: linear-gradient(180deg, #f7efe0 0%, #e7d8bc 100%);
+  color: var(--plaka-ink);
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(8, 5, 3, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transition: transform 140ms ease, filter 160ms ease, box-shadow 160ms ease;
+}
+
+.plaka-page .plaka-primary-btn:hover:not(:disabled) {
+  filter: brightness(1.03);
+  box-shadow: 0 8px 22px rgba(8, 5, 3, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.plaka-page .plaka-primary-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.plaka-page .plaka-primary-btn:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+  background: rgba(112, 92, 72, 0.32);
+  border-color: rgba(199, 180, 155, 0.18);
+  color: var(--plaka-cream-muted);
+  box-shadow: none;
+}
+
+.plaka-page .plaka-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  margin-top: 0.5rem;
+  border-radius: 8px;
+  border: 1px solid rgba(236, 211, 178, 0.34);
+  background: rgba(56, 39, 28, 0.88);
+  color: var(--plaka-ivory);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.plaka-page .plaka-action-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--plaka-cream-muted);
+}
+
+/* Quiet editorial notice (left hairline instead of heavy boxed alert) */
+.plaka-page .plaka-notice {
+  padding: 0.55rem 0 0.55rem 0.85rem;
+  border-left: 2px solid rgba(216, 155, 84, 0.45);
+  font-size: 0.81rem;
+  line-height: 1.5;
+  color: rgba(235, 215, 187, 0.88);
+}
+
+.plaka-page .plaka-notice p {
+  margin: 0;
+}
+
+.plaka-page .plaka-notice strong {
+  color: var(--plaka-ivory);
+  font-weight: 600;
+}
+
+.plaka-page .plaka-notice.is-error {
+  padding: 0.7rem 0.85rem;
+  border-left: 2px solid rgba(206, 104, 82, 0.8);
+  border-radius: 0 8px 8px 0;
+  background: rgba(163, 77, 57, 0.18);
+  color: #f6cfc6;
+}
+
+/* Custom sleek analog range sliders */
+.plaka-page .plaka-transport {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--plaka-hairline);
+}
+
+.plaka-page .plaka-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.plaka-page .plaka-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(229, 206, 173, 0.22);
+}
+
+.plaka-page .plaka-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--plaka-ivory);
+  border: 2px solid var(--plaka-amber);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.plaka-page .plaka-range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(229, 206, 173, 0.22);
+}
+
+.plaka-page .plaka-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--plaka-ivory);
+  border: 2px solid var(--plaka-amber);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.plaka-page .plaka-range:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.plaka-page .plaka-time-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: -0.55rem;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.72rem;
+  color: var(--plaka-cream-muted);
+}
+
+.plaka-page .plaka-volume-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.plaka-page .plaka-volume-label,
+.plaka-page .plaka-volume-val {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--plaka-cream-muted);
+  flex-shrink: 0;
+}
+
+.plaka-page .plaka-volume-val {
+  min-width: 3.4ch;
+  text-align: right;
+}
+
+.plaka-page .plaka-audio-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  pointer-events: none;
+}
+
+.plaka-page .plaka-native-audio-wrap {
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--plaka-hairline);
+}
+
+.plaka-page .plaka-native-audio-label {
+  margin: 0 0 0.4rem;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--plaka-cream-muted);
+}
+
+.plaka-page .plaka-audio-el {
+  width: 100%;
+  min-height: 44px;
+}
+
+/* Sealed reminder */
+.plaka-page .plaka-sealed-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 580px;
+  margin: 1.75rem auto 0;
+  padding: 1rem 1.25rem;
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--plaka-cream-muted);
+}
+
+.plaka-page .plaka-ornament {
+  font-size: 0.75rem;
+  color: rgba(216, 155, 84, 0.7);
+}
+
+.plaka-page .plaka-sealed-note p {
+  margin: 0;
+}
+
+/* Sleeve Inserts (Dedication & Lyric Sheet) */
+.plaka-page .plaka-inserts {
+  margin-top: 2.25rem;
+}
+
+.plaka-page .plaka-insert-bar {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1.15rem;
+}
+
+.plaka-page .plaka-insert-tabs {
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  max-width: 420px;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--plaka-hairline);
+  background: rgba(24, 17, 12, 0.78);
+  gap: 4px;
+}
+
+.plaka-page .plaka-tab-btn {
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--plaka-cream-muted);
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.plaka-page .plaka-tab-btn:hover:not(.is-active) {
+  color: var(--plaka-ivory);
+}
+
+.plaka-page .plaka-tab-btn.is-active {
+  background: var(--plaka-ivory);
+  color: var(--plaka-ink);
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(6, 3, 2, 0.32);
+}
+
+/* Archival Printed Liner Sheet */
+.plaka-page .plaka-paper-sheet {
+  position: relative;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: clamp(0.65rem, 2.2vw, 1.1rem);
+  border-radius: 10px;
+  border: 1px solid var(--plaka-ivory-edge);
+  background:
+    radial-gradient(ellipse 90% 60% at 15% 10%, rgba(255, 252, 245, 0.65), transparent 60%),
+    linear-gradient(180deg, #f8f2e6 0%, #efe4cf 100%);
+  color: var(--plaka-ink);
+  box-shadow: 0 22px 50px rgba(6, 3, 2, 0.48);
+}
+
+.plaka-page .plaka-sheet-inner {
+  padding: clamp(1.15rem, 4vw, 2.5rem);
+  border-radius: 6px;
+  border: 1px solid rgba(117, 94, 73, 0.24);
+}
+
+.plaka-page .plaka-sheet-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.35rem;
+  border-bottom: 1px solid rgba(117, 94, 73, 0.24);
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  color: var(--plaka-ink-muted);
+}
+
+.plaka-page .plaka-dedication-heading {
+  margin: 0 0 1.25rem;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: clamp(1.65rem, 5vw, 2.35rem);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  line-height: 1.12;
+  color: var(--plaka-ink);
+}
+
+.plaka-page .plaka-dedication-body {
+  max-width: 64ch;
+}
+
+.plaka-page .plaka-dedication-para {
+  margin: 0 0 1.05rem;
+  font-size: 0.92rem;
+  line-height: 1.78;
+  letter-spacing: 0.018em;
+  color: var(--plaka-ink-soft);
+}
+
+.plaka-page .plaka-dedication-sig {
+  margin: 1.65rem 0 0;
+  font-family: 'Caveat', cursive;
+  font-size: 1.72rem;
+  font-weight: 600;
+  color: var(--plaka-ink);
+  line-height: 1.2;
+}
+
+/* Lyric Sheet */
+.plaka-page .plaka-lyrics-header {
+  margin-bottom: 1.5rem;
+}
+
+.plaka-page .plaka-lyrics-title {
+  margin: 0;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.75rem, 5vw, 2.45rem);
+  line-height: 1.1;
+  color: var(--plaka-ink);
+}
+
+.plaka-page .plaka-lyrics-status {
+  margin: 0.4rem 0 0;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  color: var(--plaka-ink-muted);
+}
+
+.plaka-page .plaka-lyrics-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.45rem;
+}
+
+.plaka-page .plaka-stanza-title {
+  margin: 0 0 0.45rem;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--plaka-ink-muted);
+}
+
+.plaka-page .plaka-stanza-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.plaka-page .plaka-lyric-line {
+  margin: 0;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 1.24rem;
+  line-height: 1.44;
+  color: var(--plaka-ink);
+}
+
+.plaka-page .plaka-stanza-break {
+  display: block;
+  height: 0.55rem;
+}
+
+.plaka-page .plaka-lyric-instrumental {
+  margin: 0;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--plaka-ink-muted);
+}
+
+/* Footer Colophon */
+.plaka-page .plaka-footer {
+  position: relative;
+  z-index: 2;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 1rem max(2rem, env(safe-area-inset-bottom));
+}
+
+.plaka-page .plaka-footer-inner {
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--plaka-hairline);
+  text-align: center;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--plaka-cream-muted);
+}
+
+.plaka-page .plaka-footer-release,
+.plaka-page .plaka-footer-credit {
+  margin: 0.25rem 0;
+}
+
+/* Mobile UX: once sleeve is opened, turn sleeve into a compact album-plate strip
+   so the turntable and primary CTA stay close together without excessive scrolling */
+@media (max-width: 859px) {
+  .plaka-page .plaka-sleeve-showcase.is-compact-mobile {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .plaka-page .plaka-sleeve-showcase.is-compact-mobile .plaka-sleeve-jacket {
+    width: 86px;
+    flex-shrink: 0;
+    border-radius: 7px;
+  }
+
+  .plaka-page .plaka-sleeve-showcase.is-compact-mobile .plaka-sleeve-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.18rem;
+  }
+}
+
+/* Desktop & tablet layout — balanced two-column hero with equal height */
+@media (min-width: 860px) {
+  .plaka-page .plaka-topbar {
+    padding: 1.1rem 1.75rem 0.5rem;
+  }
+
+  .plaka-page .plaka-main {
+    padding: 0.4rem 1.75rem 4rem;
+  }
+
+  .plaka-page .plaka-intro {
+    margin-bottom: 1.4rem;
+  }
+
+  .plaka-page .plaka-ritual-steps {
+    margin-bottom: 1.75rem;
+  }
+
+  .plaka-page .plaka-hero {
+    grid-template-columns: minmax(0, 1.48fr) minmax(320px, 0.85fr);
+    gap: 1.5rem;
+  }
+
+  .plaka-page .plaka-scene-shell {
+    aspect-ratio: auto;
+    min-height: 520px;
+  }
+
+  .plaka-page .plaka-console {
+    padding: 1.25rem;
+  }
+
+  .plaka-page .plaka-lyrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 2.5rem;
+  }
+}
+
+/* Narrow 320px–390px portrait refinements */
+@media (max-width: 420px) {
+  .plaka-page .plaka-catalog-label,
+  .plaka-page .plaka-dot {
+    display: none;
+  }
+
+  .plaka-page .plaka-step-num {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .plaka-page .plaka-topbar,
+  .plaka-page .plaka-main,
+  .plaka-page .plaka-footer {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  .plaka-page .plaka-console {
+    padding: 0.85rem;
+  }
+
+  .plaka-page .plaka-step {
+    font-size: 0.62rem;
+    letter-spacing: 0.05em;
+  }
+
+  .plaka-page .plaka-tab-btn {
+    font-size: 0.7rem;
+    padding: 0.5rem 0.55rem;
+  }
+}
+
+/* Honor reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .plaka-page *,
+  .plaka-page *::before,
+  .plaka-page *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

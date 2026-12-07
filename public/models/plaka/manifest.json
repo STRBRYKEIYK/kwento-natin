@@ -1,0 +1,34 @@
+{
+  "tool": "@gltf-transform/cli@4.5.1",
+  "options": "optimize --compress draco --texture-compress webp --simplify-ratio 0.18 --simplify-error 0.001; texture-size: vinyl1024, turntable2048",
+  "models": [
+    {
+      "file": "vinyl.glb",
+      "source": "vinyl record 3d model.glb",
+      "sourceBytes": 36797888,
+      "sourceSha256": "3244271170b58c2b879c03470dcda9f02f7f06b947db9fc3c8cabc11c8e17007",
+      "bytes": 984412,
+      "sha256": "9f8c1a5b8e27ddfa600500645227a9f011bbba45c9c4e87432ff94b0b9d87eda",
+      "triangles": 247074,
+      "nodes": [
+        "tripo_node_e3dcab1a-3765-43ac-9168-1dc376eafdef"
+      ],
+      "independentTonearm": false,
+      "animations": 0
+    },
+    {
+      "file": "turntable.glb",
+      "source": "turntable 3d model.glb",
+      "sourceBytes": 65145780,
+      "sourceSha256": "abfb6cd41ee01f0599a0651cf9dad36478a0262ab8e04a44fe2256315893a379",
+      "bytes": 2057964,
+      "sha256": "0173024f04429027f7494a7df784d74fc21a457b832565e42402ffbd5bb2a52b",
+      "triangles": 343571,
+      "nodes": [
+        "tripo_node_6f1178ec-d994-4eb8-97e0-87cef65d9e5f"
+      ],
+      "independentTonearm": false,
+      "animations": 0
+    }
+  ]
+}

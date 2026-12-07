@@ -1,0 +1,1 @@
+Gemini audio review unavailable. Gemini CLI 0.71.1 exited before processing the supplied 272.854729-second recording: “This client is no longer supported for Gemini Code Assist for individuals.” No lyric-match or listening-quality claim is made from this attempt. Original lyrics remain an unsynchronized booklet. Browser testing uses the actual user-supplied MP3.

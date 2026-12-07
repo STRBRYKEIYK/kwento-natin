@@ -1,0 +1,31 @@
+Chico Records (/plaka/) — Design & UI/UX Implementation Result (Updated)
+
+Owned files updated:
+- public/menu/img/plaka.svg
+- src/pages/PlakaScene.jsx
+- src/pages/PlakaPage.jsx
+- src/pages/PlakaPage.css
+- docs/plaka-design-result.txt
+
+Summary of design & integration-review fixes applied:
+1. Actual platter geometry calibration (PlakaScene.jsx):
+   - Fixed double-scaling bug in detectPlatterPlacementWorld(ttGroup): vertices are now sampled in WORLD space after ttGroup.updateMatrixWorld(true) and used directly without multiplying by TURNTABLE_SCALE again.
+   - Measures the platter top band on the left portion of the plinth (x <= min.x + 0.66 * width) to compute the exact circular platter center (X, Z), surface Y, and LP diameter, seating the mounted vinyl flush on the spindle at y = platterTopY + thickness/2 + 0.004 with no floating or clipping.
+
+2. Scene lifecycle, error retention, context loss & disposal (PlakaScene.jsx):
+   - Error phase ('error') is now included in MOUNTED_PHASES alongside mounted/ready/playing/paused/ended so the vinyl stays seated on the platter on audio errors in both WebGL and 2D fallback views (and preserves its resting rotation angle).
+   - Removed the unused WebGL probe canvas/context; WebGLRenderer creation is attempted directly inside try/catch.
+   - Added webglcontextlost listener on the renderer canvas (preventDefault + triggerFallback) with proper removal on unmount.
+   - Added per-load disposal tracking (pendingLoadedScenes): if one GLB succeeds and the other fails in Promise.all, or if either resolves after unmount/fallback, every loaded scene is disposed immediately. Callbacks (onReady/onFallback) are guarded by cancelled/fallbackTriggered so they never fire after unmount.
+
+3. Honest ready / needleDown status (PlakaScene.jsx & PlakaPage.jsx):
+   - When phase === 'ready' and needleDown === false (pending audio or cancelled play), both the 3D scene HUD/pilot lamp and the page deck subtitle report "Turntable ready · Audio pending" (or "Turntable ready · Stylus resting") rather than claiming the stylus is lowered.
+
+4. Keyboard tab semantics & visual polish (PlakaPage.jsx & PlakaPage.css):
+   - Added roving tabIndex (0 on active tab, -1 on inactive tab) and ArrowLeft/ArrowRight/Home/End keyboard navigation with focus management on the Para kay Chica / Lyric Sheet segmented tablist.
+   - Removed the default 8px browser body white margin scoped strictly to this page via html:has(.plaka-page), body:has(.plaka-page) { margin: 0; padding: 0; background: #17100b; }.
+   - Upgraded desktop and mobile UI/UX cleanliness: replaced heavy boxed step cards with a whisper-thin editorial timeline rail, unified the sleeve and deck into one balanced Listening Console matching the 3D turntable stage height on desktop, collapsed the opened sleeve on mobile into a compact horizontal album-plate strip so the turntable and primary CTA stay close together above the fold, replaced the heavy pending alert box with a calm left-hairline editorial note, styled custom analog-brass range sliders, and framed the dedication/lyric inserts inside double-bordered archival cream stationery.
+
+5. Preserved boundaries:
+   - Codex's plakaData.js, usePlakaPlayer.js, routes, library registration, and dependencies were not modified.
+   - No commits, pushes, or deployments were performed.

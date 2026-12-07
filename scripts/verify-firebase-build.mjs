@@ -114,5 +114,12 @@ for (const name of ['capybara', 'flowers', 'avocadoria']) {
   assert.ok(model.size < 2 * 1024**2, `Tahanan ${name} exceeds 2 MB`);
   tahananModelBytes += model.size;
 }
-assert.ok(total - tahananModelBytes - coupleModel.size - ringModel.size - scooterModel.size - necklaceModel.size - avocadoriaModel.size - capybaraModel.size - bouquetModel.size - rideScenery.size - stopScenery.size < 25 * 1024**2,'The six hosting bundles excluding the supplied models and generated scenery unexpectedly exceed 25 MB');
+let plakaModelBytes = 0;
+for (const name of ['turntable', 'vinyl']) {
+  const model = await stat(resolve(root, `main/models/plaka/${name}.glb`));
+  assert.ok(model.size < 3 * 1024**2, `Plaka ${name} exceeds 3 MB`);
+  plakaModelBytes += model.size;
+}
+assert.ok(plakaModelBytes < 4 * 1024**2, 'The two plaka models exceed 4 MB combined');
+assert.ok(total - plakaModelBytes - tahananModelBytes - coupleModel.size - ringModel.size - scooterModel.size - necklaceModel.size - avocadoriaModel.size - capybaraModel.size - bouquetModel.size - rideScenery.size - stopScenery.size < 25 * 1024**2,'The six hosting bundles excluding the supplied models and generated scenery unexpectedly exceed 25 MB');
 console.log(`Verified six sites, API routing, recordings, albums, and shared messages (${count} files, ${Math.round(total / 1024 ** 2)} MB).`);

@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-label="Chico Records — Sa Lahat ng Bukas, Ikaw. Isang awit. Isang pangarap. Para sa'yo. Private release 001/001, December 7, 2026, 11:11 PM.">
+  <defs>
+    <!-- Warm oak listening-room backdrop -->
+    <linearGradient id="plakaWoodBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3c2b1f" />
+      <stop offset="48%" stop-color="#2c1f16" />
+      <stop offset="100%" stop-color="#1e150f" />
+    </linearGradient>
+
+    <!-- Soft afternoon window light across the table -->
+    <radialGradient id="plakaSunSpill" cx="32%" cy="22%" r="72%">
+      <stop offset="0%" stop-color="#f5d9a8" stop-opacity="0.22" />
+      <stop offset="52%" stop-color="#c9975a" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#1e150f" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Aged ivory cardboard jacket -->
+    <linearGradient id="plakaSleevePaper" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f7f1e3" />
+      <stop offset="58%" stop-color="#efe5d1" />
+      <stop offset="100%" stop-color="#e3d5bc" />
+    </linearGradient>
+
+    <!-- Subtle spine crease shading -->
+    <linearGradient id="plakaSpineShade" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#5a4330" stop-opacity="0.16" />
+      <stop offset="35%" stop-color="#5a4330" stop-opacity="0.04" />
+      <stop offset="100%" stop-color="#5a4330" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Countryside morning window glow -->
+    <linearGradient id="plakaWindowSky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f5dfbc" />
+      <stop offset="54%" stop-color="#e5c191" />
+      <stop offset="100%" stop-color="#cda06b" />
+    </linearGradient>
+
+    <!-- Vinyl disc body & specular groove sheen -->
+    <radialGradient id="plakaVinylBody" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1b1816" />
+      <stop offset="72%" stop-color="#12100f" />
+      <stop offset="96%" stop-color="#1d1a17" />
+      <stop offset="100%" stop-color="#0d0b0a" />
+    </radialGradient>
+
+    <linearGradient id="plakaVinylSheen" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#f5e7cf" stop-opacity="0" />
+      <stop offset="44%" stop-color="#f5e7cf" stop-opacity="0.14" />
+      <stop offset="50%" stop-color="#fff4e0" stop-opacity="0.22" />
+      <stop offset="56%" stop-color="#f5e7cf" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#f5e7cf" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Subtle paper fiber texture -->
+    <pattern id="plakaPaperGrain" width="24" height="24" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="6" x2="24" y2="6" stroke="#7c6348" stroke-opacity="0.035" stroke-width="1" />
+      <line x1="0" y1="18" x2="24" y2="18" stroke="#7c6348" stroke-opacity="0.025" stroke-width="1" />
+      <circle cx="5" cy="11" r="0.7" fill="#6f563e" fill-opacity="0.07" />
+      <circle cx="17" cy="20" r="0.6" fill="#6f563e" fill-opacity="0.06" />
+    </pattern>
+
+    <!-- Wood plank grain lines -->
+    <pattern id="plakaWoodGrain" width="1200" height="90" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="89" x2="1200" y2="89" stroke="#140d09" stroke-opacity="0.34" stroke-width="1.5" />
+      <line x1="0" y1="30" x2="1200" y2="32" stroke="#624732" stroke-opacity="0.08" stroke-width="1" />
+      <line x1="0" y1="62" x2="1200" y2="60" stroke="#624732" stroke-opacity="0.06" stroke-width="1" />
+    </pattern>
+
+    <filter id="plakaDropShadow" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#0d0805" flood-opacity="0.52" />
+    </filter>
+  </defs>
+
+  <!-- Warm wood listening table -->
+  <rect width="1200" height="900" fill="url(#plakaWoodBg)" />
+  <rect width="1200" height="900" fill="url(#plakaWoodGrain)" />
+  <rect width="1200" height="900" fill="url(#plakaSunSpill)" />
+
+  <!-- Subtle outer archival framing rule -->
+  <rect x="38" y="38" width="1124" height="824" rx="4" fill="none" stroke="#d8be98" stroke-opacity="0.16" stroke-width="1.2" />
+
+  <!-- Peeking 12-inch vinyl record on the right -->
+  <g transform="translate(808 450)" filter="url(#plakaDropShadow)">
+    <circle cx="0" cy="0" r="296" fill="url(#plakaVinylBody)" stroke="#2b2520" stroke-width="2" />
+    <!-- Authentic concentric microgrooves -->
+    <g fill="none" stroke="#e9dcc7" stroke-opacity="0.09" stroke-width="1">
+      <circle cx="0" cy="0" r="276" />
+      <circle cx="0" cy="0" r="258" />
+      <circle cx="0" cy="0" r="240" />
+      <circle cx="0" cy="0" r="222" />
+      <circle cx="0" cy="0" r="204" />
+      <circle cx="0" cy="0" r="186" />
+      <circle cx="0" cy="0" r="168" />
+      <circle cx="0" cy="0" r="150" />
+      <circle cx="0" cy="0" r="134" />
+    </g>
+    <!-- Soft radial light sheen across grooves -->
+    <circle cx="0" cy="0" r="294" fill="url(#plakaVinylSheen)" />
+    <!-- Lead-out ring -->
+    <circle cx="0" cy="0" r="118" fill="none" stroke="#f0e1c6" stroke-opacity="0.16" stroke-width="1.2" />
+    <!-- Warm aged-ivory center label -->
+    <circle cx="0" cy="0" r="106" fill="#eadcc4" stroke="#9e8260" stroke-width="2" />
+    <circle cx="0" cy="0" r="95" fill="none" stroke="#6f563e" stroke-opacity="0.38" stroke-width="1" />
+    <text x="0" y="-44" text-anchor="middle" font-family="'Courier New', monospace" font-size="11" font-weight="700" letter-spacing="3.5" fill="#4f3a29">CHICO RECORDS</text>
+    <text x="0" y="-22" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="15" fill="#231a13">Side A</text>
+    <line x1="-44" y1="24" x2="44" y2="24" stroke="#7d6044" stroke-opacity="0.45" stroke-width="1" />
+    <text x="0" y="45" text-anchor="middle" font-family="'Courier New', monospace" font-size="10" letter-spacing="2" fill="#5e4733">33⅓ RPM</text>
+    <text x="0" y="64" text-anchor="middle" font-family="'Courier New', monospace" font-size="9.5" letter-spacing="1.6" fill="#6d553f">CC-1111-120726</text>
+    <!-- Spindle hole -->
+    <circle cx="0" cy="0" r="11" fill="#241912" stroke="#9c805f" stroke-width="1.4" />
+  </g>
+
+  <!-- Main physical 12-inch record sleeve (aged ivory cardstock) -->
+  <g transform="translate(154 106)" filter="url(#plakaDropShadow)">
+    <rect x="0" y="0" width="688" height="688" rx="6" fill="url(#plakaSleevePaper)" stroke="#bda98c" stroke-width="1.5" />
+    <rect x="0" y="0" width="688" height="688" rx="6" fill="url(#plakaPaperGrain)" />
+    <!-- Left spine fold shadow -->
+    <rect x="0" y="0" width="28" height="688" rx="4" fill="url(#plakaSpineShade)" />
+    <line x1="22" y1="0" x2="22" y2="688" stroke="#6a503a" stroke-opacity="0.14" stroke-width="1" />
+
+    <!-- Fine inner editorial rule -->
+    <rect x="34" y="28" width="626" height="632" fill="none" stroke="#6a523c" stroke-opacity="0.28" stroke-width="1.2" />
+
+    <!-- Top label header & catalog stamp -->
+    <text x="58" y="66" font-family="'Courier New', monospace" font-size="13" font-weight="700" letter-spacing="4" fill="#4f3b2a">CHICO RECORDS</text>
+    <text x="636" y="66" text-anchor="end" font-family="'Courier New', monospace" font-size="12" letter-spacing="2.2" fill="#6d5640">NO. 001 / 001</text>
+    <line x1="58" y1="82" x2="636" y2="82" stroke="#6a523c" stroke-opacity="0.26" stroke-width="1" />
+
+    <!-- Countryside window plate with two warm mugs on the sill -->
+    <g transform="translate(114 114)">
+      <rect x="0" y="0" width="466" height="278" fill="#dfd1b8" stroke="#7d644b" stroke-opacity="0.45" stroke-width="1.2" />
+      <!-- Warm sunlit window pane -->
+      <rect x="14" y="14" width="438" height="250" fill="url(#plakaWindowSky)" />
+      <!-- Distant gentle rolling hills -->
+      <path d="M14 202 Q132 152 246 188 T452 174 L452 264 L14 264 Z" fill="#9c7e5b" fill-opacity="0.45" />
+      <path d="M14 224 Q168 186 306 212 T452 204 L452 264 L14 264 Z" fill="#6f563e" fill-opacity="0.52" />
+      <!-- Window mullions -->
+      <line x1="233" y1="14" x2="233" y2="264" stroke="#4f3a29" stroke-width="6" />
+      <line x1="14" y1="142" x2="452" y2="142" stroke="#4f3a29" stroke-width="5" />
+      <!-- Wooden window sill -->
+      <rect x="10" y="242" width="446" height="24" fill="#5b422e" />
+      <line x1="10" y1="242" x2="456" y2="242" stroke="#8c6c4d" stroke-width="1.5" />
+
+      <!-- Two quiet morning mugs side by side -->
+      <g transform="translate(174 206)">
+        <!-- Left ceramic mug -->
+        <rect x="0" y="6" width="34" height="32" rx="4" fill="#f3eadb" stroke="#4a3728" stroke-width="2" />
+        <path d="M34 12 C44 12 44 28 34 28" fill="none" stroke="#4a3728" stroke-width="2" />
+        <path d="M10 0 Q14 -9 10 -17" fill="none" stroke="#f8efe0" stroke-opacity="0.65" stroke-width="1.6" stroke-linecap="round" />
+        <path d="M22 -2 Q26 -10 22 -18" fill="none" stroke="#f8efe0" stroke-opacity="0.55" stroke-width="1.4" stroke-linecap="round" />
+
+        <!-- Right ceramic mug -->
+        <g transform="translate(82 0)">
+          <rect x="0" y="6" width="34" height="32" rx="4" fill="#d9c2a2" stroke="#4a3728" stroke-width="2" />
+          <path d="M0 12 C-10 12 -10 28 0 28" fill="none" stroke="#4a3728" stroke-width="2" />
+          <path d="M12 -1 Q16 -10 12 -18" fill="none" stroke="#f8efe0" stroke-opacity="0.62" stroke-width="1.6" stroke-linecap="round" />
+          <path d="M23 0 Q27 -8 23 -15" fill="none" stroke="#f8efe0" stroke-opacity="0.5" stroke-width="1.4" stroke-linecap="round" />
+        </g>
+      </g>
+    </g>
+
+    <!-- Editorial serif title -->
+    <text x="347" y="468" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="50" fill="#1e1712">Sa Lahat ng Bukas, Ikaw.</text>
+    <text x="347" y="514" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="21" letter-spacing="0.6" fill="#523e2d">Isang awit. Isang pangarap. Para sa’yo.</text>
+
+    <!-- Bottom divider and private pressing metadata -->
+    <line x1="58" y1="566" x2="636" y2="566" stroke="#6a523c" stroke-opacity="0.26" stroke-width="1" />
+    <text x="58" y="602" font-family="'Courier New', monospace" font-size="12" letter-spacing="2.6" fill="#5c4735">ACOUSTIC SESSIONS · VOL. 01</text>
+    <text x="636" y="602" text-anchor="end" font-family="'Courier New', monospace" font-size="12" letter-spacing="2.2" fill="#5c4735">CC-1111-120726</text>
+    <text x="347" y="638" text-anchor="middle" font-family="'Courier New', monospace" font-size="11.5" letter-spacing="3.2" fill="#775e47">PARA KAY CHICA · DECEMBER 7, 2026 · 11:11 PM</text>
+  </g>
+</svg>

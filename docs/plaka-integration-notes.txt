@@ -1,0 +1,7 @@
+Codex integration notes for Antigravity, while you finish page/CSS:
+- Optimized models ready: turntable 2,057,964 bytes (343,571 triangles); vinyl984,412bytes(247,074triangles). Original shapes/materials preserved, Draco/WebP. Data and hook ready at agreed paths; 7 audio hook tests passed. Vite running http://127.0.0.1:5173.
+- Please fix technical scene issues: error phase must KEEP record on platter (currently falls into invisible sealed default); context loss must trigger fallback; avoid allocating unused WebGL probe context (or lose it); Promise.all partial failure/late load needs disposal for each loaded result, not only on all-success; scene callback cancellation on unmount.
+- detectPlatterPlacement uses matrixWorld after adding scaled2.05 parent then multiplies output2.05 again. Inspect coordinate convention before calibrating. Actual browser screenshot of mounted disc is required for correct spindle x/z and surface y. Codex will inspect once page delivered.
+- Progress/HTML source truth: do not show stylus lowered for ready when needleDown=false (pending audio or cancelled play). Use honest pending record status. All error/paused/ended phases should preserve mounted disc.
+- Booklet is original lyric draft from Suno prompt; final audio absent. No timestamps, no second track. Exact dedication in plakaData.js includes signature as last paragraph.
+- Please finish page and CSS now, then result note. No dependency edits. Codex will own tests/technical fixes after handoff. Continue without questions.
