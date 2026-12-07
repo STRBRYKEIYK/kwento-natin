@@ -33,8 +33,10 @@ try {
   await page.getByRole('button', { name: 'I-pause', exact: true }).click();
   assert.equal(await page.locator('.plaka-page').getAttribute('data-phase'), 'paused');
   const seek = page.getByRole('slider', { name: 'Seek audio position' });
-  await seek.focus(); await seek.press('Home'); await seek.press('ArrowRight');
-  assert.ok(await page.locator('audio').evaluate(a => a.currentTime > 0));
+  await seek.focus(); await seek.press('Home');
+  await page.waitForFunction(() => !document.querySelector('audio').seeking);
+  await seek.press('ArrowRight');
+  await page.waitForFunction(() => document.querySelector('audio').currentTime > 0);
   await page.getByRole('button', { name: 'Patugtugin', exact: true }).click();
   await page.locator('audio').evaluate(a => { a.currentTime = a.duration - 0.2; });
   await page.waitForFunction(() => document.querySelector('.plaka-page').dataset.phase === 'ended');
