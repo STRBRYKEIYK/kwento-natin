@@ -1,10 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  AnimatePresence,
-  MotionConfig,
-  motion,
-} from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { libraryHref } from './libraryData.js';
 import {
   BIBLE_BOOKMARKS,
@@ -14,7 +10,6 @@ import {
   HANDWRITTEN_DEDICATION,
 } from './familyBibleData.js';
 import { useBibleSound } from './useBibleSound.js';
-import FamilyBibleScene from './FamilyBibleScene.jsx';
 import './FamilyBiblePage.css';
 
 const TOTAL_SPREADS = 8;
@@ -29,6 +24,35 @@ const SPREAD_LABELS = [
   'The Felipe Family',
   'Huling Liham',
 ];
+
+const spreadVariants = {
+  enter: (direction) => ({
+    opacity: 0,
+    x: direction >= 0 ? 28 : -28,
+    rotateY: direction >= 0 ? 6 : -6,
+    transformPerspective: 2000,
+  }),
+  center: {
+    opacity: 1,
+    x: 0,
+    rotateY: 0,
+    transformPerspective: 2000,
+    transition: {
+      duration: 0.42,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  },
+  exit: (direction) => ({
+    opacity: 0,
+    x: direction >= 0 ? -24 : 24,
+    rotateY: direction >= 0 ? -6 : 6,
+    transformPerspective: 2000,
+    transition: {
+      duration: 0.26,
+      ease: [0.4, 0, 0.2, 1],
+    },
+  }),
+};
 
 function HeirloomCrest({ className = '' }) {
   return (
@@ -53,219 +77,29 @@ function HeirloomCrest({ className = '' }) {
   );
 }
 
-function SpreadReaderContent({
-  spreadIndex,
-  activeBookmark,
-  highlightedMap,
-  letterUnsealed,
-  onToggleHighlight,
-  onUnsealLetter,
-}) {
-  if (spreadIndex === 0) {
-    return (
-      <div className="fb-reader-spread">
-        <div className="fb-reader-panel fb-reader-bookplate">
-          <span className="fb-bookplate-kicker">{HANDWRITTEN_DEDICATION.bookplateTitle}</span>
-          <HeirloomCrest className="fb-bookplate-crest" />
-          <p className="fb-bookplate-sub">{HANDWRITTEN_DEDICATION.bookplateSub}</p>
-          <h2 className="fb-bookplate-names">{BIBLE_META.coverNames}</h2>
-          <p className="fb-bookplate-for">{HANDWRITTEN_DEDICATION.bookplateFor}</p>
-          <span className="fb-bookplate-date">{HANDWRITTEN_DEDICATION.bookplateDate}</span>
-        </div>
-
-        <div className="fb-reader-panel fb-reader-dedication">
-          <div className="fb-running-head">
-            <span>DEDICATION</span>
-            <span>PAGE I</span>
-          </div>
-          <h2 className="fb-handwriting-salutation">{HANDWRITTEN_DEDICATION.salutation}</h2>
-          <div className="fb-handwriting-body">
-            {HANDWRITTEN_DEDICATION.paragraphs.map((para, i) => (
-              <p key={i}>{para}</p>
-            ))}
-          </div>
-          <p className="fb-handwriting-sig">{HANDWRITTEN_DEDICATION.signature}</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (activeBookmark) {
-    const isHighlighted = Boolean(highlightedMap[activeBookmark.id]);
-    return (
-      <div className="fb-reader-spread">
-        <div className="fb-reader-panel">
-          <div className="fb-running-head">
-            <span>{activeBookmark.bookLabel}</span>
-            <span>{activeBookmark.chapterLabel}</span>
-          </div>
-          <span className="fb-scripture-badge">
-            BOOKMARK {activeBookmark.number} · NASB 2020
-          </span>
-          <h2 className="fb-scripture-ref">{activeBookmark.reference}</h2>
-          {activeBookmark.superscription && (
-            <p className="fb-scripture-super">{activeBookmark.superscription}</p>
-          )}
-
-          <div className={`fb-verse-block${isHighlighted ? ' is-highlighted' : ''}`}>
-            <span className="fb-dropcap" aria-hidden="true">
-              {activeBookmark.dropCap}
-            </span>
-            {activeBookmark.verses.map((v, vIdx) => (
-              <span key={v.num} className="fb-verse-span">
-                {vIdx > 0 && <sup className="fb-verse-num">{v.num}</sup>}
-                {v.highlight && vIdx === 0 && activeBookmark.id === 'kinabukasan' ? (
-                  <>
-                    <mark className="fb-gold-highlight">{v.highlight}</mark>
-                    <span>{v.text}</span>
-                  </>
-                ) : (
-                  <>
-                    <span>{v.text}</span>
-                    {v.highlight && <mark className="fb-gold-highlight">{v.highlight}</mark>}
-                  </>
-                )}
-              </span>
-            ))}
-          </div>
-
-          <div className="fb-margin-note-card">
-            <span className="fb-margin-pin" aria-hidden="true">✦</span>
-            <p className="fb-margin-note-text">{activeBookmark.marginNote}</p>
-          </div>
-
-          <button
-            type="button"
-            className={`fb-highlight-toggle${isHighlighted ? ' is-active' : ''}`}
-            onClick={() => onToggleHighlight(activeBookmark.id)}
-          >
-            <span className="fb-highlight-swatch" aria-hidden="true" />
-            {isHighlighted ? 'May Gintong Tanda' : 'Lagyan ng Gintong Guhit'}
-          </button>
-        </div>
-
-        <div className="fb-reader-panel">
-          <div className="fb-running-head">
-            <span>{activeBookmark.themeTitle.toUpperCase()}</span>
-            <span>BOOKMARK {activeBookmark.number} / 05</span>
-          </div>
-          <div className="fb-theme-header">
-            <span
-              className="fb-theme-num"
-              style={{ '--ribbon-color': activeBookmark.ribbonColor }}
-            >
-              {activeBookmark.number}
-            </span>
-            <div>
-              <h3 className="fb-theme-title">{activeBookmark.themeTitle}</h3>
-              <p className="fb-theme-sub">{activeBookmark.themeSubtitle}</p>
-            </div>
-          </div>
-
-          <section className="fb-reflection-block">
-            <h4 className="fb-section-kicker">{activeBookmark.meaningHeading}</h4>
-            <p className="fb-meaning-text">{activeBookmark.meaning}</p>
-          </section>
-
-          <section className="fb-reflection-block is-personal">
-            <h4 className="fb-section-kicker">{activeBookmark.reflectionHeading}</h4>
-            <p className="fb-personal-text">{activeBookmark.reflection}</p>
-          </section>
-        </div>
-      </div>
-    );
-  }
-
-  if (spreadIndex === 6) {
-    return (
-      <div className="fb-reader-spread">
-        <div className="fb-reader-panel fb-family-left-inner">
-          <HeirloomCrest className="fb-family-big-crest" />
-          <blockquote className="fb-family-verse">{FAMILY_RECORD.leftCrestVerse}</blockquote>
-          <p className="fb-family-verse-ref">{FAMILY_RECORD.leftCrestRef}</p>
-          <p className="fb-family-left-note">
-            Isang pahinang inilaan para sa araw na itatalaga ng Panginoon.
-          </p>
-        </div>
-
-        <div className="fb-reader-panel">
-          <div className="fb-victorian-record-frame">
-            <p className="fb-record-eyebrow">{FAMILY_RECORD.eyebrow}</p>
-            <h2 className="fb-record-family">{FAMILY_RECORD.familyName}</h2>
-            <p className="fb-record-sub">{FAMILY_RECORD.subtitle}</p>
-
-            <dl className="fb-record-fields">
-              {FAMILY_RECORD.fields.map((field) => (
-                <div
-                  key={field.label}
-                  className={`fb-record-row${field.unwritten ? ' is-unwritten' : ''}`}
-                >
-                  <dt>{field.label}</dt>
-                  <dd>
-                    {field.unwritten ? (
-                      <span className="fb-unwritten-line" aria-label="Intentionally left unwritten">
-                        <motion.span
-                          className="fb-unwritten-glow"
-                          animate={{ opacity: [0.25, 0.78, 0.25] }}
-                          transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
-                        />
-                      </span>
-                    ) : (
-                      <span className="fb-record-value">{field.value}</span>
-                    )}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-
-            <p className="fb-record-blessing">{FAMILY_RECORD.blessing}</p>
-            <p className="fb-record-stamp">{FAMILY_RECORD.dateStamp}</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Spread 7: Wax-Sealed Final Letter
+function CornerFiligree({ position }) {
   return (
-    <div className="fb-reader-spread is-letter">
-      {!letterUnsealed ? (
-        <div className="fb-envelope-card">
-          <div className="fb-envelope-flap" aria-hidden="true" />
-          <p className="fb-envelope-to">Para sa aking Precious Chicaaaa</p>
-          <motion.button
-            type="button"
-            className="fb-wax-seal-btn"
-            onClick={onUnsealLetter}
-            whileHover={{ scale: 1.07, rotate: -2 }}
-            whileTap={{ scale: 0.94 }}
-            aria-label="Buksan ang selyong kandila"
-          >
-            <span className="fb-wax-seal-ring">
-              <span className="fb-wax-monogram">{FINAL_LETTER.sealMonogram}</span>
-            </span>
-          </motion.button>
-          <button
-            type="button"
-            className="fb-unseal-text-btn"
-            onClick={onUnsealLetter}
-          >
-            {FINAL_LETTER.sealPrompt}
-          </button>
-        </div>
-      ) : (
-        <article className="fb-letter-sheet">
-          <h3 className="fb-letter-heading">{FINAL_LETTER.heading}</h3>
-          <p className="fb-letter-salutation">{FINAL_LETTER.salutation}</p>
-          <div className="fb-letter-paragraphs">
-            {FINAL_LETTER.paragraphs.map((para, idx) => (
-              <p key={idx}>{para}</p>
-            ))}
-          </div>
-          <p className="fb-letter-footer">{FINAL_LETTER.footerStamp}</p>
-        </article>
-      )}
-    </div>
+    <svg
+      viewBox="0 0 48 48"
+      className={`fb-corner-filigree is-${position}`}
+      aria-hidden="true"
+    >
+      <path
+        d="M4 44 V10 C4 6.5 6.5 4 10 4 H44 M10 38 V14 C10 11.8 11.8 10 14 10 H38"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+      <circle cx="14" cy="14" r="2.2" fill="currentColor" opacity="0.85" />
+      <path
+        d="M4 22 C9 22 12 19 12 14 M22 4 C22 9 19 12 14 12"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="0.9"
+        opacity="0.7"
+      />
+    </svg>
   );
 }
 
@@ -273,18 +107,11 @@ export default function FamilyBiblePage() {
   const [isOpen, setIsOpen] = useState(false);
   const [spreadIndex, setSpreadIndex] = useState(0);
   const [direction, setDirection] = useState(1);
-  const [turningKey, setTurningKey] = useState(0);
   const [highlightedMap, setHighlightedMap] = useState({});
   const [letterUnsealed, setLetterUnsealed] = useState(false);
-  const [webglFallback, setWebglFallback] = useState(false);
-  const [readerLensOpen, setReaderLensOpen] = useState(false);
 
   const touchStartX = useRef(null);
   const sound = useBibleSound();
-
-  const handleFallback = useCallback(() => {
-    setWebglFallback(true);
-  }, []);
 
   const handleOpenBible = useCallback(() => {
     sound.playCoverOpen();
@@ -295,25 +122,22 @@ export default function FamilyBiblePage() {
 
   const handleCloseBible = useCallback(() => {
     sound.playCoverOpen();
-    setReaderLensOpen(false);
     setIsOpen(false);
   }, [sound]);
 
   const goToSpread = useCallback(
     (nextIndex, viaRibbon = false) => {
       const clamped = Math.max(0, Math.min(TOTAL_SPREADS - 1, nextIndex));
-      if (clamped === spreadIndex && isOpen) return;
-      if (!isOpen) setIsOpen(true);
-      setDirection(clamped >= spreadIndex ? 1 : -1);
+      if (clamped === spreadIndex) return;
+      setDirection(clamped > spreadIndex ? 1 : -1);
       setSpreadIndex(clamped);
-      setTurningKey((k) => k + 1);
       if (viaRibbon) {
         sound.playRibbonPull();
       } else {
         sound.playPageTurn();
       }
     },
-    [spreadIndex, isOpen, sound]
+    [spreadIndex, sound]
   );
 
   const handleNext = useCallback(() => {
@@ -327,13 +151,6 @@ export default function FamilyBiblePage() {
       goToSpread(spreadIndex - 1);
     }
   }, [spreadIndex, goToSpread]);
-
-  const handleSelectBookmark = useCallback(
-    (bookmarkIdx) => {
-      goToSpread(bookmarkIdx + 1, true);
-    },
-    [goToSpread]
-  );
 
   const toggleHighlight = useCallback(
     (bookmarkId) => {
@@ -367,15 +184,14 @@ export default function FamilyBiblePage() {
         goToSpread(TOTAL_SPREADS - 1);
       } else if (e.key === 'Escape') {
         e.preventDefault();
-        if (readerLensOpen) setReaderLensOpen(false);
-        else handleCloseBible();
+        handleCloseBible();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, readerLensOpen, handleNext, handlePrev, goToSpread, handleCloseBible]);
+  }, [isOpen, handleNext, handlePrev, goToSpread, handleCloseBible]);
 
-  // Mobile horizontal swipe handlers for flipping 3D pages effortlessly
+  // Mobile horizontal swipe handlers
   const handleTouchStart = (e) => {
     if (e.touches && e.touches.length === 1) {
       touchStartX.current = e.touches[0].clientX;
@@ -388,7 +204,7 @@ export default function FamilyBiblePage() {
     if (typeof endX !== 'number') return;
     const delta = endX - touchStartX.current;
     touchStartX.current = null;
-    if (Math.abs(delta) > 48) {
+    if (Math.abs(delta) > 54) {
       if (delta < 0) handleNext();
       else handlePrev();
     }
@@ -401,10 +217,14 @@ export default function FamilyBiblePage() {
     return null;
   }, [spreadIndex]);
 
+  // Clean, subtle left/right gilt page-stack width reflecting progress through the Bible
+  const leftStackPx = Math.max(4, Math.round(((spreadIndex + 1) / TOTAL_SPREADS) * 14));
+  const rightStackPx = Math.max(4, Math.round(((TOTAL_SPREADS - spreadIndex) / TOTAL_SPREADS) * 14));
+
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={`fb-page is-full3d-layout${isOpen ? ' is-open' : ''}${webglFallback ? ' is-fallback' : ''}`}
+        className={`fb-page${isOpen ? ' is-open' : ''}`}
         data-open={isOpen ? 'true' : 'false'}
         data-spread={spreadIndex}
         onTouchStart={handleTouchStart}
@@ -413,7 +233,7 @@ export default function FamilyBiblePage() {
         <div className="fb-wood-surface" aria-hidden="true" />
         <div className="fb-candle-glow" aria-hidden="true" />
 
-        {/* Minimal Floating Top Navigation Bar */}
+        {/* Minimal Floating Top Navigation */}
         <header className="fb-topbar">
           <Link to={libraryHref('/family-bible')} className="fb-back-link">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -431,16 +251,6 @@ export default function FamilyBiblePage() {
           </div>
 
           <div className="fb-topbar-actions">
-            {isOpen && !webglFallback && (
-              <button
-                type="button"
-                className={`fb-lens-btn${readerLensOpen ? ' is-active' : ''}`}
-                onClick={() => setReaderLensOpen((v) => !v)}
-              >
-                {readerLensOpen ? '3D View' : 'Basahin nang Malapit'}
-              </button>
-            )}
-
             <button
               type="button"
               className="fb-icon-btn"
@@ -471,247 +281,610 @@ export default function FamilyBiblePage() {
           </div>
         </header>
 
-        <main className="fb-main fb-3d-main">
-          {/* Compact Editorial Header when Bible is Closed */}
-          {!isOpen && (
-            <div className="fb-closed-intro">
-              <p className="fb-eyebrow">{BIBLE_META.eyebrow}</p>
-              <h1 className="fb-page-title">{BIBLE_META.title}</h1>
-              <p className="fb-page-subtitle">
-                {BIBLE_META.coverNames} · {BIBLE_META.coverEngraving}
-              </p>
-            </div>
-          )}
-
-          {/* UNIFIED PERSISTENT 3D WORLD (Closed Cover → 3D Swing Open → 3D Curved Pages → 3D Ribbons → 3D Wax Seal) */}
-          {!webglFallback ? (
-            <section className="fb-full3d-stage-wrap" aria-label="3D Family Bible">
-              <FamilyBibleScene
-                isOpen={isOpen}
-                spreadIndex={spreadIndex}
-                direction={direction}
-                turningKey={turningKey}
-                highlightedMap={highlightedMap}
-                letterUnsealed={letterUnsealed}
-                onOpen={handleOpenBible}
-                onNext={handleNext}
-                onPrev={handlePrev}
-                onSelectBookmark={handleSelectBookmark}
-                onUnsealLetter={handleUnsealLetter}
-                onFallback={handleFallback}
-              />
-
-              {/* Desktop Optional Close-Up Parchment Reading Lens */}
-              <AnimatePresence>
-                {isOpen && readerLensOpen && (
-                  <motion.div
-                    className="fb-desktop-lens-backdrop"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    onClick={() => setReaderLensOpen(false)}
-                  >
-                    <motion.div
-                      className="fb-desktop-lens-sheet"
-                      initial={{ opacity: 0, y: 24, scale: 0.96 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 18, scale: 0.96 }}
-                      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <button
-                        type="button"
-                        className="fb-lens-close"
-                        onClick={() => setReaderLensOpen(false)}
-                        aria-label="Balik sa 3D View"
-                      >
-                        ✕ Balik sa 3D
-                      </button>
-                      <SpreadReaderContent
-                        spreadIndex={spreadIndex}
-                        activeBookmark={activeBookmark}
-                        highlightedMap={highlightedMap}
-                        letterUnsealed={letterUnsealed}
-                        onToggleHighlight={toggleHighlight}
-                        onUnsealLetter={handleUnsealLetter}
-                      />
-                    </motion.div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </section>
-          ) : (
-            /* Accessible Non-WebGL / Test Fallback */
-            !isOpen ? (
-              <section className="fb-fallback-cover" aria-label="Closed Family Bible">
-                <div className="fb-cover-panel fb-fallback-card">
-                  <span className="fb-cover-top-label">HOLY BIBLE · NASB 2020</span>
-                  <HeirloomCrest className="fb-cover-crest" />
-                  <h2 className="fb-gold-foil-names">{BIBLE_META.coverNames}</h2>
-                  <p className="fb-gold-foil-motto">{BIBLE_META.coverEngraving}</p>
-                </div>
-              </section>
-            ) : (
-              <section className="fb-fallback-reader" aria-label="Open Family Bible">
-                <SpreadReaderContent
-                  spreadIndex={spreadIndex}
-                  activeBookmark={activeBookmark}
-                  highlightedMap={highlightedMap}
-                  letterUnsealed={letterUnsealed}
-                  onToggleHighlight={toggleHighlight}
-                  onUnsealLetter={handleUnsealLetter}
-                />
-              </section>
-            )
-          )}
-
-          {/* DEDICATED MOBILE COMPANION READING SHEET (always visible on mobile when open so text is crisp & thumb-friendly while 3D Bible animates live above!) */}
-          {isOpen && !webglFallback && (
-            <section className="fb-mobile-sheet" aria-label="Mobile reading view">
-              <div className="fb-mobile-swipe-hint" aria-hidden="true">
-                <span>← I-swipe o pindutin ang mga laso sa ibaba →</span>
-              </div>
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={`mobile-spread-${spreadIndex}-${letterUnsealed ? 'open' : 'sealed'}`}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.32 }}
-                >
-                  <SpreadReaderContent
-                    spreadIndex={spreadIndex}
-                    activeBookmark={activeBookmark}
-                    highlightedMap={highlightedMap}
-                    letterUnsealed={letterUnsealed}
-                    onToggleHighlight={toggleHighlight}
-                    onUnsealLetter={handleUnsealLetter}
-                  />
-                </motion.div>
-              </AnimatePresence>
-            </section>
-          )}
-
-          {/* BOTTOM FLOATING CONTROLS & THUMB-FRIENDLY MOBILE DOCK */}
-          {!isOpen ? (
-            <div className="fb-closed-actions">
-              <motion.button
-                type="button"
-                className="fb-open-btn"
-                onClick={handleOpenBible}
-                whileHover={{ scale: 1.03, y: -1 }}
-                whileTap={{ scale: 0.97 }}
+        <main className="fb-main">
+          <AnimatePresence mode="wait">
+            {!isOpen ? (
+              /* STAGE 0: STEADY, GROUNDED LEATHER-BOUND HEIRLOOM BIBLE (ZERO HOVER WOBBLE) */
+              <motion.section
+                key="closed-bible"
+                className="fb-closed-stage"
+                aria-label="Closed Family Bible resting on wooden table"
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{
+                  opacity: 0,
+                  scale: 0.98,
+                  transition: { duration: 0.3, ease: [0.4, 0, 0.2, 1] },
+                }}
+                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
               >
-                <span>Buksan ang Bibliya</span>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-              </motion.button>
-              <p className="fb-closed-hint">
-                Igalaw upang masilip ang 3D · Pindutin upang buksan · {BIBLE_META.dateStamp}
-              </p>
-            </div>
-          ) : (
-            <div className="fb-bottom-dock">
-              {/* Chapter & 5 Silk Bookmark Pills */}
-              <nav className="fb-chapter-rail" aria-label="Bible sections and five silk bookmarks">
-                <button
-                  type="button"
-                  className={`fb-rail-pill${spreadIndex === 0 ? ' is-active' : ''}`}
-                  onClick={() => goToSpread(0)}
-                >
-                  Dedication
-                </button>
-                {BIBLE_BOOKMARKS.map((bm, idx) => {
-                  const target = idx + 1;
-                  const active = spreadIndex === target;
-                  return (
+                <div className="fb-closed-intro">
+                  <p className="fb-eyebrow">{BIBLE_META.eyebrow}</p>
+                  <h1 className="fb-page-title">{BIBLE_META.title}</h1>
+                  <p className="fb-page-subtitle">
+                    Isang sagradong aklat para sa tahanang ipinapanalangin nating buuin nang magkasama.
+                  </p>
+                </div>
+
+                <div className="fb-book-pedestal">
+                  <div
+                    className="fb-closed-book"
+                    onClick={handleOpenBible}
+                    role="button"
+                    tabIndex={0}
+                    aria-label="Buksan ang Family Bible nina Chico at Chica"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleOpenBible();
+                      }
+                    }}
+                  >
+                    <div className="fb-book-table-shadow" aria-hidden="true" />
+                    <div className="fb-gilt-fore-edge" aria-hidden="true" />
+                    <div className="fb-gilt-bottom-edge" aria-hidden="true" />
+
+                    {/* Five neat silk ribbon tails peeking below the bottom edge */}
+                    <div className="fb-closed-ribbons" aria-hidden="true">
+                      {BIBLE_BOOKMARKS.map((bm, idx) => (
+                        <span
+                          key={bm.id}
+                          className="fb-closed-ribbon-tail"
+                          style={{
+                            '--ribbon-color': bm.ribbonColor,
+                            '--ribbon-dark': bm.ribbonDark,
+                            height: `${32 + (idx % 3) * 7}px`,
+                          }}
+                        />
+                      ))}
+                    </div>
+
+                    {/* Full-grain leather front cover */}
+                    <div className="fb-leather-cover">
+                      <div className="fb-leather-spine" aria-hidden="true">
+                        <span className="fb-spine-hub" />
+                        <span className="fb-spine-hub" />
+                        <span className="fb-spine-hub" />
+                        <span className="fb-spine-hub" />
+                        <span className="fb-spine-hub" />
+                      </div>
+
+                      <CornerFiligree position="tl" />
+                      <CornerFiligree position="tr" />
+                      <CornerFiligree position="bl" />
+                      <CornerFiligree position="br" />
+
+                      <div className="fb-cover-panel">
+                        <span className="fb-cover-top-label">HOLY BIBLE · NASB 2020</span>
+
+                        <HeirloomCrest className="fb-cover-crest" />
+
+                        <div className="fb-cover-engraving">
+                          <h2 className="fb-gold-foil-names">{BIBLE_META.coverNames}</h2>
+                          <div className="fb-gold-rule" aria-hidden="true" />
+                          <p className="fb-gold-foil-motto">{BIBLE_META.coverEngraving}</p>
+                        </div>
+
+                        <span className="fb-cover-bottom-stamp">
+                          THE FELIPE FAMILY · EST. IN PRAYER
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="fb-closed-actions">
+                  <motion.button
+                    type="button"
+                    className="fb-open-btn"
+                    onClick={handleOpenBible}
+                    whileTap={{ scale: 0.98 }}
+                  >
+                    <span>Buksan ang Bibliya</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                  </motion.button>
+                  <p className="fb-closed-hint">
+                    Pindutin ang pabalat upang buksan · {BIBLE_META.dateStamp}
+                  </p>
+                </div>
+              </motion.section>
+            ) : (
+              /* OPEN HEIRLOOM BIBLE: RAZOR-SHARP 2-PAGE SPREAD (DESKTOP) & SWIPEABLE FOLIO (MOBILE) */
+              <motion.section
+                key="open-bible"
+                className="fb-open-stage"
+                aria-label="Open Family Bible"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {/* Open Heirloom Book Container */}
+                <div className="fb-book-shell">
+                  <div className="fb-open-leather-board">
+                    <div
+                      className="fb-page-stack is-left"
+                      style={{ '--stack-px': `${leftStackPx}px` }}
+                      aria-hidden="true"
+                    />
+                    <div
+                      className="fb-page-stack is-right"
+                      style={{ '--stack-px': `${rightStackPx}px` }}
+                      aria-hidden="true"
+                    />
+
+                    <div className="fb-spread-viewport">
+                      <div className="fb-spine-gutter" aria-hidden="true" />
+
+                      <AnimatePresence mode="wait" custom={direction}>
+                        <motion.div
+                          key={`spread-${spreadIndex}`}
+                          className="fb-spread-grid"
+                          custom={direction}
+                          variants={spreadVariants}
+                          initial="enter"
+                          animate="center"
+                          exit="exit"
+                        >
+                          {/* SPREAD 0: HANDWRITTEN DEDICATION */}
+                          {spreadIndex === 0 && (
+                            <>
+                              <div className="fb-page-leaf is-left fb-endpaper-page">
+                                <div className="fb-marbled-frame">
+                                  <div className="fb-bookplate">
+                                    <span className="fb-bookplate-kicker">
+                                      {HANDWRITTEN_DEDICATION.bookplateTitle}
+                                    </span>
+                                    <HeirloomCrest className="fb-bookplate-crest" />
+                                    <p className="fb-bookplate-sub">
+                                      {HANDWRITTEN_DEDICATION.bookplateSub}
+                                    </p>
+                                    <h2 className="fb-bookplate-names">{BIBLE_META.coverNames}</h2>
+                                    <p className="fb-bookplate-for">
+                                      {HANDWRITTEN_DEDICATION.bookplateFor}
+                                    </p>
+                                    <span className="fb-bookplate-date">
+                                      {HANDWRITTEN_DEDICATION.bookplateDate}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div className="fb-page-leaf is-right fb-dedication-page">
+                                <div className="fb-running-head">
+                                  <span>DEDICATION</span>
+                                  <span>PAGE I</span>
+                                </div>
+
+                                <div className="fb-dedication-content">
+                                  <h2 className="fb-handwriting-salutation">
+                                    {HANDWRITTEN_DEDICATION.salutation}
+                                  </h2>
+
+                                  <div className="fb-handwriting-body">
+                                    {HANDWRITTEN_DEDICATION.paragraphs.map((para, i) => (
+                                      <p key={i}>{para}</p>
+                                    ))}
+                                  </div>
+
+                                  <p className="fb-handwriting-sig">
+                                    {HANDWRITTEN_DEDICATION.signature}
+                                  </p>
+                                </div>
+
+                                <div className="fb-page-footer-hint">
+                                  Piliin ang unang laso sa ibaba o pindutin ang Susunod →
+                                </div>
+                              </div>
+                            </>
+                          )}
+
+                          {/* SPREADS 1–5: FIVE SILK RIBBON BOOKMARKS */}
+                          {activeBookmark && (
+                            <>
+                              <div className="fb-page-leaf is-left fb-scripture-page">
+                                <span
+                                  className="fb-top-ribbon-anchor"
+                                  style={{
+                                    '--ribbon-color': activeBookmark.ribbonColor,
+                                    '--ribbon-dark': activeBookmark.ribbonDark,
+                                  }}
+                                  aria-hidden="true"
+                                />
+
+                                <div className="fb-running-head">
+                                  <span>{activeBookmark.bookLabel}</span>
+                                  <span>{activeBookmark.chapterLabel}</span>
+                                </div>
+
+                                <div className="fb-scripture-body">
+                                  <div className="fb-scripture-header">
+                                    <span className="fb-scripture-badge">
+                                      BOOKMARK {activeBookmark.number} · NASB 2020
+                                    </span>
+                                    <h2 className="fb-scripture-ref">{activeBookmark.reference}</h2>
+                                    {activeBookmark.superscription && (
+                                      <p className="fb-scripture-super">
+                                        {activeBookmark.superscription}
+                                      </p>
+                                    )}
+                                  </div>
+
+                                  <div
+                                    className={`fb-verse-block${
+                                      highlightedMap[activeBookmark.id] ? ' is-highlighted' : ''
+                                    }`}
+                                  >
+                                    <span className="fb-dropcap" aria-hidden="true">
+                                      {activeBookmark.dropCap}
+                                    </span>
+                                    {activeBookmark.verses.map((v, vIdx) => (
+                                      <span key={v.num} className="fb-verse-span">
+                                        {vIdx > 0 && <sup className="fb-verse-num">{v.num}</sup>}
+                                        {v.highlight && vIdx === 0 && activeBookmark.id === 'kinabukasan' ? (
+                                          <>
+                                            <mark className="fb-gold-highlight">{v.highlight}</mark>
+                                            <span>{v.text}</span>
+                                          </>
+                                        ) : (
+                                          <>
+                                            <span>{v.text}</span>
+                                            {v.highlight && (
+                                              <mark className="fb-gold-highlight">{v.highlight}</mark>
+                                            )}
+                                          </>
+                                        )}
+                                      </span>
+                                    ))}
+                                  </div>
+
+                                  <div className="fb-margin-note-card">
+                                    <span className="fb-margin-pin" aria-hidden="true">✦</span>
+                                    <p className="fb-margin-note-text">{activeBookmark.marginNote}</p>
+                                  </div>
+
+                                  <button
+                                    type="button"
+                                    className={`fb-highlight-toggle${
+                                      highlightedMap[activeBookmark.id] ? ' is-active' : ''
+                                    }`}
+                                    onClick={() => toggleHighlight(activeBookmark.id)}
+                                  >
+                                    <span className="fb-highlight-swatch" aria-hidden="true" />
+                                    {highlightedMap[activeBookmark.id]
+                                      ? 'May Gintong Tanda'
+                                      : 'Lagyan ng Gintong Guhit'}
+                                  </button>
+                                </div>
+                              </div>
+
+                              <div className="fb-page-leaf is-right fb-reflection-page">
+                                <div className="fb-running-head">
+                                  <span>{activeBookmark.themeTitle.toUpperCase()}</span>
+                                  <span>BOOKMARK {activeBookmark.number} / 05</span>
+                                </div>
+
+                                <div className="fb-reflection-content">
+                                  <div className="fb-theme-header">
+                                    <span
+                                      className="fb-theme-num"
+                                      style={{
+                                        '--ribbon-color': activeBookmark.ribbonColor,
+                                        '--ribbon-accent': activeBookmark.ribbonAccent,
+                                      }}
+                                    >
+                                      {activeBookmark.number}
+                                    </span>
+                                    <div>
+                                      <h3 className="fb-theme-title">{activeBookmark.themeTitle}</h3>
+                                      <p className="fb-theme-sub">{activeBookmark.themeSubtitle}</p>
+                                    </div>
+                                  </div>
+
+                                  <div className="fb-ornamental-divider" aria-hidden="true">
+                                    <span />
+                                    <i>✦</i>
+                                    <span />
+                                  </div>
+
+                                  <section className="fb-reflection-block">
+                                    <h4 className="fb-section-kicker">
+                                      {activeBookmark.meaningHeading}
+                                    </h4>
+                                    <p className="fb-meaning-text">{activeBookmark.meaning}</p>
+                                  </section>
+
+                                  <section className="fb-reflection-block is-personal">
+                                    <h4 className="fb-section-kicker">
+                                      {activeBookmark.reflectionHeading}
+                                    </h4>
+                                    <p className="fb-personal-text">{activeBookmark.reflection}</p>
+                                  </section>
+                                </div>
+                              </div>
+                            </>
+                          )}
+
+                          {/* SPREAD 6: THE HIDDEN UNFINISHED FAMILY RECORD */}
+                          {spreadIndex === 6 && (
+                            <>
+                              <div className="fb-page-leaf is-left fb-family-crest-page">
+                                <div className="fb-running-head">
+                                  <span>FAMILY RECORD</span>
+                                  <span>UNWRITTEN PAGE</span>
+                                </div>
+
+                                <div className="fb-family-left-inner">
+                                  <HeirloomCrest className="fb-family-big-crest" />
+                                  <blockquote className="fb-family-verse">
+                                    {FAMILY_RECORD.leftCrestVerse}
+                                  </blockquote>
+                                  <p className="fb-family-verse-ref">
+                                    {FAMILY_RECORD.leftCrestRef}
+                                  </p>
+                                  <div className="fb-ornamental-divider" aria-hidden="true">
+                                    <span />
+                                    <i>✦</i>
+                                    <span />
+                                  </div>
+                                  <p className="fb-family-left-note">
+                                    Isang pahinang inilaan para sa araw na itatalaga ng Panginoon.
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="fb-page-leaf is-right fb-family-record-page">
+                                <div className="fb-victorian-record-frame">
+                                  <CornerFiligree position="tl" />
+                                  <CornerFiligree position="tr" />
+                                  <CornerFiligree position="bl" />
+                                  <CornerFiligree position="br" />
+
+                                  <p className="fb-record-eyebrow">{FAMILY_RECORD.eyebrow}</p>
+                                  <h2 className="fb-record-family">{FAMILY_RECORD.familyName}</h2>
+                                  <p className="fb-record-sub">{FAMILY_RECORD.subtitle}</p>
+
+                                  <dl className="fb-record-fields">
+                                    {FAMILY_RECORD.fields.map((field) => (
+                                      <div
+                                        key={field.label}
+                                        className={`fb-record-row${field.unwritten ? ' is-unwritten' : ''}`}
+                                      >
+                                        <dt>{field.label}</dt>
+                                        <dd>
+                                          {field.unwritten ? (
+                                            <span
+                                              className="fb-unwritten-line"
+                                              aria-label="Intentionally left unwritten"
+                                            >
+                                              <motion.span
+                                                className="fb-unwritten-glow"
+                                                animate={{ opacity: [0.25, 0.78, 0.25] }}
+                                                transition={{
+                                                  duration: 3.4,
+                                                  repeat: Infinity,
+                                                  ease: 'easeInOut',
+                                                }}
+                                              />
+                                            </span>
+                                          ) : (
+                                            <span className="fb-record-value">{field.value}</span>
+                                          )}
+                                        </dd>
+                                      </div>
+                                    ))}
+                                  </dl>
+
+                                  <p className="fb-record-blessing">{FAMILY_RECORD.blessing}</p>
+                                  <p className="fb-record-stamp">{FAMILY_RECORD.dateStamp}</p>
+                                </div>
+                              </div>
+                            </>
+                          )}
+
+                          {/* SPREAD 7: THE WAX-SEALED FINAL LETTER */}
+                          {spreadIndex === 7 && (
+                            <>
+                              <div className="fb-page-leaf is-left fb-letter-cover-page">
+                                <div className="fb-running-head">
+                                  <span>TUCKED INSIDE THE BACK COVER</span>
+                                  <span>SPECIAL 11:11</span>
+                                </div>
+
+                                <div className="fb-letter-left-inner">
+                                  <p className="fb-letter-kicker">ANG HULING LIHAM</p>
+                                  <h2 className="fb-letter-left-title">
+                                    {FINAL_LETTER.heading}
+                                  </h2>
+                                  <div className="fb-ornamental-divider" aria-hidden="true">
+                                    <span />
+                                    <i>✦</i>
+                                    <span />
+                                  </div>
+                                  <p className="fb-letter-left-note">
+                                    {letterUnsealed
+                                      ? 'Salamat sa pagbabasa ng bawat pahina, asawa ko. Laging nandito ang Bibliyang ito sa Library natin.'
+                                      : 'May isang nakatiklop na liham na nakaipit sa likod ng Bibliya. Pindutin ang selyong kandila upang buksan.'}
+                                  </p>
+                                  <span className="fb-letter-date-pill">
+                                    {BIBLE_META.dateStamp}
+                                  </span>
+                                </div>
+                              </div>
+
+                              <div className="fb-page-leaf is-right fb-final-letter-page">
+                                <AnimatePresence mode="wait">
+                                  {!letterUnsealed ? (
+                                    <motion.div
+                                      key="sealed-envelope"
+                                      className="fb-envelope-stage"
+                                      initial={{ opacity: 0 }}
+                                      animate={{ opacity: 1 }}
+                                      exit={{ opacity: 0, transition: { duration: 0.28 } }}
+                                    >
+                                      <div className="fb-envelope-card">
+                                        <div className="fb-envelope-flap" aria-hidden="true" />
+                                        <p className="fb-envelope-to">Para sa aking Precious Chicaaaa</p>
+                                        <motion.button
+                                          type="button"
+                                          className="fb-wax-seal-btn"
+                                          onClick={handleUnsealLetter}
+                                          whileTap={{ scale: 0.94 }}
+                                          aria-label="Buksan ang selyong kandila"
+                                        >
+                                          <span className="fb-wax-seal-ring">
+                                            <span className="fb-wax-monogram">
+                                              {FINAL_LETTER.sealMonogram}
+                                            </span>
+                                          </span>
+                                        </motion.button>
+                                        <button
+                                          type="button"
+                                          className="fb-unseal-text-btn"
+                                          onClick={handleUnsealLetter}
+                                        >
+                                          {FINAL_LETTER.sealPrompt}
+                                        </button>
+                                      </div>
+                                    </motion.div>
+                                  ) : (
+                                    <motion.article
+                                      key="unsealed-letter"
+                                      className="fb-letter-sheet"
+                                      initial={{ opacity: 0, y: 12 }}
+                                      animate={{ opacity: 1, y: 0 }}
+                                      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                                    >
+                                      <h3 className="fb-letter-heading">{FINAL_LETTER.heading}</h3>
+                                      <p className="fb-letter-salutation">
+                                        {FINAL_LETTER.salutation}
+                                      </p>
+                                      <div className="fb-letter-paragraphs">
+                                        {FINAL_LETTER.paragraphs.map((para, idx) => (
+                                          <p key={idx}>{para}</p>
+                                        ))}
+                                      </div>
+                                      <p className="fb-letter-footer">
+                                        {FINAL_LETTER.footerStamp}
+                                      </p>
+                                    </motion.article>
+                                  )}
+                                </AnimatePresence>
+                              </div>
+                            </>
+                          )}
+                        </motion.div>
+                      </AnimatePresence>
+                    </div>
+                  </div>
+
+                  {/* Five Hanging Silk Ribbon Bookmarks (Desktop) */}
+                  <div className="fb-silk-ribbons" role="navigation" aria-label="Five silk bookmarks">
+                    {BIBLE_BOOKMARKS.map((bm, idx) => {
+                      const targetSpread = idx + 1;
+                      const isActive = spreadIndex === targetSpread;
+                      return (
+                        <button
+                          key={bm.id}
+                          type="button"
+                          className={`fb-silk-ribbon${isActive ? ' is-active' : ''}`}
+                          style={{
+                            '--ribbon-color': bm.ribbonColor,
+                            '--ribbon-dark': bm.ribbonDark,
+                            '--ribbon-accent': bm.ribbonAccent,
+                          }}
+                          onClick={() => goToSpread(targetSpread, true)}
+                          aria-pressed={isActive}
+                          aria-label={`Bookmark ${bm.number}: ${bm.reference} — ${bm.themeTitle}`}
+                          title={`${bm.number} · ${bm.reference} — ${bm.themeTitle}`}
+                        >
+                          <span className="fb-ribbon-num">{bm.number}</span>
+                          <span className="fb-ribbon-ref">{bm.reference}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Single Unified Chapter Rail + Turn Controls (Desktop below book / Mobile sticky bottom dock) */}
+                <div className="fb-mobile-dock-wrap">
+                  <nav className="fb-chapter-rail" aria-label="Bible sections">
                     <button
-                      key={bm.id}
                       type="button"
-                      className={`fb-rail-pill is-ribbon${active ? ' is-active' : ''}`}
-                      style={{ '--ribbon-color': bm.ribbonColor }}
-                      onClick={() => goToSpread(target, true)}
-                      aria-label={`Bookmark ${bm.number}: ${bm.reference} — ${bm.themeTitle}`}
-                      title={`${bm.number} · ${bm.reference} — ${bm.themeTitle}`}
+                      className={`fb-rail-pill${spreadIndex === 0 ? ' is-active' : ''}`}
+                      onClick={() => goToSpread(0)}
                     >
-                      <span className="fb-pill-swatch" aria-hidden="true" />
-                      {bm.number}
+                      Dedication
                     </button>
-                  );
-                })}
-                <button
-                  type="button"
-                  className={`fb-rail-pill${spreadIndex === 6 ? ' is-active' : ''}`}
-                  onClick={() => goToSpread(6)}
-                >
-                  Family Page
-                </button>
-                <button
-                  type="button"
-                  className={`fb-rail-pill${spreadIndex === 7 ? ' is-active' : ''}`}
-                  onClick={() => goToSpread(7)}
-                >
-                  Liham
-                </button>
-              </nav>
+                    {BIBLE_BOOKMARKS.map((bm, idx) => (
+                      <button
+                        key={bm.id}
+                        type="button"
+                        className={`fb-rail-pill is-ribbon${spreadIndex === idx + 1 ? ' is-active' : ''}`}
+                        style={{ '--ribbon-color': bm.ribbonColor }}
+                        onClick={() => goToSpread(idx + 1, true)}
+                      >
+                        <span className="fb-pill-swatch" aria-hidden="true" />
+                        {bm.number}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      className={`fb-rail-pill${spreadIndex === 6 ? ' is-active' : ''}`}
+                      onClick={() => goToSpread(6)}
+                    >
+                      Family Page
+                    </button>
+                    <button
+                      type="button"
+                      className={`fb-rail-pill${spreadIndex === 7 ? ' is-active' : ''}`}
+                      onClick={() => goToSpread(7)}
+                    >
+                      Liham
+                    </button>
+                  </nav>
 
-              {/* Contextual Quick Action + Prev / Next Controls */}
-              <div className="fb-turn-controls">
-                <button
-                  type="button"
-                  className="fb-nav-btn"
-                  onClick={handlePrev}
-                  disabled={spreadIndex === 0}
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M19 12H5M12 19l-7-7 7-7" />
-                  </svg>
-                  <span>Nakaraan</span>
-                </button>
+                  <div className="fb-turn-controls">
+                    <button
+                      type="button"
+                      className="fb-nav-btn"
+                      onClick={handlePrev}
+                      disabled={spreadIndex === 0}
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M19 12H5M12 19l-7-7 7-7" />
+                      </svg>
+                      <span>Nakaraan</span>
+                    </button>
 
-                {activeBookmark && !webglFallback ? (
-                  <button
-                    type="button"
-                    className={`fb-dock-action-btn${highlightedMap[activeBookmark.id] ? ' is-active' : ''}`}
-                    onClick={() => toggleHighlight(activeBookmark.id)}
-                  >
-                    ✦ {highlightedMap[activeBookmark.id] ? 'May Tanda' : 'Gintong Guhit'}
-                  </button>
-                ) : spreadIndex === 7 && !letterUnsealed && !webglFallback ? (
-                  <button
-                    type="button"
-                    className="fb-dock-action-btn is-seal"
-                    onClick={handleUnsealLetter}
-                  >
-                    Buksan ang Wax Seal
-                  </button>
-                ) : (
-                  <span className="fb-spread-counter" aria-live="polite">
-                    {spreadIndex + 1} / {TOTAL_SPREADS}
-                  </span>
-                )}
+                    <span className="fb-spread-counter" aria-live="polite">
+                      {spreadIndex + 1} / {TOTAL_SPREADS}
+                    </span>
 
-                <button
-                  type="button"
-                  className="fb-nav-btn is-primary"
-                  onClick={handleNext}
-                  disabled={spreadIndex === TOTAL_SPREADS - 1}
-                >
-                  <span>
-                    {spreadIndex === 5
-                      ? 'Family Page'
-                      : spreadIndex === 6
-                        ? 'Huling Liham'
-                        : 'Susunod'}
-                  </span>
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M5 12h14M13 6l6 6-6 6" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-          )}
+                    <button
+                      type="button"
+                      className="fb-nav-btn is-primary"
+                      onClick={handleNext}
+                      disabled={spreadIndex === TOTAL_SPREADS - 1}
+                    >
+                      <span>
+                        {spreadIndex === 5
+                          ? 'Family Page'
+                          : spreadIndex === 6
+                            ? 'Huling Liham'
+                            : 'Susunod'}
+                      </span>
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </motion.section>
+            )}
+          </AnimatePresence>
         </main>
 
         <footer className="fb-colophon">
