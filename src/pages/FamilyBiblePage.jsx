@@ -155,10 +155,32 @@ export default function FamilyBiblePage() {
     }
   }, [spreadIndex, goToSpread]);
 
+  const markedCount = useMemo(
+    () => BIBLE_BOOKMARKS.filter((bm) => Boolean(highlightedMap[bm.id])).length,
+    [highlightedMap]
+  );
+  const allMarked = markedCount === BIBLE_BOOKMARKS.length;
+  const [justUnlocked, setJustUnlocked] = useState(false);
+
   const toggleHighlight = useCallback(
     (bookmarkId) => {
-      sound.playRibbonPull();
-      setHighlightedMap((prev) => ({ ...prev, [bookmarkId]: !prev[bookmarkId] }));
+      setHighlightedMap((prev) => {
+        const nextVal = !prev[bookmarkId];
+        const nextMap = { ...prev, [bookmarkId]: nextVal };
+        const nextCount = BIBLE_BOOKMARKS.filter((bm) => Boolean(nextMap[bm.id])).length;
+        if (nextVal) {
+          if (nextCount === BIBLE_BOOKMARKS.length) {
+            sound.playUnlockChord();
+            setJustUnlocked(true);
+          } else {
+            sound.playGoldChime();
+          }
+        } else {
+          sound.playRibbonPull();
+          setJustUnlocked(false);
+        }
+        return nextMap;
+      });
     },
     [sound]
   );
@@ -422,33 +444,64 @@ export default function FamilyBiblePage() {
                   >
                     Dedication
                   </button>
-                  {BIBLE_BOOKMARKS.map((bm, idx) => (
-                    <button
-                      key={bm.id}
-                      type="button"
-                      className={`fb-rail-pill is-ribbon${spreadIndex === idx + 1 ? ' is-active' : ''}`}
-                      style={{ '--ribbon-color': bm.ribbonColor }}
-                      onClick={() => goToSpread(idx + 1, true)}
-                    >
-                      <span className="fb-pill-swatch" aria-hidden="true" />
-                      {bm.number}
-                    </button>
-                  ))}
+                  {BIBLE_BOOKMARKS.map((bm, idx) => {
+                    const isMarked = Boolean(highlightedMap[bm.id]);
+                    return (
+                      <button
+                        key={bm.id}
+                        type="button"
+                        className={`fb-rail-pill is-ribbon${spreadIndex === idx + 1 ? ' is-active' : ''}${isMarked ? ' is-marked' : ''}`}
+                        style={{ '--ribbon-color': bm.ribbonColor }}
+                        onClick={() => goToSpread(idx + 1, true)}
+                      >
+                        <span className="fb-pill-swatch" aria-hidden="true" />
+                        <span>{bm.number}</span>
+                        {isMarked && <span className="fb-pill-check" aria-hidden="true">✦</span>}
+                      </button>
+                    );
+                  })}
                   <button
                     type="button"
-                    className={`fb-rail-pill${spreadIndex === 6 ? ' is-active' : ''}`}
+                    className={`fb-rail-pill${spreadIndex === 6 ? ' is-active' : ''}${!allMarked ? ' is-locked' : ''}`}
                     onClick={() => goToSpread(6)}
                   >
+                    {!allMarked && <span className="fb-lock-dot" aria-hidden="true">🔒</span>}
                     Family Page
                   </button>
                   <button
                     type="button"
-                    className={`fb-rail-pill${spreadIndex === 7 ? ' is-active' : ''}`}
+                    className={`fb-rail-pill${spreadIndex === 7 ? ' is-active' : ''}${!allMarked ? ' is-locked' : ''}`}
                     onClick={() => goToSpread(7)}
                   >
+                    {!allMarked && <span className="fb-lock-dot" aria-hidden="true">🔒</span>}
                     Liham
                   </button>
                 </nav>
+
+                {/* Rewarding Unlock Banner once all 5 Gintong Guhit are complete */}
+                <AnimatePresence>
+                  {justUnlocked && spreadIndex < 6 && (
+                    <motion.div
+                      className="fb-unlock-banner"
+                      role="status"
+                      initial={{ opacity: 0, y: -8, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -6 }}
+                    >
+                      <span>✦ Kumpleto na ang 5 Gintong Guhit! Nabuksan na ang Huling Pahina.</span>
+                      <button
+                        type="button"
+                        className="fb-unlock-jump-btn"
+                        onClick={() => {
+                          setJustUnlocked(false);
+                          goToSpread(6);
+                        }}
+                      >
+                        Buksan ang Family Page →
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
 
                 {/* Open Heirloom Book Container */}
                 <div className="fb-book-shell">
@@ -594,18 +647,23 @@ export default function FamilyBiblePage() {
                                     <p className="fb-margin-note-text">{activeBookmark.marginNote}</p>
                                   </div>
 
-                                  <button
-                                    type="button"
-                                    className={`fb-highlight-toggle${
-                                      highlightedMap[activeBookmark.id] ? ' is-active' : ''
-                                    }`}
-                                    onClick={() => toggleHighlight(activeBookmark.id)}
-                                  >
-                                    <span className="fb-highlight-swatch" aria-hidden="true" />
-                                    {highlightedMap[activeBookmark.id]
-                                      ? 'May Gintong Tanda'
-                                      : 'Lagyan ng Gintong Guhit'}
-                                  </button>
+                                  <div className="fb-highlight-row">
+                                    <button
+                                      type="button"
+                                      className={`fb-highlight-toggle${
+                                        highlightedMap[activeBookmark.id] ? ' is-active' : ''
+                                      }`}
+                                      onClick={() => toggleHighlight(activeBookmark.id)}
+                                    >
+                                      <span className="fb-highlight-swatch" aria-hidden="true" />
+                                      {highlightedMap[activeBookmark.id]
+                                        ? '✦ May Gintong Guhit'
+                                        : 'Lagyan ng Gintong Guhit'}
+                                    </button>
+                                    <span className="fb-marked-counter">
+                                      {markedCount} / {BIBLE_BOOKMARKS.length} minarkahan
+                                    </span>
+                                  </div>
                                 </div>
                               </div>
 
@@ -656,8 +714,39 @@ export default function FamilyBiblePage() {
                             </>
                           )}
 
-                          {/* SPREAD 6: THE HIDDEN UNFINISHED FAMILY RECORD */}
-                          {spreadIndex === 6 && (
+                          {/* SPREAD 6: THE HIDDEN UNFINISHED FAMILY RECORD (LOCKED UNTIL 5/5 GINTONG GUHIT) */}
+                          {spreadIndex === 6 && (!allMarked ? (
+                            <div className="fb-locked-spread">
+                              <div className="fb-locked-seal-card">
+                                <span className="fb-locked-icon" aria-hidden="true">🔒</span>
+                                <p className="fb-locked-kicker">NAKATAGONG HULING PAHINA</p>
+                                <h2 className="fb-locked-title">
+                                  Markahan muna ang limang talata ng Gintong Guhit
+                                </h2>
+                                <p className="fb-locked-desc">
+                                  Bago mabuksan ang nakatagong pahina ng ating tahanan at ang huling liham,
+                                  basahin at lagyan ng <strong>Gintong Guhit</strong> ang bawat isa sa limang bookmarks
+                                  ({markedCount} / {BIBLE_BOOKMARKS.length}).
+                                </p>
+                                <div className="fb-locked-checklist">
+                                  {BIBLE_BOOKMARKS.map((bm, idx) => {
+                                    const done = Boolean(highlightedMap[bm.id]);
+                                    return (
+                                      <button
+                                        key={bm.id}
+                                        type="button"
+                                        className={`fb-locked-chip${done ? ' is-done' : ''}`}
+                                        onClick={() => goToSpread(idx + 1, true)}
+                                      >
+                                        <span>{done ? '✦' : '○'}</span>
+                                        <span>{bm.number} · {bm.reference}</span>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            </div>
+                          ) : (
                             <>
                               <div className="fb-page-leaf is-left fb-family-crest-page">
                                 <div className="fb-running-head">
@@ -731,10 +820,40 @@ export default function FamilyBiblePage() {
                                 </div>
                               </div>
                             </>
-                          )}
+                          ))}
 
-                          {/* SPREAD 7: THE WAX-SEALED FINAL LETTER */}
-                          {spreadIndex === 7 && (
+                          {/* SPREAD 7: THE WAX-SEALED FINAL LETTER (LOCKED UNTIL 5/5 GINTONG GUHIT) */}
+                          {spreadIndex === 7 && (!allMarked ? (
+                            <div className="fb-locked-spread">
+                              <div className="fb-locked-seal-card">
+                                <span className="fb-locked-icon" aria-hidden="true">🔒</span>
+                                <p className="fb-locked-kicker">ANG HULING LIHAM</p>
+                                <h2 className="fb-locked-title">
+                                  Nakaselyo pa ang Huling Liham
+                                </h2>
+                                <p className="fb-locked-desc">
+                                  Lagyan muna ng <strong>Gintong Guhit</strong> ang lahat ng limang talata
+                                  upang mabuksan ang liham na ito ({markedCount} / {BIBLE_BOOKMARKS.length}).
+                                </p>
+                                <div className="fb-locked-checklist">
+                                  {BIBLE_BOOKMARKS.map((bm, idx) => {
+                                    const done = Boolean(highlightedMap[bm.id]);
+                                    return (
+                                      <button
+                                        key={bm.id}
+                                        type="button"
+                                        className={`fb-locked-chip${done ? ' is-done' : ''}`}
+                                        onClick={() => goToSpread(idx + 1, true)}
+                                      >
+                                        <span>{done ? '✦' : '○'}</span>
+                                        <span>{bm.number} · {bm.reference}</span>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            </div>
+                          ) : (
                             <>
                               <div className="fb-page-leaf is-left fb-letter-cover-page">
                                 <div className="fb-running-head">
@@ -823,7 +942,7 @@ export default function FamilyBiblePage() {
                                 </AnimatePresence>
                               </div>
                             </>
-                          )}
+                          ))}
                         </motion.div>
                       </AnimatePresence>
                     </div>
@@ -834,11 +953,12 @@ export default function FamilyBiblePage() {
                     {BIBLE_BOOKMARKS.map((bm, idx) => {
                       const targetSpread = idx + 1;
                       const isActive = spreadIndex === targetSpread;
+                      const isMarked = Boolean(highlightedMap[bm.id]);
                       return (
                         <button
                           key={bm.id}
                           type="button"
-                          className={`fb-silk-ribbon${isActive ? ' is-active' : ''}`}
+                          className={`fb-silk-ribbon${isActive ? ' is-active' : ''}${isMarked ? ' is-marked' : ''}`}
                           style={{
                             '--ribbon-color': bm.ribbonColor,
                             '--ribbon-dark': bm.ribbonDark,
@@ -849,7 +969,10 @@ export default function FamilyBiblePage() {
                           aria-label={`Bookmark ${bm.number}: ${bm.reference} — ${bm.themeTitle}`}
                           title={`${bm.number} · ${bm.reference} — ${bm.themeTitle}`}
                         >
-                          <span className="fb-ribbon-num">{bm.number}</span>
+                          <span className="fb-ribbon-num">
+                            {bm.number}
+                            {isMarked ? ' ✦' : ''}
+                          </span>
                           <span className="fb-ribbon-ref">{bm.reference}</span>
                         </button>
                       );

@@ -170,6 +170,58 @@ export function useBibleSound() {
     }
   }, [ensureContext]);
 
+  const playGoldChime = useCallback(() => {
+    const ctx = ensureContext();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const notes = [523.25, 659.25]; // C5 -> E5 warm ascending chime
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, now + idx * 0.08);
+        gain.gain.linearRampToValueAtTime(0.055, now + idx * 0.08 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.45);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.08);
+        osc.stop(now + idx * 0.08 + 0.48);
+      });
+    } catch {
+      // Ignore audio failures gracefully
+    }
+  }, [ensureContext]);
+
+  const playUnlockChord = useCallback(() => {
+    const ctx = ensureContext();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6 golden arpeggio
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, now + idx * 0.09);
+        gain.gain.linearRampToValueAtTime(0.06, now + idx * 0.09 + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.09 + 0.72);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.09);
+        osc.stop(now + idx * 0.09 + 0.75);
+      });
+    } catch {
+      // Ignore audio failures gracefully
+    }
+  }, [ensureContext]);
+
   const toggleMute = useCallback(() => {
     setMuted((prev) => !prev);
   }, []);
@@ -181,5 +233,7 @@ export function useBibleSound() {
     playPageTurn,
     playRibbonPull,
     playSealBreak,
+    playGoldChime,
+    playUnlockChord,
   };
 }

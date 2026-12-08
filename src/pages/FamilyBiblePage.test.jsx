@@ -36,9 +36,9 @@ describe('FamilyBiblePage', () => {
     });
 
     // Click gold highlight toggle
-    const highlightBtn = screen.getByRole('button', { name: /Lagyan ng Gintong Guhit/i });
-    fireEvent.click(highlightBtn);
-    expect(screen.getByRole('button', { name: /May Gintong Tanda/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Lagyan ng Gintong Guhit/i }));
+    expect(screen.getByRole('button', { name: /May Gintong Guhit/i })).toBeInTheDocument();
+    expect(screen.getByText('1 / 5 minarkahan')).toBeInTheDocument();
 
     // Click Silk Bookmark 05 (Psalm 127:1)
     fireEvent.click(screen.getByRole('button', { name: /Bookmark 05: Psalm 127:1/i }));
@@ -48,7 +48,7 @@ describe('FamilyBiblePage', () => {
     });
   });
 
-  it('reveals the hidden unfinished Felipe Family record page and unseals the final letter', async () => {
+  it('locks the hidden Family Page and Final Letter until all 5 Gintong Guhit are marked, then unlocks both', async () => {
     renderBible();
 
     fireEvent.click(screen.getByRole('button', { name: /Buksan ang Bibliya/i }));
@@ -56,8 +56,44 @@ describe('FamilyBiblePage', () => {
       expect(screen.getByText('Para sa aking Chicaaa,')).toBeInTheDocument();
     });
 
-    // Jump to Family Page
-    fireEvent.click(screen.getByRole('button', { name: 'Family Page' }));
+    // Family Page is locked before marking all 5 bookmarks
+    fireEvent.click(screen.getByRole('button', { name: /Family Page/i }));
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { name: /Markahan muna ang limang talata ng Gintong Guhit/i })
+      ).toBeInTheDocument();
+    });
+
+    // Final Letter is also locked
+    fireEvent.click(screen.getByRole('button', { name: /^Liham$/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: /Nakaselyo pa ang Huling Liham/i })).toBeInTheDocument();
+    });
+
+    // Mark all 5 bookmarks with Gintong Guhit
+    const bookmarkPatterns = [
+      /Bookmark 01: Joshua 24:15/i,
+      /Bookmark 02: Colossians 3:14/i,
+      /Bookmark 03: Ecclesiastes 4:9–12/i,
+      /Bookmark 04: Philippians 4:6–7/i,
+      /Bookmark 05: Psalm 127:1/i,
+    ];
+
+    for (const pattern of bookmarkPatterns) {
+      fireEvent.click(screen.getByRole('button', { name: pattern }));
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: /Lagyan ng Gintong Guhit/i })).toBeInTheDocument();
+      });
+      fireEvent.click(screen.getByRole('button', { name: /Lagyan ng Gintong Guhit/i }));
+    }
+
+    // Unlock banner appears once all 5 are marked
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Buksan ang Family Page/i })).toBeInTheDocument();
+    });
+
+    // Jump to unlocked Family Page
+    fireEvent.click(screen.getByRole('button', { name: /Buksan ang Family Page/i }));
     await waitFor(() => {
       expect(screen.getByText('OUR FAMILY BIBLE')).toBeInTheDocument();
       expect(screen.getByRole('heading', { name: 'The Felipe Family' })).toBeInTheDocument();
@@ -71,8 +107,8 @@ describe('FamilyBiblePage', () => {
       expect(screen.getByText('DECEMBER 8, 2026 · 11:11 PM')).toBeInTheDocument();
     });
 
-    // Jump to Final Letter and break wax seal
-    fireEvent.click(screen.getByRole('button', { name: 'Liham' }));
+    // Jump to unlocked Final Letter and break wax seal
+    fireEvent.click(screen.getByRole('button', { name: /^Liham$/i }));
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /Buksan ang Huling Liham/i })).toBeInTheDocument();
     });

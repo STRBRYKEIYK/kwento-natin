@@ -1761,3 +1761,169 @@
     padding-bottom: 90px;
   }
 }
+
+/* ==========================================
+   GINTONG GUHIT RITUAL & LOCKED FINAL PAGES
+   ========================================== */
+.fb-rail-pill.is-marked {
+  border-color: rgba(242, 213, 139, 0.5);
+  color: #fae6b5;
+}
+
+.fb-pill-check {
+  color: var(--fb-gold-bright);
+  font-size: 10px;
+}
+
+.fb-rail-pill.is-locked {
+  opacity: 0.65;
+}
+
+.fb-lock-dot {
+  margin-right: 5px;
+  font-size: 10px;
+}
+
+.fb-unlock-banner {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 11px 18px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(168, 122, 38, 0.28), rgba(74, 42, 18, 0.72));
+  border: 1px solid rgba(242, 213, 139, 0.55);
+  color: #fdf0d2;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+}
+
+.fb-unlock-jump-btn {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--fb-gold-bright);
+  background: linear-gradient(135deg, #cfa350, #9a7024);
+  color: #1c110a;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.fb-highlight-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.fb-marked-counter {
+  font-family: 'Courier Prime', monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--fb-gold-deep);
+}
+
+.fb-locked-spread {
+  grid-column: 1 / -1;
+  min-height: 540px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px;
+  background: var(--fb-parchment);
+  color: var(--fb-ink);
+}
+
+.fb-locked-seal-card {
+  max-width: 520px;
+  width: 100%;
+  padding: 36px 28px;
+  border: 2px double rgba(143, 105, 38, 0.45);
+  background: #faf3e4;
+  border-radius: 10px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.fb-locked-icon {
+  font-size: 2rem;
+}
+
+.fb-locked-kicker {
+  margin: 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  color: var(--fb-gold-deep);
+}
+
+.fb-locked-title {
+  margin: 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(1.22rem, 2.4vw, 1.56rem);
+  color: var(--fb-ink);
+}
+
+.fb-locked-desc {
+  margin: 0;
+  font-size: 1.06rem;
+  line-height: 1.55;
+  color: var(--fb-ink-soft);
+}
+
+.fb-locked-checklist {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.fb-locked-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(143, 105, 38, 0.36);
+  background: #f5ebd6;
+  color: var(--fb-ink);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.fb-locked-chip:hover {
+  border-color: var(--fb-gold-deep);
+  background: #efe0c1;
+}
+
+.fb-locked-chip.is-done {
+  border-color: #9e7428;
+  background: rgba(226, 186, 98, 0.32);
+  color: #4b3112;
+  font-weight: 600;
+}
+
+@media (max-width: 820px) {
+  .fb-locked-spread {
+    min-height: 420px;
+    padding: 20px 14px;
+  }
+
+  .fb-locked-seal-card {
+    padding: 24px 16px;
+  }
+}
