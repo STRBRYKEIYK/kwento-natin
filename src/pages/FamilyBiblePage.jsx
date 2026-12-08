@@ -18,6 +18,7 @@ import {
   HANDWRITTEN_DEDICATION,
 } from './familyBibleData.js';
 import { useBibleSound } from './useBibleSound.js';
+import FamilyBibleScene from './FamilyBibleScene.jsx';
 import './FamilyBiblePage.css';
 
 // Spreads inside the opened Bible:
@@ -129,7 +130,8 @@ function CornerFiligree({ position }) {
   );
 }
 
-function ClosedBibleCover({ onOpen }) {
+function ClosedBibleCover({ onOpen, opening = false }) {
+  const [useFallback, setUseFallback] = useState(false);
   const coverRef = useRef(null);
   const mouseX = useMotionValue(0.5);
   const mouseY = useMotionValue(0.5);
@@ -137,11 +139,15 @@ function ClosedBibleCover({ onOpen }) {
   const smoothX = useSpring(mouseX, { stiffness: 140, damping: 22 });
   const smoothY = useSpring(mouseY, { stiffness: 140, damping: 22 });
 
-  const rotateY = useTransform(smoothX, [0, 1], [-10, 10]);
-  const rotateX = useTransform(smoothY, [0, 1], [8, -8]);
+  const rotateY = useTransform(smoothX, [0, 1], [-12, 12]);
+  const rotateX = useTransform(smoothY, [0, 1], [10, -10]);
   const sheenX = useTransform(smoothX, [0, 1], [15, 85]);
   const sheenY = useTransform(smoothY, [0, 1], [15, 85]);
-  const sheenBackground = useMotionTemplate`radial-gradient(circle at ${sheenX}% ${sheenY}%, rgba(246, 219, 154, 0.24) 0%, rgba(212, 169, 90, 0.08) 28%, rgba(0, 0, 0, 0) 64%)`;
+  const sheenBackground = useMotionTemplate`radial-gradient(circle at ${sheenX}% ${sheenY}%, rgba(246, 219, 154, 0.28) 0%, rgba(212, 169, 90, 0.1) 28%, rgba(0, 0, 0, 0) 64%)`;
+
+  const handleFallback = useCallback(() => {
+    setUseFallback(true);
+  }, []);
 
   const handlePointerMove = (e) => {
     const rect = coverRef.current?.getBoundingClientRect();
@@ -165,9 +171,8 @@ function ClosedBibleCover({ onOpen }) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{
         opacity: 0,
-        rotateY: -45,
-        scale: 1.03,
-        transition: { duration: 0.55, ease: [0.32, 0, 0.2, 1] },
+        scale: 1.04,
+        transition: { duration: 0.45, ease: [0.32, 0, 0.2, 1] },
       }}
       transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
     >
@@ -179,105 +184,121 @@ function ClosedBibleCover({ onOpen }) {
         </p>
       </div>
 
-      <div className="fb-book-pedestal">
-        <motion.div
-          ref={coverRef}
-          className="fb-closed-book"
-          style={{ rotateX, rotateY, transformPerspective: 1600 }}
-          onPointerMove={handlePointerMove}
-          onPointerLeave={handlePointerLeave}
-          whileHover={{ y: -6, transition: { duration: 0.35, ease: 'easeOut' } }}
-          whileTap={{ scale: 0.99 }}
-          onClick={onOpen}
-          role="button"
-          tabIndex={0}
-          aria-label="Buksan ang Family Bible nina Chico at Chica"
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              onOpen();
-            }
-          }}
-        >
-          {/* Dynamic grounded table shadow */}
-          <div className="fb-book-table-shadow" aria-hidden="true" />
-
-          {/* Gold-gilt page block peeking on the right edge */}
-          <div className="fb-gilt-fore-edge" aria-hidden="true" />
-          <div className="fb-gilt-bottom-edge" aria-hidden="true" />
-
-          {/* Five peeking silk ribbon tails below the closed Bible */}
-          <div className="fb-closed-ribbons" aria-hidden="true">
-            {BIBLE_BOOKMARKS.map((bm, idx) => (
-              <motion.span
-                key={bm.id}
-                className="fb-closed-ribbon-tail"
-                style={{
-                  '--ribbon-color': bm.ribbonColor,
-                  '--ribbon-dark': bm.ribbonDark,
-                  height: `${34 + (idx % 3) * 8}px`,
-                }}
-                animate={{ rotate: [0, idx % 2 === 0 ? 1.4 : -1.4, 0] }}
-                transition={{
-                  duration: 4.2 + idx * 0.5,
-                  repeat: Infinity,
-                  ease: 'easeInOut',
-                }}
-              />
-            ))}
+      {!useFallback ? (
+        <div className="fb-3d-pedestal">
+          <FamilyBibleScene
+            opening={opening}
+            onOpen={onOpen}
+            onFallback={handleFallback}
+          />
+          <div className="fb-engraving-plaque" aria-hidden="true">
+            <span className="fb-plaque-names">{BIBLE_META.coverNames}</span>
+            <span className="fb-plaque-sep">·</span>
+            <span className="fb-plaque-motto">{BIBLE_META.coverEngraving}</span>
           </div>
+        </div>
+      ) : (
+        <div className="fb-book-pedestal">
+          <motion.div
+            ref={coverRef}
+            className="fb-closed-book"
+            style={{ rotateX, rotateY, transformPerspective: 1600 }}
+            onPointerMove={handlePointerMove}
+            onPointerLeave={handlePointerLeave}
+            whileHover={{ y: -6, transition: { duration: 0.35, ease: 'easeOut' } }}
+            whileTap={{ scale: 0.99 }}
+            onClick={onOpen}
+            role="button"
+            tabIndex={0}
+            aria-label="Buksan ang Family Bible nina Chico at Chica"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onOpen();
+              }
+            }}
+          >
+            {/* Dynamic grounded table shadow */}
+            <div className="fb-book-table-shadow" aria-hidden="true" />
 
-          {/* Leather Front Cover */}
-          <div className="fb-leather-cover">
-            {/* Specular gold lamp sheen following pointer */}
-            <motion.div
-              className="fb-leather-sheen"
-              style={{ background: sheenBackground }}
-              aria-hidden="true"
-            />
+            {/* Gold-gilt page block peeking on the right edge */}
+            <div className="fb-gilt-fore-edge" aria-hidden="true" />
+            <div className="fb-gilt-bottom-edge" aria-hidden="true" />
 
-            {/* Raised leather spine with 5 hubs */}
-            <div className="fb-leather-spine" aria-hidden="true">
-              <span className="fb-spine-hub" />
-              <span className="fb-spine-hub" />
-              <span className="fb-spine-hub" />
-              <span className="fb-spine-hub" />
-              <span className="fb-spine-hub" />
+            {/* Five peeking silk ribbon tails below the closed Bible */}
+            <div className="fb-closed-ribbons" aria-hidden="true">
+              {BIBLE_BOOKMARKS.map((bm, idx) => (
+                <motion.span
+                  key={bm.id}
+                  className="fb-closed-ribbon-tail"
+                  style={{
+                    '--ribbon-color': bm.ribbonColor,
+                    '--ribbon-dark': bm.ribbonDark,
+                    height: `${34 + (idx % 3) * 8}px`,
+                  }}
+                  animate={{ rotate: [0, idx % 2 === 0 ? 1.4 : -1.4, 0] }}
+                  transition={{
+                    duration: 4.2 + idx * 0.5,
+                    repeat: Infinity,
+                    ease: 'easeInOut',
+                  }}
+                />
+              ))}
             </div>
 
-            {/* Brass corner clasps */}
-            <CornerFiligree position="tl" />
-            <CornerFiligree position="tr" />
-            <CornerFiligree position="bl" />
-            <CornerFiligree position="br" />
+            {/* Leather Front Cover */}
+            <div className="fb-leather-cover">
+              {/* Specular gold lamp sheen following pointer */}
+              <motion.div
+                className="fb-leather-sheen"
+                style={{ background: sheenBackground }}
+                aria-hidden="true"
+              />
 
-            {/* Blind-debossed inner Victorian frame + Gold-foil engraving */}
-            <div className="fb-cover-panel">
-              <span className="fb-cover-top-label">HOLY BIBLE · NASB 2020</span>
-
-              <HeirloomCrest className="fb-cover-crest" />
-
-              <div className="fb-cover-engraving">
-                <h2 className="fb-gold-foil-names">{BIBLE_META.coverNames}</h2>
-                <div className="fb-gold-rule" aria-hidden="true" />
-                <p className="fb-gold-foil-motto">{BIBLE_META.coverEngraving}</p>
+              {/* Raised leather spine with 5 hubs */}
+              <div className="fb-leather-spine" aria-hidden="true">
+                <span className="fb-spine-hub" />
+                <span className="fb-spine-hub" />
+                <span className="fb-spine-hub" />
+                <span className="fb-spine-hub" />
+                <span className="fb-spine-hub" />
               </div>
 
-              <span className="fb-cover-bottom-stamp">THE FELIPE FAMILY · EST. IN PRAYER</span>
+              {/* Brass corner clasps */}
+              <CornerFiligree position="tl" />
+              <CornerFiligree position="tr" />
+              <CornerFiligree position="bl" />
+              <CornerFiligree position="br" />
+
+              {/* Blind-debossed inner Victorian frame + Gold-foil engraving */}
+              <div className="fb-cover-panel">
+                <span className="fb-cover-top-label">HOLY BIBLE · NASB 2020</span>
+
+                <HeirloomCrest className="fb-cover-crest" />
+
+                <div className="fb-cover-engraving">
+                  <h2 className="fb-gold-foil-names">{BIBLE_META.coverNames}</h2>
+                  <div className="fb-gold-rule" aria-hidden="true" />
+                  <p className="fb-gold-foil-motto">{BIBLE_META.coverEngraving}</p>
+                </div>
+
+                <span className="fb-cover-bottom-stamp">THE FELIPE FAMILY · EST. IN PRAYER</span>
+              </div>
             </div>
-          </div>
-        </motion.div>
-      </div>
+          </motion.div>
+        </div>
+      )}
 
       <div className="fb-closed-actions">
         <motion.button
           type="button"
           className="fb-open-btn"
           onClick={onOpen}
+          disabled={opening}
           whileHover={{ scale: 1.03, y: -1 }}
           whileTap={{ scale: 0.98 }}
         >
-          <span>Buksan ang Bibliya</span>
+          <span>{opening ? 'Binubuksan…' : 'Buksan ang Bibliya'}</span>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M5 12h14M13 6l6 6-6 6" />
           </svg>
@@ -292,23 +313,45 @@ function ClosedBibleCover({ onOpen }) {
 
 export default function FamilyBiblePage() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isOpening3D, setIsOpening3D] = useState(false);
   const [spreadIndex, setSpreadIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [turningKey, setTurningKey] = useState(0);
   const [highlightedMap, setHighlightedMap] = useState({});
   const [letterUnsealed, setLetterUnsealed] = useState(false);
+  const openTimerRef = useRef(null);
 
   const sound = useBibleSound();
 
+  useEffect(() => {
+    return () => {
+      if (openTimerRef.current) window.clearTimeout(openTimerRef.current);
+    };
+  }, []);
+
   const handleOpenBible = useCallback(() => {
+    if (isOpening3D || isOpen) return;
     sound.playCoverOpen();
     setDirection(1);
     setSpreadIndex(0);
-    setIsOpen(true);
-  }, [sound]);
+
+    // If WebGL canvas is active, play the physical 3D leather cover swing before transitioning
+    const hasWebGL = typeof document !== 'undefined' && Boolean(document.querySelector('.fb-webgl-canvas'));
+    if (hasWebGL) {
+      setIsOpening3D(true);
+      openTimerRef.current = window.setTimeout(() => {
+        setIsOpening3D(false);
+        setIsOpen(true);
+      }, 680);
+    } else {
+      setIsOpen(true);
+    }
+  }, [isOpening3D, isOpen, sound]);
 
   const handleCloseBible = useCallback(() => {
+    if (openTimerRef.current) window.clearTimeout(openTimerRef.current);
     sound.playCoverOpen();
+    setIsOpening3D(false);
     setIsOpen(false);
   }, [sound]);
 
@@ -467,7 +510,7 @@ export default function FamilyBiblePage() {
         <main className="fb-main">
           <AnimatePresence mode="wait">
             {!isOpen ? (
-              <ClosedBibleCover key="closed-bible" onOpen={handleOpenBible} />
+              <ClosedBibleCover key="closed-bible" opening={isOpening3D} onOpen={handleOpenBible} />
             ) : (
               <motion.section
                 key="open-bible"
@@ -521,6 +564,12 @@ export default function FamilyBiblePage() {
                       style={{ '--stack-px': `${rightStackLayers}px` }}
                       aria-hidden="true"
                     />
+                    {/* 3D Bottom gilt page-block thickness */}
+                    <div className="fb-page-bottom-block" aria-hidden="true">
+                      <span className="fb-bottom-block-half is-left" />
+                      <span className="fb-bottom-block-spine" />
+                      <span className="fb-bottom-block-half is-right" />
+                    </div>
 
                     {/* Inner Parchment Spread */}
                     <div className="fb-spread-viewport">

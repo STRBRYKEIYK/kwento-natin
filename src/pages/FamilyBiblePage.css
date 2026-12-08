@@ -221,6 +221,97 @@
   padding: 12px 0 36px;
 }
 
+/* Three.js Real 3D Heirloom Stage */
+.fb-3d-pedestal {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.fb-webgl-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(360px, 54vh, 510px);
+  border-radius: 18px;
+  overflow: hidden;
+  cursor: grab;
+  border: 1px solid rgba(226, 190, 124, 0.16);
+  background: radial-gradient(ellipse at 50% 45%, rgba(62, 38, 22, 0.42), rgba(14, 8, 5, 0.85));
+  box-shadow:
+    0 28px 68px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 226, 176, 0.14);
+  outline: none;
+}
+
+.fb-webgl-stage:active {
+  cursor: grabbing;
+}
+
+.fb-webgl-stage:focus-visible {
+  box-shadow:
+    0 0 0 3px rgba(242, 213, 139, 0.72),
+    0 28px 68px rgba(0, 0, 0, 0.72);
+}
+
+.fb-webgl-canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.fb-3d-orbit-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(16, 10, 6, 0.68);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(226, 190, 124, 0.2);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: rgba(244, 226, 192, 0.84);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.fb-engraving-plaque {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.96rem;
+  color: rgba(235, 208, 150, 0.88);
+}
+
+.fb-plaque-names {
+  font-family: 'Cinzel', Georgia, serif;
+  letter-spacing: 0.14em;
+  color: var(--fb-gold-bright);
+}
+
+.fb-plaque-motto {
+  font-style: italic;
+}
+
+.fb-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .fb-closed-book {
   position: relative;
   width: min(360px, 84vw);
@@ -561,19 +652,63 @@
 .fb-book-shell {
   position: relative;
   width: 100%;
-  padding-bottom: 58px;
+  padding-bottom: 66px;
+  perspective: 2400px;
 }
 
 .fb-open-leather-board {
   position: relative;
-  padding: 14px 18px;
+  padding: 15px 20px 24px;
   border-radius: 14px;
+  transform: rotateX(3.2deg);
+  transform-style: preserve-3d;
   background:
-    linear-gradient(135deg, #432018 0%, #26120e 52%, #1b0c09 100%);
+    linear-gradient(180deg, rgba(255, 226, 180, 0.08) 0%, transparent 12%),
+    linear-gradient(135deg, #4a231a 0%, #2a130e 52%, #190b08 100%);
   box-shadow:
-    0 34px 74px rgba(0, 0, 0, 0.78),
-    inset 0 1px 1px rgba(255, 224, 178, 0.2),
-    inset 0 -2px 6px rgba(0, 0, 0, 0.65);
+    0 42px 86px rgba(0, 0, 0, 0.84),
+    0 14px 24px rgba(0, 0, 0, 0.72),
+    inset 0 1px 1px rgba(255, 224, 178, 0.24),
+    inset 0 -4px 10px rgba(0, 0, 0, 0.75);
+}
+
+/* 3D Bottom Gilt Page-Block Bevel */
+.fb-page-bottom-block {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 9px;
+  height: 14px;
+  display: grid;
+  grid-template-columns: 1fr 24px 1fr;
+  align-items: stretch;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.fb-bottom-block-half {
+  background: repeating-linear-gradient(
+    180deg,
+    #efe1c1 0px,
+    #d4b26b 2px,
+    #987431 3.5px
+  );
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
+}
+
+.fb-bottom-block-half.is-left {
+  border-radius: 0 0 8px 4px;
+  transform: skewX(10deg);
+}
+
+.fb-bottom-block-half.is-right {
+  border-radius: 0 0 4px 8px;
+  transform: skewX(-10deg);
+}
+
+.fb-bottom-block-spine {
+  background: radial-gradient(ellipse at top, #120806 20%, #3a1c14 100%);
+  border-radius: 0 0 10px 10px;
 }
 
 /* Dynamic left/right gilt page stacks */
@@ -684,12 +819,30 @@
 
 .fb-page-leaf.is-left {
   padding-right: clamp(28px, 4vw, 52px);
-  box-shadow: inset -18px 0 28px rgba(84, 58, 34, 0.08);
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(128, 98, 58, 0.14) 0%,
+      rgba(255, 252, 244, 0.42) 18%,
+      rgba(255, 250, 240, 0.12) 68%,
+      rgba(86, 58, 34, 0.14) 93%,
+      rgba(42, 26, 14, 0.28) 100%
+    ),
+    radial-gradient(circle at 24% 22%, rgba(255, 255, 255, 0.45), transparent 55%);
 }
 
 .fb-page-leaf.is-right {
   padding-left: clamp(28px, 4vw, 52px);
-  box-shadow: inset 18px 0 28px rgba(84, 58, 34, 0.08);
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(42, 26, 14, 0.28) 0%,
+      rgba(86, 58, 34, 0.14) 7%,
+      rgba(255, 250, 240, 0.12) 32%,
+      rgba(255, 252, 244, 0.44) 82%,
+      rgba(128, 98, 58, 0.14) 100%
+    ),
+    radial-gradient(circle at 78% 24%, rgba(255, 255, 255, 0.45), transparent 55%);
 }
 
 .fb-running-head {
@@ -1592,12 +1745,21 @@
 
   .fb-open-leather-board {
     padding: 10px;
+    transform: none;
   }
 
   .fb-page-stack,
+  .fb-page-bottom-block,
   .fb-spine-gutter,
   .fb-turning-leaf {
     display: none;
+  }
+
+  .fb-3d-orbit-hint {
+    font-size: 9.5px;
+    max-width: 90%;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .fb-spread-grid {
