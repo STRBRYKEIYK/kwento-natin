@@ -136,6 +136,9 @@ export default function FamilyBiblePage() {
       } else {
         sound.playPageTurn();
       }
+      if (typeof window !== 'undefined' && window.innerWidth <= 820 && typeof window.scrollTo === 'function') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     },
     [spreadIndex, sound]
   );
@@ -279,6 +282,15 @@ export default function FamilyBiblePage() {
               </button>
             )}
           </div>
+
+          {isOpen && (
+            <div className="fb-mobile-progress-track" aria-hidden="true">
+              <span
+                className="fb-mobile-progress-fill"
+                style={{ width: `${((spreadIndex + 1) / TOTAL_SPREADS) * 100}%` }}
+              />
+            </div>
+          )}
         </header>
 
         <main className="fb-main">
@@ -401,6 +413,43 @@ export default function FamilyBiblePage() {
                 exit={{ opacity: 0, y: 8 }}
                 transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
               >
+                {/* Compact Mobile Silk Index Tabs peeking above the Bible */}
+                <nav className="fb-chapter-rail" aria-label="Bible sections">
+                  <button
+                    type="button"
+                    className={`fb-rail-pill${spreadIndex === 0 ? ' is-active' : ''}`}
+                    onClick={() => goToSpread(0)}
+                  >
+                    Dedication
+                  </button>
+                  {BIBLE_BOOKMARKS.map((bm, idx) => (
+                    <button
+                      key={bm.id}
+                      type="button"
+                      className={`fb-rail-pill is-ribbon${spreadIndex === idx + 1 ? ' is-active' : ''}`}
+                      style={{ '--ribbon-color': bm.ribbonColor }}
+                      onClick={() => goToSpread(idx + 1, true)}
+                    >
+                      <span className="fb-pill-swatch" aria-hidden="true" />
+                      {bm.number}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className={`fb-rail-pill${spreadIndex === 6 ? ' is-active' : ''}`}
+                    onClick={() => goToSpread(6)}
+                  >
+                    Family Page
+                  </button>
+                  <button
+                    type="button"
+                    className={`fb-rail-pill${spreadIndex === 7 ? ' is-active' : ''}`}
+                    onClick={() => goToSpread(7)}
+                  >
+                    Liham
+                  </button>
+                </nav>
+
                 {/* Open Heirloom Book Container */}
                 <div className="fb-book-shell">
                   <div className="fb-open-leather-board">
@@ -808,44 +857,8 @@ export default function FamilyBiblePage() {
                   </div>
                 </div>
 
-                {/* Single Unified Chapter Rail + Turn Controls (Desktop below book / Mobile sticky bottom dock) */}
+                {/* Clean Floating Turn Controls (Desktop below book / Mobile sleek floating pill) */}
                 <div className="fb-mobile-dock-wrap">
-                  <nav className="fb-chapter-rail" aria-label="Bible sections">
-                    <button
-                      type="button"
-                      className={`fb-rail-pill${spreadIndex === 0 ? ' is-active' : ''}`}
-                      onClick={() => goToSpread(0)}
-                    >
-                      Dedication
-                    </button>
-                    {BIBLE_BOOKMARKS.map((bm, idx) => (
-                      <button
-                        key={bm.id}
-                        type="button"
-                        className={`fb-rail-pill is-ribbon${spreadIndex === idx + 1 ? ' is-active' : ''}`}
-                        style={{ '--ribbon-color': bm.ribbonColor }}
-                        onClick={() => goToSpread(idx + 1, true)}
-                      >
-                        <span className="fb-pill-swatch" aria-hidden="true" />
-                        {bm.number}
-                      </button>
-                    ))}
-                    <button
-                      type="button"
-                      className={`fb-rail-pill${spreadIndex === 6 ? ' is-active' : ''}`}
-                      onClick={() => goToSpread(6)}
-                    >
-                      Family Page
-                    </button>
-                    <button
-                      type="button"
-                      className={`fb-rail-pill${spreadIndex === 7 ? ' is-active' : ''}`}
-                      onClick={() => goToSpread(7)}
-                    >
-                      Liham
-                    </button>
-                  </nav>
-
                   <div className="fb-turn-controls">
                     <button
                       type="button"
