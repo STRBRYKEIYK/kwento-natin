@@ -10,6 +10,8 @@ import {
 
 const PAGE_TEX_W = 1024;
 const PAGE_TEX_H = 1360;
+const PAGE_CANVAS_W = 768;
+const PAGE_CANVAS_H = 1024;
 
 function wrapTextLines(ctx, text, maxWidth) {
   const words = String(text || '').split(/\s+/);
@@ -29,8 +31,8 @@ function wrapTextLines(ctx, text, maxWidth) {
 }
 
 function drawParchmentBase(ctx, isLeft) {
-  const w = PAGE_TEX_W;
-  const h = PAGE_TEX_H;
+  const w = 1024;
+  const h = 1360;
 
   // Warm cream cotton-rag paper
   const grad = ctx.createLinearGradient(0, 0, w, 0);
@@ -67,13 +69,13 @@ function drawRunningHead(ctx, leftText, rightText) {
   ctx.textAlign = 'left';
   ctx.fillText(leftText, 86, 86);
   ctx.textAlign = 'right';
-  ctx.fillText(rightText, PAGE_TEX_W - 86, 86);
+  ctx.fillText(rightText, 1024 - 86, 86);
 
   ctx.strokeStyle = 'rgba(143, 105, 38, 0.34)';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(86, 114);
-  ctx.lineTo(PAGE_TEX_W - 86, 114);
+  ctx.lineTo(1024 - 86, 114);
   ctx.stroke();
   ctx.restore();
 }
@@ -107,6 +109,9 @@ function drawCrest(ctx, cx, cy, radius, strokeColor = '#8f6926') {
 function drawPageContent(canvas, spreadIdx, side, state) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
+
+  // Render using our 1024x1360 logical design coordinates scaled smoothly onto PAGE_CANVAS_W x PAGE_CANVAS_H
+  ctx.setTransform(PAGE_CANVAS_W / PAGE_TEX_W, 0, 0, PAGE_CANVAS_H / PAGE_TEX_H, 0, 0);
 
   const isLeft = side === 'left';
   drawParchmentBase(ctx, isLeft);
@@ -847,6 +852,7 @@ export default function FamilyBibleScene({
   onFallback,
 }) {
   const mountRef = useRef(null);
+  const canvasRef = useRef(null);
   const [webglReady, setWebglReady] = useState(false);
   const [hoverHint, setHoverHint] = useState('');
 
@@ -926,14 +932,16 @@ export default function FamilyBibleScene({
 
   useEffect(() => {
     const container = mountRef.current;
-    if (!container) return undefined;
+    const canvasEl = canvasRef.current;
+    if (!container || !canvasEl) return undefined;
 
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({
+        canvas: canvasEl,
         antialias: true,
-        alpha: true,
-        powerPreference: 'high-performance',
+        alpha: false,
+        powerPreference: 'default',
       });
     } catch {
       onFallback?.();
@@ -941,39 +949,37 @@ export default function FamilyBibleScene({
     }
 
     const gl = renderer.getContext?.();
-    if (!gl) {
+    if (!gl || (typeof gl.isContextLost === 'function' && gl.isContextLost())) {
       renderer.dispose?.();
       onFallback?.();
       return undefined;
     }
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setClearColor(0x160d08, 1);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.14;
 
-    const width = container.clientWidth || 960;
-    const height = container.clientHeight || 640;
-    renderer.setSize(width, height, false);
-    renderer.domElement.className = 'fb-webgl-canvas';
-    container.appendChild(renderer.domElement);
+    const initialW = container.clientWidth || 960;
+    const initialH = container.clientHeight || 640;
+    renderer.setSize(initialW, initialH, false);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 45);
+    scene.background = new THREE.Color(0x160d08);
+    const camera = new THREE.PerspectiveCamera(34, initialW / initialH, 0.1, 45);
     camera.position.set(0.35, 4.15, 4.55);
     camera.lookAt(0, 0.22, 0.05);
 
     // Warm candlelight + overhead reading light + subtle cool rim
-    const ambient = new THREE.AmbientLight(0xffe9c8, 0.62);
+    // Keep only the directional light shadow-casting (avoids 6-face point-light cube FBO context loss!)
+    const ambient = new THREE.AmbientLight(0xffe9c8, 0.68);
     scene.add(ambient);
 
-    const candleLight = new THREE.PointLight(0xffbd66, 15, 18, 1.45);
+    const candleLight = new THREE.PointLight(0xffbd66, 14, 18, 1.45);
     candleLight.position.set(-2.9, 3.8, 2.2);
-    candleLight.castShadow = true;
-    candleLight.shadow.mapSize.set(1024, 1024);
-    candleLight.shadow.bias = -0.0005;
-    candleLight.shadow.radius = 4;
+    candleLight.castShadow = false;
     scene.add(candleLight);
 
     const readingLight = new THREE.DirectionalLight(0xfff5e2, 1.55);
@@ -1125,8 +1131,8 @@ export default function FamilyBibleScene({
 
     // Dynamic High-Res Right Page Canvas Texture
     const rightCanvas = document.createElement('canvas');
-    rightCanvas.width = PAGE_TEX_W;
-    rightCanvas.height = PAGE_TEX_H;
+    rightCanvas.width = PAGE_CANVAS_W;
+    rightCanvas.height = PAGE_CANVAS_H;
     drawPageContent(rightCanvas, stateRef.current.spreadIndex, 'right', stateRef.current);
     const rightTex = new THREE.CanvasTexture(rightCanvas);
     rightTex.colorSpace = THREE.SRGBColorSpace;
@@ -1220,8 +1226,8 @@ export default function FamilyBibleScene({
     leftOpenGroup.add(leftStack);
 
     const leftCanvas = document.createElement('canvas');
-    leftCanvas.width = PAGE_TEX_W;
-    leftCanvas.height = PAGE_TEX_H;
+    leftCanvas.width = PAGE_CANVAS_W;
+    leftCanvas.height = PAGE_CANVAS_H;
     drawPageContent(leftCanvas, stateRef.current.spreadIndex, 'left', stateRef.current);
     const leftTex = new THREE.CanvasTexture(leftCanvas);
     leftTex.colorSpace = THREE.SRGBColorSpace;
@@ -1419,13 +1425,44 @@ export default function FamilyBibleScene({
     container.addEventListener('click', handleClick);
 
     const handleResize = () => {
-      const w = container.clientWidth || 960;
-      const h = container.clientHeight || 640;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (!w || !h) return;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
     };
     window.addEventListener('resize', handleResize);
+
+    let resizeObserver = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => handleResize());
+      resizeObserver.observe(container);
+    }
+
+    let contextLost = false;
+    const handleContextLost = (e) => {
+      e.preventDefault();
+      contextLost = true;
+    };
+    const handleContextRestored = () => {
+      contextLost = false;
+      handleResize();
+    };
+    canvasEl.addEventListener('webglcontextlost', handleContextLost);
+    canvasEl.addEventListener('webglcontextrestored', handleContextRestored);
+
+    // Repaint page textures once Google Fonts finish loading so Cinzel/Cormorant/Caveat are razor-sharp
+    let alive = true;
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!alive) return;
+        drawPageContent(leftCanvas, stateRef.current.spreadIndex, 'left', stateRef.current);
+        drawPageContent(rightCanvas, stateRef.current.spreadIndex, 'right', stateRef.current);
+        leftTex.needsUpdate = true;
+        rightTex.needsUpdate = true;
+      }).catch(() => {});
+    }
 
     const prefersReduced =
       typeof window !== 'undefined' &&
@@ -1560,23 +1597,26 @@ export default function FamilyBibleScene({
       );
       bibleGroup.rotation.y += (targetRotY - bibleGroup.rotation.y) * 0.08;
 
-      renderer.render(scene, camera);
+      if (!contextLost) {
+        renderer.render(scene, camera);
+      }
     };
 
     rafId = window.requestAnimationFrame(animate);
 
     return () => {
+      alive = false;
       window.cancelAnimationFrame(rafId);
       container.removeEventListener('pointermove', handlePointerMove);
       container.removeEventListener('pointerleave', handlePointerLeave);
       container.removeEventListener('click', handleClick);
       window.removeEventListener('resize', handleResize);
+      canvasEl.removeEventListener('webglcontextlost', handleContextLost);
+      canvasEl.removeEventListener('webglcontextrestored', handleContextRestored);
+      resizeObserver?.disconnect();
       pageRefs.current = null;
       disposeSceneResources(scene);
       renderer.dispose();
-      if (renderer.domElement.parentNode === container) {
-        container.removeChild(renderer.domElement);
-      }
     };
   }, [onFallback]);
 
@@ -1590,6 +1630,7 @@ export default function FamilyBibleScene({
           : 'Interactive 3D Closed Family Bible resting on a dark walnut wooden table'
       }
     >
+      <canvas ref={canvasRef} className="fb-webgl-canvas" />
       {hoverHint && (
         <span className="fb-3d-orbit-hint" aria-hidden="true">
           {hoverHint}
