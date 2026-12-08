@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-label="Chico &amp; Chica Family Bible">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="44%" r="62%">
+      <stop offset="0%" stop-color="#3d2416"/>
+      <stop offset="56%" stop-color="#1f120b"/>
+      <stop offset="100%" stop-color="#0f0805"/>
+    </radialGradient>
+    <linearGradient id="leather" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4e271d"/>
+      <stop offset="48%" stop-color="#341813"/>
+      <stop offset="100%" stop-color="#200e0b"/>
+    </linearGradient>
+    <linearGradient id="spine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#190b08"/>
+      <stop offset="35%" stop-color="#4e271d"/>
+      <stop offset="72%" stop-color="#2c1410"/>
+      <stop offset="100%" stop-color="#140907"/>
+    </linearGradient>
+    <linearGradient id="goldFoil" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b98a35"/>
+      <stop offset="35%" stop-color="#f7dfa0"/>
+      <stop offset="65%" stop-color="#d5a64d"/>
+      <stop offset="100%" stop-color="#9e7226"/>
+    </linearGradient>
+    <linearGradient id="giltEdge" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#9a742b"/>
+      <stop offset="45%" stop-color="#f3d997"/>
+      <stop offset="100%" stop-color="#b8903e"/>
+    </linearGradient>
+    <filter id="dropShadow" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="26" stdDeviation="24" flood-color="#050201" flood-opacity="0.82"/>
+    </filter>
+  </defs>
+
+  <!-- Warm dark walnut tabletop -->
+  <rect width="1200" height="900" fill="url(#bgGlow)"/>
+  <g opacity="0.12" stroke="#d8a862" stroke-width="1">
+    <line x1="0" y1="120" x2="1200" y2="112"/>
+    <line x1="0" y1="290" x2="1200" y2="298"/>
+    <line x1="0" y1="540" x2="1200" y2="532"/>
+    <line x1="0" y1="740" x2="1200" y2="748"/>
+  </g>
+
+  <!-- Ambient dust motes -->
+  <g fill="#f6dda0" opacity="0.38">
+    <circle cx="240" cy="210" r="3"/>
+    <circle cx="960" cy="240" r="2.5"/>
+    <circle cx="880" cy="680" r="3"/>
+    <circle cx="310" cy="690" r="2"/>
+  </g>
+
+  <!-- Heirloom Family Bible -->
+  <g transform="translate(360, 110)" filter="url(#dropShadow)">
+    <!-- Five silk ribbons peeking from bottom -->
+    <polygon points="105,650 125,650 125,726 115,712 105,726" fill="#8b2635"/>
+    <polygon points="175,650 195,650 195,738 185,724 175,738" fill="#b38736"/>
+    <polygon points="245,650 265,650 265,730 255,716 245,730" fill="#2f4f3e"/>
+    <polygon points="315,650 335,650 335,742 325,728 315,742" fill="#283e5c"/>
+    <polygon points="385,650 405,650 405,724 395,710 385,724" fill="#5f334c"/>
+
+    <!-- Gold-gilt fore-edge & bottom edge -->
+    <rect x="466" y="16" width="18" height="632" rx="4" fill="url(#giltEdge)"/>
+    <rect x="34" y="648" width="446" height="14" rx="4" fill="url(#giltEdge)"/>
+
+    <!-- Main leather cover -->
+    <rect x="0" y="0" width="470" height="656" rx="16" fill="url(#leather)" stroke="#5b2e22" stroke-width="1.5"/>
+
+    <!-- Raised spine with 5 hubs -->
+    <rect x="0" y="0" width="44" height="656" rx="10" fill="url(#spine)"/>
+    <g fill="#452119" stroke="#cfa350" stroke-opacity="0.28" stroke-width="1">
+      <rect x="0" y="92" width="44" height="14"/>
+      <rect x="0" y="206" width="44" height="14"/>
+      <rect x="0" y="320" width="44" height="14"/>
+      <rect x="0" y="434" width="44" height="14"/>
+      <rect x="0" y="548" width="44" height="14"/>
+    </g>
+
+    <!-- Blind-debossed ornate double frame -->
+    <rect x="68" y="32" width="374" height="592" rx="6" fill="none" stroke="url(#goldFoil)" stroke-opacity="0.48" stroke-width="1.5"/>
+    <rect x="80" y="44" width="350" height="568" rx="4" fill="none" stroke="url(#goldFoil)" stroke-opacity="0.28" stroke-width="1"/>
+
+    <!-- Crest -->
+    <g transform="translate(255, 195)" stroke="url(#goldFoil)" fill="none">
+      <circle cx="0" cy="0" r="46" stroke-width="1.2" opacity="0.72"/>
+      <circle cx="0" cy="0" r="39" stroke-width="0.7" stroke-dasharray="3 4" opacity="0.55"/>
+      <path d="M0 -30 V30 M-18 -8 H18" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="0" cy="-8" r="4.5" stroke-width="1.1"/>
+    </g>
+
+    <!-- Gold-foil engraving -->
+    <text x="255" y="102" text-anchor="middle" fill="url(#goldFoil)" font-family="Georgia, serif" font-size="13" letter-spacing="5" opacity="0.8">HOLY BIBLE · NASB 2020</text>
+    <text x="255" y="326" text-anchor="middle" fill="url(#goldFoil)" font-family="Georgia, serif" font-size="36" font-weight="600" letter-spacing="6">CHICO &amp; CHICA</text>
+    <line x1="196" y1="354" x2="314" y2="354" stroke="url(#goldFoil)" stroke-width="1.2" opacity="0.8"/>
+    <text x="255" y="394" text-anchor="middle" fill="#ebd096" font-family="Georgia, serif" font-style="italic" font-size="20">Ang Panginoon ang pundasyon</text>
+    <text x="255" y="424" text-anchor="middle" fill="#ebd096" font-family="Georgia, serif" font-style="italic" font-size="20">ng ating tahanan.</text>
+
+    <text x="255" y="576" text-anchor="middle" fill="url(#goldFoil)" font-family="Georgia, serif" font-size="12" letter-spacing="4" opacity="0.72">THE FELIPE FAMILY · 11:11 PM</text>
+  </g>
+</svg>

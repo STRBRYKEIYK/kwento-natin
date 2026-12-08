@@ -39,6 +39,7 @@ const FourthMonthsaryPage = lazy(() => import('./pages/FourthMonthsaryPage.jsx')
 const TahananPage = lazy(() => import('./pages/TahananPage.jsx'));
 const TahananRoom = lazy(() => import('./pages/TahananRoom.jsx'));
 const PlakaPage = lazy(() => import('./pages/PlakaPage.jsx'));
+const FamilyBiblePage = lazy(() => import('./pages/FamilyBiblePage.jsx'));
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -67,6 +68,7 @@ createRoot(document.getElementById('root')).render(
           <Route path="/tickets" element={<TicketsPage />} />
           <Route path="/photobooth" element={<PhotoboothPage />} />
           <Route path="/plaka" element={<PlakaPage />} />
+          <Route path="/family-bible" element={<FamilyBiblePage />} />
           <Route path="/avocadoria" element={<AvocadoriaPage modelStage={({ opened, onOpen }) => <AvocadoriaModel opened={opened} onOpen={onOpen} />} />} />
           <Route path="/angkutob" element={<AngKutobRoute />} />
           <Route path="/four-months" element={<FourthMonthsaryPage />} />

@@ -17,7 +17,7 @@ describe('library shelf', () => {
   });
 
   it('keeps every keepsake exactly once, with no repeated title', () => {
-    expect(ALL).toHaveLength(41);
+    expect(ALL).toHaveLength(42);
     expect(new Set(ALL.map(page => page.href)).size).toBe(ALL.length);
     expect(new Set(ALL.map(page => page.title.toLowerCase())).size).toBe(ALL.length);
   });
@@ -70,7 +70,7 @@ describe('book contents', () => {
     expect(hrefsOf('petsa')).toEqual(Array.from({ length: 11 }, (_, i) => '/menu/petsa?d=' + i));
   });
   it('PANGARAP holds the wishes, promises and the future', () => {
-    expect(hrefsOf('pangarap')).toEqual(['/hiling', '/pangako', '/lego-house', '/biyahe', '/angkutob', '/sidebyside']);
+    expect(hrefsOf('pangarap')).toEqual(['/hiling', '/pangako', '/lego-house', '/biyahe', '/angkutob', '/sidebyside', '/family-bible']);
   });
   it('LAMBING holds the little surprises', () => {
     expect(hrefsOf('lambing')).toEqual(['/oras', '/555', '/1212-stars', '/aircon', '/matamis', '/tabi', '/hapon', '/yakap', '/tahanan']);
@@ -97,7 +97,7 @@ describe('links back into the library', () => {
   });
 
   it('uses the generated back links in the keepsake pages', () => {
-    for (const [file, href] of [['KwintasPage', '/kwintas'], ['LettersPage', '/letters'], ['PhotoboothPage', '/photobooth'], ['TicketsPage', '/tickets']]) {
+    for (const [file, href] of [['KwintasPage', '/kwintas'], ['LettersPage', '/letters'], ['PhotoboothPage', '/photobooth'], ['TicketsPage', '/tickets'], ['FamilyBiblePage', '/family-bible']]) {
       expect(read(`src/pages/${file}.jsx`)).toContain(`libraryHref('${href}')`);
     }
   });

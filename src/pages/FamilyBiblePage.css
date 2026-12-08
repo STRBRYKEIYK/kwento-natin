@@ -1,0 +1,1637 @@
+.fb-page {
+  --fb-walnut-deep: #140d09;
+  --fb-walnut-mid: #23160f;
+  --fb-walnut-warm: #321f15;
+  --fb-leather-dark: #25130f;
+  --fb-leather-mid: #3a1d17;
+  --fb-leather-warm: #4d261d;
+  --fb-gold-bright: #f2d58b;
+  --fb-gold-mid: #cfa350;
+  --fb-gold-deep: #8f6926;
+  --fb-parchment: #f7f0e2;
+  --fb-parchment-edge: #e9dcc4;
+  --fb-parchment-shadow: #d8c6a6;
+  --fb-ink: #261d17;
+  --fb-ink-soft: #5c4b3e;
+  --fb-ink-muted: #84705e;
+
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--fb-walnut-deep);
+  color: #f4ead8;
+  font-family: 'Cormorant Garamond', 'Instrument Serif', Georgia, serif;
+  overflow-x: hidden;
+  isolation: isolate;
+}
+
+/* Dark Walnut Wooden Table Surface */
+.fb-wood-surface {
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  background-color: #19100b;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 224, 180, 0.015) 0px,
+      rgba(255, 224, 180, 0.015) 2px,
+      rgba(0, 0, 0, 0.08) 2px,
+      rgba(0, 0, 0, 0.08) 7px
+    ),
+    repeating-linear-gradient(
+      178deg,
+      rgba(68, 40, 24, 0.24) 0px,
+      rgba(34, 20, 12, 0.14) 24px,
+      rgba(16, 9, 6, 0.28) 54px
+    ),
+    radial-gradient(ellipse 90% 70% at 50% 42%, #342014 0%, #1d120c 58%, #0e0805 100%);
+}
+
+/* Warm Candlelight / Study Lamp Pool */
+.fb-candle-glow {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 34%, rgba(244, 198, 118, 0.17) 0%, rgba(196, 134, 58, 0.06) 36%, transparent 68%),
+    radial-gradient(circle at 50% 50%, transparent 45%, rgba(6, 3, 2, 0.72) 100%);
+}
+
+/* Ambient Floating Dust Motes */
+.fb-dust-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.fb-dust-mote {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(252, 228, 168, 0.92), rgba(220, 168, 80, 0));
+  filter: blur(0.4px);
+}
+
+/* Floating Minimal Topbar */
+.fb-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px clamp(16px, 4vw, 36px);
+  background: linear-gradient(180deg, rgba(16, 10, 7, 0.86) 0%, rgba(16, 10, 7, 0) 100%);
+}
+
+.fb-back-link,
+.fb-icon-btn,
+.fb-close-book-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 190, 124, 0.24);
+  background: rgba(24, 15, 10, 0.72);
+  backdrop-filter: blur(10px);
+  color: #efe2c8;
+  text-decoration: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.fb-icon-btn {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+}
+
+.fb-back-link svg,
+.fb-icon-btn svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fb-back-link:hover,
+.fb-icon-btn:hover,
+.fb-close-book-btn:hover {
+  border-color: rgba(242, 213, 139, 0.56);
+  background: rgba(42, 25, 16, 0.88);
+}
+
+.fb-topbar-center {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 190, 124, 0.16);
+  background: rgba(20, 12, 8, 0.62);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(242, 224, 189, 0.86);
+}
+
+.fb-topbar-stamp {
+  color: var(--fb-gold-bright);
+  font-weight: 600;
+}
+
+.fb-topbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Main Stage */
+.fb-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px clamp(14px, 3vw, 32px) 32px;
+}
+
+/* ==========================================
+   STAGE 0: CLOSED LEATHER-BOUND BIBLE
+   ========================================== */
+.fb-closed-stage {
+  width: 100%;
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  text-align: center;
+}
+
+.fb-closed-intro {
+  max-width: 560px;
+}
+
+.fb-eyebrow {
+  margin: 0 0 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--fb-gold-mid);
+}
+
+.fb-page-title {
+  margin: 0 0 10px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(1.5rem, 3.6vw, 2.3rem);
+  letter-spacing: 0.04em;
+  color: #f8eed9;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.65);
+}
+
+.fb-page-subtitle {
+  margin: 0;
+  font-size: clamp(1.05rem, 2.2vw, 1.24rem);
+  font-style: italic;
+  color: rgba(238, 221, 192, 0.82);
+  line-height: 1.5;
+}
+
+.fb-book-pedestal {
+  perspective: 1800px;
+  padding: 12px 0 36px;
+}
+
+.fb-closed-book {
+  position: relative;
+  width: min(360px, 84vw);
+  aspect-ratio: 3 / 4.15;
+  transform-style: preserve-3d;
+  cursor: pointer;
+  outline: none;
+}
+
+.fb-closed-book:focus-visible .fb-leather-cover {
+  box-shadow:
+    0 0 0 3px rgba(242, 213, 139, 0.72),
+    0 34px 70px rgba(0, 0, 0, 0.78);
+}
+
+.fb-book-table-shadow {
+  position: absolute;
+  inset: 14px -18px -22px 12px;
+  border-radius: 16px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0.45) 56%, transparent 78%);
+  filter: blur(18px);
+  transform: translateZ(-40px);
+  pointer-events: none;
+}
+
+/* Gold-gilt page block peeking on right & bottom */
+.fb-gilt-fore-edge {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  right: -13px;
+  width: 15px;
+  border-radius: 0 4px 4px 0;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #caa24d 0px,
+      #f2d896 1.5px,
+      #9a742b 3px
+    );
+  box-shadow:
+    inset 2px 0 4px rgba(40, 20, 4, 0.55),
+    4px 6px 14px rgba(0, 0, 0, 0.65);
+  z-index: 1;
+}
+
+.fb-gilt-bottom-edge {
+  position: absolute;
+  left: 24px;
+  right: -8px;
+  bottom: -10px;
+  height: 12px;
+  border-radius: 0 0 5px 3px;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      #9d772e 0px,
+      #e6c575 2px,
+      #7c5b1e 4px
+    );
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.65);
+  z-index: 0;
+}
+
+/* Five peeking silk ribbon tails below the closed cover */
+.fb-closed-ribbons {
+  position: absolute;
+  left: 52px;
+  right: 34px;
+  bottom: -44px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.fb-closed-ribbon-tail {
+  width: 14px;
+  background: linear-gradient(90deg, var(--ribbon-dark), var(--ribbon-color) 48%, var(--ribbon-dark));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.55);
+  transform-origin: top center;
+}
+
+/* Full-Grain Leather Cover */
+.fb-leather-cover {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px 14px 14px 6px;
+  background-color: var(--fb-leather-mid);
+  background-image:
+    radial-gradient(circle at 22% 18%, rgba(138, 72, 52, 0.28), transparent 46%),
+    radial-gradient(circle at 80% 85%, rgba(15, 6, 4, 0.68), transparent 55%),
+    repeating-radial-gradient(circle at 0 0, rgba(255, 240, 220, 0.028) 0, rgba(0, 0, 0, 0.04) 2px, transparent 3px),
+    linear-gradient(135deg, #4b251c 0%, #341813 42%, #220f0c 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 220, 175, 0.24),
+    inset -3px -4px 12px rgba(0, 0, 0, 0.65),
+    inset 18px 0 24px rgba(0, 0, 0, 0.42),
+    0 26px 56px rgba(0, 0, 0, 0.72);
+  padding: 20px 22px 20px 44px;
+  display: flex;
+  overflow: hidden;
+}
+
+.fb-leather-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  z-index: 4;
+}
+
+/* Raised Leather Spine & 5 Embossed Hubs */
+.fb-leather-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 30px;
+  background: linear-gradient(
+    90deg,
+    #1b0c09 0%,
+    #4c261d 32%,
+    #2e1510 70%,
+    #140907 100%
+  );
+  border-right: 1px solid rgba(242, 213, 139, 0.16);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  padding: 36px 0;
+  z-index: 3;
+}
+
+.fb-spine-hub {
+  height: 11px;
+  width: 100%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 220, 160, 0.18) 0%,
+    rgba(80, 38, 28, 0.85) 38%,
+    rgba(18, 8, 6, 0.92) 100%
+  );
+  border-top: 1px solid rgba(234, 194, 114, 0.22);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.72);
+}
+
+/* Brass Filigree Corners */
+.fb-corner-filigree {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  color: rgba(219, 179, 98, 0.62);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.fb-corner-filigree.is-tl { top: 12px; left: 38px; }
+.fb-corner-filigree.is-tr { top: 12px; right: 12px; transform: scaleX(-1); }
+.fb-corner-filigree.is-bl { bottom: 12px; left: 38px; transform: scaleY(-1); }
+.fb-corner-filigree.is-br { bottom: 12px; right: 12px; transform: scale(-1); }
+
+/* Blind-Debossed Cover Panel & Gold Leaf Engraving */
+.fb-cover-panel {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  border: 1px solid rgba(216, 173, 92, 0.34);
+  box-shadow:
+    inset 0 0 0 5px rgba(24, 10, 7, 0.55),
+    inset 0 0 0 6px rgba(216, 173, 92, 0.2);
+  border-radius: 4px;
+  padding: 24px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fb-cover-top-label,
+.fb-cover-bottom-stamp {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 9px;
+  letter-spacing: 0.24em;
+  color: rgba(235, 199, 124, 0.72);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.fb-crest-svg {
+  color: var(--fb-gold-mid);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
+}
+
+.fb-cover-crest {
+  width: 78px;
+  height: 78px;
+}
+
+.fb-cover-engraving {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.fb-gold-foil-names {
+  margin: 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(1.38rem, 4.4vw, 1.72rem);
+  letter-spacing: 0.16em;
+  background: linear-gradient(
+    135deg,
+    #b78936 0%,
+    #f6dea0 32%,
+    #d6a84f 56%,
+    #fae5b2 78%,
+    #9f7328 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.82));
+}
+
+.fb-gold-rule {
+  width: 68px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--fb-gold-bright), transparent);
+}
+
+.fb-gold-foil-motto {
+  margin: 0;
+  max-width: 220px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.05rem;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #ebd096;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.fb-closed-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.fb-open-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 213, 139, 0.56);
+  background: linear-gradient(135deg, #4b261c 0%, #2d140f 100%);
+  color: #f9ebd0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.86rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 232, 182, 0.25);
+}
+
+.fb-open-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--fb-gold-bright);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fb-closed-hint {
+  margin: 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(230, 210, 178, 0.62);
+}
+
+/* ==========================================
+   OPEN BIBLE STAGE
+   ========================================== */
+.fb-open-stage {
+  width: 100%;
+  max-width: 1120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.fb-chapter-rail {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.fb-rail-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 190, 124, 0.18);
+  background: rgba(24, 15, 10, 0.62);
+  color: rgba(235, 218, 189, 0.72);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fb-rail-pill:hover {
+  border-color: rgba(242, 213, 139, 0.45);
+  color: #f8eed9;
+}
+
+.fb-rail-pill.is-active {
+  border-color: var(--fb-gold-mid);
+  background: rgba(207, 163, 80, 0.2);
+  color: var(--fb-gold-bright);
+}
+
+.fb-book-shell {
+  position: relative;
+  width: 100%;
+  padding-bottom: 58px;
+}
+
+.fb-open-leather-board {
+  position: relative;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background:
+    linear-gradient(135deg, #432018 0%, #26120e 52%, #1b0c09 100%);
+  box-shadow:
+    0 34px 74px rgba(0, 0, 0, 0.78),
+    inset 0 1px 1px rgba(255, 224, 178, 0.2),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.65);
+}
+
+/* Dynamic left/right gilt page stacks */
+.fb-page-stack {
+  position: absolute;
+  top: 20px;
+  bottom: 20px;
+  width: var(--stack-px, 8px);
+  z-index: 2;
+  pointer-events: none;
+  transition: width 0.45s ease;
+}
+
+.fb-page-stack.is-left {
+  left: 10px;
+  border-radius: 4px 0 0 4px;
+  background: repeating-linear-gradient(
+    90deg,
+    #bfa05b 0px,
+    #f0deb2 1.5px,
+    #8d6d2d 3px
+  );
+  box-shadow: -3px 0 8px rgba(0, 0, 0, 0.45);
+}
+
+.fb-page-stack.is-right {
+  right: 10px;
+  border-radius: 0 4px 4px 0;
+  background: repeating-linear-gradient(
+    90deg,
+    #8d6d2d 0px,
+    #f0deb2 1.5px,
+    #bfa05b 3px
+  );
+  box-shadow: 3px 0 8px rgba(0, 0, 0, 0.45);
+}
+
+.fb-spread-viewport {
+  position: relative;
+  z-index: 3;
+  perspective: 2200px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--fb-parchment);
+  box-shadow:
+    inset 0 0 0 1px rgba(154, 124, 72, 0.35),
+    0 4px 20px rgba(0, 0, 0, 0.45);
+}
+
+/* Central Spine Gutter */
+.fb-spine-gutter {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 54px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 6;
+  background: linear-gradient(
+    90deg,
+    rgba(74, 52, 32, 0) 0%,
+    rgba(62, 42, 24, 0.14) 36%,
+    rgba(32, 20, 12, 0.34) 50%,
+    rgba(62, 42, 24, 0.14) 64%,
+    rgba(74, 52, 32, 0) 100%
+  );
+}
+
+/* 3D Sweeping Turning Leaf Overlay */
+.fb-turning-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 50%;
+  transform-origin: left center;
+  pointer-events: none;
+  z-index: 8;
+  background: linear-gradient(
+    90deg,
+    rgba(110, 82, 48, 0.24) 0%,
+    rgba(249, 242, 228, 0.92) 18%,
+    rgba(235, 220, 192, 0.85) 100%
+  );
+  box-shadow: -12px 0 28px rgba(24, 14, 8, 0.25);
+}
+
+.fb-spread-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 575px;
+  transform-style: preserve-3d;
+}
+
+/* Individual Cotton-Rag Bible Pages */
+.fb-page-leaf {
+  position: relative;
+  padding: clamp(24px, 3.2vw, 42px) clamp(24px, 3.4vw, 44px);
+  color: var(--fb-ink);
+  display: flex;
+  flex-direction: column;
+  background-color: var(--fb-parchment);
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.45), transparent 55%),
+    radial-gradient(circle at 80% 85%, rgba(196, 170, 128, 0.18), transparent 60%);
+}
+
+.fb-page-leaf.is-left {
+  padding-right: clamp(28px, 4vw, 52px);
+  box-shadow: inset -18px 0 28px rgba(84, 58, 34, 0.08);
+}
+
+.fb-page-leaf.is-right {
+  padding-left: clamp(28px, 4vw, 52px);
+  box-shadow: inset 18px 0 28px rgba(84, 58, 34, 0.08);
+}
+
+.fb-running-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid rgba(132, 102, 62, 0.25);
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--fb-ink-muted);
+}
+
+/* ==========================================
+   SPREAD 0: MARBLED ENDPAPER & DEDICATION
+   ========================================== */
+.fb-endpaper-page {
+  justify-content: center;
+  background:
+    radial-gradient(circle at 30% 25%, rgba(139, 38, 53, 0.14), transparent 52%),
+    radial-gradient(circle at 75% 78%, rgba(180, 134, 54, 0.18), transparent 55%),
+    repeating-linear-gradient(
+      125deg,
+      rgba(90, 56, 36, 0.04) 0px,
+      rgba(90, 56, 36, 0.04) 14px,
+      rgba(210, 178, 120, 0.05) 14px,
+      rgba(210, 178, 120, 0.05) 28px
+    ),
+    #efe4cf;
+}
+
+.fb-marbled-frame {
+  border: 1px solid rgba(143, 105, 38, 0.34);
+  padding: 14px;
+  background: rgba(248, 242, 230, 0.72);
+}
+
+.fb-bookplate {
+  border: 1px double rgba(143, 105, 38, 0.55);
+  padding: 32px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  background: #faf4e8;
+}
+
+.fb-bookplate-kicker {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  color: var(--fb-gold-deep);
+}
+
+.fb-bookplate-crest {
+  width: 68px;
+  height: 68px;
+  color: var(--fb-gold-deep);
+  filter: none;
+}
+
+.fb-bookplate-sub {
+  margin: 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--fb-ink-muted);
+}
+
+.fb-bookplate-names {
+  margin: 2px 0 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.45rem;
+  letter-spacing: 0.14em;
+  color: var(--fb-ink);
+}
+
+.fb-bookplate-for {
+  margin: 0;
+  font-size: 1.1rem;
+  font-style: italic;
+  color: var(--fb-ink-soft);
+}
+
+.fb-bookplate-date {
+  margin-top: 8px;
+  font-family: 'Courier Prime', monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--fb-ink-muted);
+}
+
+.fb-dedication-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+
+.fb-handwriting-salutation {
+  margin: 0;
+  font-family: 'Caveat', cursive;
+  font-size: 2rem;
+  font-weight: 600;
+  color: #3d2419;
+}
+
+.fb-handwriting-body p {
+  margin: 0 0 12px;
+  font-family: 'Caveat', cursive;
+  font-size: 1.38rem;
+  line-height: 1.5;
+  color: #2f2119;
+}
+
+.fb-handwriting-sig {
+  margin: 6px 0 0;
+  font-family: 'Caveat', cursive;
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: #6b282c;
+  text-align: right;
+}
+
+.fb-page-footer-hint {
+  margin-top: 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--fb-ink-muted);
+  text-align: right;
+}
+
+/* ==========================================
+   SPREADS 1–5: SCRIPTURE & REFLECTION
+   ========================================== */
+.fb-top-ribbon-anchor {
+  position: absolute;
+  top: 0;
+  left: 34px;
+  width: 18px;
+  height: 22px;
+  background: linear-gradient(90deg, var(--ribbon-dark), var(--ribbon-color), var(--ribbon-dark));
+  border-radius: 0 0 3px 3px;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.22);
+}
+
+.fb-scripture-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.fb-scripture-badge {
+  display: inline-block;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--fb-gold-deep);
+  margin-bottom: 4px;
+}
+
+.fb-scripture-ref {
+  margin: 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(1.38rem, 2.4vw, 1.72rem);
+  font-weight: 600;
+  color: var(--fb-ink);
+  letter-spacing: 0.04em;
+}
+
+.fb-scripture-super {
+  margin: 4px 0 0;
+  font-size: 0.98rem;
+  font-style: italic;
+  color: var(--fb-ink-muted);
+}
+
+.fb-verse-block {
+  font-size: clamp(1.14rem, 1.8vw, 1.28rem);
+  line-height: 1.72;
+  color: #241b15;
+  text-align: left;
+}
+
+.fb-dropcap {
+  float: left;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 3.35rem;
+  line-height: 0.84;
+  padding: 6px 10px 0 0;
+  color: var(--fb-gold-deep);
+  font-weight: 600;
+}
+
+.fb-verse-num {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.66em;
+  font-weight: 700;
+  color: var(--fb-gold-deep);
+  margin-right: 3px;
+}
+
+.fb-gold-highlight {
+  background: linear-gradient(
+    180deg,
+    transparent 58%,
+    rgba(214, 168, 79, 0.24) 58%,
+    rgba(214, 168, 79, 0.24) 94%,
+    transparent 94%
+  );
+  color: inherit;
+  padding: 0 2px;
+  transition: background 0.35s ease;
+}
+
+.fb-verse-block.is-highlighted .fb-gold-highlight {
+  background: linear-gradient(
+    180deg,
+    rgba(242, 213, 139, 0.18) 12%,
+    rgba(222, 174, 72, 0.45) 82%,
+    rgba(196, 142, 42, 0.55) 100%
+  );
+  border-radius: 3px;
+}
+
+.fb-margin-note-card {
+  margin-top: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-left: 2px solid rgba(143, 105, 38, 0.48);
+  background: rgba(235, 222, 197, 0.52);
+  border-radius: 0 6px 6px 0;
+}
+
+.fb-margin-pin {
+  color: var(--fb-gold-deep);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.fb-margin-note-text {
+  margin: 0;
+  font-family: 'Caveat', cursive;
+  font-size: 1.24rem;
+  line-height: 1.35;
+  color: #4b3526;
+}
+
+.fb-highlight-toggle {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(143, 105, 38, 0.35);
+  background: rgba(255, 250, 240, 0.72);
+  color: var(--fb-ink-soft);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fb-highlight-toggle:hover,
+.fb-highlight-toggle.is-active {
+  border-color: var(--fb-gold-deep);
+  background: rgba(232, 195, 112, 0.26);
+  color: var(--fb-ink);
+}
+
+.fb-highlight-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f2d58b, #b78936);
+}
+
+/* Right Page: Biblical Meaning & Relationship Reflection */
+.fb-reflection-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.fb-theme-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.fb-theme-num {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ribbon-color);
+  color: #faf3e4;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1rem;
+  font-weight: 600;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 240, 210, 0.28),
+    0 4px 12px rgba(0, 0, 0, 0.16);
+}
+
+.fb-theme-title {
+  margin: 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(1.18rem, 2.2vw, 1.46rem);
+  font-weight: 600;
+  color: var(--fb-ink);
+}
+
+.fb-theme-sub {
+  margin: 2px 0 0;
+  font-size: 1.04rem;
+  font-style: italic;
+  color: var(--fb-ink-soft);
+}
+
+.fb-ornamental-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--fb-gold-deep);
+}
+
+.fb-ornamental-divider span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(143, 105, 38, 0.42), transparent);
+}
+
+.fb-ornamental-divider i {
+  font-style: normal;
+  font-size: 11px;
+}
+
+.fb-reflection-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fb-section-kicker {
+  margin: 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fb-gold-deep);
+}
+
+.fb-meaning-text,
+.fb-personal-text {
+  margin: 0;
+  font-size: 1.08rem;
+  line-height: 1.64;
+  color: #2c2119;
+}
+
+.fb-reflection-block.is-personal {
+  padding: 16px 18px;
+  border-radius: 8px;
+  background: rgba(235, 222, 198, 0.5);
+  border: 1px solid rgba(143, 105, 38, 0.22);
+}
+
+/* ==========================================
+   SPREAD 6: THE UNFINISHED FAMILY RECORD
+   ========================================== */
+.fb-family-left-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 16px;
+  padding: 12px;
+}
+
+.fb-family-big-crest {
+  width: 96px;
+  height: 96px;
+  color: var(--fb-gold-deep);
+  filter: none;
+}
+
+.fb-family-verse {
+  margin: 0;
+  max-width: 320px;
+  font-size: 1.32rem;
+  font-style: italic;
+  line-height: 1.55;
+  color: var(--fb-ink);
+}
+
+.fb-family-verse-ref {
+  margin: 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--fb-gold-deep);
+}
+
+.fb-family-left-note {
+  margin: 0;
+  max-width: 280px;
+  font-size: 1.02rem;
+  color: var(--fb-ink-soft);
+}
+
+.fb-family-record-page {
+  justify-content: center;
+}
+
+.fb-victorian-record-frame {
+  position: relative;
+  flex: 1;
+  border: 2px solid rgba(143, 105, 38, 0.45);
+  box-shadow: inset 0 0 0 5px #f7f0e2, inset 0 0 0 6px rgba(143, 105, 38, 0.34);
+  padding: 30px 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.fb-victorian-record-frame .fb-corner-filigree {
+  color: rgba(143, 105, 38, 0.55);
+  width: 28px;
+  height: 28px;
+}
+
+.fb-victorian-record-frame .fb-corner-filigree.is-tl { top: 8px; left: 8px; }
+.fb-victorian-record-frame .fb-corner-filigree.is-tr { top: 8px; right: 8px; }
+.fb-victorian-record-frame .fb-corner-filigree.is-bl { bottom: 8px; left: 8px; }
+.fb-victorian-record-frame .fb-corner-filigree.is-br { bottom: 8px; right: 8px; }
+
+.fb-record-eyebrow {
+  margin: 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 0.26em;
+  color: var(--fb-gold-deep);
+}
+
+.fb-record-family {
+  margin: 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(1.5rem, 2.8vw, 1.92rem);
+  font-weight: 600;
+  color: var(--fb-ink);
+  letter-spacing: 0.05em;
+}
+
+.fb-record-sub {
+  margin: 0 0 12px;
+  font-size: 1.06rem;
+  font-style: italic;
+  color: var(--fb-ink-soft);
+}
+
+.fb-record-fields {
+  width: 100%;
+  max-width: 310px;
+  margin: 8px 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.fb-record-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.fb-record-row dt {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  color: var(--fb-ink-muted);
+}
+
+.fb-record-row dd {
+  margin: 0;
+  width: 100%;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(143, 105, 38, 0.36);
+}
+
+.fb-record-value {
+  font-family: 'Caveat', cursive;
+  font-size: 1.85rem;
+  font-weight: 600;
+  color: #2f1f16;
+}
+
+.fb-record-row.is-unwritten dd {
+  border-bottom-style: dashed;
+  border-bottom-color: rgba(143, 105, 38, 0.58);
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fb-unwritten-line {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 78%;
+  height: 18px;
+}
+
+.fb-unwritten-glow {
+  display: block;
+  width: 100%;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(207, 163, 80, 0.72), transparent);
+}
+
+.fb-record-blessing {
+  margin: 4px 0 0;
+  max-width: 300px;
+  font-size: 1.02rem;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--fb-ink-soft);
+}
+
+.fb-record-stamp {
+  margin: 8px 0 0;
+  font-family: 'Courier Prime', monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--fb-gold-deep);
+}
+
+/* ==========================================
+   SPREAD 7: WAX-SEALED FINAL LETTER
+   ========================================== */
+.fb-letter-left-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+  padding: 12px;
+}
+
+.fb-letter-kicker {
+  margin: 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  color: var(--fb-gold-deep);
+}
+
+.fb-letter-left-title {
+  margin: 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(1.26rem, 2.4vw, 1.58rem);
+  line-height: 1.35;
+  color: var(--fb-ink);
+}
+
+.fb-letter-left-note {
+  margin: 0;
+  max-width: 300px;
+  font-size: 1.06rem;
+  font-style: italic;
+  line-height: 1.55;
+  color: var(--fb-ink-soft);
+}
+
+.fb-letter-date-pill {
+  margin-top: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(143, 105, 38, 0.34);
+  font-family: 'Courier Prime', monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--fb-gold-deep);
+}
+
+.fb-final-letter-page {
+  justify-content: center;
+}
+
+.fb-envelope-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.fb-envelope-card {
+  position: relative;
+  width: 100%;
+  max-width: 350px;
+  padding: 52px 24px 32px;
+  border-radius: 8px;
+  background: linear-gradient(160deg, #fbf6ea 0%, #ede0c6 100%);
+  border: 1px solid rgba(143, 105, 38, 0.35);
+  box-shadow: 0 18px 36px rgba(42, 26, 14, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.fb-envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 78px;
+  background: linear-gradient(180deg, rgba(214, 193, 156, 0.65), rgba(246, 238, 222, 0.1));
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  border-bottom: 1px solid rgba(143, 105, 38, 0.2);
+}
+
+.fb-envelope-to {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-family: 'Caveat', cursive;
+  font-size: 1.55rem;
+  color: var(--fb-ink);
+}
+
+.fb-wax-seal-btn {
+  position: relative;
+  z-index: 2;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  border: none;
+  background: radial-gradient(circle at 32% 28%, #b33847 0%, #7d1b28 62%, #4e0e16 100%);
+  box-shadow:
+    0 10px 22px rgba(78, 14, 22, 0.45),
+    inset 0 2px 4px rgba(255, 190, 195, 0.32),
+    inset 0 -3px 6px rgba(34, 4, 8, 0.6);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.fb-wax-seal-ring {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(242, 206, 148, 0.42);
+  display: grid;
+  place-items: center;
+}
+
+.fb-wax-monogram {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #f4d8a6;
+  text-shadow: 0 1px 2px rgba(40, 4, 8, 0.7);
+}
+
+.fb-unseal-text-btn {
+  background: none;
+  border: none;
+  padding: 6px 12px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7d1b28;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.fb-letter-sheet {
+  max-height: 515px;
+  overflow-y: auto;
+  padding-right: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(143, 105, 38, 0.4) transparent;
+}
+
+.fb-letter-heading {
+  margin: 0 0 10px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.14em;
+  color: #7d1b28;
+}
+
+.fb-letter-salutation {
+  margin: 0 0 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--fb-ink);
+}
+
+.fb-letter-paragraphs p {
+  margin: 0 0 11px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem;
+  line-height: 1.66;
+  letter-spacing: 0.03em;
+  color: #2e231c;
+}
+
+.fb-letter-footer {
+  margin: 16px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(143, 105, 38, 0.25);
+  font-family: 'Courier Prime', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--fb-ink-muted);
+}
+
+/* ==========================================
+   FIVE INTERACTIVE HANGING SILK RIBBONS
+   ========================================== */
+.fb-silk-ribbons {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(8px, 1.8vw, 18px);
+  z-index: 4;
+}
+
+.fb-silk-ribbon {
+  position: relative;
+  width: clamp(54px, 9.5vw, 96px);
+  min-height: 68px;
+  padding: 12px 6px 20px;
+  border: none;
+  background:
+    linear-gradient(
+      90deg,
+      var(--ribbon-dark) 0%,
+      var(--ribbon-color) 28%,
+      color-mix(in srgb, var(--ribbon-color) 82%, white 18%) 52%,
+      var(--ribbon-color) 74%,
+      var(--ribbon-dark) 100%
+    );
+  color: #fbf3e4;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  box-shadow: 0 12px 20px rgba(0, 0, 0, 0.45);
+}
+
+.fb-silk-ribbon.is-active {
+  box-shadow:
+    0 16px 26px rgba(0, 0, 0, 0.56),
+    inset 0 2px 0 rgba(255, 232, 180, 0.45);
+}
+
+.fb-ribbon-num {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--ribbon-accent);
+}
+
+.fb-ribbon-ref {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  opacity: 0.9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* ==========================================
+   PAGE TURN CONTROLS & COLOPHON
+   ========================================== */
+.fb-turn-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 6px;
+}
+
+.fb-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 190, 124, 0.28);
+  background: rgba(28, 17, 12, 0.78);
+  color: #f3e6cf;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fb-nav-btn svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fb-nav-btn.is-primary {
+  border-color: rgba(242, 213, 139, 0.52);
+  background: linear-gradient(135deg, #4b261c 0%, #2c140f 100%);
+  color: var(--fb-gold-bright);
+}
+
+.fb-nav-btn:hover:not(:disabled) {
+  border-color: var(--fb-gold-bright);
+  transform: translateY(-1px);
+}
+
+.fb-nav-btn:disabled {
+  opacity: 0.34;
+  cursor: not-allowed;
+}
+
+.fb-spread-counter {
+  min-width: 58px;
+  text-align: center;
+  font-family: 'Courier Prime', monospace;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: rgba(238, 220, 190, 0.72);
+}
+
+.fb-colophon {
+  padding: 12px clamp(16px, 4vw, 36px) 22px;
+  text-align: center;
+}
+
+.fb-colophon p {
+  margin: 0 auto;
+  max-width: 720px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  line-height: 1.55;
+  color: rgba(220, 200, 172, 0.45);
+}
+
+/* ==========================================
+   RESPONSIVE MOBILE FOLIO
+   ========================================== */
+@media (max-width: 820px) {
+  .fb-topbar-center {
+    display: none;
+  }
+
+  .fb-open-leather-board {
+    padding: 10px;
+  }
+
+  .fb-page-stack,
+  .fb-spine-gutter,
+  .fb-turning-leaf {
+    display: none;
+  }
+
+  .fb-spread-grid {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .fb-page-leaf.is-left,
+  .fb-page-leaf.is-right {
+    padding: 24px 20px;
+    box-shadow: none;
+  }
+
+  .fb-page-leaf.is-left {
+    border-bottom: 1px solid rgba(143, 105, 38, 0.22);
+  }
+
+  .fb-letter-sheet {
+    max-height: none;
+    overflow: visible;
+    padding-right: 0;
+  }
+
+  .fb-ribbon-ref {
+    display: none;
+  }
+
+  .fb-silk-ribbon {
+    width: 48px;
+    min-height: 54px;
+    padding: 10px 4px 16px;
+  }
+
+  .fb-book-shell {
+    padding-bottom: 50px;
+  }
+}
