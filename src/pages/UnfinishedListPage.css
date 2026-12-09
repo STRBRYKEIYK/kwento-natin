@@ -1392,6 +1392,109 @@
 }
 
 /* ==========================================
+   3D PHYSICAL CONTENT-CARRYING PAGE FLIP
+   ========================================== */
+.ul-flip-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  perspective: 2200px;
+  pointer-events: none;
+}
+
+.ul-flip-cast-shadow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  pointer-events: none;
+}
+
+.ul-flip-cast-shadow.is-forward {
+  right: 0;
+  background: linear-gradient(90deg, rgba(36, 24, 12, 0.34), rgba(36, 24, 12, 0.08) 55%, transparent);
+}
+
+.ul-flip-cast-shadow.is-backward {
+  left: 0;
+  background: linear-gradient(270deg, rgba(36, 24, 12, 0.34), rgba(36, 24, 12, 0.08) 55%, transparent);
+}
+
+.ul-flip-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.ul-flip-leaf.is-right-origin {
+  right: 0;
+  transform-origin: left center;
+}
+
+.ul-flip-leaf.is-left-origin {
+  left: 0;
+  transform-origin: right center;
+}
+
+.ul-flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  background: var(--ul-paper);
+  box-shadow: 0 0 22px rgba(34, 22, 10, 0.22);
+}
+
+.ul-flip-back.is-forward {
+  transform: rotateY(180deg);
+}
+
+.ul-flip-back.is-backward {
+  transform: rotateY(-180deg);
+}
+
+.ul-leaf-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(36, 24, 12, 0.26), transparent 42%, rgba(36, 24, 12, 0.14));
+}
+
+/* Mobile single-page leaf swinging around the left stitched spine */
+.ul-flip-stage.is-mobile {
+  perspective: 1800px;
+}
+
+.ul-mobile-flip-leaf {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.ul-mobile-leaf-content {
+  border-radius: 3px 8px 8px 3px;
+  box-shadow: 8px 0 28px rgba(32, 20, 8, 0.36);
+}
+
+.ul-mobile-paper-back {
+  transform: rotateY(180deg);
+  background:
+    linear-gradient(90deg, rgba(58, 42, 22, 0.14) 0%, transparent 18%, rgba(58, 42, 22, 0.08) 100%),
+    #f3ead6;
+  border-radius: 8px 3px 3px 8px;
+}
+
+.ul-spread.is-static {
+  overflow: hidden;
+}
+
+/* ==========================================
    MOBILE HANDHELD POCKET NOTEBOOK (<=900px)
    ========================================== */
 @media (max-width: 900px) {
