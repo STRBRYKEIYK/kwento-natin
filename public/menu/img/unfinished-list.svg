@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-label="Chico &amp; Chica — The Unfinished List">
+  <defs>
+    <radialGradient id="deskWarm" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#f5ecdb"/>
+      <stop offset="60%" stop-color="#e5d7bd"/>
+      <stop offset="100%" stop-color="#d2bf9f"/>
+    </radialGradient>
+    <linearGradient id="linenCover" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#415646"/>
+      <stop offset="52%" stop-color="#314235"/>
+      <stop offset="100%" stop-color="#222f25"/>
+    </linearGradient>
+    <linearGradient id="spineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1a241d"/>
+      <stop offset="40%" stop-color="#415646"/>
+      <stop offset="80%" stop-color="#29382d"/>
+      <stop offset="100%" stop-color="#19231b"/>
+    </linearGradient>
+    <linearGradient id="foilGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#cba052"/>
+      <stop offset="45%" stop-color="#f6e0aa"/>
+      <stop offset="100%" stop-color="#b98a3b"/>
+    </linearGradient>
+    <filter id="bookShadow" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="26" stdDeviation="22" flood-color="#2a1f12" flood-opacity="0.38"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="900" fill="url(#deskWarm)"/>
+
+  <!-- Subtle mustard herringbone stripes -->
+  <g opacity="0.16" stroke="#b9832a" stroke-width="1.5">
+    <line x1="0" y1="150" x2="1200" y2="150"/>
+    <line x1="0" y1="310" x2="1200" y2="310"/>
+    <line x1="0" y1="590" x2="1200" y2="590"/>
+    <line x1="0" y1="750" x2="1200" y2="750"/>
+  </g>
+
+  <!-- Vintage Clothbound Notebook -->
+  <g transform="translate(362, 108)" filter="url(#bookShadow)">
+    <!-- Mustard silk ribbon bookmark -->
+    <polygon points="104,650 130,650 130,740 117,722 104,740" fill="#c48f36"/>
+
+    <!-- Cream paper edges -->
+    <rect x="466" y="16" width="16" height="632" rx="4" fill="#f3e9d6" stroke="#d5c5a7" stroke-width="1"/>
+    <rect x="34" y="646" width="444" height="14" rx="4" fill="#efe2c8"/>
+
+    <!-- Linen cover -->
+    <rect x="0" y="0" width="470" height="656" rx="16" fill="url(#linenCover)" stroke="#4c6452" stroke-width="1.5"/>
+
+    <!-- Spine -->
+    <rect x="0" y="0" width="42" height="656" rx="10" fill="url(#spineGrad)"/>
+
+    <!-- Embossed border -->
+    <rect x="68" y="34" width="372" height="588" rx="6" fill="none" stroke="url(#foilGold)" stroke-opacity="0.54" stroke-width="1.5"/>
+    <rect x="78" y="44" width="352" height="568" rx="4" fill="none" stroke="url(#foilGold)" stroke-opacity="0.24" stroke-width="1"/>
+
+    <!-- Botanical sprig -->
+    <g transform="translate(254, 174)" stroke="url(#foilGold)" fill="none" stroke-width="1.6" stroke-linecap="round">
+      <path d="M-46 28 C-24 20, -10 20, 0 30 C10 20, 24 20, 46 28" opacity="0.72"/>
+      <path d="M0 -24 C-4 -8, -4 6, 0 22 M0 -10 C-12 -15, -20 -13, -24 -5 M0 -6 C12 -12, 20 -10, 24 -2 M0 5 C-10 3, -17 6, -20 12 M0 7 C10 5, 17 8, 20 14"/>
+      <circle cx="0" cy="-26" r="2.5" fill="#f6e0aa" stroke="none"/>
+    </g>
+
+    <text x="254" y="106" text-anchor="middle" fill="url(#foilGold)" font-family="Georgia, serif" font-size="15" letter-spacing="6">CHICO &amp; CHICA</text>
+    <text x="254" y="294" text-anchor="middle" fill="#f7e4b6" font-family="Georgia, serif" font-size="42" font-weight="600">The Unfinished</text>
+    <text x="254" y="344" text-anchor="middle" fill="#f7e4b6" font-family="Georgia, serif" font-size="42" font-weight="600">List</text>
+
+    <line x1="194" y1="378" x2="314" y2="378" stroke="url(#foilGold)" stroke-width="1.2" opacity="0.75"/>
+
+    <text x="254" y="422" text-anchor="middle" fill="#ebd6a7" font-family="Georgia, serif" font-style="italic" font-size="19">There is still so much life</text>
+    <text x="254" y="450" text-anchor="middle" fill="#ebd6a7" font-family="Georgia, serif" font-style="italic" font-size="19">to discover together.</text>
+
+    <text x="254" y="556" text-anchor="middle" fill="url(#foilGold)" font-family="Georgia, serif" font-size="12" letter-spacing="4" opacity="0.8">EST. AUGUST 6, 2026</text>
+    <text x="254" y="582" text-anchor="middle" fill="url(#foilGold)" font-family="Georgia, serif" font-size="11.5" letter-spacing="3.5" opacity="0.72">SPECIAL 11:11 · DECEMBER 9, 2026</text>
+  </g>
+</svg>
