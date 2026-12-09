@@ -62,7 +62,7 @@ describe('UnfinishedListPage', () => {
 
     // Opening spread
     expect(await screen.findByText('0/16 completed')).toBeInTheDocument();
-    expect(screen.getByText(/Gagawin ko listahan niyan, to-do list natin/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Gagawin ko listahan niyan, to-do list natin/i)).toBeInTheDocument();
     expect(screen.getByText(/LAHAT NG PLANO NANG MAGKASAMA/i)).toBeInTheDocument();
 
     // Navigate to Little Adventures and reveal Where It Began
@@ -76,7 +76,8 @@ describe('UnfinishedListPage', () => {
     expect(screen.getByText(/Doon tayo sa ano, greens/i)).toBeInTheDocument();
 
     // Navigate to Dedication Letter
-    await user.click(screen.getByRole('button', { name: /11:11\s*Liham/i }));
+    const [letterTab] = screen.getAllByRole('button', { name: /11:11\s*Liham/i });
+    await user.click(letterTab);
     expect(await screen.findByText('ASAWAAAA KOOOO!!!')).toBeInTheDocument();
     expect(screen.getByText(/JERSEY ANNE/i)).toBeInTheDocument();
     expect(screen.getByText(/HAPPY SPECIAL 11:11!/i)).toBeInTheDocument();

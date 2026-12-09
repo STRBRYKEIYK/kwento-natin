@@ -1,18 +1,19 @@
 /* Special 11:11 — The Unfinished List
-   Tactile Physical Clothbound Notebook (Desktop Two-Page Spread + Handheld Mobile Notebook) */
+   Device-Native Physical Clothbound Notebook
+   - Desktop (>900px): Viewport-fitted open two-page hardcover spread with right-edge index tabs & page dome lighting
+   - Mobile (<=900px): Handheld pocket journal with left stitched spine, top divider tabs & thumb-reachable bottom folio pager */
 
 .ul-shell {
-  --ul-desk-bg: #e6dac4;
-  --ul-desk-deep: #d4c3a4;
-  --ul-paper: #fbf5e9;
-  --ul-paper-edge: #efe4ce;
+  --ul-desk-bg: #e5d8c0;
+  --ul-desk-deep: #cfbd9c;
+  --ul-paper: #fbf5e8;
   --ul-paper-line: rgba(133, 108, 76, 0.17);
   --ul-margin-rule: rgba(182, 92, 74, 0.22);
   --ul-ink: #2c241b;
   --ul-ink-soft: #5a4d3e;
-  --ul-ink-muted: #887864;
+  --ul-ink-muted: #867662;
   --ul-linen: #374a3c;
-  --ul-linen-deep: #243328;
+  --ul-linen-deep: #223026;
   --ul-gold: #e7c782;
   --ul-mustard: #c48f36;
   --ul-terracotta: #a74e38;
@@ -24,74 +25,117 @@
   color: var(--ul-ink);
   font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
   background:
-    radial-gradient(circle at 20% 10%, rgba(255, 250, 238, 0.72), transparent 46%),
-    radial-gradient(circle at 86% 88%, rgba(184, 134, 48, 0.18), transparent 46%),
+    radial-gradient(circle at 22% 10%, rgba(255, 250, 238, 0.72), transparent 46%),
+    radial-gradient(circle at 84% 90%, rgba(184, 134, 48, 0.2), transparent 48%),
     linear-gradient(155deg, var(--ul-desk-bg) 0%, var(--ul-desk-deep) 100%);
   overflow-x: hidden;
-  padding-bottom: max(2rem, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
 }
 
-/* Warm mustard herringbone weave across the wooden/picnic surface */
 .ul-desk-pattern {
   position: fixed;
   inset: 0;
   pointer-events: none;
   opacity: 0.24;
   background-image:
-    repeating-linear-gradient(
-      135deg,
-      rgba(176, 128, 46, 0.12) 0 2px,
-      transparent 2px 14px
-    ),
-    repeating-linear-gradient(
-      45deg,
-      rgba(176, 128, 46, 0.09) 0 2px,
-      transparent 2px 14px
-    );
+    repeating-linear-gradient(135deg, rgba(176, 128, 46, 0.12) 0 2px, transparent 2px 14px),
+    repeating-linear-gradient(45deg, rgba(176, 128, 46, 0.09) 0 2px, transparent 2px 14px);
 }
 
+/* ==========================================
+   MINIMAL SINGLE-ROW DESK TOP BAR
+   ========================================== */
 .ul-topbar {
   position: relative;
-  z-index: 10;
-  max-width: 1120px;
+  z-index: 12;
+  width: 100%;
+  max-width: 1180px;
   margin: 0 auto;
-  padding: max(0.75rem, env(safe-area-inset-top)) 1rem 0.45rem;
+  padding: max(0.65rem, env(safe-area-inset-top)) 1rem 0.45rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.6rem;
+  gap: 0.55rem;
+  box-sizing: border-box;
 }
 
 .ul-back-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.38rem;
-  padding: 0.4rem 0.82rem;
+  gap: 0.35rem;
+  padding: 0.36rem 0.76rem;
   border-radius: 999px;
-  background: rgba(251, 245, 233, 0.84);
+  background: rgba(251, 245, 232, 0.85);
   border: 1px solid var(--ul-border);
   color: var(--ul-ink);
   text-decoration: none;
-  font-size: 0.82rem;
-  font-weight: 500;
+  font-size: 0.8rem;
+  font-weight: 600;
   backdrop-filter: blur(8px);
+}
+
+.ul-topbar-center {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.ul-tray-count {
+  font-size: 0.76rem;
+  color: var(--ul-sage);
+  padding: 0.24rem 0.62rem;
+  border-radius: 999px;
+  background: rgba(251, 245, 232, 0.86);
+  border: 1px solid var(--ul-border);
+  white-space: nowrap;
+}
+
+.ul-author-pills {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(251, 245, 232, 0.82);
+  border: 1px solid var(--ul-border);
+}
+
+.ul-author-pill {
+  border: 0;
+  background: transparent;
+  padding: 0.24rem 0.66rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ul-ink-soft);
+  cursor: pointer;
+  min-height: 28px;
+}
+
+.ul-author-pill.is-chica.is-active {
+  background: var(--ul-terracotta);
+  color: #fff9f2;
+}
+
+.ul-author-pill.is-chico.is-active {
+  background: var(--ul-sage);
+  color: #fff9f2;
 }
 
 .ul-topbar-controls {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.4rem;
 }
 
 .ul-sync-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.38rem;
-  padding: 0.34rem 0.68rem;
+  gap: 0.34rem;
+  padding: 0.3rem 0.62rem;
   border-radius: 999px;
-  font-size: 0.73rem;
-  font-weight: 500;
-  background: rgba(251, 245, 233, 0.84);
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: rgba(251, 245, 232, 0.85);
   border: 1px solid var(--ul-border);
   color: var(--ul-ink-soft);
 }
@@ -115,16 +159,15 @@
 .ul-audio-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.36rem 0.74rem;
-  border-radius: 999px;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
   border: 1px solid var(--ul-border);
-  background: rgba(251, 245, 233, 0.88);
+  background: rgba(251, 245, 232, 0.88);
   color: var(--ul-ink-soft);
-  font-size: 0.76rem;
-  font-weight: 600;
+  font-size: 0.82rem;
   cursor: pointer;
-  min-height: 34px;
 }
 
 .ul-audio-btn.is-on {
@@ -136,37 +179,44 @@
 .ul-stage {
   position: relative;
   z-index: 2;
-  max-width: 1120px;
+  flex: 1;
+  width: 100%;
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 0.25rem 1rem 1.75rem;
+  padding: 0.35rem 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
 }
 
 /* ==========================================
    CLOSED HARDCOVER NOTEBOOK
    ========================================== */
 .ul-cover-scene {
-  min-height: calc(100dvh - 102px);
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.6rem;
-  padding: 0.75rem 0 1.25rem;
+  gap: 1.5rem;
+  padding: 0.5rem 0 1rem;
 }
 
 .ul-book-closed {
   position: relative;
-  width: min(100%, 384px);
+  width: min(100%, 376px);
   aspect-ratio: 3 / 4.05;
   border-radius: 10px 18px 18px 10px;
+  cursor: pointer;
   box-shadow:
-    0 30px 56px -18px rgba(34, 24, 14, 0.46),
-    0 10px 20px -8px rgba(34, 24, 14, 0.26);
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    0 32px 58px -18px rgba(34, 24, 14, 0.48),
+    0 10px 22px -8px rgba(34, 24, 14, 0.28);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ul-book-closed:hover {
-  transform: translateY(-4px);
+  transform: translateY(-5px) rotate(-0.4deg);
 }
 
 .ul-book-spine {
@@ -212,6 +262,7 @@
   height: 100%;
   border-radius: 10px 18px 18px 10px;
   padding: 20px 20px 20px 44px;
+  box-sizing: border-box;
   background:
     radial-gradient(circle at 26% 18%, rgba(255, 245, 220, 0.09), transparent 48%),
     repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.024) 0 1px, transparent 1px 4px),
@@ -225,7 +276,7 @@
   flex: 1;
   border: 1px solid rgba(231, 199, 130, 0.38);
   border-radius: 6px;
-  padding: 1.5rem 1.2rem 1.2rem;
+  padding: 1.45rem 1.2rem 1.15rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -254,7 +305,7 @@
 .ul-cover-emblem {
   width: 78px;
   height: 50px;
-  margin: 1rem 0 0.7rem;
+  margin: 0.95rem 0 0.65rem;
   color: var(--ul-gold);
 }
 
@@ -269,7 +320,7 @@
 }
 
 .ul-cover-tagline {
-  margin: 0.72rem 0 0;
+  margin: 0.7rem 0 0;
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-style: italic;
   font-size: 1.05rem;
@@ -281,7 +332,7 @@
 .ul-cover-divider {
   width: 58px;
   height: 1px;
-  margin: 1.05rem 0 0.85rem;
+  margin: 1rem 0 0.82rem;
   background: linear-gradient(90deg, transparent, rgba(231, 199, 130, 0.72), transparent);
 }
 
@@ -296,7 +347,7 @@
 
 .ul-cover-footer {
   margin-top: auto;
-  padding-top: 1.2rem;
+  padding-top: 1.15rem;
   display: flex;
   flex-direction: column;
   gap: 0.22rem;
@@ -310,181 +361,77 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
 .ul-open-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  padding: 0.86rem 1.75rem;
+  padding: 0.84rem 1.75rem;
   border-radius: 999px;
   border: 1px solid rgba(231, 199, 130, 0.42);
   background: var(--ul-linen);
   color: #f8eed9;
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   font-weight: 600;
   cursor: pointer;
-  min-height: 48px;
+  min-height: 46px;
   box-shadow: 0 12px 24px -10px rgba(32, 44, 34, 0.55);
 }
 
 .ul-cover-hint {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--ul-ink-soft);
 }
 
 /* ==========================================
-   OPEN PHYSICAL NOTEBOOK ON DESK
+   DESKTOP OPEN PHYSICAL NOTEBOOK SPREAD
    ========================================== */
 .ul-notebook-desk {
+  width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 0;
-}
-
-/* Slim desk tray above the notebook */
-.ul-desk-tray {
-  display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  padding: 0.35rem 0.25rem 0.65rem;
 }
 
-.ul-tray-progress {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.55rem;
-}
-
-.ul-tray-label {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.12rem;
-  font-weight: 600;
-  color: var(--ul-ink);
-}
-
-.ul-tray-count {
-  font-size: 0.8rem;
-  color: var(--ul-sage);
-  padding: 0.16rem 0.55rem;
-  border-radius: 999px;
-  background: rgba(251, 245, 233, 0.75);
-  border: 1px solid var(--ul-border);
-}
-
-.ul-author-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.ul-author-caption {
-  font-size: 0.76rem;
-  color: var(--ul-ink-soft);
-}
-
-.ul-author-pills {
-  display: inline-flex;
-  padding: 2px;
-  border-radius: 999px;
-  background: rgba(94, 74, 48, 0.12);
-}
-
-.ul-author-pill {
-  border: 0;
-  background: transparent;
-  padding: 0.28rem 0.74rem;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--ul-ink-soft);
-  cursor: pointer;
-  min-height: 30px;
-}
-
-.ul-author-pill.is-chica.is-active {
-  background: var(--ul-terracotta);
-  color: #fff9f2;
-}
-
-.ul-author-pill.is-chico.is-active {
-  background: var(--ul-sage);
-  color: #fff9f2;
-}
-
-/* Protruding Kraft / Stationery Divider Tabs */
-.ul-divider-tabs {
-  display: flex;
-  gap: 0.32rem;
-  padding: 0 18px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  position: relative;
-  z-index: 4;
-  margin-bottom: -2px;
-}
-
-.ul-divider-tabs::-webkit-scrollbar {
+/* Mobile top tabs & bottom pager hidden on desktop */
+.ul-mobile-tabs,
+.ul-mobile-pager {
   display: none;
 }
 
-.ul-divider-tab {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.36rem;
-  padding: 0.48rem 0.82rem 0.52rem;
-  border-radius: 10px 10px 0 0;
-  border: 1px solid rgba(94, 74, 48, 0.24);
-  border-bottom: 0;
-  background: var(--tab-tint, #e8dcc6);
-  color: var(--ul-ink-soft);
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-  min-height: 38px;
-  box-shadow: inset 0 -3px 6px rgba(64, 46, 24, 0.08);
-  transition: transform 0.16s ease, background 0.16s ease;
+.ul-book-assembly {
+  width: 100%;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
 }
 
-.ul-divider-tab.is-active {
-  background: var(--ul-paper);
-  color: var(--ul-ink);
-  transform: translateY(-2px);
-  box-shadow: 0 -4px 10px -6px rgba(45, 31, 14, 0.28);
+.ul-shell.is-book-open {
+  height: 100dvh;
+  overflow: hidden;
 }
 
-.ul-tab-no {
-  font-size: 0.68rem;
-  letter-spacing: 0.06em;
-  opacity: 0.7;
-}
-
-.ul-tab-count {
-  font-size: 0.68rem;
-  padding: 0.05rem 0.38rem;
-  border-radius: 999px;
-  background: rgba(44, 36, 27, 0.08);
-}
-
-/* ==========================================
-   HARDCOVER BOARD + STACKED PAPER EDGES
-   ========================================== */
+/* Hardcover Linen Board Framing the Open Spread — FIXED physical dimensions */
 .ul-open-book-board {
   position: relative;
+  width: min(960px, calc(100vw - 124px));
+  height: min(650px, calc(100dvh - 96px));
+  min-height: 520px;
   padding: 13px 16px 15px;
   border-radius: 14px;
+  box-sizing: border-box;
   background:
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 4px),
     linear-gradient(155deg, var(--ul-linen) 0%, var(--ul-linen-deep) 100%);
   box-shadow:
-    0 34px 64px -22px rgba(34, 23, 12, 0.52),
-    0 12px 24px -10px rgba(34, 23, 12, 0.32),
-    inset 0 1px 0 rgba(231, 199, 130, 0.24);
+    0 36px 68px -22px rgba(32, 22, 11, 0.54),
+    0 12px 24px -10px rgba(32, 22, 11, 0.34),
+    inset 0 1px 0 rgba(231, 199, 130, 0.26);
+  display: flex;
+  flex-shrink: 0;
 }
 
 /* Realistic stacked page edges peeking on left & right */
@@ -518,12 +465,12 @@
   top: -4px;
   left: 50%;
   transform: translateX(-50%);
-  width: 16px;
-  height: 54px;
+  width: 15px;
+  height: 52px;
   background: linear-gradient(180deg, #b8822c 0%, #d59f43 100%);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
   box-shadow: 0 6px 12px rgba(36, 24, 10, 0.28);
-  z-index: 6;
+  z-index: 8;
   pointer-events: none;
 }
 
@@ -531,35 +478,93 @@
   display: none;
 }
 
-/* Cream Paper Block inside the Hardcover Board */
+/* Protruding Vertical Side Index Tabs (Desktop Right Edge of Book!) */
+.ul-side-tabs {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-left: -3px;
+  z-index: 1;
+  padding: 24px 0;
+}
+
+.ul-side-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.08rem;
+  padding: 0.56rem 0.72rem 0.56rem 0.85rem;
+  min-width: 82px;
+  border-radius: 0 10px 10px 0;
+  border: 1px solid rgba(94, 74, 48, 0.26);
+  border-left: 0;
+  background: var(--tab-tint, #e8dcc6);
+  color: var(--ul-ink-soft);
+  cursor: pointer;
+  box-shadow:
+    inset 4px 0 6px -4px rgba(48, 34, 16, 0.28),
+    3px 4px 10px -6px rgba(34, 23, 12, 0.35);
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.ul-side-tab:hover {
+  transform: translateX(3px);
+}
+
+.ul-side-tab.is-active {
+  background: var(--ul-paper);
+  color: var(--ul-ink);
+  transform: translateX(6px);
+  z-index: 3;
+  box-shadow: 5px 5px 14px -6px rgba(34, 23, 12, 0.38);
+}
+
+.ul-side-tab-no {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--tab-accent, var(--ul-ink-muted));
+}
+
+.ul-side-tab-name {
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Paper Block inside the Hardcover Board */
 .ul-paper-block {
   position: relative;
   z-index: 3;
+  flex: 1;
+  min-width: 0;
   border-radius: 6px;
   background: var(--ul-paper);
   box-shadow:
     0 2px 10px rgba(24, 16, 8, 0.25),
     inset 0 0 0 1px rgba(133, 108, 76, 0.16);
   overflow: hidden;
+  display: flex;
 }
 
-/* Center Sewn Book Gutter (Desktop Two-Page Spread) */
+/* Center Sewn Book Gutter */
 .ul-center-gutter {
   position: absolute;
   top: 0;
-  bottom: 54px;
+  bottom: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: 44px;
+  width: 46px;
   pointer-events: none;
-  z-index: 5;
+  z-index: 6;
   background: linear-gradient(
     90deg,
     transparent 0%,
     rgba(64, 46, 24, 0.05) 26%,
-    rgba(48, 34, 16, 0.17) 48%,
-    rgba(255, 252, 244, 0.4) 50%,
-    rgba(48, 34, 16, 0.14) 52%,
+    rgba(48, 34, 16, 0.19) 48%,
+    rgba(255, 252, 244, 0.45) 50%,
+    rgba(48, 34, 16, 0.16) 52%,
     rgba(64, 46, 24, 0.04) 74%,
     transparent 100%
   );
@@ -571,87 +576,143 @@
 
 .ul-stitch {
   width: 2px;
-  height: 18px;
+  height: 16px;
   border-radius: 2px;
   background: rgba(94, 72, 46, 0.24);
 }
 
-/* ==========================================
-   TWO-PAGE SPREAD & PAPER SHEETS
-   ========================================== */
+/* Two-Page Spread — Bounded to the Book Height */
 .ul-spread {
+  flex: 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  min-height: 620px;
+  height: 100%;
+  min-width: 0;
 }
 
 .ul-sheet {
   position: relative;
-  padding: 1.65rem 2.15rem 2.75rem;
   display: flex;
   flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: 1.35rem 2rem 0.85rem;
+  box-sizing: border-box;
   background:
-    radial-gradient(circle at 1px 1px, rgba(133, 108, 76, 0.15) 1px, transparent 0) 0 0 / 22px 22px,
+    radial-gradient(circle at 1px 1px, rgba(133, 108, 76, 0.14) 1px, transparent 0) 0 0 / 22px 22px,
     var(--ul-paper);
 }
 
+/* Subtle curved-page dome illumination */
 .ul-sheet-left {
-  padding-right: 2.5rem;
+  padding-right: 2.35rem;
+  background-image:
+    linear-gradient(90deg, rgba(255, 252, 244, 0.35) 0%, transparent 18%, transparent 86%, rgba(56, 38, 18, 0.07) 100%),
+    radial-gradient(circle at 1px 1px, rgba(133, 108, 76, 0.14) 1px, transparent 0);
+  background-size: 100% 100%, 22px 22px;
 }
 
 .ul-sheet-right {
-  padding-left: 2.5rem;
+  padding-left: 2.35rem;
+  background-image:
+    linear-gradient(90deg, rgba(56, 38, 18, 0.07) 0%, transparent 14%, transparent 84%, rgba(255, 252, 244, 0.35) 100%),
+    radial-gradient(circle at 1px 1px, rgba(133, 108, 76, 0.14) 1px, transparent 0);
+  background-size: 100% 100%, 22px 22px;
 }
 
 /* Ruled notebook paper with terracotta vertical margin line */
 .ul-ruled-sheet,
 .ul-letter-page {
   background-image:
-    linear-gradient(90deg, transparent 42px, var(--ul-margin-rule) 42px, var(--ul-margin-rule) 43.5px, transparent 43.5px),
-    repeating-linear-gradient(
-      180deg,
-      transparent 0 33px,
-      var(--ul-paper-line) 33px 34px
-    );
+    linear-gradient(90deg, transparent 38px, var(--ul-margin-rule) 38px, var(--ul-margin-rule) 39.5px, transparent 39.5px),
+    repeating-linear-gradient(180deg, transparent 0 32px, var(--ul-paper-line) 32px 33px);
+  background-size: 100% 100%, 100% 33px;
+  background-position: 0 0, 0 54px;
   background-color: var(--ul-paper);
-  background-position: 0 0, 0 58px;
 }
 
 .ul-running-head {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding-bottom: 0.55rem;
-  margin-bottom: 1.15rem;
+  padding-bottom: 0.45rem;
+  margin-bottom: 0.9rem;
   border-bottom: 1px solid rgba(133, 108, 76, 0.2);
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ul-ink-muted);
 }
 
+/* Internal Paper Scroll Area — keeps the physical book anchored on the desk */
+.ul-sheet-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 0.3rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(133, 108, 76, 0.25) transparent;
+}
+
+.ul-sheet-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.ul-sheet-scroll::-webkit-scrollbar-thumb {
+  background: rgba(133, 108, 76, 0.25);
+  border-radius: 999px;
+}
+
+/* Page Footer with Interactive Corner Page-Turn Links & Folios */
+.ul-sheet-foot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.55rem;
+  margin-top: 0.55rem;
+  border-top: 1px solid rgba(133, 108, 76, 0.14);
+}
+
 .ul-folio {
-  position: absolute;
-  bottom: 0.85rem;
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-style: italic;
   font-size: 0.88rem;
   color: var(--ul-ink-muted);
 }
 
-.ul-folio.is-left {
-  left: 1.8rem;
+.ul-corner-link {
+  border: 0;
+  background: transparent;
+  padding: 0.22rem 0.35rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ul-ink-soft);
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease;
 }
 
-.ul-folio.is-right {
-  right: 1.8rem;
+.ul-corner-link:hover {
+  background: rgba(133, 108, 76, 0.1);
+  color: var(--ul-ink);
+  transform: translateX(-2px);
 }
 
+.ul-corner-link.is-next:hover {
+  transform: translateX(2px);
+}
+
+/* ==========================================
+   TYPOGRAPHY & PAPER DETAILS
+   ========================================== */
 .ul-page-eyebrow {
-  margin: 0 0 0.3rem;
-  font-size: 0.68rem;
+  margin: 0 0 0.28rem;
+  font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.15em;
   text-transform: uppercase;
@@ -661,7 +722,7 @@
 .ul-hand-heading {
   margin: 0;
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(1.85rem, 3.6vw, 2.45rem);
+  font-size: clamp(1.8rem, 3.2vw, 2.38rem);
   font-weight: 600;
   line-height: 1.06;
   color: var(--ul-ink);
@@ -669,66 +730,40 @@
 
 .ul-page-lead,
 .ul-chapter-prompt {
-  margin: 0.5rem 0 0;
-  font-size: 0.9rem;
-  line-height: 1.56;
+  margin: 0.45rem 0 0;
+  font-size: 0.88rem;
+  line-height: 1.54;
   color: var(--ul-ink-soft);
 }
 
 .ul-section-script {
-  margin: 0 0 0.6rem;
+  margin: 0 0 0.5rem;
   font-family: 'Caveat', cursive;
-  font-size: 1.48rem;
+  font-size: 1.44rem;
   font-weight: 600;
   color: var(--ul-ink);
 }
 
-/* Washi Tape Strips */
+/* Washi Tape */
 .ul-washi-tape {
   position: absolute;
-  height: 18px;
-  width: 68px;
+  height: 17px;
+  width: 64px;
   background: rgba(212, 165, 84, 0.44);
-  border-left: 1px dashed rgba(154, 112, 42, 0.25);
-  border-right: 1px dashed rgba(154, 112, 42, 0.25);
+  border-left: 1px dashed rgba(154, 112, 42, 0.24);
+  border-right: 1px dashed rgba(154, 112, 42, 0.24);
   pointer-events: none;
 }
 
-.ul-washi-tape.is-top {
-  top: -9px;
-  left: 50%;
-  transform: translateX(-50%) rotate(-1.5deg);
-}
+.ul-washi-tape.is-top { top: -8px; left: 50%; transform: translateX(-50%) rotate(-1.5deg); }
+.ul-washi-tape.is-corner-l { top: -7px; left: 12px; width: 50px; transform: rotate(-7deg); }
+.ul-washi-tape.is-corner-r { top: -7px; right: 12px; width: 50px; transform: rotate(6deg); }
+.ul-washi-tape.is-mini { top: -7px; left: 50%; width: 42px; height: 13px; transform: translateX(-50%) rotate(-2deg); }
 
-.ul-washi-tape.is-corner-l {
-  top: -8px;
-  left: 14px;
-  width: 54px;
-  transform: rotate(-7deg);
-}
-
-.ul-washi-tape.is-corner-r {
-  top: -8px;
-  right: 14px;
-  width: 54px;
-  transform: rotate(6deg);
-}
-
-.ul-washi-tape.is-mini {
-  top: -7px;
-  left: 50%;
-  width: 44px;
-  height: 14px;
-  transform: translateX(-50%) rotate(-2deg);
-}
-
-/* ==========================================
-   OPENING SPREAD DETAILS
-   ========================================== */
 .ul-origin-slip {
   position: relative;
-  margin: 1.35rem 0;
-  padding: 1.05rem 1.15rem;
+  margin: 1.15rem 0;
+  padding: 0.95rem 1.05rem;
   background: #fffdf7;
   border: 1px solid rgba(154, 124, 82, 0.24);
   box-shadow: 0 6px 14px -10px rgba(48, 34, 18, 0.28);
@@ -738,38 +773,34 @@
 .ul-origin-quote {
   margin: 0;
   font-family: 'Caveat', cursive;
-  font-size: 1.55rem;
+  font-size: 1.5rem;
   line-height: 1.22;
   color: var(--ul-ink);
 }
 
 .ul-origin-slip footer {
-  margin-top: 0.35rem;
-  font-size: 0.76rem;
+  margin-top: 0.3rem;
+  font-size: 0.74rem;
   color: var(--ul-ink-muted);
-}
-
-.ul-stage-legend {
-  margin-top: 0.4rem;
 }
 
 .ul-stage-legend-list {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.48rem;
 }
 
 .ul-legend-line {
   display: flex;
   align-items: flex-start;
-  gap: 0.65rem;
-  padding-bottom: 0.48rem;
+  gap: 0.6rem;
+  padding-bottom: 0.42rem;
   border-bottom: 1px dashed rgba(133, 108, 76, 0.2);
 }
 
 .ul-legend-dot {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   margin-top: 0.32rem;
   flex: 0 0 auto;
@@ -779,35 +810,24 @@
 .ul-legend-line.is-plano .ul-legend-dot { background: var(--ul-mustard); }
 .ul-legend-line.is-alaala .ul-legend-dot { background: var(--ul-sage); }
 
-.ul-legend-line strong {
-  font-size: 0.86rem;
-}
-
-.ul-legend-sub {
-  font-size: 0.76rem;
-  color: var(--ul-ink-muted);
-}
-
-.ul-legend-line p {
-  margin: 0.12rem 0 0;
-  font-size: 0.78rem;
-  color: var(--ul-ink-soft);
-}
+.ul-legend-line strong { font-size: 0.84rem; }
+.ul-legend-sub { font-size: 0.74rem; color: var(--ul-ink-muted); }
+.ul-legend-line p { margin: 0.1rem 0 0; font-size: 0.76rem; color: var(--ul-ink-soft); }
 
 .ul-taped-note {
   position: relative;
-  padding: 1rem 1.05rem;
+  padding: 0.92rem 1rem;
   background: #fffdf6;
   border: 1px solid rgba(145, 118, 82, 0.24);
   box-shadow: 0 8px 18px -12px rgba(48, 34, 18, 0.3);
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.58rem;
 }
 
 .ul-quote-meta {
   margin: 0;
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -815,43 +835,34 @@
 }
 
 .ul-chat-line {
-  padding-left: 0.7rem;
+  padding-left: 0.68rem;
   border-left: 2.5px solid var(--ul-sage);
-  font-size: 0.8rem;
-  line-height: 1.48;
+  font-size: 0.78rem;
+  line-height: 1.46;
 }
 
-.ul-chat-line.is-chica {
-  border-left-color: var(--ul-terracotta);
-}
+.ul-chat-line.is-chica { border-left-color: var(--ul-terracotta); }
 
 .ul-chat-who {
   display: block;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
   color: var(--ul-ink-soft);
-  margin-bottom: 0.18rem;
+  margin-bottom: 0.14rem;
 }
 
-.ul-chat-line p {
-  margin: 0;
-}
+.ul-chat-line p { margin: 0; }
 
-.ul-toc-block {
-  margin-top: 1.35rem;
-}
+.ul-toc-block { margin-top: 1.1rem; }
 
-.ul-toc-ruled {
-  display: flex;
-  flex-direction: column;
-}
+.ul-toc-ruled { display: flex; flex-direction: column; }
 
 .ul-toc-row {
   display: flex;
   align-items: baseline;
-  gap: 0.55rem;
+  gap: 0.5rem;
   width: 100%;
-  padding: 0.62rem 0.25rem;
+  padding: 0.52rem 0.2rem;
   border: 0;
   border-bottom: 1px solid var(--ul-paper-line);
   background: transparent;
@@ -860,31 +871,18 @@
   transition: padding-left 0.16s ease;
 }
 
-.ul-toc-row:hover {
-  padding-left: 0.5rem;
-}
+.ul-toc-row:hover { padding-left: 0.45rem; }
 
 .ul-toc-num {
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   font-weight: 700;
   min-width: 24px;
 }
 
-.ul-toc-titles {
-  display: flex;
-  flex-direction: column;
-}
-
-.ul-toc-titles strong {
-  font-size: 0.9rem;
-  color: var(--ul-ink);
-}
-
-.ul-toc-titles span {
-  font-size: 0.74rem;
-  color: var(--ul-ink-muted);
-}
+.ul-toc-titles { display: flex; flex-direction: column; }
+.ul-toc-titles strong { font-size: 0.88rem; color: var(--ul-ink); }
+.ul-toc-titles span { font-size: 0.72rem; color: var(--ul-ink-muted); }
 
 .ul-toc-dots {
   flex: 1;
@@ -894,44 +892,44 @@
 
 .ul-toc-stat {
   font-family: 'Caveat', cursive;
-  font-size: 1.15rem;
+  font-size: 1.14rem;
   font-weight: 600;
   color: var(--ul-ink-soft);
 }
 
 .ul-letter-jump {
-  margin-top: 0.95rem;
+  margin-top: 0.8rem;
   width: 100%;
-  padding: 0.68rem 0.9rem;
+  padding: 0.62rem 0.85rem;
   border-radius: 6px;
   border: 1px dashed rgba(167, 78, 56, 0.45);
   background: rgba(167, 78, 56, 0.06);
   color: var(--ul-terracotta);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
 }
 
 /* ==========================================
-   CHAPTER SPREAD (LEFT COVER + RIGHT RULED LIST)
+   CHAPTER SPREAD DETAILS
    ========================================== */
 .ul-chapter-stamp {
   display: inline-block;
-  padding: 0.16rem 0.58rem;
-  margin-bottom: 0.55rem;
+  padding: 0.14rem 0.55rem;
+  margin-bottom: 0.5rem;
   border: 1.5px solid currentColor;
   border-radius: 4px;
   font-family: 'Courier Prime', monospace;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  transform: rotate(-1.5deg);
+  transform: rotate(-1.4deg);
 }
 
 .ul-chapter-meter {
-  margin-top: 1.25rem;
-  padding-top: 0.9rem;
+  margin-top: 1.05rem;
+  padding-top: 0.82rem;
   border-top: 1px dashed rgba(133, 108, 76, 0.26);
 }
 
@@ -940,9 +938,9 @@
   justify-content: space-between;
   gap: 0.5rem;
   flex-wrap: wrap;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   color: var(--ul-ink-soft);
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.38rem;
 }
 
 .ul-progress-track {
@@ -959,34 +957,32 @@
   transition: width 0.35s ease;
 }
 
-.ul-filter-section {
-  margin-top: 1.15rem;
-}
+.ul-filter-section { margin-top: 1rem; }
 
 .ul-margin-label {
   display: block;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 600;
   color: var(--ul-ink-muted);
-  margin-bottom: 0.42rem;
+  margin-bottom: 0.38rem;
 }
 
 .ul-filter-pills {
   display: flex;
-  gap: 0.35rem;
+  gap: 0.32rem;
   flex-wrap: wrap;
 }
 
 .ul-filter-pill {
-  padding: 0.32rem 0.7rem;
+  padding: 0.28rem 0.66rem;
   border-radius: 999px;
   border: 1px solid var(--ul-border);
-  background: rgba(255, 253, 248, 0.8);
+  background: rgba(255, 253, 248, 0.82);
   color: var(--ul-ink-soft);
-  font-size: 0.75rem;
+  font-size: 0.73rem;
   font-weight: 600;
   cursor: pointer;
-  min-height: 32px;
+  min-height: 30px;
 }
 
 .ul-filter-pill.is-active {
@@ -995,10 +991,9 @@
   border-color: var(--ul-ink);
 }
 
-/* Physical ruled writing line for adding new experiences */
 .ul-write-line-form {
-  margin-top: 1.35rem;
-  padding-top: 1rem;
+  margin-top: 1.15rem;
+  padding-top: 0.9rem;
   border-top: 1px dashed rgba(133, 108, 76, 0.28);
 }
 
@@ -1011,51 +1006,41 @@
 .ul-ruled-input {
   flex: 1;
   min-width: 0;
-  padding: 0.42rem 0.25rem;
+  padding: 0.38rem 0.2rem;
   border: 0;
   border-bottom: 1.5px solid rgba(94, 74, 48, 0.38);
   background: transparent;
   color: var(--ul-ink);
   font-family: 'Caveat', cursive;
-  font-size: 1.35rem;
-  min-height: 42px;
+  font-size: 1.32rem;
+  min-height: 40px;
 }
 
-.ul-ruled-input::placeholder {
-  color: var(--ul-ink-muted);
-}
-
-.ul-ruled-input:focus {
-  outline: none;
-  border-bottom-color: var(--ul-terracotta);
-}
+.ul-ruled-input::placeholder { color: var(--ul-ink-muted); }
+.ul-ruled-input:focus { outline: none; border-bottom-color: var(--ul-terracotta); }
 
 .ul-ink-submit {
-  padding: 0.48rem 1rem;
+  padding: 0.44rem 0.95rem;
   border-radius: 6px;
   border: 1px solid var(--ul-linen);
   background: var(--ul-linen);
   color: #faf4e8;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-  min-height: 38px;
+  min-height: 36px;
 }
 
-.ul-ink-submit:disabled {
-  opacity: 0.42;
-  cursor: not-allowed;
-}
+.ul-ink-submit:disabled { opacity: 0.42; cursor: not-allowed; }
 
 .ul-margin-whisper {
-  margin: auto 0 0;
-  padding-top: 1.25rem;
+  margin: 1rem 0 0;
   font-family: 'Caveat', cursive;
-  font-size: 1.1rem;
+  font-size: 1.08rem;
   color: var(--ul-ink-muted);
 }
 
-/* Ruled Entries Directly on the Paper (No Boxy Web Cards!) */
+/* Ruled Entries */
 .ul-ruled-entries {
   list-style: none;
   margin: 0;
@@ -1065,28 +1050,28 @@
 }
 
 .ul-empty-line {
-  padding: 1.5rem 0.5rem 1.5rem 1.4rem;
+  padding: 1.25rem 0.5rem 1.25rem 1rem;
   font-family: 'Caveat', cursive;
-  font-size: 1.35rem;
+  font-size: 1.32rem;
   color: var(--ul-ink-muted);
 }
 
 .ul-line-entry {
   display: flex;
   align-items: flex-start;
-  gap: 0.72rem;
-  padding: 0.72rem 0 0.82rem;
+  gap: 0.68rem;
+  padding: 0.62rem 0 0.74rem;
   border-bottom: 1px solid rgba(133, 108, 76, 0.22);
 }
 
 .ul-ink-check {
   flex: 0 0 auto;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   margin-top: 0.16rem;
   border-radius: 50%;
   border: 1.5px solid rgba(94, 74, 48, 0.36);
-  background: rgba(255, 253, 248, 0.75);
+  background: rgba(255, 253, 248, 0.78);
   color: var(--ul-ink-muted);
   display: inline-flex;
   align-items: center;
@@ -1107,41 +1092,33 @@
   color: #fffdf8;
 }
 
-.ul-stage-svg {
-  width: 17px;
-  height: 17px;
-}
+.ul-stage-svg { width: 16px; height: 16px; }
 
-.ul-line-content {
-  flex: 1;
-  min-width: 0;
-}
+.ul-line-content { flex: 1; min-width: 0; }
 
 .ul-entry-title {
   margin: 0;
   font-family: 'Caveat', cursive;
-  font-size: clamp(1.36rem, 2.5vw, 1.58rem);
+  font-size: clamp(1.32rem, 2.3vw, 1.54rem);
   font-weight: 600;
   line-height: 1.18;
   color: var(--ul-ink);
 }
 
-.ul-line-entry.is-alaala .ul-entry-title {
-  color: #2c4a35;
-}
+.ul-line-entry.is-alaala .ul-entry-title { color: #2c4a35; }
 
 .ul-entry-desc {
-  margin: 0.2rem 0 0;
-  font-size: 0.82rem;
-  line-height: 1.46;
+  margin: 0.18rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.44;
   color: var(--ul-ink-soft);
 }
 
 .ul-entry-meta {
-  margin-top: 0.42rem;
+  margin-top: 0.38rem;
   display: flex;
   align-items: center;
-  gap: 0.38rem;
+  gap: 0.34rem;
   flex-wrap: wrap;
 }
 
@@ -1149,131 +1126,87 @@
 .ul-origin-stamp,
 .ul-author-ink,
 .ul-date-ink {
-  font-size: 0.68rem;
+  font-size: 0.67rem;
   font-weight: 700;
-  letter-spacing: 0.03em;
-  padding: 0.12rem 0.46rem;
+  letter-spacing: 0.02em;
+  padding: 0.1rem 0.42rem;
   border-radius: 4px;
 }
 
-.ul-stage-stamp.is-pangarap {
-  background: rgba(111, 92, 73, 0.09);
-  color: var(--ul-ink-soft);
-}
+.ul-stage-stamp.is-pangarap { background: rgba(111, 92, 73, 0.09); color: var(--ul-ink-soft); }
+.ul-stage-stamp.is-plano { background: rgba(196, 143, 54, 0.18); color: #8a5e14; }
+.ul-stage-stamp.is-alaala { background: rgba(69, 104, 80, 0.16); color: #2f5139; }
+.ul-origin-stamp { background: rgba(235, 223, 200, 0.72); color: #6b563c; }
+.ul-author-ink.is-chica { color: var(--ul-terracotta); background: transparent; padding-left: 0.1rem; font-style: italic; }
+.ul-author-ink.is-chico { color: var(--ul-sage); background: transparent; padding-left: 0.1rem; font-style: italic; }
+.ul-date-ink { color: var(--ul-ink-muted); background: transparent; }
 
-.ul-stage-stamp.is-plano {
-  background: rgba(196, 143, 54, 0.18);
-  color: #8a5e14;
-}
-
-.ul-stage-stamp.is-alaala {
-  background: rgba(69, 104, 80, 0.16);
-  color: #2f5139;
-}
-
-.ul-origin-stamp {
-  background: rgba(235, 223, 200, 0.72);
-  color: #6b563c;
-}
-
-.ul-author-ink.is-chica {
-  color: var(--ul-terracotta);
-  background: transparent;
-  padding-left: 0.1rem;
-  font-style: italic;
-}
-
-.ul-author-ink.is-chico {
-  color: var(--ul-sage);
-  background: transparent;
-  padding-left: 0.1rem;
-  font-style: italic;
-}
-
-.ul-date-ink {
-  color: var(--ul-ink-muted);
-  background: transparent;
-}
-
-/* Taped Polaroid & Memory Note inside the Notebook */
 .ul-memory-scrap {
-  margin-top: 0.65rem;
+  margin-top: 0.58rem;
   display: flex;
   align-items: flex-start;
-  gap: 0.75rem;
+  gap: 0.7rem;
   flex-wrap: wrap;
 }
 
 .ul-polaroid {
   position: relative;
-  margin: 0.25rem 0 0;
-  padding: 5px 5px 12px;
+  margin: 0.2rem 0 0;
+  padding: 5px 5px 11px;
   background: #fffefb;
   border: 1px solid rgba(94, 74, 48, 0.18);
   box-shadow: 0 8px 16px -10px rgba(44, 32, 18, 0.38);
-  width: 118px;
+  width: 112px;
   transform: rotate(-1.4deg);
 }
 
-.ul-polaroid img {
-  display: block;
-  width: 100%;
-  height: 92px;
-  object-fit: cover;
-}
+.ul-polaroid img { display: block; width: 100%; height: 86px; object-fit: cover; }
 
 .ul-polaroid figcaption {
-  margin-top: 0.28rem;
+  margin-top: 0.24rem;
   text-align: center;
   font-family: 'Caveat', cursive;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   color: var(--ul-ink-soft);
 }
 
 .ul-memory-note {
-  margin: 0.15rem 0 0;
-  flex: 1 1 160px;
+  margin: 0.12rem 0 0;
+  flex: 1 1 150px;
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-style: italic;
-  font-size: 0.98rem;
-  line-height: 1.46;
+  font-size: 0.96rem;
+  line-height: 1.44;
   color: var(--ul-ink);
 }
 
 .ul-entry-actions {
-  margin-top: 0.45rem;
+  margin-top: 0.4rem;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.72rem;
   flex-wrap: wrap;
 }
 
 .ul-where-link,
 .ul-edit-link {
-  padding: 0.22rem 0;
+  padding: 0.18rem 0;
   border: 0;
   border-bottom: 1px dashed currentColor;
   background: transparent;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 600;
   cursor: pointer;
 }
 
-.ul-where-link {
-  color: #8c6018;
-}
+.ul-where-link { color: #8c6018; }
+.ul-edit-link { color: var(--ul-ink-soft); }
 
-.ul-edit-link {
-  color: var(--ul-ink-soft);
-}
-
-.ul-where-drawer {
-  overflow: hidden;
-}
+.ul-where-drawer { overflow: hidden; }
 
 .ul-sticky-slip {
-  margin-top: 0.55rem;
-  padding: 0.7rem 0.82rem;
+  margin-top: 0.48rem;
+  padding: 0.65rem 0.78rem;
   background: #fdf6e3;
   border: 1px solid rgba(196, 143, 54, 0.3);
   border-left: 3px solid var(--ul-mustard);
@@ -1282,130 +1215,64 @@
 
 .ul-where-meta {
   display: flex;
-  gap: 0.32rem;
+  gap: 0.3rem;
   flex-wrap: wrap;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 600;
   color: var(--ul-ink-muted);
-  margin-bottom: 0.28rem;
+  margin-bottom: 0.24rem;
 }
 
-.ul-where-quote {
-  margin: 0;
-  font-size: 0.8rem;
-  line-height: 1.48;
-  color: var(--ul-ink);
-}
+.ul-where-quote { margin: 0; font-size: 0.78rem; line-height: 1.46; color: var(--ul-ink); }
 
 .ul-related-link {
   display: inline-flex;
-  margin-top: 0.45rem;
-  font-size: 0.75rem;
+  margin-top: 0.4rem;
+  font-size: 0.73rem;
   font-weight: 600;
   color: var(--ul-terracotta);
   text-decoration: none;
 }
 
-.ul-blank-lines {
-  margin-top: 0.4rem;
-  display: flex;
-  flex-direction: column;
-}
-
-.ul-blank-lines span {
-  height: 34px;
-  border-bottom: 1px solid rgba(133, 108, 76, 0.14);
-}
+.ul-blank-lines { margin-top: 0.35rem; display: flex; flex-direction: column; }
+.ul-blank-lines span { height: 33px; border-bottom: 1px solid rgba(133, 108, 76, 0.14); }
 
 /* ==========================================
    DEDICATION LETTER SPREAD
    ========================================== */
-.ul-letter-page {
-  padding-left: 3.1rem;
-}
+.ul-letter-page { padding-left: 2.95rem; }
 
 .ul-letter-salutation {
-  margin: 0.35rem 0 1rem;
+  margin: 0.3rem 0 0.85rem;
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(1.45rem, 3vw, 1.85rem);
+  font-size: clamp(1.4rem, 2.8vw, 1.8rem);
   font-weight: 700;
   color: var(--ul-terracotta);
 }
 
-.ul-letter-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-}
-
-.ul-letter-body p {
-  margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.72;
-  color: var(--ul-ink);
-}
+.ul-letter-body { display: flex; flex-direction: column; gap: 0.82rem; }
+.ul-letter-body p { margin: 0; font-size: 0.88rem; line-height: 1.68; color: var(--ul-ink); }
 
 .ul-letter-closing {
-  margin-top: 1.3rem;
-  padding-top: 0.85rem;
+  margin-top: 1.15rem;
+  padding-top: 0.75rem;
   border-top: 1px dashed rgba(133, 108, 76, 0.3);
   display: flex;
   flex-direction: column;
-  gap: 0.28rem;
+  gap: 0.24rem;
 }
 
-.ul-letter-closing p {
-  margin: 0;
-  font-weight: 700;
-  font-size: 0.94rem;
-  color: var(--ul-terracotta);
-}
+.ul-letter-closing p { margin: 0; font-weight: 700; font-size: 0.92rem; color: var(--ul-terracotta); }
 
 .ul-letter-sign {
-  margin: 0.85rem 0 0;
+  margin: 0.75rem 0 0;
   font-family: 'Caveat', cursive;
-  font-size: 1.38rem;
+  font-size: 1.35rem;
   color: var(--ul-ink-soft);
 }
 
 /* ==========================================
-   PAGE-TURN FOOTER
-   ========================================== */
-.ul-page-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.72rem 1.4rem;
-  border-top: 1px solid rgba(133, 108, 76, 0.2);
-  background: rgba(242, 232, 212, 0.78);
-}
-
-.ul-turn-btn,
-.ul-close-book-btn {
-  padding: 0.44rem 0.85rem;
-  border-radius: 999px;
-  border: 1px solid var(--ul-border);
-  background: #fffdf8;
-  color: var(--ul-ink);
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-  min-height: 36px;
-}
-
-.ul-turn-btn:disabled {
-  opacity: 0.36;
-  cursor: not-allowed;
-}
-
-.ul-close-book-btn {
-  background: transparent;
-  color: var(--ul-ink-muted);
-}
-
-/* ==========================================
-   EDITOR MODAL / BOTTOM SHEET
+   EDITOR MODAL / MOBILE BOTTOM SHEET
    ========================================== */
 .ul-modal-backdrop {
   position: fixed;
@@ -1430,59 +1297,14 @@
   padding: 1.25rem 1.35rem;
 }
 
-.ul-modal-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-
-.ul-modal-eyebrow {
-  margin: 0;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--ul-ink-muted);
-}
-
-.ul-modal-title {
-  margin: 0.15rem 0 0;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.52rem;
-}
-
-.ul-icon-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px solid var(--ul-border);
-  background: #fffdf8;
-  cursor: pointer;
-}
-
-.ul-modal-form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-}
-
-.ul-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
-.ul-field label,
-.ul-field-label {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--ul-ink-soft);
-}
-
-.ul-field input,
-.ul-field select,
-.ul-field textarea {
+.ul-modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.ul-modal-eyebrow { margin: 0; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; color: var(--ul-ink-muted); }
+.ul-modal-title { margin: 0.15rem 0 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.52rem; }
+.ul-icon-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--ul-border); background: #fffdf8; cursor: pointer; }
+.ul-modal-form { display: flex; flex-direction: column; gap: 0.85rem; }
+.ul-field { display: flex; flex-direction: column; gap: 0.3rem; }
+.ul-field label, .ul-field-label { font-size: 0.78rem; font-weight: 600; color: var(--ul-ink-soft); }
+.ul-field input, .ul-field select, .ul-field textarea {
   width: 100%;
   box-sizing: border-box;
   padding: 0.62rem 0.78rem;
@@ -1493,19 +1315,8 @@
   font-family: inherit;
   font-size: 0.9rem;
 }
-
-.ul-field-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-}
-
-.ul-stage-picker {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.45rem;
-}
-
+.ul-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.ul-stage-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.45rem; }
 .ul-stage-choice {
   padding: 0.58rem 0.45rem;
   border-radius: 10px;
@@ -1518,46 +1329,13 @@
   gap: 0.12rem;
   cursor: pointer;
 }
-
-.ul-stage-choice-name {
-  font-size: 0.84rem;
-  font-weight: 700;
-}
-
-.ul-stage-choice-sub {
-  font-size: 0.68rem;
-  color: var(--ul-ink-muted);
-}
-
-.ul-stage-choice.is-pangarap.is-selected {
-  border-color: var(--ul-ink);
-  background: rgba(44, 36, 27, 0.08);
-}
-
-.ul-stage-choice.is-plano.is-selected {
-  border-color: var(--ul-mustard);
-  background: rgba(196, 143, 54, 0.16);
-}
-
-.ul-stage-choice.is-alaala.is-selected {
-  border-color: var(--ul-sage);
-  background: rgba(69, 104, 80, 0.16);
-}
-
-.ul-photo-preview-wrap {
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-}
-
-.ul-photo-preview {
-  width: 82px;
-  height: 82px;
-  object-fit: cover;
-  border-radius: 8px;
-  border: 1px solid var(--ul-border);
-}
-
+.ul-stage-choice-name { font-size: 0.84rem; font-weight: 700; }
+.ul-stage-choice-sub { font-size: 0.68rem; color: var(--ul-ink-muted); }
+.ul-stage-choice.is-pangarap.is-selected { border-color: var(--ul-ink); background: rgba(44, 36, 27, 0.08); }
+.ul-stage-choice.is-plano.is-selected { border-color: var(--ul-mustard); background: rgba(196, 143, 54, 0.16); }
+.ul-stage-choice.is-alaala.is-selected { border-color: var(--ul-sage); background: rgba(69, 104, 80, 0.16); }
+.ul-photo-preview-wrap { display: flex; align-items: center; gap: 0.8rem; }
+.ul-photo-preview { width: 82px; height: 82px; object-fit: cover; border-radius: 8px; border: 1px solid var(--ul-border); }
 .ul-upload-btn {
   display: inline-flex;
   align-items: center;
@@ -1571,26 +1349,9 @@
   color: var(--ul-ink-soft);
   cursor: pointer;
 }
-
-.ul-upload-btn input {
-  display: none;
-}
-
-.ul-text-btn {
-  border: 0;
-  background: transparent;
-  color: var(--ul-terracotta);
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.ul-form-error {
-  margin: 0;
-  font-size: 0.82rem;
-  color: var(--ul-terracotta);
-}
-
+.ul-upload-btn input { display: none; }
+.ul-text-btn { border: 0; background: transparent; color: var(--ul-terracotta); font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.ul-form-error { margin: 0; font-size: 0.82rem; color: var(--ul-terracotta); }
 .ul-modal-actions {
   margin-top: 0.4rem;
   padding-top: 0.8rem;
@@ -1601,16 +1362,8 @@
   gap: 0.6rem;
   flex-wrap: wrap;
 }
-
-.ul-modal-actions-right {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.ul-btn-primary,
-.ul-btn-ghost,
-.ul-danger-link,
-.ul-danger-confirm {
+.ul-modal-actions-right { display: flex; gap: 0.5rem; }
+.ul-btn-primary, .ul-btn-ghost, .ul-danger-link, .ul-danger-confirm {
   padding: 0.6rem 1rem;
   border-radius: 10px;
   font-size: 0.84rem;
@@ -1618,145 +1371,254 @@
   cursor: pointer;
   min-height: 40px;
 }
-
-.ul-btn-primary {
-  border: 0;
-  background: var(--ul-linen);
-  color: #faf4e8;
-}
-
-.ul-btn-ghost {
-  border: 1px solid var(--ul-border);
-  background: transparent;
-  color: var(--ul-ink-soft);
-}
-
-.ul-danger-link {
-  border: 0;
-  background: transparent;
-  color: var(--ul-terracotta);
-  padding-left: 0;
-}
-
-.ul-danger-confirm {
-  border: 1px solid var(--ul-terracotta);
-  background: var(--ul-terracotta);
-  color: #fff;
-}
+.ul-btn-primary { border: 0; background: var(--ul-linen); color: #faf4e8; }
+.ul-btn-ghost { border: 1px solid var(--ul-border); background: transparent; color: var(--ul-ink-soft); }
+.ul-danger-link { border: 0; background: transparent; color: var(--ul-terracotta); padding-left: 0; }
+.ul-danger-confirm { border: 1px solid var(--ul-terracotta); background: var(--ul-terracotta); color: #fff; }
 
 .ul-toast {
   position: fixed;
   left: 50%;
-  bottom: max(1.15rem, env(safe-area-inset-bottom));
+  bottom: max(4.2rem, env(safe-area-inset-bottom));
   transform: translateX(-50%);
   z-index: 80;
-  padding: 0.58rem 1.05rem;
+  padding: 0.56rem 1rem;
   border-radius: 999px;
   background: var(--ul-ink);
   color: #faf4e8;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 500;
   box-shadow: 0 12px 24px -8px rgba(20, 14, 8, 0.5);
 }
 
 /* ==========================================
-   HANDHELD MOBILE NOTEBOOK (CHICA'S PHONE)
+   MOBILE HANDHELD POCKET NOTEBOOK (<=900px)
    ========================================== */
-@media (max-width: 860px) {
+@media (max-width: 900px) {
+  .ul-topbar {
+    padding: max(0.5rem, env(safe-area-inset-top)) 0.65rem 0.35rem;
+    gap: 0.4rem;
+  }
+
+  .ul-sync-text {
+    display: none;
+  }
+
+  .ul-sync-pill {
+    padding: 0.36rem;
+  }
+
   .ul-stage {
-    padding: 0.2rem 0.6rem 1.5rem;
+    padding: 0.15rem 0.55rem calc(4.1rem + env(safe-area-inset-bottom));
+    justify-content: center;
+    align-items: center;
+    min-height: 0;
   }
 
-  .ul-divider-tabs {
-    padding: 0 10px 0 20px;
+  .ul-notebook-desk {
+    width: 100%;
+    max-width: 420px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 0;
   }
 
-  /* Handheld hardcover notebook: left linen spine + right stacked paper edges */
+  .ul-book-assembly {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ul-side-tabs {
+    display: none;
+  }
+
+  /* Protruding Pastel Paper Divider Tabs at Top of Pocket Journal */
+  .ul-mobile-tabs {
+    width: 100%;
+    flex: 0 0 auto;
+    display: flex;
+    gap: 0.28rem;
+    padding: 0 6px 0 18px;
+    box-sizing: border-box;
+    overflow-x: auto;
+    scrollbar-width: none;
+    position: relative;
+    z-index: 4;
+    margin-bottom: -2px;
+  }
+
+  .ul-mobile-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ul-divider-tab {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    padding: 0.42rem 0.72rem 0.46rem;
+    border-radius: 9px 9px 0 0;
+    border: 1px solid rgba(94, 74, 48, 0.24);
+    border-bottom: 0;
+    background: var(--tab-tint, #e8dcc6);
+    color: var(--ul-ink-soft);
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 34px;
+  }
+
+  .ul-divider-tab.is-active {
+    background: var(--ul-paper);
+    color: var(--ul-ink);
+  }
+
+  .ul-tab-no { font-size: 0.64rem; opacity: 0.72; }
+  .ul-tab-count { font-size: 0.64rem; padding: 0.04rem 0.34rem; border-radius: 999px; background: rgba(44, 36, 27, 0.08); }
+
+  /* Handheld Pocket Hardcover Frame: LOCKED fixed height & width — never stretches! */
   .ul-open-book-board {
-    padding: 10px 12px 12px 22px;
-    border-radius: 6px 14px 14px 6px;
+    width: 100%;
+    height: min(600px, calc(100dvh - 156px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+    min-height: 440px;
+    padding: 8px 10px 10px 18px;
+    border-radius: 5px 14px 14px 5px;
   }
 
   .ul-page-stack-left,
-  .ul-center-gutter {
+  .ul-center-gutter,
+  .ul-sheet-foot {
     display: none;
   }
 
   .ul-page-stack-right {
-    right: 4px;
-    top: 14px;
-    bottom: 16px;
-    width: 8px;
+    right: 3px;
+    top: 12px;
+    bottom: 14px;
+    width: 7px;
   }
 
-  /* Tactile left stitched spine on mobile */
   .ul-mobile-spine {
     display: block;
     position: absolute;
     left: 0;
     top: 0;
     bottom: 0;
-    width: 22px;
-    border-radius: 6px 0 0 6px;
-    background: linear-gradient(90deg, #1b261e 0%, #3d5142 45%, #233126 100%);
-    box-shadow: inset -3px 0 7px rgba(0, 0, 0, 0.35);
+    width: 18px;
+    border-radius: 5px 0 0 5px;
+    background: linear-gradient(90deg, #1b261e 0%, #3d5142 46%, #233126 100%);
+    box-shadow: inset -3px 0 6px rgba(0, 0, 0, 0.34);
     z-index: 4;
   }
 
   .ul-open-ribbon {
-    left: 34px;
+    left: 28px;
     transform: none;
-    width: 14px;
-    height: 42px;
+    width: 13px;
+    height: 34px;
   }
 
   .ul-paper-block {
     border-radius: 3px 8px 8px 3px;
+    height: 100%;
+    overflow: hidden;
     box-shadow:
-      inset 10px 0 16px -10px rgba(48, 34, 16, 0.26),
+      inset 10px 0 16px -10px rgba(48, 34, 16, 0.28),
       0 2px 10px rgba(24, 16, 8, 0.25);
   }
 
+  /* Single internal scrollable pocket page inside the fixed-height frame */
   .ul-spread {
-    grid-template-columns: 1fr;
-    min-height: auto;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
   }
 
   .ul-sheet,
   .ul-sheet-left,
   .ul-sheet-right {
-    padding: 1.25rem 1.1rem 1.65rem 1.55rem;
+    height: auto;
+    min-height: 0;
+    padding: 1rem 0.95rem 1.15rem 1.35rem;
   }
 
-  /* Subtle page break between top and bottom halves on mobile */
-  .ul-sheet-left {
+  .ul-sheet-scroll {
+    overflow: visible;
+    padding-right: 0;
+  }
+
+  /* Compact chapter intro on mobile so ruled entries start right away */
+  .ul-chapter-meta-sheet {
     border-bottom: 1px dashed rgba(133, 108, 76, 0.28);
+    padding-bottom: 1rem;
+  }
+
+  .ul-chapter-meter,
+  .ul-margin-whisper {
+    display: none;
   }
 
   .ul-ruled-sheet,
   .ul-letter-page {
     background-image:
-      linear-gradient(90deg, transparent 16px, var(--ul-margin-rule) 16px, var(--ul-margin-rule) 17.5px, transparent 17.5px),
-      repeating-linear-gradient(180deg, transparent 0 33px, var(--ul-paper-line) 33px 34px);
+      linear-gradient(90deg, transparent 14px, var(--ul-margin-rule) 14px, var(--ul-margin-rule) 15.5px, transparent 15.5px),
+      repeating-linear-gradient(180deg, transparent 0 32px, var(--ul-paper-line) 32px 33px);
   }
 
-  .ul-folio.is-left {
-    display: none;
+  .ul-letter-page {
+    padding-left: 1.45rem;
   }
 
-  .ul-folio.is-right {
-    right: 1rem;
-    bottom: 0.55rem;
-  }
-
-  .ul-page-nav {
-    padding: 0.65rem 0.8rem;
+  /* Sticky Thumb-Reachable Bottom Book-Edge Pager on Mobile */
+  .ul-mobile-pager {
+    position: fixed;
+    left: 0.6rem;
+    right: 0.6rem;
+    bottom: max(0.55rem, env(safe-area-inset-bottom));
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+    padding: 0.42rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(55, 74, 60, 0.94);
+    border: 1px solid rgba(231, 199, 130, 0.34);
+    box-shadow: 0 12px 28px -8px rgba(24, 16, 8, 0.55);
+    backdrop-filter: blur(10px);
   }
 
   .ul-turn-btn,
   .ul-close-book-btn {
-    padding: 0.42rem 0.68rem;
-    font-size: 0.74rem;
+    padding: 0.4rem 0.78rem;
+    border-radius: 999px;
+    border: 0;
+    background: rgba(251, 245, 232, 0.14);
+    color: #f7eed9;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 36px;
+  }
+
+  .ul-close-book-btn {
+    background: transparent;
+    color: var(--ul-gold);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 0.92rem;
+  }
+
+  .ul-turn-btn:disabled {
+    opacity: 0.32;
   }
 
   .ul-field-row {

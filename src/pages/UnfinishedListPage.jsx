@@ -28,40 +28,40 @@ import { useUnfinishedSound } from './useUnfinishedSound.js';
 import './UnfinishedListPage.css';
 
 const TABS = [
-  { id: 'opening', short: 'Simula', label: 'Simula', number: '00', leftFolio: '01', rightFolio: '02' },
+  { id: 'opening', short: 'Simula', sideLabel: 'Simula', number: '00', leftFolio: '01', rightFolio: '02', tabTint: '#efe4cf', accent: '#6f5c49' },
   ...CHAPTERS.map((ch, idx) => ({
     id: ch.id,
     short: ch.title,
-    label: ch.title,
+    sideLabel: ch.title.split(' ')[0] === 'Still' ? 'Knowing' : ch.title.split(' ')[1] || ch.title,
     number: ch.number,
     accent: ch.accent,
     tabTint: ch.tabTint,
     leftFolio: String(idx * 2 + 3).padStart(2, '0'),
     rightFolio: String(idx * 2 + 4).padStart(2, '0'),
   })),
-  { id: 'letter', short: 'Liham', label: 'Para sa Atin', number: '11:11', leftFolio: '11', rightFolio: '12' },
+  { id: 'letter', short: 'Liham', sideLabel: 'Liham', number: '11:11', leftFolio: '11', rightFolio: '12', tabTint: '#f2d8cf', accent: '#a74e38' },
 ];
 
 const pageTurnVariants = {
   enter: (direction) => ({
     opacity: 0,
-    x: direction >= 0 ? 32 : -32,
-    rotateY: direction >= 0 ? 7 : -7,
-    transformPerspective: 2000,
+    x: direction >= 0 ? 34 : -34,
+    rotateY: direction >= 0 ? 8 : -8,
+    transformPerspective: 2200,
   }),
   center: {
     opacity: 1,
     x: 0,
     rotateY: 0,
-    transformPerspective: 2000,
-    transition: { duration: 0.38, ease: [0.22, 1, 0.36, 1] },
+    transformPerspective: 2200,
+    transition: { duration: 0.36, ease: [0.22, 1, 0.36, 1] },
   },
   exit: (direction) => ({
     opacity: 0,
-    x: direction >= 0 ? -24 : 24,
-    rotateY: direction >= 0 ? -7 : 7,
-    transformPerspective: 2000,
-    transition: { duration: 0.22, ease: [0.4, 0, 0.2, 1] },
+    x: direction >= 0 ? -26 : 26,
+    rotateY: direction >= 0 ? -8 : 8,
+    transformPerspective: 2200,
+    transition: { duration: 0.2, ease: [0.4, 0, 0.2, 1] },
   }),
 };
 
@@ -440,12 +440,28 @@ export default function UnfinishedListPage() {
       setDirection(nextIdx > currentTabIndex ? 1 : -1);
       setActiveTabId(nextTabId);
       sound.playPageTurn();
-      if (typeof window !== 'undefined' && window.innerWidth <= 860 && typeof window.scrollTo === 'function') {
+      if (typeof window !== 'undefined' && window.innerWidth <= 900 && typeof window.scrollTo === 'function') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     },
     [activeTabId, currentTabIndex, sound]
   );
+
+  // Keyboard arrow navigation when notebook is open (desktop polish)
+  useEffect(() => {
+    if (!isOpen || editingEntryId) return undefined;
+    const onKey = (e) => {
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'ArrowRight' && currentTabIndex < TABS.length - 1) {
+        goToTab(TABS[currentTabIndex + 1].id);
+      } else if (e.key === 'ArrowLeft' && currentTabIndex > 0) {
+        goToTab(TABS[currentTabIndex - 1].id);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, editingEntryId, currentTabIndex, goToTab]);
 
   const handleOpenNotebook = useCallback(() => {
     sound.playPageTurn();
@@ -465,8 +481,7 @@ export default function UnfinishedListPage() {
     const total = entries.length;
     const alaala = entries.filter((e) => e.stage === 'alaala').length;
     const plano = entries.filter((e) => e.stage === 'plano').length;
-    const pangarap = entries.filter((e) => e.stage === 'pangarap').length;
-    return { total, alaala, plano, pangarap };
+    return { total, alaala, plano };
   }, [entries]);
 
   const activeChapter = useMemo(
@@ -642,28 +657,50 @@ export default function UnfinishedListPage() {
 
   const syncLabel =
     syncStatus === 'live'
-      ? 'Naka-sync · Live'
+      ? 'Live'
       : syncStatus === 'offline'
-        ? 'Offline cache'
-        : 'Kino-connect...';
+        ? 'Offline'
+        : 'Syncing';
 
   const letterFirstHalf = DEDICATION_LETTER.paragraphs.slice(0, 5);
   const letterSecondHalf = DEDICATION_LETTER.paragraphs.slice(5);
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="ul-shell">
+      <div className={`ul-shell ${isOpen ? 'is-book-open' : ''}`}>
         <div className="ul-desk-pattern" aria-hidden="true" />
 
+        {/* Single-row minimal desk header — never competes with the physical notebook */}
         <header className="ul-topbar">
           <Link to={libraryHref('/unfinished-list')} className="ul-back-link">
             <span aria-hidden="true">←</span> Library
           </Link>
 
+          {isOpen && (
+            <div className="ul-topbar-center">
+              <strong className="ul-tray-count">
+                {stats.alaala}/{stats.total} completed
+              </strong>
+              <div className="ul-author-pills" role="group" aria-label="Nagsusulat bilang">
+                {AUTHORS.map((author) => (
+                  <button
+                    key={author.id}
+                    type="button"
+                    className={`ul-author-pill is-${author.id} ${activeAuthor === author.id ? 'is-active' : ''}`}
+                    aria-pressed={activeAuthor === author.id}
+                    onClick={() => handleSelectAuthor(author.id)}
+                  >
+                    {author.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="ul-topbar-controls">
-            <span className={`ul-sync-pill is-${syncStatus}`} aria-live="polite">
+            <span className={`ul-sync-pill is-${syncStatus}`} aria-live="polite" title={`Status: ${syncLabel}`}>
               <span className="ul-sync-dot" aria-hidden="true" />
-              {syncLabel}
+              <span className="ul-sync-text">{syncLabel}</span>
             </span>
 
             <button
@@ -673,7 +710,7 @@ export default function UnfinishedListPage() {
               aria-pressed={!sound.muted}
               aria-label={sound.muted ? 'Buksan ang ambient audio' : 'I-mute ang ambient audio'}
             >
-              {sound.muted ? '🔇 Off' : '♪ On'}
+              {sound.muted ? '🔇' : '♪'}
             </button>
           </div>
         </header>
@@ -687,9 +724,9 @@ export default function UnfinishedListPage() {
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.96, rotateY: -12 }}
-                transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
               >
-                <div className="ul-book-closed">
+                <div className="ul-book-closed" onClick={handleOpenNotebook}>
                   <div className="ul-book-spine" aria-hidden="true" />
                   <div className="ul-book-edges" aria-hidden="true" />
                   <div className="ul-book-ribbon" aria-hidden="true" />
@@ -726,40 +763,13 @@ export default function UnfinishedListPage() {
               <motion.section
                 key="notebook"
                 className="ul-notebook-desk"
-                initial={{ opacity: 0, y: 18, scale: 0.98 }}
+                initial={{ opacity: 0, y: 16, scale: 0.985 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 14 }}
-                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                exit={{ opacity: 0, y: 12 }}
+                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
               >
-                {/* Desk Pen & Progress Strip (slim, pencil-tray feel) */}
-                <div className="ul-desk-tray">
-                  <div className="ul-tray-progress">
-                    <span className="ul-tray-label">Our unfinished list</span>
-                    <strong className="ul-tray-count">
-                      {stats.alaala}/{stats.total} completed
-                    </strong>
-                  </div>
-
-                  <div className="ul-author-switch" role="group" aria-label="Nagsusulat bilang">
-                    <span className="ul-author-caption">Pen:</span>
-                    <div className="ul-author-pills">
-                      {AUTHORS.map((author) => (
-                        <button
-                          key={author.id}
-                          type="button"
-                          className={`ul-author-pill is-${author.id} ${activeAuthor === author.id ? 'is-active' : ''}`}
-                          aria-pressed={activeAuthor === author.id}
-                          onClick={() => handleSelectAuthor(author.id)}
-                        >
-                          {author.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Physical Stationery Divider Tabs protruding from top edge of the notebook */}
-                <nav className="ul-divider-tabs" aria-label="Mga kabanata ng notebook">
+                {/* MOBILE TOP PAPER TABS (protruding from top of pocket notebook) */}
+                <nav className="ul-mobile-tabs" aria-label="Mga kabanata ng notebook">
                   {TABS.map((tab) => {
                     const active = activeTabId === tab.id;
                     const count =
@@ -771,7 +781,7 @@ export default function UnfinishedListPage() {
                         key={tab.id}
                         type="button"
                         className={`ul-divider-tab ${active ? 'is-active' : ''}`}
-                        style={tab.tabTint ? { '--tab-tint': tab.tabTint, '--tab-accent': tab.accent } : undefined}
+                        style={{ '--tab-tint': tab.tabTint, '--tab-accent': tab.accent }}
                         aria-current={active ? 'page' : undefined}
                         onClick={() => goToTab(tab.id)}
                       >
@@ -783,469 +793,552 @@ export default function UnfinishedListPage() {
                   })}
                 </nav>
 
-                {/* PHYSICAL OPEN HARDCOVER NOTEBOOK */}
-                <div
-                  className="ul-open-book-board"
-                  onTouchStart={handleTouchStart}
-                  onTouchEnd={handleTouchEnd}
-                >
-                  {/* Stacked paper edge thickness left & right */}
-                  <div className="ul-page-stack-left" aria-hidden="true" />
-                  <div className="ul-page-stack-right" aria-hidden="true" />
+                {/* PHYSICAL OPEN HARDCOVER NOTEBOOK + DESKTOP RIGHT-EDGE INDEX TABS */}
+                <div className="ul-book-assembly">
+                  <div
+                    className="ul-open-book-board"
+                    onTouchStart={handleTouchStart}
+                    onTouchEnd={handleTouchEnd}
+                  >
+                    <div className="ul-page-stack-left" aria-hidden="true" />
+                    <div className="ul-page-stack-right" aria-hidden="true" />
+                    <div className="ul-open-ribbon" aria-hidden="true" />
+                    <div className="ul-mobile-spine" aria-hidden="true" />
 
-                  {/* Mustard silk ribbon bookmark draped over the spine */}
-                  <div className="ul-open-ribbon" aria-hidden="true" />
+                    <div className="ul-paper-block">
+                      {/* Center Sewn Binding Crease (Desktop) */}
+                      <div className="ul-center-gutter" aria-hidden="true">
+                        <span className="ul-stitch" />
+                        <span className="ul-stitch" />
+                        <span className="ul-stitch" />
+                        <span className="ul-stitch" />
+                        <span className="ul-stitch" />
+                      </div>
 
-                  {/* Mobile left stitched spine margin */}
-                  <div className="ul-mobile-spine" aria-hidden="true" />
+                      <AnimatePresence mode="wait" custom={direction}>
+                        {activeTabId === 'opening' && (
+                          <motion.div
+                            key="spread-opening"
+                            className="ul-spread"
+                            custom={direction}
+                            variants={pageTurnVariants}
+                            initial="enter"
+                            animate="center"
+                            exit="exit"
+                          >
+                            {/* LEFT PAGE: Ex Libris, Origin Quote, Stages */}
+                            <article className="ul-sheet ul-sheet-left">
+                              <div className="ul-running-head">
+                                <span>{NOTEBOOK_META.couple}</span>
+                                <span>{NOTEBOOK_META.established}</span>
+                              </div>
 
-                  {/* Paper Block */}
-                  <div className="ul-paper-block">
-                    {/* Center sewn binding crease (desktop two-page spread) */}
-                    <div className="ul-center-gutter" aria-hidden="true">
-                      <span className="ul-stitch" />
-                      <span className="ul-stitch" />
-                      <span className="ul-stitch" />
-                      <span className="ul-stitch" />
-                    </div>
+                              <div className="ul-sheet-scroll">
+                                <p className="ul-page-eyebrow">EX LIBRIS · SAAN NAGSIMULA</p>
+                                <h2 className="ul-hand-heading">The Unfinished List</h2>
+                                <p className="ul-page-lead">{NOTEBOOK_META.gentleNote}</p>
 
-                    <AnimatePresence mode="wait" custom={direction}>
-                      {activeTabId === 'opening' && (
-                        <motion.div
-                          key="spread-opening"
-                          className="ul-spread"
-                          custom={direction}
-                          variants={pageTurnVariants}
-                          initial="enter"
-                          animate="center"
-                          exit="exit"
-                        >
-                          {/* LEFT PAGE: Title Plate, Origin Quote, Stages */}
-                          <article className="ul-sheet ul-sheet-left">
-                            <div className="ul-running-head">
-                              <span>{NOTEBOOK_META.couple}</span>
-                              <span>{NOTEBOOK_META.established}</span>
-                            </div>
+                                <blockquote className="ul-origin-slip">
+                                  <span className="ul-washi-tape is-top" aria-hidden="true" />
+                                  <p className="ul-origin-quote">{NOTEBOOK_META.originQuote}</p>
+                                  <footer>— Chico · {NOTEBOOK_META.originSource}</footer>
+                                </blockquote>
 
-                            <p className="ul-page-eyebrow">SAAN NAGSIMULA ANG NOTEBOOK NA ITO</p>
-                            <h2 className="ul-hand-heading">The Unfinished List</h2>
-                            <p className="ul-page-lead">{NOTEBOOK_META.gentleNote}</p>
-
-                            <blockquote className="ul-origin-slip">
-                              <span className="ul-washi-tape is-top" aria-hidden="true" />
-                              <p className="ul-origin-quote">{NOTEBOOK_META.originQuote}</p>
-                              <footer>— Chico · {NOTEBOOK_META.originSource}</footer>
-                            </blockquote>
-
-                            <div className="ul-stage-legend">
-                              <h3 className="ul-section-script">Tatlong Yugto ng Bawat Pahina</h3>
-                              <div className="ul-stage-legend-list">
-                                {STAGES.map((st) => (
-                                  <div key={st.id} className={`ul-legend-line is-${st.id}`}>
-                                    <span className="ul-legend-dot" aria-hidden="true" />
-                                    <div>
-                                      <strong>{st.label}</strong>
-                                      <span className="ul-legend-sub"> — {st.sublabel}</span>
-                                      <p>{st.shortHint}</p>
-                                    </div>
+                                <div className="ul-stage-legend">
+                                  <h3 className="ul-section-script">Tatlong Yugto ng Bawat Pahina</h3>
+                                  <div className="ul-stage-legend-list">
+                                    {STAGES.map((st) => (
+                                      <div key={st.id} className={`ul-legend-line is-${st.id}`}>
+                                        <span className="ul-legend-dot" aria-hidden="true" />
+                                        <div>
+                                          <strong>{st.label}</strong>
+                                          <span className="ul-legend-sub"> — {st.sublabel}</span>
+                                          <p>{st.shortHint}</p>
+                                        </div>
+                                      </div>
+                                    ))}
                                   </div>
-                                ))}
-                              </div>
-                            </div>
-
-                            <div className="ul-folio is-left">p. {currentTab.leftFolio}</div>
-                          </article>
-
-                          {/* RIGHT PAGE: Taped Nov 25 Quote + Handwritten Table of Contents */}
-                          <article className="ul-sheet ul-sheet-right">
-                            <div className="ul-running-head">
-                              <span>TABLE OF CONTENTS</span>
-                              <span>SPECIAL 11:11</span>
-                            </div>
-
-                            <div className="ul-taped-note">
-                              <span className="ul-washi-tape is-corner-l" aria-hidden="true" />
-                              <span className="ul-washi-tape is-corner-r" aria-hidden="true" />
-                              <p className="ul-quote-meta">{OPENING_EXCHANGE.dateLabel}</p>
-                              <div className="ul-chat-line is-chico">
-                                <span className="ul-chat-who">Chico · {OPENING_EXCHANGE.chicoTime}</span>
-                                <p>{OPENING_EXCHANGE.chicoQuote}</p>
-                              </div>
-                              <div className="ul-chat-line is-chica">
-                                <span className="ul-chat-who">Chica · {OPENING_EXCHANGE.chicaTime}</span>
-                                <p>{OPENING_EXCHANGE.chicaQuote}</p>
-                              </div>
-                            </div>
-
-                            <div className="ul-toc-block">
-                              <h3 className="ul-section-script">Mga Kabanata</h3>
-                              <div className="ul-toc-ruled">
-                                {CHAPTERS.map((ch) => {
-                                  const chItems = entries.filter((e) => e.chapterId === ch.id);
-                                  const chDone = chItems.filter((e) => e.stage === 'alaala').length;
-                                  return (
-                                    <button
-                                      key={ch.id}
-                                      type="button"
-                                      className="ul-toc-row"
-                                      onClick={() => goToTab(ch.id)}
-                                    >
-                                      <span className="ul-toc-num" style={{ color: ch.accent }}>
-                                        {ch.number}
-                                      </span>
-                                      <span className="ul-toc-titles">
-                                        <strong>{ch.title}</strong>
-                                        <span>{ch.tagalog}</span>
-                                      </span>
-                                      <span className="ul-toc-dots" aria-hidden="true" />
-                                      <span className="ul-toc-stat">
-                                        {chDone}/{chItems.length}
-                                      </span>
-                                    </button>
-                                  );
-                                })}
+                                </div>
                               </div>
 
-                              <button
-                                type="button"
-                                className="ul-letter-jump"
-                                onClick={() => goToTab('letter')}
-                              >
-                                Buksan ang Dedication Letter · Para sa Ating Dalawa →
-                              </button>
-                            </div>
-
-                            <div className="ul-folio is-right">p. {currentTab.rightFolio}</div>
-                          </article>
-                        </motion.div>
-                      )}
-
-                      {activeChapter && (
-                        <motion.div
-                          key={`spread-${activeChapter.id}`}
-                          className="ul-spread ul-spread-chapter"
-                          custom={direction}
-                          variants={pageTurnVariants}
-                          initial="enter"
-                          animate="center"
-                          exit="exit"
-                        >
-                          {/* LEFT PAGE: Chapter Title Page, Filters, Stamp & Write-in Line */}
-                          <article className="ul-sheet ul-sheet-left ul-chapter-cover-page">
-                            <div className="ul-running-head">
-                              <span>CHAPTER {activeChapter.number}</span>
-                              <span>{activeChapter.tagalog.toUpperCase()}</span>
-                            </div>
-
-                            <div className="ul-chapter-intro">
-                              <span
-                                className="ul-chapter-stamp"
-                                style={{ borderColor: activeChapter.accent, color: activeChapter.accent }}
-                              >
-                                No. {activeChapter.number}
-                              </span>
-                              <h2 className="ul-hand-heading">{activeChapter.title}</h2>
-                              <p className="ul-chapter-prompt">{activeChapter.prompt}</p>
-                            </div>
-
-                            <div className="ul-chapter-meter">
-                              <div className="ul-meter-row">
-                                <span>Chapter progress</span>
-                                <strong>
-                                  {chapterStats.alaala} alaala · {chapterStats.plano} plano · {chapterStats.total} total
-                                </strong>
-                              </div>
-                              <div className="ul-progress-track" aria-hidden="true">
-                                <div
-                                  className="ul-progress-fill"
-                                  style={{
-                                    width: `${chapterStats.total > 0 ? Math.round((chapterStats.alaala / chapterStats.total) * 100) : 0}%`,
-                                  }}
-                                />
-                              </div>
-                            </div>
-
-                            <div className="ul-filter-section">
-                              <span className="ul-margin-label">Salain ang pahina:</span>
-                              <div className="ul-filter-pills" role="group" aria-label="Salain ayon sa yugto">
+                              <div className="ul-sheet-foot">
                                 <button
                                   type="button"
-                                  className={`ul-filter-pill ${stageFilter === 'all' ? 'is-active' : ''}`}
-                                  onClick={() => setStageFilter('all')}
+                                  className="ul-corner-link"
+                                  onClick={handleCloseNotebook}
                                 >
-                                  Lahat
+                                  ← Isara ang Cover
                                 </button>
-                                {STAGES.map((st) => (
+                                <span className="ul-folio">p. {currentTab.leftFolio}</span>
+                              </div>
+                            </article>
+
+                            {/* RIGHT PAGE: Taped Nov 25 Quote + Table of Contents */}
+                            <article className="ul-sheet ul-sheet-right">
+                              <div className="ul-running-head">
+                                <span>TABLE OF CONTENTS</span>
+                                <span>SPECIAL 11:11</span>
+                              </div>
+
+                              <div className="ul-sheet-scroll">
+                                <div className="ul-taped-note">
+                                  <span className="ul-washi-tape is-corner-l" aria-hidden="true" />
+                                  <span className="ul-washi-tape is-corner-r" aria-hidden="true" />
+                                  <p className="ul-quote-meta">{OPENING_EXCHANGE.dateLabel}</p>
+                                  <div className="ul-chat-line is-chico">
+                                    <span className="ul-chat-who">Chico · {OPENING_EXCHANGE.chicoTime}</span>
+                                    <p>{OPENING_EXCHANGE.chicoQuote}</p>
+                                  </div>
+                                  <div className="ul-chat-line is-chica">
+                                    <span className="ul-chat-who">Chica · {OPENING_EXCHANGE.chicaTime}</span>
+                                    <p>{OPENING_EXCHANGE.chicaQuote}</p>
+                                  </div>
+                                </div>
+
+                                <div className="ul-toc-block">
+                                  <h3 className="ul-section-script">Mga Kabanata</h3>
+                                  <div className="ul-toc-ruled">
+                                    {CHAPTERS.map((ch) => {
+                                      const chItems = entries.filter((e) => e.chapterId === ch.id);
+                                      const chDone = chItems.filter((e) => e.stage === 'alaala').length;
+                                      return (
+                                        <button
+                                          key={ch.id}
+                                          type="button"
+                                          className="ul-toc-row"
+                                          onClick={() => goToTab(ch.id)}
+                                        >
+                                          <span className="ul-toc-num" style={{ color: ch.accent }}>
+                                            {ch.number}
+                                          </span>
+                                          <span className="ul-toc-titles">
+                                            <strong>{ch.title}</strong>
+                                            <span>{ch.tagalog}</span>
+                                          </span>
+                                          <span className="ul-toc-dots" aria-hidden="true" />
+                                          <span className="ul-toc-stat">
+                                            {chDone}/{chItems.length}
+                                          </span>
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+
                                   <button
-                                    key={st.id}
                                     type="button"
-                                    className={`ul-filter-pill is-${st.id} ${stageFilter === st.id ? 'is-active' : ''}`}
-                                    onClick={() => setStageFilter(st.id)}
+                                    className="ul-letter-jump"
+                                    onClick={() => goToTab('letter')}
                                   >
-                                    {st.label}
+                                    Buksan ang Dedication Letter · Para sa Ating Dalawa →
                                   </button>
-                                ))}
+                                </div>
                               </div>
-                            </div>
 
-                            {/* Write-in Ruled Line on the Notebook */}
-                            <form className="ul-write-line-form" onSubmit={handleAddEntry}>
-                              <label htmlFor="ul-new-entry-input" className="ul-margin-label">
-                                Magdagdag sa {activeChapter.title} ({activeAuthor === 'chica' ? 'sulat ni Chica' : 'sulat ni Chico'}):
-                              </label>
-                              <div className="ul-write-line-row">
-                                <input
-                                  id="ul-new-entry-input"
-                                  type="text"
-                                  className="ul-ruled-input"
-                                  value={newTitle}
-                                  onChange={(e) => setNewTitle(e.target.value)}
-                                  placeholder="A new experience to add together..."
-                                  maxLength={180}
-                                />
+                              <div className="ul-sheet-foot">
+                                <span className="ul-folio">p. {currentTab.rightFolio}</span>
                                 <button
-                                  type="submit"
-                                  className="ul-ink-submit"
-                                  disabled={!newTitle.trim() || adding}
+                                  type="button"
+                                  className="ul-corner-link is-next"
+                                  onClick={() => goToTab(TABS[1].id)}
                                 >
-                                  {adding ? '...' : 'Add'}
+                                  Susunod →
                                 </button>
                               </div>
-                            </form>
+                            </article>
+                          </motion.div>
+                        )}
 
-                            <p className="ul-margin-whisper">
-                              Tapikin ang bilog sa kaliwa para ilipat sa Pangarap → Plano → Alaala.
-                            </p>
+                        {activeChapter && (
+                          <motion.div
+                            key={`spread-${activeChapter.id}`}
+                            className="ul-spread ul-spread-chapter"
+                            custom={direction}
+                            variants={pageTurnVariants}
+                            initial="enter"
+                            animate="center"
+                            exit="exit"
+                          >
+                            {/* LEFT PAGE (Desktop): Chapter Plate, Progress, Filters, Write-in Line */}
+                            <article className="ul-sheet ul-sheet-left ul-chapter-meta-sheet">
+                              <div className="ul-running-head">
+                                <span>CHAPTER {activeChapter.number}</span>
+                                <span>{activeChapter.tagalog.toUpperCase()}</span>
+                              </div>
 
-                            <div className="ul-folio is-left">p. {currentTab.leftFolio}</div>
-                          </article>
+                              <div className="ul-sheet-scroll">
+                                <div className="ul-chapter-intro">
+                                  <span
+                                    className="ul-chapter-stamp"
+                                    style={{ borderColor: activeChapter.accent, color: activeChapter.accent }}
+                                  >
+                                    Chapter {activeChapter.number}
+                                  </span>
+                                  <h2 className="ul-hand-heading">{activeChapter.title}</h2>
+                                  <p className="ul-chapter-prompt">{activeChapter.prompt}</p>
+                                </div>
 
-                          {/* RIGHT PAGE: Ruled Notebook Entries Written Directly on the Paper */}
-                          <article className="ul-sheet ul-sheet-right ul-ruled-sheet">
-                            <div className="ul-running-head">
-                              <span>{activeChapter.title.toUpperCase()}</span>
-                              <span>{visibleChapterEntries.length} ENTRIES</span>
-                            </div>
+                                <div className="ul-chapter-meter">
+                                  <div className="ul-meter-row">
+                                    <span>Chapter progress</span>
+                                    <strong>
+                                      {chapterStats.alaala} alaala · {chapterStats.plano} plano · {chapterStats.total} total
+                                    </strong>
+                                  </div>
+                                  <div className="ul-progress-track" aria-hidden="true">
+                                    <div
+                                      className="ul-progress-fill"
+                                      style={{
+                                        width: `${chapterStats.total > 0 ? Math.round((chapterStats.alaala / chapterStats.total) * 100) : 0}%`,
+                                      }}
+                                    />
+                                  </div>
+                                </div>
 
-                            <ul className="ul-ruled-entries">
-                              {visibleChapterEntries.length === 0 ? (
-                                <li className="ul-empty-line">
-                                  Wala pang nakasulat sa yugtong ito. May blank space pa rito para sa susunod nating maisip.
-                                </li>
-                              ) : (
-                                visibleChapterEntries.map((entry) => {
-                                  const stageMeta = STAGE_MAP[entry.stage] || STAGE_MAP.pangarap;
-                                  const originMeta = ORIGIN_MAP[entry.origin] || ORIGIN_MAP.new;
-                                  const hasOriginQuote = Boolean(entry.sourceQuote);
-                                  const originOpen = Boolean(expandedOriginIds[entry.id]);
-
-                                  return (
-                                    <li key={entry.id} className={`ul-line-entry is-${entry.stage}`}>
+                                <div className="ul-filter-section">
+                                  <span className="ul-margin-label">Salain ang pahina:</span>
+                                  <div className="ul-filter-pills" role="group" aria-label="Salain ayon sa yugto">
+                                    <button
+                                      type="button"
+                                      className={`ul-filter-pill ${stageFilter === 'all' ? 'is-active' : ''}`}
+                                      onClick={() => setStageFilter('all')}
+                                    >
+                                      Lahat
+                                    </button>
+                                    {STAGES.map((st) => (
                                       <button
+                                        key={st.id}
                                         type="button"
-                                        className={`ul-ink-check is-${entry.stage}`}
-                                        onClick={() => handleQuickCycleStage(entry)}
-                                        title={`Palitan ang yugto (ngayon: ${stageMeta.label})`}
-                                        aria-label={`${entry.title} — ${stageMeta.label}. Pindutin para ilipat sa susunod na yugto.`}
+                                        className={`ul-filter-pill is-${st.id} ${stageFilter === st.id ? 'is-active' : ''}`}
+                                        onClick={() => setStageFilter(st.id)}
                                       >
-                                        <StageIcon stage={entry.stage} />
+                                        {st.label}
                                       </button>
+                                    ))}
+                                  </div>
+                                </div>
 
-                                      <div className="ul-line-content">
-                                        <h3 className="ul-entry-title">{entry.title}</h3>
-                                        {entry.description && (
-                                          <p className="ul-entry-desc">{entry.description}</p>
-                                        )}
+                                <form className="ul-write-line-form" onSubmit={handleAddEntry}>
+                                  <label htmlFor="ul-new-entry-input" className="ul-margin-label">
+                                    Isulat dito ({activeAuthor === 'chica' ? 'ni Chica' : 'ni Chico'}):
+                                  </label>
+                                  <div className="ul-write-line-row">
+                                    <input
+                                      id="ul-new-entry-input"
+                                      type="text"
+                                      className="ul-ruled-input"
+                                      value={newTitle}
+                                      onChange={(e) => setNewTitle(e.target.value)}
+                                      placeholder="A new experience to add together..."
+                                      maxLength={180}
+                                    />
+                                    <button
+                                      type="submit"
+                                      className="ul-ink-submit"
+                                      disabled={!newTitle.trim() || adding}
+                                    >
+                                      {adding ? '...' : 'Add'}
+                                    </button>
+                                  </div>
+                                </form>
 
-                                        <div className="ul-entry-meta">
-                                          <span className={`ul-stage-stamp is-${entry.stage}`}>
-                                            {stageMeta.label}
-                                          </span>
-                                          <span className={`ul-origin-stamp is-${entry.origin}`}>
-                                            {originMeta.short}
-                                          </span>
-                                          <span className={`ul-author-ink is-${entry.addedBy}`}>
-                                            {entry.addedBy === 'chica' ? 'ni Chica' : 'ni Chico'}
-                                          </span>
-                                          {entry.memoryDate && (
-                                            <span className="ul-date-ink">
-                                              {formatDisplayDate(entry.memoryDate)}
-                                            </span>
-                                          )}
-                                        </div>
+                                <p className="ul-margin-whisper">
+                                  Tapikin ang bilog sa tabi ng entry para ilipat sa Pangarap → Plano → Alaala.
+                                </p>
+                              </div>
 
-                                        {(entry.memoryNote || entry.photoUrl) && (
-                                          <div className="ul-memory-scrap">
-                                            {entry.photoUrl && (
-                                              <figure className="ul-polaroid">
-                                                <span className="ul-washi-tape is-mini" aria-hidden="true" />
-                                                <img src={entry.photoUrl} alt={entry.title} loading="lazy" />
-                                                {entry.memoryDate && (
-                                                  <figcaption>{formatDisplayDate(entry.memoryDate)}</figcaption>
-                                                )}
-                                              </figure>
-                                            )}
-                                            {entry.memoryNote && (
-                                              <p className="ul-memory-note">“{entry.memoryNote}”</p>
-                                            )}
-                                          </div>
-                                        )}
+                              <div className="ul-sheet-foot">
+                                <button
+                                  type="button"
+                                  className="ul-corner-link"
+                                  onClick={() => goToTab(TABS[currentTabIndex - 1].id)}
+                                >
+                                  ← Nakaraan
+                                </button>
+                                <span className="ul-folio">p. {currentTab.leftFolio}</span>
+                              </div>
+                            </article>
 
-                                        <div className="ul-entry-actions">
-                                          {hasOriginQuote && (
-                                            <button
-                                              type="button"
-                                              className={`ul-where-link ${originOpen ? 'is-open' : ''}`}
-                                              aria-expanded={originOpen}
-                                              onClick={() => toggleOrigin(entry.id)}
-                                            >
-                                              {originOpen ? 'Itago ang pinagmulan' : 'Where it began · Saan nagsimula'}
-                                            </button>
-                                          )}
+                            {/* RIGHT PAGE: Ruled Notebook Paper with Handwritten Entries */}
+                            <article className="ul-sheet ul-sheet-right ul-ruled-sheet">
+                              <div className="ul-running-head">
+                                <span>{activeChapter.title.toUpperCase()}</span>
+                                <span>{visibleChapterEntries.length} ENTRIES</span>
+                              </div>
 
+                              <div className="ul-sheet-scroll">
+                                <ul className="ul-ruled-entries">
+                                  {visibleChapterEntries.length === 0 ? (
+                                    <li className="ul-empty-line">
+                                      Wala pang nakasulat sa yugtong ito. May blank space pa rito para sa susunod nating maisip.
+                                    </li>
+                                  ) : (
+                                    visibleChapterEntries.map((entry) => {
+                                      const stageMeta = STAGE_MAP[entry.stage] || STAGE_MAP.pangarap;
+                                      const originMeta = ORIGIN_MAP[entry.origin] || ORIGIN_MAP.new;
+                                      const hasOriginQuote = Boolean(entry.sourceQuote);
+                                      const originOpen = Boolean(expandedOriginIds[entry.id]);
+
+                                      return (
+                                        <li key={entry.id} className={`ul-line-entry is-${entry.stage}`}>
                                           <button
                                             type="button"
-                                            className="ul-edit-link"
-                                            onClick={() => setEditingEntryId(entry.id)}
+                                            className={`ul-ink-check is-${entry.stage}`}
+                                            onClick={() => handleQuickCycleStage(entry)}
+                                            title={`Palitan ang yugto (ngayon: ${stageMeta.label})`}
+                                            aria-label={`${entry.title} — ${stageMeta.label}. Pindutin para ilipat sa susunod na yugto.`}
                                           >
-                                            {entry.stage === 'alaala' ? 'I-edit ang alaala' : 'Plano / Alaala'}
+                                            <StageIcon stage={entry.stage} />
                                           </button>
-                                        </div>
 
-                                        <AnimatePresence initial={false}>
-                                          {hasOriginQuote && originOpen && (
-                                            <motion.div
-                                              className="ul-where-drawer"
-                                              initial={{ opacity: 0, height: 0 }}
-                                              animate={{ opacity: 1, height: 'auto' }}
-                                              exit={{ opacity: 0, height: 0 }}
-                                              transition={{ duration: 0.22 }}
-                                            >
-                                              <div className="ul-sticky-slip">
-                                                <div className="ul-where-meta">
-                                                  <span>{entry.sourceDate}</span>
-                                                  <span>·</span>
-                                                  <span>{entry.sourceRef}</span>
-                                                  {entry.speaker && (
-                                                    <>
-                                                      <span>·</span>
-                                                      <span>{entry.speaker}</span>
-                                                    </>
-                                                  )}
-                                                </div>
-                                                <p className="ul-where-quote">{entry.sourceQuote}</p>
-                                                {entry.relatedRegalo && (
-                                                  <Link to={entry.relatedRegalo.href} className="ul-related-link">
-                                                    Kaugnay na Regalo: {entry.relatedRegalo.label} →
-                                                  </Link>
+                                          <div className="ul-line-content">
+                                            <h3 className="ul-entry-title">{entry.title}</h3>
+                                            {entry.description && (
+                                              <p className="ul-entry-desc">{entry.description}</p>
+                                            )}
+
+                                            <div className="ul-entry-meta">
+                                              <span className={`ul-stage-stamp is-${entry.stage}`}>
+                                                {stageMeta.label}
+                                              </span>
+                                              <span className={`ul-origin-stamp is-${entry.origin}`}>
+                                                {originMeta.short}
+                                              </span>
+                                              <span className={`ul-author-ink is-${entry.addedBy}`}>
+                                                {entry.addedBy === 'chica' ? 'ni Chica' : 'ni Chico'}
+                                              </span>
+                                              {entry.memoryDate && (
+                                                <span className="ul-date-ink">
+                                                  {formatDisplayDate(entry.memoryDate)}
+                                                </span>
+                                              )}
+                                            </div>
+
+                                            {(entry.memoryNote || entry.photoUrl) && (
+                                              <div className="ul-memory-scrap">
+                                                {entry.photoUrl && (
+                                                  <figure className="ul-polaroid">
+                                                    <span className="ul-washi-tape is-mini" aria-hidden="true" />
+                                                    <img src={entry.photoUrl} alt={entry.title} loading="lazy" />
+                                                    {entry.memoryDate && (
+                                                      <figcaption>{formatDisplayDate(entry.memoryDate)}</figcaption>
+                                                    )}
+                                                  </figure>
+                                                )}
+                                                {entry.memoryNote && (
+                                                  <p className="ul-memory-note">“{entry.memoryNote}”</p>
                                                 )}
                                               </div>
-                                            </motion.div>
-                                          )}
-                                        </AnimatePresence>
-                                      </div>
-                                    </li>
-                                  );
-                                })
-                              )}
-                            </ul>
+                                            )}
 
-                            <div className="ul-blank-lines" aria-hidden="true">
-                              <span />
-                              <span />
-                            </div>
+                                            <div className="ul-entry-actions">
+                                              {hasOriginQuote && (
+                                                <button
+                                                  type="button"
+                                                  className={`ul-where-link ${originOpen ? 'is-open' : ''}`}
+                                                  aria-expanded={originOpen}
+                                                  onClick={() => toggleOrigin(entry.id)}
+                                                >
+                                                  {originOpen ? 'Itago ang pinagmulan' : 'Where it began · Saan nagsimula'}
+                                                </button>
+                                              )}
 
-                            <div className="ul-folio is-right">p. {currentTab.rightFolio}</div>
-                          </article>
-                        </motion.div>
-                      )}
+                                              <button
+                                                type="button"
+                                                className="ul-edit-link"
+                                                onClick={() => setEditingEntryId(entry.id)}
+                                              >
+                                                {entry.stage === 'alaala' ? 'I-edit ang alaala' : 'Plano / Alaala'}
+                                              </button>
+                                            </div>
 
-                      {activeTabId === 'letter' && (
-                        <motion.div
-                          key="spread-letter"
-                          className="ul-spread ul-spread-letter"
-                          custom={direction}
-                          variants={pageTurnVariants}
-                          initial="enter"
-                          animate="center"
-                          exit="exit"
-                        >
-                          {/* LEFT LETTER PAGE */}
-                          <article className="ul-sheet ul-sheet-left ul-letter-page">
-                            <div className="ul-running-head">
-                              <span>DEDICATION LETTER</span>
-                              <span>DECEMBER 9, 2026</span>
-                            </div>
+                                            <AnimatePresence initial={false}>
+                                              {hasOriginQuote && originOpen && (
+                                                <motion.div
+                                                  className="ul-where-drawer"
+                                                  initial={{ opacity: 0, height: 0 }}
+                                                  animate={{ opacity: 1, height: 'auto' }}
+                                                  exit={{ opacity: 0, height: 0 }}
+                                                  transition={{ duration: 0.22 }}
+                                                >
+                                                  <div className="ul-sticky-slip">
+                                                    <div className="ul-where-meta">
+                                                      <span>{entry.sourceDate}</span>
+                                                      <span>·</span>
+                                                      <span>{entry.sourceRef}</span>
+                                                      {entry.speaker && (
+                                                        <>
+                                                          <span>·</span>
+                                                          <span>{entry.speaker}</span>
+                                                        </>
+                                                      )}
+                                                    </div>
+                                                    <p className="ul-where-quote">{entry.sourceQuote}</p>
+                                                    {entry.relatedRegalo && (
+                                                      <Link to={entry.relatedRegalo.href} className="ul-related-link">
+                                                        Kaugnay na Regalo: {entry.relatedRegalo.label} →
+                                                      </Link>
+                                                    )}
+                                                  </div>
+                                                </motion.div>
+                                              )}
+                                            </AnimatePresence>
+                                          </div>
+                                        </li>
+                                      );
+                                    })
+                                  )}
+                                </ul>
 
-                            <p className="ul-page-eyebrow">{DEDICATION_LETTER.eyebrow}</p>
-                            <h2 className="ul-letter-salutation">{DEDICATION_LETTER.salutation}</h2>
+                                <div className="ul-blank-lines" aria-hidden="true">
+                                  <span />
+                                  <span />
+                                </div>
+                              </div>
 
-                            <div className="ul-letter-body">
-                              {letterFirstHalf.map((para, idx) => (
-                                <p key={idx}>{para}</p>
-                              ))}
-                            </div>
+                              <div className="ul-sheet-foot">
+                                <span className="ul-folio">p. {currentTab.rightFolio}</span>
+                                <button
+                                  type="button"
+                                  className="ul-corner-link is-next"
+                                  onClick={() => goToTab(TABS[currentTabIndex + 1].id)}
+                                >
+                                  Susunod →
+                                </button>
+                              </div>
+                            </article>
+                          </motion.div>
+                        )}
 
-                            <div className="ul-folio is-left">p. {currentTab.leftFolio}</div>
-                          </article>
+                        {activeTabId === 'letter' && (
+                          <motion.div
+                            key="spread-letter"
+                            className="ul-spread ul-spread-letter"
+                            custom={direction}
+                            variants={pageTurnVariants}
+                            initial="enter"
+                            animate="center"
+                            exit="exit"
+                          >
+                            {/* LEFT LETTER PAGE */}
+                            <article className="ul-sheet ul-sheet-left ul-letter-page">
+                              <div className="ul-running-head">
+                                <span>DEDICATION LETTER</span>
+                                <span>DECEMBER 9, 2026</span>
+                              </div>
 
-                          {/* RIGHT LETTER PAGE */}
-                          <article className="ul-sheet ul-sheet-right ul-letter-page">
-                            <div className="ul-running-head">
-                              <span>PARA SA ATING DALAWA</span>
-                              <span>11:11 PM</span>
-                            </div>
+                              <div className="ul-sheet-scroll">
+                                <p className="ul-page-eyebrow">{DEDICATION_LETTER.eyebrow}</p>
+                                <h2 className="ul-letter-salutation">{DEDICATION_LETTER.salutation}</h2>
 
-                            <div className="ul-letter-body">
-                              {letterSecondHalf.map((para, idx) => (
-                                <p key={idx}>{para}</p>
-                              ))}
-                            </div>
+                                <div className="ul-letter-body">
+                                  {letterFirstHalf.map((para, idx) => (
+                                    <p key={idx}>{para}</p>
+                                  ))}
+                                </div>
+                              </div>
 
-                            <div className="ul-letter-closing">
-                              {DEDICATION_LETTER.closing.map((line, idx) => (
-                                <p key={idx}>{line}</p>
-                              ))}
-                            </div>
+                              <div className="ul-sheet-foot">
+                                <button
+                                  type="button"
+                                  className="ul-corner-link"
+                                  onClick={() => goToTab(TABS[currentTabIndex - 1].id)}
+                                >
+                                  ← Nakaraan
+                                </button>
+                                <span className="ul-folio">p. {currentTab.leftFolio}</span>
+                              </div>
+                            </article>
 
-                            <p className="ul-letter-sign">{DEDICATION_LETTER.signature}</p>
+                            {/* RIGHT LETTER PAGE */}
+                            <article className="ul-sheet ul-sheet-right ul-letter-page">
+                              <div className="ul-running-head">
+                                <span>PARA SA ATING DALAWA</span>
+                                <span>11:11 PM</span>
+                              </div>
 
-                            <div className="ul-folio is-right">p. {currentTab.rightFolio}</div>
-                          </article>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                              <div className="ul-sheet-scroll">
+                                <div className="ul-letter-body">
+                                  {letterSecondHalf.map((para, idx) => (
+                                    <p key={idx}>{para}</p>
+                                  ))}
+                                </div>
 
-                    {/* Physical Page-Turn Footer */}
-                    <footer className="ul-page-nav">
-                      <button
-                        type="button"
-                        className="ul-turn-btn"
-                        disabled={currentTabIndex === 0}
-                        onClick={() => goToTab(TABS[currentTabIndex - 1].id)}
-                      >
-                        ← Nakaraang Pahina
-                      </button>
+                                <div className="ul-letter-closing">
+                                  {DEDICATION_LETTER.closing.map((line, idx) => (
+                                    <p key={idx}>{line}</p>
+                                  ))}
+                                </div>
 
-                      <button
-                        type="button"
-                        className="ul-close-book-btn"
-                        onClick={handleCloseNotebook}
-                      >
-                        Isara ang Cover
-                      </button>
+                                <p className="ul-letter-sign">{DEDICATION_LETTER.signature}</p>
+                              </div>
 
-                      <button
-                        type="button"
-                        className="ul-turn-btn"
-                        disabled={currentTabIndex === TABS.length - 1}
-                        onClick={() => goToTab(TABS[currentTabIndex + 1].id)}
-                      >
-                        Susunod na Pahina →
-                      </button>
-                    </footer>
+                              <div className="ul-sheet-foot">
+                                <span className="ul-folio">p. {currentTab.rightFolio}</span>
+                                <button
+                                  type="button"
+                                  className="ul-corner-link is-next"
+                                  onClick={handleCloseNotebook}
+                                >
+                                  Isara ang Cover ✓
+                                </button>
+                              </div>
+                            </article>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
                   </div>
+
+                  {/* DESKTOP PHYSICAL SIDE INDEX TABS PROTRUDING FROM RIGHT BOOK EDGE */}
+                  <aside className="ul-side-tabs" aria-label="Book index tabs">
+                    {TABS.map((tab) => {
+                      const active = activeTabId === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          className={`ul-side-tab ${active ? 'is-active' : ''}`}
+                          style={{ '--tab-tint': tab.tabTint, '--tab-accent': tab.accent }}
+                          aria-current={active ? 'page' : undefined}
+                          onClick={() => goToTab(tab.id)}
+                          title={`${tab.number} · ${tab.short}`}
+                        >
+                          <span className="ul-side-tab-no">{tab.number}</span>
+                          <span className="ul-side-tab-name">{tab.sideLabel}</span>
+                        </button>
+                      );
+                    })}
+                  </aside>
                 </div>
+
+                {/* MOBILE HANDHELD BOTTOM BOOK-EDGE PAGER */}
+                <footer className="ul-mobile-pager">
+                  <button
+                    type="button"
+                    className="ul-turn-btn"
+                    disabled={currentTabIndex === 0}
+                    onClick={() => goToTab(TABS[currentTabIndex - 1].id)}
+                  >
+                    ← Prev
+                  </button>
+
+                  <button
+                    type="button"
+                    className="ul-close-book-btn"
+                    onClick={handleCloseNotebook}
+                  >
+                    Cover · p. {currentTab.rightFolio}
+                  </button>
+
+                  <button
+                    type="button"
+                    className="ul-turn-btn"
+                    disabled={currentTabIndex === TABS.length - 1}
+                    onClick={() => goToTab(TABS[currentTabIndex + 1].id)}
+                  >
+                    Next →
+                  </button>
+                </footer>
               </motion.section>
             )}
           </AnimatePresence>
