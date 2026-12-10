@@ -9730,6 +9730,24 @@
       "md5": "zJtDcnMVxHC6qFC71+jg/g==",
       "generation": "1796911398823869",
       "verified": true
+    },
+    "d2660cec75540e0ad33cae58974db3106a4765502eac99f652109fbb7eee2412": {
+      "object": "library/sha256/d2660cec75540e0ad33cae58974db3106a4765502eac99f652109fbb7eee2412.mp3",
+      "token": "6e39a9e6-9c4f-4d99-a692-763f6d78d249",
+      "bytes": 3084716,
+      "contentType": "audio/mpeg",
+      "md5": "ht3Dxpy3NAHEghWTuRwMzg==",
+      "generation": "1796917007326151",
+      "verified": true
+    },
+    "889b1176c3d6e11ab4b8bc2750e615b0a55fcac638dd89a19c4d80359d52c70d": {
+      "object": "library/sha256/889b1176c3d6e11ab4b8bc2750e615b0a55fcac638dd89a19c4d80359d52c70d.mp3",
+      "token": "f56f11a4-4bd2-4da0-8648-f374329c31ec",
+      "bytes": 4804653,
+      "contentType": "audio/mpeg",
+      "md5": "mPwO2UxEi2YZ279Qg6qZCg==",
+      "generation": "1796917008261589",
+      "verified": true
     }
   },
   "paths": {
@@ -10914,7 +10932,9 @@
     "/assets/fourth-monthsary/dec3-26.jpg": "61dcc7a89aea119346e78063aaa52c264b0b6a30ee400373ded730e66afcfa16",
     "/assets/fourth-monthsary/tara.m4a": "a41c6aed8c8d2986cb44bebe884548ffc7448c6b5234769879aea396494e996a",
     "/assets/plaka/sa-lahat-ng-bukas-ikaw.mp3": "b90c8f6658af9fc99f31716c5311633aac50983176a3530d253f29a2b99d8507",
-    "/assets/sa-wakas/ikaw-at-ako.mp3": "a56675399e3de103f73d9ee27eadcbd038d30a03bfc7d95c06ea9708e8851d7e"
+    "/assets/sa-wakas/ikaw-at-ako.mp3": "a56675399e3de103f73d9ee27eadcbd038d30a03bfc7d95c06ea9708e8851d7e",
+    "/assets/sa-wakas/the-wedding-song.mp3": "d2660cec75540e0ad33cae58974db3106a4765502eac99f652109fbb7eee2412",
+    "/assets/sa-wakas/bawat-daan.mp3": "889b1176c3d6e11ab4b8bc2750e615b0a55fcac638dd89a19c4d80359d52c70d"
   },
   "sources": {
     "apps/date-scheduler/public/five/img/b1.jpg": "bc38ecbcf22ee471a7d158eb5898e0fd88383d6b0477528b37c485a442d03e96",
@@ -12098,6 +12118,8 @@
     "public/assets/fourth-monthsary/dec3-26.jpg": "61dcc7a89aea119346e78063aaa52c264b0b6a30ee400373ded730e66afcfa16",
     "public/assets/fourth-monthsary/tara.m4a": "a41c6aed8c8d2986cb44bebe884548ffc7448c6b5234769879aea396494e996a",
     "public/assets/plaka/sa-lahat-ng-bukas-ikaw.mp3": "b90c8f6658af9fc99f31716c5311633aac50983176a3530d253f29a2b99d8507",
-    "public/assets/sa-wakas/ikaw-at-ako.mp3": "a56675399e3de103f73d9ee27eadcbd038d30a03bfc7d95c06ea9708e8851d7e"
+    "public/assets/sa-wakas/ikaw-at-ako.mp3": "a56675399e3de103f73d9ee27eadcbd038d30a03bfc7d95c06ea9708e8851d7e",
+    "public/assets/sa-wakas/the-wedding-song.mp3": "d2660cec75540e0ad33cae58974db3106a4765502eac99f652109fbb7eee2412",
+    "public/assets/sa-wakas/bawat-daan.mp3": "889b1176c3d6e11ab4b8bc2750e615b0a55fcac638dd89a19c4d80359d52c70d"
   }
 }

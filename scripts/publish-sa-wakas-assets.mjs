@@ -3,7 +3,11 @@ import { createHash, randomUUID } from 'node:crypto';
 import { firebaseAccessToken } from './firebase-auth.mjs';
 
 const bucket = 'chica-keicodes-dev.firebasestorage.app';
-const files = ['public/assets/sa-wakas/ikaw-at-ako.mp3'];
+const files = [
+  'public/assets/sa-wakas/ikaw-at-ako.mp3',
+  'public/assets/sa-wakas/the-wedding-song.mp3',
+  'public/assets/sa-wakas/bawat-daan.mp3',
+];
 const token = await firebaseAccessToken();
 const updates = [];
 for (const source of files) {

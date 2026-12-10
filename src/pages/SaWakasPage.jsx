@@ -274,7 +274,7 @@ function Envelope3D({ headingRef, onOpen, onStartMusic, savedResume, onResume })
         )}
       </div>
 
-      <p className="sw-envelope-song-note">MAY KASAMANG KANTA · IKAW AT AKO</p>
+      <p className="sw-envelope-song-note">MAY KASAMANG PLAYLIST · 3 KANTA</p>
       <p className="sw-quiet-note">
         WALANG COUNTDOWN, WALANG KAILANGAN SAGUTIN — BASAHIN MO LANG SA SARILI MONG ORAS.
       </p>
@@ -529,7 +529,17 @@ export default function SaWakasPage() {
   const hasMountedRef = useRef(false);
   const activePillRef = useRef(null);
   const touchStartRef = useRef(null);
-  const { muted, playing, startMusic, toggleMute, playPaperUnfold } = useSaWakasSound();
+  const {
+    playing,
+    tracks,
+    trackIndex,
+    currentTrack,
+    startMusic,
+    toggleMute,
+    selectTrack,
+    nextTrack,
+    playPaperUnfold,
+  } = useSaWakasSound();
 
   const currentChapterKey = getChapterKey(stage, letterIndex);
   const currentChapterIdx = CHAPTERS.findIndex((c) => c.key === currentChapterKey);
@@ -749,24 +759,50 @@ export default function SaWakasPage() {
                   <span className="sw-topbar-btn-label">MGA LIHAM</span>
                 </button>
               )}
-              <button
-                type="button"
-                className={`sw-icon-btn sw-sound-pill ${playing ? 'is-playing' : ''}`}
-                onClick={toggleMute}
-                aria-pressed={playing}
-                aria-label={playing ? 'I-MUTE ANG TUNOG' : 'I-ON ANG MARAHANG TUNOG'}
-              >
-                {playing ? (
-                  <span className="sw-eq" aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
+              <div className="sw-sound-group">
+                <button
+                  type="button"
+                  className={`sw-icon-btn sw-sound-pill ${playing ? 'is-playing' : ''}`}
+                  onClick={toggleMute}
+                  aria-pressed={playing}
+                  aria-label={playing ? 'I-MUTE ANG TUNOG' : 'I-ON ANG MARAHANG TUNOG'}
+                >
+                  {playing ? (
+                    <span className="sw-eq" aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                  ) : (
+                    <SoundIcon muted />
+                  )}
+                  <span className="sw-sound-label">
+                    {playing ? currentTrack.title : 'PATUGTUGIN'}
                   </span>
-                ) : (
-                  <SoundIcon muted />
-                )}
-                <span className="sw-sound-label">{playing ? 'IKAW AT AKO' : 'PATUGTUGIN'}</span>
-              </button>
+                </button>
+                <button
+                  type="button"
+                  className="sw-icon-btn sw-next-track-btn"
+                  onClick={nextTrack}
+                  aria-label="SUSUNOD NA KANTA"
+                  title="SUSUNOD NA KANTA"
+                >
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polygon points="2.5,3 9.5,8 2.5,13" fill="currentColor" stroke="none" />
+                    <line x1="12.5" y1="3" x2="12.5" y2="13" />
+                  </svg>
+                </button>
+              </div>
             </div>
           </header>
 
@@ -1248,6 +1284,39 @@ export default function SaWakasPage() {
                   >
                     ISARA ✕
                   </button>
+                </div>
+
+                <div className="sw-drawer-playlist" aria-label="PLAYLIST NG SA WAKAS">
+                  <p className="sw-drawer-playlist-head">SOUNDTRACK · 3 KANTA</p>
+                  <div className="sw-drawer-tracks">
+                    {tracks.map((track, idx) => {
+                      const isCurrent = idx === trackIndex;
+                      return (
+                        <button
+                          key={track.id}
+                          type="button"
+                          className={`sw-drawer-track ${isCurrent ? 'is-active' : ''}`}
+                          onClick={() => selectTrack(idx)}
+                          aria-pressed={isCurrent && playing}
+                        >
+                          <span className="sw-drawer-track-num">
+                            {String(idx + 1).padStart(2, '0')}
+                          </span>
+                          <span className="sw-drawer-track-info">
+                            <span className="sw-drawer-track-title">{track.title}</span>
+                            <span className="sw-drawer-track-artist">{track.artist}</span>
+                          </span>
+                          {isCurrent && playing && (
+                            <span className="sw-eq" aria-hidden="true">
+                              <i />
+                              <i />
+                              <i />
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 <ul className="sw-drawer-list">
