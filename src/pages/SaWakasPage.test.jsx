@@ -108,7 +108,7 @@ describe('SaWakasPage', () => {
     });
   }, 15000);
 
-  it('supports quick-jump pill strip, keyboard arrows, and Escape-dismissible drawer', async () => {
+  it('always opens on the sealed envelope first and allows resuming saved progress', async () => {
     const user = userEvent.setup();
     window.localStorage.setItem(
       SA_WAKAS_META.storageKey,
@@ -116,8 +116,12 @@ describe('SaWakasPage', () => {
     );
     renderPage();
 
+    // Always lands on the sealed envelope first
+    expect(screen.getByRole('heading', { name: 'PARA SA AKING CHICAAAA' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /IPAGPATULOY KUNG SAAN KA TUMIGIL/ }));
+
     // Quick-jump pill strip jumps directly to Letter 10 (Paresaan)
-    const strip = screen.getByRole('navigation', { name: 'MABILIS NA PAGLIPAT NG KABANATA' });
+    const strip = await screen.findByRole('navigation', { name: 'MABILIS NA PAGLIPAT NG KABANATA' });
     await user.click(within(strip).getByRole('button', { name: '10' }));
 
     await waitFor(() => {
@@ -146,7 +150,8 @@ describe('SaWakasPage', () => {
     });
   });
 
-  it('recovers gracefully from corrupt or out-of-range stored progress', () => {
+  it('recovers gracefully from corrupt or out-of-range stored progress', async () => {
+    const user = userEvent.setup();
     window.localStorage.setItem(SA_WAKAS_META.storageKey, '{bad-json');
     const { unmount } = renderPage();
     expect(screen.getByRole('heading', { name: 'PARA SA AKING CHICAAAA' })).toBeInTheDocument();
@@ -157,6 +162,9 @@ describe('SaWakasPage', () => {
       JSON.stringify({ stage: 'letter', letterIndex: 999 }),
     );
     renderPage();
-    expect(screen.getByRole('heading', { name: 'SA WAKAS, PANGARAP NATIN NA ANG FARM' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /IPAGPATULOY KUNG SAAN KA TUMIGIL/ }));
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'SA WAKAS, PANGARAP NATIN NA ANG FARM' })).toBeInTheDocument();
+    });
   });
 });

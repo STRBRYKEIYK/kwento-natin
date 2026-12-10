@@ -127,9 +127,9 @@ function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/* 3D Interactive Sealed Linen Envelope on a Candlelit Desk */
-function Envelope3D({ headingRef, onOpen, onStartMusic }) {
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 35 });
+/* Realistic Landscape Physical Wax-Sealed Envelope */
+function Envelope3D({ headingRef, onOpen, onStartMusic, savedResume, onResume }) {
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const [opening, setOpening] = useState(false);
   const timerRef = useRef(null);
 
@@ -145,15 +145,13 @@ function Envelope3D({ headingRef, onOpen, onStartMusic }) {
     const px = (event.clientX - rect.left) / rect.width;
     const py = (event.clientY - rect.top) / rect.height;
     setTilt({
-      rx: (0.5 - py) * 8,
-      ry: (px - 0.5) * 10,
-      gx: Math.round(px * 100),
-      gy: Math.round(py * 100),
+      rx: (0.5 - py) * 7,
+      ry: (px - 0.5) * 9,
     });
   };
 
   const handlePointerLeave = () => {
-    setTilt({ rx: 0, ry: 0, gx: 50, gy: 35 });
+    setTilt({ rx: 0, ry: 0 });
   };
 
   const handleTriggerOpen = () => {
@@ -164,71 +162,119 @@ function Envelope3D({ headingRef, onOpen, onStartMusic }) {
       return;
     }
     setOpening(true);
-    setTilt({ rx: 0, ry: 0, gx: 50, gy: 35 });
+    setTilt({ rx: 0, ry: 0 });
     timerRef.current = setTimeout(() => {
       onOpen();
-    }, 560);
+    }, 620);
   };
 
   return (
     <div className="sw-envelope-scene">
-      <p className="sw-desk-kicker">REGALO NI CHICO PARA KAY CHICA · 11:11 PM SPECIAL</p>
+      <p className="sw-desk-kicker">10 DECEMBER 2026 · 11:11 PM</p>
 
       <div
-        className={`sw-envelope-3d-wrap ${opening ? 'is-opening' : ''}`}
+        className={`sw-env-stage ${opening ? 'is-opening' : ''}`}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
       >
         <div
-          className="sw-envelope-card"
-          style={{
-            transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-          }}
+          className="sw-env-body"
+          style={{ transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)` }}
+          onClick={handleTriggerOpen}
         >
-          <div
-            className="sw-card-glare"
+          {/* Inner dark-cream envelope lining */}
+          <div className="sw-env-interior" aria-hidden="true" />
+
+          {/* Folded ivory letter sliding upward on open */}
+          <div className="sw-env-letter-slip" aria-hidden="true">
+            <span className="sw-env-slip-kicker">SA WAKAS</span>
+            <span className="sw-env-slip-line" />
+            <span className="sw-env-slip-line is-short" />
+          </div>
+
+          {/* Left, Right, and Bottom physical folded paper pocket */}
+          <svg
+            viewBox="0 0 520 340"
+            className="sw-env-pocket-svg"
+            preserveAspectRatio="none"
             aria-hidden="true"
-            style={{
-              background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255, 245, 224, 0.36), transparent 60%)`,
-            }}
-          />
+          >
+            {/* Left fold */}
+            <polygon points="0,0 260,188 0,340" fill="#F2EBD9" />
+            {/* Right fold */}
+            <polygon points="520,0 260,188 520,340" fill="#EDE5D2" />
+            {/* Bottom fold overlapping */}
+            <polygon points="0,340 242,168 278,168 520,340" fill="#F8F3E8" />
+            {/* Subtle paper fold creases */}
+            <line x1="0" y1="340" x2="242" y2="168" stroke="#D8CEBA" strokeWidth="1" />
+            <line x1="520" y1="340" x2="278" y2="168" stroke="#D8CEBA" strokeWidth="1" />
+            <line x1="242" y1="168" x2="278" y2="168" stroke="#D8CEBA" strokeWidth="1" />
+          </svg>
 
-          <div className="sw-envelope-peek-letter" aria-hidden="true">
-            <span>SA WAKAS · LABINTATLONG LIHAM</span>
-          </div>
-
-          <div className="sw-envelope-flap" aria-hidden="true" />
-          <div className="sw-envelope-border" aria-hidden="true" />
-
-          <div className="sw-postmark" aria-hidden="true">
-            <span>11:11</span>
-            <small>DEC 10</small>
-          </div>
-
-          <div className="sw-envelope-body">
-            <p className="sw-eyebrow">{SA_WAKAS_META.dateFull}</p>
-            <h1 ref={headingRef} tabIndex={-1} className="sw-envelope-title">
+          {/* Addressee engraved on the lower pocket */}
+          <div className="sw-env-address">
+            <h1 ref={headingRef} tabIndex={-1} className="sw-env-addressee">
               {SA_WAKAS_META.addressee}
             </h1>
-            <p className="sw-envelope-subtitle">{SA_WAKAS_META.subtitle}</p>
+            <span className="sw-env-from">MULA KAY CHICO</span>
+          </div>
 
-            <div className="sw-wax-seal" aria-hidden="true">
-              <span>11:11</span>
-            </div>
+          {/* 3D Hinged Top Triangular Flap */}
+          <div className="sw-env-flap-wrap" aria-hidden="true">
+            <svg viewBox="0 0 520 200" className="sw-env-flap-svg" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="envFlapGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#FCF9F2" />
+                  <stop offset="100%" stopColor="#EFE7D6" />
+                </linearGradient>
+                <filter id="flapShadow" x="-10%" y="-10%" width="120%" height="140%">
+                  <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor="#1A1917" floodOpacity="0.14" />
+                </filter>
+              </defs>
+              <polygon
+                points="0,0 520,0 260,182"
+                fill="url(#envFlapGrad)"
+                stroke="#D7CCB6"
+                strokeWidth="1"
+                filter="url(#flapShadow)"
+              />
+            </svg>
+          </div>
 
-            <button
-              type="button"
-              className="sw-primary-btn sw-open-btn"
-              onClick={handleTriggerOpen}
-              disabled={opening}
-            >
-              {opening ? 'BINUBUKSAN ANG SOBRE...' : 'BUKSAN NATIN, ASAWA KO'}
-            </button>
-            <p className="sw-envelope-song-note">MAY KASAMANG KANTA · IKAW AT AKO</p>
+          {/* Sculpted Crimson Wax Seal pinned right at the flap tip */}
+          <div className="sw-env-seal" aria-hidden="true">
+            <span className="sw-env-seal-inner">11:11</span>
           </div>
         </div>
       </div>
 
+      <p className="sw-envelope-subtitle">{SA_WAKAS_META.subtitle}</p>
+
+      <div className="sw-env-actions">
+        <button
+          type="button"
+          className="sw-primary-btn sw-open-btn"
+          onClick={handleTriggerOpen}
+          disabled={opening}
+        >
+          {opening ? 'BINUBUKSAN ANG SOBRE...' : 'BUKSAN NATIN, ASAWA KO'}
+        </button>
+
+        {savedResume && (
+          <button
+            type="button"
+            className="sw-env-resume-btn"
+            onClick={() => {
+              if (typeof onStartMusic === 'function') onStartMusic();
+              onResume();
+            }}
+          >
+            IPAGPATULOY KUNG SAAN KA TUMIGIL →
+          </button>
+        )}
+      </div>
+
+      <p className="sw-envelope-song-note">MAY KASAMANG KANTA · IKAW AT AKO</p>
       <p className="sw-quiet-note">
         WALANG COUNTDOWN, WALANG KAILANGAN SAGUTIN — BASAHIN MO LANG SA SARILI MONG ORAS.
       </p>
@@ -467,16 +513,12 @@ function drawDedicationCardPng() {
 }
 
 export default function SaWakasPage() {
-  const initial = useMemo(() => readSavedProgress(), []);
-  const [stage, setStage] = useState(initial.stage);
-  const [letterIndex, setLetterIndex] = useState(initial.letterIndex);
-  const [visited, setVisited] = useState(() => {
-    const base = new Set(initial.visited);
-    if (initial.stage !== 'envelope') {
-      base.add(getChapterKey(initial.stage, initial.letterIndex));
-    }
-    return Array.from(base);
-  });
+  const saved = useMemo(() => readSavedProgress(), []);
+  // Always open on the sealed envelope first; offer optional Resume if she already read earlier
+  const [stage, setStage] = useState('envelope');
+  const [letterIndex, setLetterIndex] = useState(saved.letterIndex);
+  const [visited, setVisited] = useState(() => Array.from(new Set(saved.visited)));
+  const hasSavedResume = saved.stage !== 'envelope';
   const [expandedArchives, setExpandedArchives] = useState({ 'aug-01': true, 'sep-10': true });
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [flippedCards, setFlippedCards] = useState({});
@@ -769,7 +811,13 @@ export default function SaWakasPage() {
                 transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
               >
                 {stage === 'envelope' && (
-                  <Envelope3D headingRef={headingRef} onOpen={handleNext} onStartMusic={startMusic} />
+                  <Envelope3D
+                    headingRef={headingRef}
+                    onOpen={handleNext}
+                    onStartMusic={startMusic}
+                    savedResume={hasSavedResume}
+                    onResume={() => navigateTo(saved.stage, saved.letterIndex)}
+                  />
                 )}
 
                 {stage === 'archive' && (
