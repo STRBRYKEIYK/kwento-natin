@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { libraryHref } from './libraryData.js';
 import {
+  ARCHIVE_INTRO,
   FUTURE_LETTERS,
+  INTERLUDE_MILESTONES,
   ORIGIN_CONTENT,
   PRAYER_DEDICATION,
   PRESENT_REFLECTION,
@@ -11,34 +13,77 @@ import {
   SA_WAKAS_META,
 } from './saWakasData.js';
 import {
+  CupIcon,
+  ExpandIcon,
+  FlipIcon,
+  IndexIcon,
+  KeyIcon,
   LetterIllustration,
   OliveSprigDivider,
   PrologueIllustration,
+  SoundIcon,
 } from './SaWakasIllustrations.jsx';
 import { useSaWakasSound } from './useSaWakasSound.js';
 import './SaWakasPage.css';
 
-const VALID_STAGES = new Set(['envelope', 'origin', 'prologue', 'letter', 'present', 'dedication']);
+const VALID_STAGES = new Set([
+  'envelope',
+  'archive',
+  'origin',
+  'prologue',
+  'letter',
+  'interlude',
+  'present',
+  'dedication',
+]);
+
+const ORDERED_LETTER_IDS = [
+  'farm',
+  'pamilya',
+  'pagsamba',
+  'bahay',
+  'kape',
+  'kusina',
+  'duyan',
+  'malengke',
+  'biyahe',
+  'paresaan',
+  'pag-iisang-dibdib',
+  'kaklase',
+  'tumatanda',
+];
+
+const ORDERED_LETTERS = ORDERED_LETTER_IDS.map((id, idx) => {
+  const found = FUTURE_LETTERS.find((l) => l.id === id);
+  return { ...found, number: String(idx + 1).padStart(2, '0') };
+});
 
 const CHAPTERS = [
-  { key: 'origin', stage: 'origin', letterIndex: 0, pill: 'SIMULA', num: '00', label: 'THE ORIGIN · 12:07 PM', group: 'SIMULA' },
-  { key: 'prologue', stage: 'prologue', letterIndex: 0, pill: 'ICCT', num: 'ICCT', label: 'YERO LANG ANG NAKITA KO', group: 'ALAALA' },
-  ...FUTURE_LETTERS.map((item, idx) => ({
+  { key: 'archive', stage: 'archive', letterIndex: 0, pill: 'NOON', num: 'I', label: 'PROLOGUE · NOON PA MAN', group: 'PROLOGUE' },
+  { key: 'origin', stage: 'origin', letterIndex: 0, pill: 'DEC 10', num: 'II', label: 'THE ORIGIN · 12:07 PM', group: 'PROLOGUE' },
+  { key: 'prologue', stage: 'prologue', letterIndex: 0, pill: 'ICCT', num: 'III', label: 'YERO LANG ANG NAKITA KO', group: 'ALAALA' },
+  { key: 'interlude', stage: 'interlude', letterIndex: 0, pill: 'NANGYARI', num: 'CH I', label: 'MGA SA WAKAS NA NANGYARI NA', group: 'CHAPTER I' },
+  ...ORDERED_LETTERS.map((item, idx) => ({
     key: `letter-${item.id}`,
     stage: 'letter',
     letterIndex: idx,
     pill: item.number,
     num: item.number,
     label: item.shortTitle,
-    group: 'HINAHARAP',
+    group: 'CHAPTER II',
   })),
-  { key: 'present', stage: 'present', letterIndex: FUTURE_LETTERS.length - 1, pill: 'NGAYON', num: '★', label: 'SA NGAYON · THE FINAL LETTER', group: 'NGAYON' },
-  { key: 'dedication', stage: 'dedication', letterIndex: FUTURE_LETTERS.length - 1, pill: 'AMEN', num: '✝', label: 'PANALANGIN AT DEDIKASYON', group: 'DEDIKASYON' },
+  { key: 'present', stage: 'present', letterIndex: ORDERED_LETTERS.length - 1, pill: 'NGAYON', num: 'EP I', label: 'EPILOGUE · SA NGAYON', group: 'EPILOGUE' },
+  { key: 'dedication', stage: 'dedication', letterIndex: ORDERED_LETTERS.length - 1, pill: 'AMEN', num: 'EP II', label: 'PANALANGIN AT DEDIKASYON', group: 'EPILOGUE' },
 ];
+
+const PHOTO_HOTSPOTS = {
+  bahay: { left: '34%', top: '62%', type: 'key', label: 'PINDUTIN ANG SUSI SA LARAWAN' },
+  kape: { left: '62%', top: '56%', type: 'cup', label: 'PINDUTIN ANG TASA SA LARAWAN' },
+};
 
 function getChapterKey(stage, letterIndex) {
   if (stage === 'letter') {
-    const item = FUTURE_LETTERS[letterIndex] || FUTURE_LETTERS[0];
+    const item = ORDERED_LETTERS[letterIndex] || ORDERED_LETTERS[0];
     return `letter-${item.id}`;
   }
   return stage;
@@ -82,9 +127,9 @@ function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/* 3D Interactive Sealed Envelope with pointer tilt, moving sheen, and animated flap open */
+/* 3D Interactive Sealed Linen Envelope on a Candlelit Desk */
 function Envelope3D({ headingRef, onOpen }) {
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 40 });
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 35 });
   const [opening, setOpening] = useState(false);
   const timerRef = useRef(null);
 
@@ -100,15 +145,15 @@ function Envelope3D({ headingRef, onOpen }) {
     const px = (event.clientX - rect.left) / rect.width;
     const py = (event.clientY - rect.top) / rect.height;
     setTilt({
-      rx: (0.5 - py) * 9,
-      ry: (px - 0.5) * 11,
+      rx: (0.5 - py) * 8,
+      ry: (px - 0.5) * 10,
       gx: Math.round(px * 100),
       gy: Math.round(py * 100),
     });
   };
 
   const handlePointerLeave = () => {
-    setTilt({ rx: 0, ry: 0, gx: 50, gy: 40 });
+    setTilt({ rx: 0, ry: 0, gx: 50, gy: 35 });
   };
 
   const handleTriggerOpen = () => {
@@ -118,7 +163,7 @@ function Envelope3D({ headingRef, onOpen }) {
       return;
     }
     setOpening(true);
-    setTilt({ rx: 0, ry: 0, gx: 50, gy: 40 });
+    setTilt({ rx: 0, ry: 0, gx: 50, gy: 35 });
     timerRef.current = setTimeout(() => {
       onOpen();
     }, 560);
@@ -126,6 +171,8 @@ function Envelope3D({ headingRef, onOpen }) {
 
   return (
     <div className="sw-envelope-scene">
+      <p className="sw-desk-kicker">REGALO NI CHICO PARA KAY CHICA · 11:11 PM SPECIAL</p>
+
       <div
         className={`sw-envelope-3d-wrap ${opening ? 'is-opening' : ''}`}
         onPointerMove={handlePointerMove}
@@ -141,16 +188,14 @@ function Envelope3D({ headingRef, onOpen }) {
             className="sw-card-glare"
             aria-hidden="true"
             style={{
-              background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255, 249, 236, 0.42), transparent 62%)`,
+              background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255, 245, 224, 0.36), transparent 60%)`,
             }}
           />
 
-          {/* Letter sheet peeking upward as flap opens */}
           <div className="sw-envelope-peek-letter" aria-hidden="true">
-            <span>SA WAKAS · 11:11 PM</span>
+            <span>SA WAKAS · LABINTATLONG LIHAM</span>
           </div>
 
-          {/* 3D Hinged Flap */}
           <div className="sw-envelope-flap" aria-hidden="true" />
           <div className="sw-envelope-border" aria-hidden="true" />
 
@@ -167,7 +212,7 @@ function Envelope3D({ headingRef, onOpen }) {
             <p className="sw-envelope-subtitle">{SA_WAKAS_META.subtitle}</p>
 
             <div className="sw-wax-seal" aria-hidden="true">
-              <span>SW</span>
+              <span>11:11</span>
             </div>
 
             <button
@@ -189,12 +234,7 @@ function Envelope3D({ headingRef, onOpen }) {
   );
 }
 
-/* 3D Interactive Tilt & Flip Editorial Photo Postcard */
-const PHOTO_HOTSPOTS = {
-  bahay: { left: '34%', top: '62%', icon: '🗝', label: 'PINDUTIN ANG SUSI SA LARAWAN' },
-  kape: { left: '62%', top: '56%', icon: '☕', label: 'PINDUTIN ANG TASA SA LARAWAN' },
-};
-
+/* Gallery-Mounted 3D Tilt & 180° Flippable Archival Print */
 function Postcard3D({ letter, flipped, onFlip, onExpand }) {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 40 });
   const [imgFailed, setImgFailed] = useState(false);
@@ -210,8 +250,8 @@ function Postcard3D({ letter, flipped, onFlip, onExpand }) {
     const px = (event.clientX - rect.left) / rect.width;
     const py = (event.clientY - rect.top) / rect.height;
     setTilt({
-      rx: (0.5 - py) * 7,
-      ry: (px - 0.5) * 9,
+      rx: (0.5 - py) * 6,
+      ry: (px - 0.5) * 8,
       gx: Math.round(px * 100),
       gy: Math.round(py * 100),
     });
@@ -238,18 +278,25 @@ function Postcard3D({ letter, flipped, onFlip, onExpand }) {
           }}
         >
           <div className={`sw-postcard-inner ${flipped ? 'is-flipped' : ''}`}>
-            {/* Front: Real-life editorial still-life photograph (or SVG fallback) */}
+            {/* Front: Gallery-mounted archival photograph or fine-art etching */}
             <div
               className={`sw-postcard-face sw-postcard-front ${letter.atmosphere === 'evening' ? 'is-evening-card' : ''}`}
               onClick={onFlip}
             >
+              {/* Delicate antique brass photo corners */}
+              <span className="sw-corner sw-corner-tl" aria-hidden="true" />
+              <span className="sw-corner sw-corner-tr" aria-hidden="true" />
+              <span className="sw-corner sw-corner-bl" aria-hidden="true" />
+              <span className="sw-corner sw-corner-br" aria-hidden="true" />
+
               <div
                 className="sw-card-glare"
                 aria-hidden="true"
                 style={{
-                  background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255, 248, 232, 0.24), transparent 60%)`,
+                  background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255, 246, 226, 0.22), transparent 60%)`,
                 }}
               />
+
               {hasPhoto ? (
                 <div className="sw-photo-wrap">
                   <img
@@ -262,10 +309,10 @@ function Postcard3D({ letter, flipped, onFlip, onExpand }) {
                   />
                   <div className="sw-photo-vignette" aria-hidden="true" />
                   <span className="sw-photo-stamp" aria-hidden="true">
-                    LIHAM {letter.number}
+                    FOLIO {letter.number}
                   </span>
                   <span className="sw-photo-tap-pill" aria-hidden="true">
-                    PINDUTIN PARA BALIKTARIN ↻
+                    PINDUTIN PARA BALIKTARIN
                   </span>
                   {hotspot && (
                     <button
@@ -280,7 +327,7 @@ function Postcard3D({ letter, flipped, onFlip, onExpand }) {
                     >
                       <span className="sw-hotspot-ring" aria-hidden="true" />
                       <span className="sw-hotspot-core" aria-hidden="true">
-                        {hotspot.icon}
+                        {hotspot.type === 'key' ? <KeyIcon /> : <CupIcon />}
                       </span>
                     </button>
                   )}
@@ -288,6 +335,9 @@ function Postcard3D({ letter, flipped, onFlip, onExpand }) {
               ) : (
                 <div className="sw-svg-fallback-wrap">
                   <LetterIllustration visualKey={letter.visualKey} />
+                  <span className="sw-photo-tap-pill" aria-hidden="true">
+                    PINDUTIN PARA BALIKTARIN
+                  </span>
                 </div>
               )}
 
@@ -296,15 +346,15 @@ function Postcard3D({ letter, flipped, onFlip, onExpand }) {
               </div>
             </div>
 
-            {/* Back: Tactile vintage postcard back with Chico's note */}
+            {/* Back: Lined archival postcard reverse with Chico's note */}
             <div className="sw-postcard-face sw-postcard-back" onClick={onFlip}>
               <div className="sw-postcard-back-head">
-                <span className="sw-postcard-back-tag">LIKOD NG LARAWAN · LIHAM {letter.number}</span>
+                <span className="sw-postcard-back-tag">LIKOD NG LARAWAN · FOLIO {letter.number}</span>
                 <span className="sw-postcard-mini-stamp" aria-hidden="true">11:11</span>
               </div>
               <p className="sw-postcard-back-note">“{letter.postcardBackNote}”</p>
               <div className="sw-postcard-back-foot">
-                <span className="sw-postcard-back-hint">PINDUTIN PARA BUMALIK ↻</span>
+                <span className="sw-postcard-back-hint">PINDUTIN PARA BUMALIK</span>
                 <p className="sw-postcard-back-sig">— CHICO PARA KAY CHICA · DEC 10, 2026</p>
               </div>
             </div>
@@ -319,7 +369,11 @@ function Postcard3D({ letter, flipped, onFlip, onExpand }) {
           onClick={onFlip}
           aria-pressed={flipped}
         >
-          <span aria-hidden="true">{hotspot && !flipped ? hotspot.icon : '↻'}</span>
+          {hotspot && !flipped ? (
+            hotspot.type === 'key' ? <KeyIcon /> : <CupIcon />
+          ) : (
+            <FlipIcon />
+          )}
           <span>
             {flipped
               ? 'TINGNAN ULIT ANG LARAWAN'
@@ -333,9 +387,11 @@ function Postcard3D({ letter, flipped, onFlip, onExpand }) {
           <button
             type="button"
             className="sw-expand-btn"
-            onClick={() => onExpand({ src: letter.sceneImage, alt: letter.sceneAlt, caption: letter.sceneCaption })}
+            onClick={() =>
+              onExpand({ src: letter.sceneImage, alt: letter.sceneAlt, caption: letter.sceneCaption })
+            }
           >
-            <span aria-hidden="true">⤢</span>
+            <ExpandIcon />
             <span>PALAKIHIN</span>
           </button>
         )}
@@ -351,7 +407,7 @@ function drawDedicationCardPng() {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  ctx.fillStyle = '#F4EFE5';
+  ctx.fillStyle = '#F7F1E5';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   ctx.strokeStyle = '#AD895A';
@@ -436,6 +492,7 @@ export default function SaWakasPage() {
     }
     return Array.from(base);
   });
+  const [expandedArchives, setExpandedArchives] = useState({ 'aug-01': true, 'sep-10': true });
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [flippedCards, setFlippedCards] = useState({});
   const [lightboxPhoto, setLightboxPhoto] = useState(null);
@@ -505,14 +562,14 @@ export default function SaWakasPage() {
 
   const handleNext = useCallback(() => {
     if (stage === 'envelope') {
-      navigateTo('origin', 0);
+      navigateTo('archive', 0);
     } else if (nextChapter) {
       navigateTo(nextChapter.stage, nextChapter.letterIndex);
     }
   }, [stage, nextChapter, navigateTo]);
 
   const handleBack = useCallback(() => {
-    if (stage === 'origin') {
+    if (stage === 'archive') {
       navigateTo('envelope', 0);
     } else if (prevChapter) {
       navigateTo(prevChapter.stage, prevChapter.letterIndex);
@@ -576,10 +633,21 @@ export default function SaWakasPage() {
     [stage, drawerOpen, lightboxPhoto, nextChapter, handleNext, handleBack],
   );
 
-  const toggleFlip = useCallback((letterId) => {
-    playPaperUnfold();
-    setFlippedCards((prev) => ({ ...prev, [letterId]: !prev[letterId] }));
-  }, [playPaperUnfold]);
+  const toggleFlip = useCallback(
+    (letterId) => {
+      playPaperUnfold();
+      setFlippedCards((prev) => ({ ...prev, [letterId]: !prev[letterId] }));
+    },
+    [playPaperUnfold],
+  );
+
+  const toggleArchiveEntry = useCallback(
+    (id) => {
+      playPaperUnfold();
+      setExpandedArchives((prev) => ({ ...prev, [id]: !prev[id] }));
+    },
+    [playPaperUnfold],
+  );
 
   const handleSaveDedication = useCallback(() => {
     try {
@@ -598,7 +666,7 @@ export default function SaWakasPage() {
     }
   }, []);
 
-  const activeLetter = FUTURE_LETTERS[letterIndex] || FUTURE_LETTERS[0];
+  const activeLetter = ORDERED_LETTERS[letterIndex] || ORDERED_LETTERS[0];
   const isEvening = stage === 'letter' && activeLetter.atmosphere === 'evening';
   const isStillness = stage === 'present' || stage === 'dedication';
   const isReading = stage !== 'envelope';
@@ -607,19 +675,23 @@ export default function SaWakasPage() {
   const topbarStatus =
     stage === 'letter'
       ? `LIHAM ${letterIndex + 1} / ${FUTURE_LETTERS.length}`
-      : stage === 'present'
-        ? 'SA NGAYON'
-        : stage === 'dedication'
-          ? 'PANALANGIN'
-          : SA_WAKAS_META.dateStamp;
+      : stage === 'archive'
+        ? 'NOON PA MAN'
+        : stage === 'interlude'
+          ? 'NANGYARI NA'
+          : stage === 'present'
+            ? 'SA NGAYON'
+            : stage === 'dedication'
+              ? 'PANALANGIN'
+              : SA_WAKAS_META.dateStamp;
 
   return (
     <MotionConfig reducedMotion="user">
       <div
         className={`sw-root ${isEvening ? 'is-evening' : ''} ${isStillness ? 'is-stillness' : ''}`}
       >
+        <div className="sw-desk-vignette" aria-hidden="true" />
         <div className="sw-paper-grain" aria-hidden="true" />
-        <div className="sw-ambient-glow" aria-hidden="true" />
 
         <div className="sw-progress-track" aria-hidden="true">
           <div className="sw-progress-fill" style={{ width: `${progressPercent}%` }} />
@@ -645,7 +717,7 @@ export default function SaWakasPage() {
                 aria-haspopup="dialog"
                 aria-expanded={drawerOpen}
               >
-                <span aria-hidden="true">☰</span>
+                <IndexIcon />
                 <span>MGA LIHAM</span>
               </button>
             )}
@@ -656,7 +728,7 @@ export default function SaWakasPage() {
               aria-pressed={!muted}
               aria-label={muted ? 'I-ON ANG MARAHANG TUNOG' : 'I-MUTE ANG TUNOG'}
             >
-              <span aria-hidden="true">{muted ? '🔇' : '♪'}</span>
+              <SoundIcon muted={muted} />
               <span className="sw-sound-label">{muted ? 'TAHIMIK' : 'TUNOG'}</span>
             </button>
           </div>
@@ -695,7 +767,7 @@ export default function SaWakasPage() {
             <aside className="sw-sidebar" aria-label="TALAAN NG MGA LIHAM">
               <div className="sw-sidebar-card">
                 <div className="sw-sidebar-head">
-                  <p className="sw-eyebrow">SA WAKAS · 11:11 PM</p>
+                  <p className="sw-sidebar-kicker">SA WAKAS · 11:11 PM</p>
                   <h2 className="sw-sidebar-title">MGA LIHAM NATIN</h2>
                   <p className="sw-sidebar-sub">10 DECEMBER 2026</p>
                 </div>
@@ -742,13 +814,86 @@ export default function SaWakasPage() {
               <motion.section
                 key={screenKey}
                 className="sw-stage"
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
               >
                 {stage === 'envelope' && (
                   <Envelope3D headingRef={headingRef} onOpen={handleNext} />
+                )}
+
+                {stage === 'archive' && (
+                  <article className="sw-letter-sheet">
+                    <p className="sw-eyebrow">{ARCHIVE_INTRO.eyebrow}</p>
+                    <h1 ref={headingRef} tabIndex={-1} className="sw-sheet-title">
+                      {ARCHIVE_INTRO.heading}
+                    </h1>
+
+                    <div className="sw-prose">
+                      <p>{ARCHIVE_INTRO.narration}</p>
+                    </div>
+
+                    <div className="sw-progression-grid" aria-label="ANG PAGLAGO NG MGA SA WAKAS NATIN">
+                      {ARCHIVE_INTRO.progression.map((step, i) => (
+                        <div key={i} className="sw-progression-item">
+                          <span className="sw-progression-date">{step.date}</span>
+                          <p className="sw-progression-line">{step.line}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    <OliveSprigDivider />
+
+                    <div className="sw-archive-list" aria-label="CHRONOLOGICAL ARCHIVE NG MGA USAPAN">
+                      {ARCHIVE_INTRO.entries.map((entry) => {
+                        const isOpen = Boolean(expandedArchives[entry.id]);
+                        return (
+                          <div
+                            key={entry.id}
+                            className={`sw-archive-slip ${isOpen ? 'is-open' : ''} ${entry.achieved ? 'is-achieved' : ''}`}
+                          >
+                            <button
+                              type="button"
+                              className="sw-archive-trigger"
+                              aria-expanded={isOpen}
+                              onClick={() => toggleArchiveEntry(entry.id)}
+                            >
+                              <span className="sw-archive-date">{entry.shortDate}</span>
+                              <span className="sw-archive-meta">
+                                <span className="sw-archive-title">{entry.title}</span>
+                                <span className="sw-archive-tag">{entry.tag}</span>
+                              </span>
+                              <span className="sw-archive-chevron" aria-hidden="true">
+                                {isOpen ? '−' : '+'}
+                              </span>
+                            </button>
+
+                            {isOpen && (
+                              <div className="sw-archive-body">
+                                <p className="sw-archive-full-date">{entry.date}</p>
+                                {entry.lines.map((line, i) => (
+                                  <div key={i} className="sw-archive-line">
+                                    <span className="sw-archive-speaker">{line.speaker}</span>
+                                    <p className="sw-archive-quote">{line.text}</p>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <nav className="sw-nav-row" aria-label="PAGLIPAT NG PAHINA">
+                      <button type="button" className="sw-ghost-btn" onClick={handleBack}>
+                        ← SOBRE
+                      </button>
+                      <button type="button" className="sw-primary-btn" onClick={handleNext}>
+                        {ARCHIVE_INTRO.cta} →
+                      </button>
+                    </nav>
+                  </article>
                 )}
 
                 {stage === 'origin' && (
@@ -773,7 +918,7 @@ export default function SaWakasPage() {
 
                     <nav className="sw-nav-row" aria-label="PAGLIPAT NG PAHINA">
                       <button type="button" className="sw-ghost-btn" onClick={handleBack}>
-                        ← SOBRE
+                        ← NOON PA MAN
                       </button>
                       <button type="button" className="sw-primary-btn" onClick={handleNext}>
                         {ORIGIN_CONTENT.cta} →
@@ -785,7 +930,7 @@ export default function SaWakasPage() {
                 {stage === 'prologue' && (
                   <article className="sw-letter-sheet">
                     <div className="sw-badge-row">
-                      <span className="sw-mode-badge is-memory">{PROLOGUE_MEMORY.label}</span>
+                      <span className="sw-mode-tag is-memory">{PROLOGUE_MEMORY.label}</span>
                     </div>
                     <p className="sw-eyebrow">{PROLOGUE_MEMORY.eyebrow}</p>
                     <h1 ref={headingRef} tabIndex={-1} className="sw-sheet-title">
@@ -803,7 +948,7 @@ export default function SaWakasPage() {
 
                     <nav className="sw-nav-row" aria-label="PAGLIPAT NG PAHINA">
                       <button type="button" className="sw-ghost-btn" onClick={handleBack}>
-                        ← PINAGMULAN
+                        ← THE ORIGIN
                       </button>
                       <button type="button" className="sw-primary-btn" onClick={handleNext}>
                         {PROLOGUE_MEMORY.cta} →
@@ -815,8 +960,10 @@ export default function SaWakasPage() {
                 {stage === 'letter' && (
                   <article className="sw-letter-sheet sw-future-sheet">
                     <div className="sw-letter-meta-top">
-                      <span className="sw-letter-num">LIHAM {activeLetter.number}</span>
-                      <span className="sw-mode-badge is-imagined">BALANG ARAW · HINAHARAP</span>
+                      <span className="sw-letter-num">
+                        LIHAM {activeLetter.number} NG {String(FUTURE_LETTERS.length).padStart(2, '0')}
+                      </span>
+                      <span className="sw-mode-tag is-imagined">BALANG ARAW · HINAHARAP</span>
                     </div>
 
                     <h1 ref={headingRef} tabIndex={-1} className="sw-sheet-title">
@@ -848,12 +995,62 @@ export default function SaWakasPage() {
 
                     <nav className="sw-nav-row" aria-label="PAGLIPAT NG MGA LIHAM">
                       <button type="button" className="sw-ghost-btn" onClick={handleBack}>
-                        ← {letterIndex === 0 ? 'PROLOGUE' : `LIHAM ${String(letterIndex).padStart(2, '0')}`}
+                        ← {letterIndex === 0 ? 'CHAPTER I' : `LIHAM ${String(letterIndex).padStart(2, '0')}`}
                       </button>
                       <button type="button" className="sw-primary-btn" onClick={handleNext}>
-                        {letterIndex < FUTURE_LETTERS.length - 1
+                        {letterIndex < ORDERED_LETTERS.length - 1
                           ? 'SUSUNOD NA LIHAM →'
-                          : 'ANG HULING LIHAM →'}
+                          : 'EPILOGUE · SA NGAYON →'}
+                      </button>
+                    </nav>
+                  </article>
+                )}
+
+                {stage === 'interlude' && (
+                  <article className="sw-letter-sheet">
+                    <p className="sw-eyebrow">{INTERLUDE_MILESTONES.eyebrow}</p>
+                    <h1 ref={headingRef} tabIndex={-1} className="sw-sheet-title">
+                      {INTERLUDE_MILESTONES.heading}
+                    </h1>
+                    <div className="sw-prose">
+                      <p>{INTERLUDE_MILESTONES.intro}</p>
+                    </div>
+
+                    <OliveSprigDivider />
+
+                    <section className="sw-milestone-section" aria-label="NANGYARI NA">
+                      <h2 className="sw-milestone-label is-achieved">{INTERLUDE_MILESTONES.achievedLabel}</h2>
+                      <div className="sw-milestone-grid">
+                        {INTERLUDE_MILESTONES.achievedItems.map((item) => (
+                          <div key={item.id} className="sw-milestone-card">
+                            <p className="sw-milestone-date">{item.date}</p>
+                            <h3 className="sw-milestone-title">{item.title}</h3>
+                            <blockquote className="sw-milestone-quote">
+                              {item.lines.map((l, idx) => (
+                                <p key={idx}>{l}</p>
+                              ))}
+                            </blockquote>
+                            <p className="sw-milestone-note">{item.note}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+
+                    <section className="sw-milestone-section" aria-label="IPINAPANALANGIN PA">
+                      <h2 className="sw-milestone-label is-praying">{INTERLUDE_MILESTONES.prayingLabel}</h2>
+                      <ul className="sw-praying-list">
+                        {INTERLUDE_MILESTONES.prayingItems.map((item, idx) => (
+                          <li key={idx}>{item}</li>
+                        ))}
+                      </ul>
+                    </section>
+
+                    <nav className="sw-nav-row" aria-label="PAGLIPAT NG PAHINA">
+                      <button type="button" className="sw-ghost-btn" onClick={handleBack}>
+                        ← PROLOGUE
+                      </button>
+                      <button type="button" className="sw-primary-btn" onClick={handleNext}>
+                        {INTERLUDE_MILESTONES.cta} →
                       </button>
                     </nav>
                   </article>
@@ -878,7 +1075,7 @@ export default function SaWakasPage() {
 
                     <nav className="sw-nav-row" aria-label="PAGLIPAT NG PAHINA">
                       <button type="button" className="sw-ghost-btn" onClick={handleBack}>
-                        ← LIHAM 08
+                        ← LIHAM 13
                       </button>
                       <button type="button" className="sw-primary-btn" onClick={handleNext}>
                         {PRESENT_REFLECTION.cta} →
@@ -973,14 +1170,13 @@ export default function SaWakasPage() {
               </button>
             ) : (
               <button type="button" className="sw-dock-btn is-next" onClick={handleRestart}>
-                <span className="sw-dock-dir">ULITIN ↺</span>
+                <span className="sw-dock-dir">ULITIN</span>
                 <span className="sw-dock-target">SOBRE</span>
               </button>
             )}
           </nav>
         )}
 
-        {/* Full-screen Photo Lightbox */}
         <AnimatePresence>
           {lightboxPhoto && (
             <motion.div
@@ -1017,7 +1213,6 @@ export default function SaWakasPage() {
           )}
         </AnimatePresence>
 
-        {/* Contents Drawer */}
         <AnimatePresence>
           {drawerOpen && (
             <motion.div
@@ -1045,7 +1240,7 @@ export default function SaWakasPage() {
                   </div>
                   <button
                     type="button"
-                    className="sw-icon-btn"
+                    className="sw-drawer-close"
                     onClick={() => setDrawerOpen(false)}
                     aria-label="ISARA ANG TALAAN"
                   >

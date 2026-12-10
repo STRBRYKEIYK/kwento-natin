@@ -1,5 +1,5 @@
 // Public content model for SA WAKAS — THE DAYS WE'VE BEEN WAITING FOR
-// Release: DECEMBER 10, 2026 · 11:11 PM
+// Release: DECEMBER 10, 2026 · 11:11 PM (100% ALL CAPS)
 
 export const SA_WAKAS_META = {
   title: 'SA WAKAS — THE DAYS WE’VE BEEN WAITING FOR',
@@ -8,11 +8,145 @@ export const SA_WAKAS_META = {
   subtitle: "A LETTER FROM THE DAYS WE'RE LOOKING FORWARD TO.",
   dateStamp: '10 DEC 2026 · 11:11 PM',
   dateFull: '10 DECEMBER 2026 · 11:11 PM',
-  storageKey: 'regalo:sa-wakas:v1',
+  storageKey: 'regalo:sa-wakas:v2',
+};
+
+export const ARCHIVE_INTRO = {
+  eyebrow: 'PROLOGUE · NOON PA MAN...',
+  heading: 'ANG KASAYSAYAN NG MGA “SA WAKAS” NATIN',
+  narration:
+    'ASAWA KO, HINDI LANG PALA KANINA NAGSIMULA YUNG MGA SA WAKAS NATIN. NOONG AUGUST 1 PA LANG, TINAWAG NA NATING PANGARAP NATIN YUNG SIMPLENG BUHAY SA PROBINSYA. NOONG SEPTEMBER 10, NAGSABI NA AKO NG ANOTHER SAWAKAS OFF THE LIST. AT NOONG SEPTEMBER 23, NAISIP KO NA YUNG ARAW NA MASASABI NATING WE DID IT, MY LOVE. ANG SARAP BALIKAN KUNG PAANO NABUBUO YUNG MGA PANGARAP NATIN SA BAWAT PAG-UUSAP.',
+  progression: [
+    { date: 'AUGUST 1', line: 'PANGARAP NATIN.' },
+    { date: 'SEPTEMBER 10', line: 'ANOTHER SAWAKAS OFF THE LIST.' },
+    { date: 'SEPTEMBER 23', line: 'SAWAKASSA WE DID IT MY LOVEEEE.' },
+    { date: 'DECEMBER 10', line: 'BALANG ARAW YUNG SA WAKAS NA HINIHINTAY NATIN MATUTUPAD LAHAT.' },
+  ],
+  cta: 'TULOY SA DECEMBER 10, 12:07 PM',
+  entries: [
+    {
+      id: 'aug-01',
+      date: 'AUGUST 1, 2026',
+      shortDate: 'AUG 01',
+      title: 'PANGARAP NATIN: A FARM AWAY FROM THE CITY',
+      tag: 'SHARED ASPIRATION',
+      lines: [
+        { speaker: 'CHICO', text: 'PANGARAP KO NGA YUN PARA MAY SARILING FARM HAHAHAHAH MALAYO SA CITY' },
+        { speaker: 'CHICA', text: 'SAME SAME' },
+        { speaker: 'CHICO', text: 'PANGARAP NATIN HAHAHHAHA' },
+        { speaker: 'CHICA', text: 'YESSSS' },
+        { speaker: 'CHICO', text: 'LABELLED NA YAN PANGARAP NATIN' },
+      ],
+    },
+    {
+      id: 'aug-13',
+      date: 'AUGUST 13, 2026',
+      shortDate: 'AUG 13',
+      title: 'MARRIAGE, CHILDREN AND GROWING OLD',
+      tag: 'SHARED ASPIRATION',
+      lines: [
+        { speaker: 'CHICO', text: 'CHICAAA THE END GOAL IS TO MARRY YOU AND HAVE KIDS WITH YOUUU' },
+        { speaker: 'CHICO', text: 'RAISE THEM AND GROW OLD TOGETHER' },
+        { speaker: 'CHICA', text: 'YESSSSS PLEASEEEEE. ♥️' },
+      ],
+    },
+    {
+      id: 'sep-10',
+      date: 'SEPTEMBER 10, 2026',
+      shortDate: 'SEP 10',
+      title: 'ANOTHER SAWAKAS OFF THE LIST',
+      tag: 'LITERAL SAWAKAS',
+      lines: [
+        { speaker: 'CHICO', text: 'AND I CANNOT WAIT FOR THE DAY NA MAGING LEGAL TAYO SA ISAT ISA' },
+        { speaker: 'CHICO', text: 'SA PARENTS NATINNNN' },
+        { speaker: 'CHICO', text: 'THAT WILL BE OUR ANOTHER SAWAKAS OFF THE LIST!' },
+      ],
+    },
+    {
+      id: 'sep-19',
+      date: 'SEPTEMBER 19, 2026',
+      shortDate: 'SEP 19',
+      title: 'WORSHIP TOGETHER',
+      tag: 'SHARED ASPIRATION',
+      lines: [
+        { speaker: 'CHICO', text: "LET'S WORSHIP TOGETHER SOOON MY LOVEEE 🥺❤️♥️" },
+        { speaker: 'CHICA', text: 'YESSS CHICOOO WE WILL!!!! SOON. WE CLAIM IT, LORD!!!!' },
+      ],
+    },
+    {
+      id: 'sep-23',
+      date: 'SEPTEMBER 23, 2026',
+      shortDate: 'SEP 23',
+      title: 'SAWAKASSA WE DID IT',
+      tag: 'LITERAL SAWAKAS',
+      lines: [
+        { speaker: 'CHICO', text: 'MARAMI PANG PAG DADAANAN BUT WE WILL DECLARE NA IT IS WORTH IT ALLLL CHICAAAA' },
+        { speaker: 'CHICO', text: 'EVERY SINGLE HIRAP AT GINHAWA IS WORTH IT' },
+        { speaker: 'CHICO', text: 'CAUSEEE WHEN THE GOAL IS REACHED I CAN SAYYY SAWAKASSA WE DID IT MY LOVEEEE MWUAAAAAA' },
+      ],
+    },
+    {
+      id: 'oct-27',
+      date: 'OCTOBER 27, 2026',
+      shortDate: 'OCT 27',
+      title: 'TOGETHER EVERY DAY',
+      tag: 'SHARED ASPIRATION',
+      lines: [
+        { speaker: 'CHICA', text: 'YESSSS ONE DAY MAGKASAMA NA TAYO SA LAHAT ARAW-ARAW LINGGO-LINGGO, BUWAN-BUWAN, TAON-TAON, PALAGI, MAGKASAMA NA TAYO. WE CLAIM IT, LORD! ♥️' },
+        { speaker: 'CHICO', text: 'ASAWAAAA SHHSHSHSH PAG MAY MGA MISSION TRIP SA CHURCH HALIMBAWA BICOL CAMIGUING, CABADBARAN, CDO, PALAWAN GUSTOOOO KONG MAKASAMA KA SA BAWAT MISSION TRIPPP NA IYON 🥹🥰❤️' },
+      ],
+    },
+    {
+      id: 'nov-23',
+      date: 'NOVEMBER 23, 2026',
+      shortDate: 'NOV 23',
+      title: 'NO MORE MISSING FROM AFAR',
+      tag: 'LITERAL SA WAKAS',
+      lines: [
+        { speaker: 'CHICO', text: '“DEAR MI CHICAAAA, NGAYON KO LANG NAPANSIN NA MAY DALAWANG TASANG NAKAPATONG SA MESA NATIN, MAY MGA TSINELAS SA MAY PINTO, AT MAY MGA GAMIT NA MAGKATABI SA ISANG ISTANTE. MGA ORDINARYONG BAGAY LANG SILA, PERO DATI, MGA BAGAY LANG NA PINANGARAP NATINNN.”' },
+        { speaker: 'CHICO', text: '“P.S. MI AMORRR, SA WAKAS, HINDI NA PO KITA KAILANGANG I-MISS MULA SA MALAYO. NASA KABILANG KUWARTO KA LANGGG!!!” HSHSHSHSH!!!' },
+      ],
+    },
+    {
+      id: 'nov-25',
+      date: 'NOVEMBER 25, 2026',
+      shortDate: 'NOV 25',
+      title: 'EVEN THE SMALLEST THINGS',
+      tag: 'FOUNDATIONAL PROMISE',
+      lines: [
+        { speaker: 'CHICA', text: 'PERO YUNG IDEA O BAGAY NA MATUTUPAD NATIN BALANG ARAW AY ANG LAHAT NG MGA YAN. LAHAT NG PLANO NANG MAGKASAMA NA GAGAWIN AT TUTUPARIN LAHAT KAHIT YUNG MGA MALILIIT NA BAGAY KASAMA KA. LAHAT YAN ONE DAY. ♥️' },
+      ],
+    },
+    {
+      id: 'nov-28',
+      date: 'NOVEMBER 28, 2026',
+      shortDate: 'NOV 28',
+      title: 'TAKE THE LONG WAY',
+      tag: 'SHARED ASPIRATION',
+      lines: [
+        { speaker: 'CHICO', text: 'I LOVEEEE YOUUUU SOOO MUCHHH ASAWAAA KOOOOOOOOOOOO SOOON WE WILL TAKE THE LONG WAY SA LONG DRIVE NATIN 🥹🥺❤️' },
+        { speaker: 'CHICA', text: 'AWWWW YESSS POOO WE WILL TAKE THE LONG WAY 🥹🥰♥️♥️♥️' },
+        { speaker: 'CHICO', text: 'YESSSS ASAWAAAA KOOO SISIKAPIN KO MAGING MAGALING AT MAINGAT NA DRIVER PARA SAYOOOOOO MWUAAAAAAAAAAAA 🥹❤️😘' },
+        { speaker: 'CHICA', text: 'YES WE CLAIM IT, LORD!!!!!!🥹🥰♥️' },
+      ],
+    },
+    {
+      id: 'dec-03',
+      date: 'DECEMBER 3, 2026',
+      shortDate: 'DEC 03',
+      title: 'CHICO IN PANDACAN',
+      tag: 'NANGYARI NA · LITERAL SA WAKAS',
+      achieved: true,
+      lines: [
+        { speaker: 'CHICO', text: 'AT SA WAKASSSSS!!!' },
+        { speaker: 'CHICO', text: 'CHICOOO IN PANDACAN — BALAGTAS 7-ELEVEN EDITION! HSHSHSHHSSH!' },
+      ],
+    },
+  ],
 };
 
 export const ORIGIN_CONTENT = {
-  eyebrow: 'THE ORIGIN · 12:07 PM',
+  eyebrow: 'THE ORIGIN · DECEMBER 10 · 12:07 PM',
   heading: 'KUNG BAKIT NAISULAT ANG MGA LIHAM NA ITO',
   quote:
     'BALANG ARAW YUNG “SA WAKAS” NA HINIHINTAY KO/NATIN MATUTUPAD LAHAT. 🥹 WE CLAIM IT, LORD! IN JESUS NAME, AMEN! ❤️',
@@ -22,7 +156,7 @@ export const ORIGIN_CONTENT = {
     'ASAWA KO, NUNG SINABI MO KANINA YUNG TUNGKOL SA MGA “SA WAKAS” NA HINIHINTAY NATIN, NAISIP KO KUNG ANO KAYA ANG PAKIRAMDAM KAPAG ISA-ISA NA NATIN SILANG NARARANASAN.',
     'HINDI LANG SA MGA MENSAHE, HINDI LANG SA PAG-IIMAGINE, KUNDI SA MGA ORDINARYONG ARAW NG BUHAY NATIN. KAYA MAY MUNTING REGALO AKO SA’YO NGAYONG GABI: MGA LIHAM MULA SA KINABUKASANG IPINAPANALANGIN NATIN.',
   ],
-  cta: 'BASAHIN ANG UNANG LIHAM',
+  cta: 'BASAHIN ANG PROLOGUE',
 };
 
 export const PROLOGUE_MEMORY = {
@@ -38,39 +172,36 @@ export const PROLOGUE_MEMORY = {
     'TUMINGIN NAMAN AKO, PERO YERO LANG NAKITA KO! HSHSHSHHSSH! TAPOS ILANG MINUTO LANG, NASA HARAP NA KITA.',
     'NOON, HINDI PA NATIN ALAM KUNG GAANO KARAMING BAGONG ALAALA ANG MABUBUO NATIN. AT NGAYON, ANG DAMI NA NATING PINAPANGARAP NANG MAGKASAMA.',
   ],
-  cta: 'SIMULAN ANG WALONG LIHAM',
+  cta: 'TULOY SA CHAPTER I · MGA NANGYARI NA',
 };
 
-/**
- * @typedef {Object} FutureLetterItem
- * @property {string} id
- * @property {string} number
- * @property {string} title
- * @property {string} shortTitle
- * @property {'memory' | 'imagined' | 'present'} mode
- * @property {string} sourceNote
- * @property {string} [sourceQuote]
- * @property {string} [sourceAttribution]
- * @property {'export-verified' | 'conversation-supplied' | 'creative'} sourceStatus
- * @property {string[]} body
- * @property {string} visualKey
- * @property {string} [sceneImage]
- * @property {string} [sceneAlt]
- * @property {string} sceneCaption
- * @property {string} postcardBackNote
- * @property {'warm' | 'evening'} [atmosphere]
- * @property {{ prompt: string, reveal: string }} [optionalDetail]
- */
-
-/** @type {FutureLetterItem[]} */
 export const FUTURE_LETTERS = [
   {
-    id: 'bahay',
+    id: 'farm',
     number: '01',
+    title: 'SA WAKAS, PANGARAP NATIN NA ANG FARM',
+    shortTitle: 'PANGARAP NATIN ANG FARM',
+    mode: 'imagined',
+    sourceNote: 'INSPIRED BY OUR AUGUST 1 CONVERSATION · “LABELLED NA YAN PANGARAP NATIN”',
+    sourceQuote: 'PANGARAP NATIN HAHAHHAHA — LABELLED NA YAN PANGARAP NATIN',
+    sourceAttribution: 'CHICO & CHICA · AUGUST 1, 2026',
+    sourceStatus: 'export-verified',
+    visualKey: 'farm-sanctuary',
+    sceneCaption: 'IMAGINED FUTURE SCENE · SIMPLENG BUHAY MALAYO SA SIYUDAD',
+    postcardBackNote: 'NOONG AUGUST 1 PA LANG, TINAWAG NA NATING PANGARAP NATIN. BALANG ARAW, MAY LUPA TAYONG AALAGAAN AT TAHANANG PAGPAPAHINGAHAN.',
+    body: [
+      'ASAWA KO, NAALALA MO PA BA NOONG SINABI KO NA PANGARAP KO MAGKAROON NG SARILING FARM MALAYO SA CITY? SABI MO SAME SAME. TAPOS TINAWAG NA NATING PANGARAP NATIN!',
+      'BALANG ARAW, KUNG IPAGKAKALOOB NG PANGINOON, MAY LUPA TAYONG AALAGAAN, MGA PUNONG ITATANIM, AT ISANG TAHANANG PWEDENG PAGPAHINGAHAN.',
+      'ANG GANDA ISIPIN NA YUNG SIMPLENG USAPAN NATIN NOONG AUGUST AY KASAMA SA MGA PLANO NATING PINAGHAHANDAAN NGAYON.',
+    ],
+  },
+  {
+    id: 'bahay',
+    number: '02',
     title: 'SA WAKAS, NASA BAHAY NA TAYO',
     shortTitle: 'NASA BAHAY NA TAYO',
     mode: 'imagined',
-    sourceNote: 'INSPIRED BY OUR CONVERSATION ABOUT OUR FUTURE HOME AND GARDEN · DEC 10',
+    sourceNote: 'INSPIRED BY OUR GARDEN TALK (DEC 10) & NEXT-ROOM LETTER (NOV 23)',
     sourceStatus: 'creative',
     visualKey: 'keys-garden',
     sceneImage: '/scenes/sa-wakas-01-bahay.jpg',
@@ -89,7 +220,7 @@ export const FUTURE_LETTERS = [
   },
   {
     id: 'kape',
-    number: '02',
+    number: '03',
     title: 'SA WAKAS, KAPE PARA SA DALAWA',
     shortTitle: 'KAPE PARA SA DALAWA',
     mode: 'imagined',
@@ -112,7 +243,7 @@ export const FUTURE_LETTERS = [
   },
   {
     id: 'kusina',
-    number: '03',
+    number: '04',
     title: 'SA WAKAS, IKAW SA DESSERTS, AKO SA ULAM',
     shortTitle: 'IKAW SA DESSERTS, AKO SA ULAM',
     mode: 'imagined',
@@ -133,7 +264,7 @@ export const FUTURE_LETTERS = [
   },
   {
     id: 'duyan',
-    number: '04',
+    number: '05',
     title: 'SA WAKAS, MAY DUYAN NA PARA SA ATIN',
     shortTitle: 'MAY DUYAN NA PARA SA ATIN',
     mode: 'imagined',
@@ -153,7 +284,7 @@ export const FUTURE_LETTERS = [
   },
   {
     id: 'malengke',
-    number: '05',
+    number: '06',
     title: 'SA WAKAS, MAGKASAMA NA SA MALENGKE AT UKAY',
     shortTitle: 'MALENGKE AT UKAY',
     mode: 'imagined',
@@ -171,7 +302,7 @@ export const FUTURE_LETTERS = [
   },
   {
     id: 'paresaan',
-    number: '06',
+    number: '07',
     title: 'SA WAKAS, MAGKAPARES SA PARESAAN',
     shortTitle: 'MAGKAPARES SA PARESAAN',
     mode: 'imagined',
@@ -190,8 +321,62 @@ export const FUTURE_LETTERS = [
     ],
   },
   {
+    id: 'biyahe',
+    number: '08',
+    title: 'SA WAKAS, KASAMA KITA SA MGA BIYAHE',
+    shortTitle: 'KASAMA KITA SA MGA BIYAHE',
+    mode: 'imagined',
+    sourceNote: 'INSPIRED BY OUR OCTOBER 27 & NOVEMBER 28 “TAKE THE LONG WAY” CONVERSATIONS',
+    sourceQuote: 'AWWWW YESSS POOO WE WILL TAKE THE LONG WAY 🥹🥰♥️♥️♥️',
+    sourceAttribution: 'CHICA · NOVEMBER 28, 2026',
+    sourceStatus: 'export-verified',
+    visualKey: 'winding-road',
+    sceneCaption: 'IMAGINED FUTURE SCENE · TAKE THE LONG WAY KAPAG LIGTAS AT HANDA NA',
+    postcardBackNote: 'HINDI LANG DESTINATION ANG GUSTO KONG MAALALA, KUNDI YUNG MGA KWENTUHAN NATIN HABANG PAPUNTA.',
+    body: [
+      'KUNG MAY PAGKAKATAON TAYONG MAGBIYAHE, GUSTO KONG MAKASAMA KA SA MGA LUGAR NA NAPAGKWENTUHAN NATIN. SA MGA ROAD TRIP, SA MGA PAGKAKATAONG MAKAPAGLINGKOD TAYO, AT SA MGA STOP OVER NA BIGLA NATING MAIISIPAN.',
+      'TAKE THE LONG WAY, ASAWA KO, KAPAG LIGTAS AT HANDA NA TAYO. HINDI LANG DESTINATION ANG GUSTO KONG MAALALA, KUNDI YUNG MGA KWENTUHAN NATIN HABANG PAPUNTA.',
+    ],
+  },
+  {
+    id: 'pamilya',
+    number: '09',
+    title: 'SA WAKAS, KILALA AT TANGGAP TAYO NG PAMILYA',
+    shortTitle: 'KILALA AT TANGGAP NG PAMILYA',
+    mode: 'imagined',
+    sourceNote: 'INSPIRED BY OUR SEPTEMBER 10 & NOVEMBER 4 CONVERSATIONS',
+    sourceQuote: 'THAT WILL BE OUR ANOTHER SAWAKAS OFF THE LIST!',
+    sourceAttribution: 'CHICO · SEPTEMBER 10, 2026',
+    sourceStatus: 'export-verified',
+    visualKey: 'open-doorway',
+    sceneCaption: 'IMAGINED FUTURE SCENE · KAPAYAPAAN AT PAGKAKAUNAWAAN SA PAMILYA',
+    postcardBackNote: 'HARAPIN NATIN ANG BAWAT HAKBANG NANG MAY KATAPATAN, RESPETO, AT PASENSYA — SA TAMANG PANAHON NG PANGINOON.',
+    body: [
+      'IPINAPANALANGIN KO YUNG ARAW NA MAKAKAPAGLAAN TAYO NG ORAS SA ISA’T ISA NANG MAY KAPAYAPAAN AT PAGKAKAUNAWAAN SA PAMILYA NATIN.',
+      'GUSTO KONG HARAPIN NATIN ANG MGA HAKBANG NA ITO NANG MAY KATAPATAN, RESPETO, AT PASENSYA. HINDI NATIN KAILANGANG MADALIIN O PILITIN ANG LAHAT. GUSTO KONG PAGHANDAAN NATIN NANG MAAYOS YUNG BUHAY NA BINUBUO NATIN.',
+    ],
+  },
+  {
+    id: 'pagsamba',
+    number: '10',
+    title: 'SA WAKAS, MAGKASAMA TAYONG SUMASAMBA',
+    shortTitle: 'MAGKASAMA TAYONG SUMASAMBA',
+    mode: 'imagined',
+    sourceNote: 'INSPIRED BY OUR SEPTEMBER 19 & NOVEMBER 11 CONVERSATIONS',
+    sourceQuote: 'YES LORD, WE CLAIM IT! AMEN AND AMEN!! ♥️',
+    sourceAttribution: 'CHICA · NOVEMBER 11, 2026',
+    sourceStatus: 'export-verified',
+    visualKey: 'two-bibles',
+    sceneCaption: 'IMAGINED FUTURE SCENE · SABAY NA PANALANGIN AT PAGSAMBA',
+    postcardBackNote: 'HINDI LANG MAGKASAMA SA GALA AT PAGKAIN, KUNDI PATI SA PAGLAGO NATIN SA PANANAMPALATAYA.',
+    body: [
+      'ISANG ARAW NA MAGKASAMA TAYONG MANANALANGIN, MAGBABASA NG SALITA NG DIYOS, AT SASAMBA SA PANGINOON. HINDI LANG MAGKASAMA SA MGA GALA AT PAGKAIN, KUNDI PATI SA PAGLAGO NATIN SA PANANAMPALATAYA.',
+      'ASAWA KO, NAALALA MO YUNG WE CLAIM IT, LORD NATIN NOON? IPINAPANALANGIN KO PA RIN YUN, NANG MAY PAGPAPASAKOP SA KALOOBAN NIYA.',
+    ],
+  },
+  {
     id: 'kaklase',
-    number: '07',
+    number: '11',
     title: 'SA WAKAS, KAKLASE KO NOON, KASAMA KO SA BUHAY',
     shortTitle: 'KAKLASE NOON, KASAMA SA BUHAY',
     mode: 'imagined',
@@ -209,12 +394,30 @@ export const FUTURE_LETTERS = [
     ],
   },
   {
+    id: 'pag-iisang-dibdib',
+    number: '12',
+    title: 'SA WAKAS, ANG ARAW NG ATING PAG-IISANG DIBDIB',
+    shortTitle: 'ARAW NG PAG-IISANG DIBDIB',
+    mode: 'imagined',
+    sourceNote: 'INSPIRED BY OUR AUGUST 13 & OCTOBER 5 CONVERSATIONS',
+    sourceQuote: 'HINDI LANG PANGARAP DAHIL NGA END GOAL NATIN ISA’T-ISA KAYA TUTUPARIN NATIN YAN LAHAT NANG MAGKASAMA.',
+    sourceAttribution: 'CHICA · OCTOBER 5, 2026',
+    sourceStatus: 'export-verified',
+    visualKey: 'two-rings-blank',
+    sceneCaption: 'IMAGINED FUTURE SCENE · DALAWANG SINGSING AT BLANGKONG PETSA SA HARAP NG PANGINOON',
+    postcardBackNote: 'HINDI LANG YUNG WEDDING DAY ANG PINAGHAHANDAAN KO, KUNDI YUNG BUHAY PAGKATAPOS NUN — TAPAT AT RESPONSABLENG KATUWANG MO.',
+    body: [
+      'ASAWA KO, NOONG AUGUST PA LANG, NAPAG-USAPAN NA NATIN YUNG PANGARAP NA MAGPAKASAL AT TUMANDA NANG MAGKASAMA. IPINAPANALANGIN KO YUNG ARAW NA MAAARI NA NATING IPANGAKO SA ISA’T ISA ANG ATING PAGSASAMA SA HARAP NG PANGINOON.',
+      'HABANG WALA PA YUNG ARAW NA YUN, GUSTO KONG MATUTUNANG MAGING RESPONSABLE, MAPAGMAHAL AT TAPAT NA KATUWANG MO. HINDI LANG YUNG WEDDING DAY ANG PINAGHAHANDAAN KO, KUNDI YUNG BUHAY PAGKATAPOS NUN.',
+    ],
+  },
+  {
     id: 'tumatanda',
-    number: '08',
+    number: '13',
     title: 'SA WAKAS, TUMATANDA TAYONG MAGKASAMA',
     shortTitle: 'TUMATANDA TAYONG MAGKASAMA',
     mode: 'imagined',
-    sourceNote: 'INSPIRED BY “TUMABA AT TUMANDA” AND OUR QUIET HOPES FOR THE YEARS AHEAD · DEC 10',
+    sourceNote: 'INSPIRED BY “TUMABA AT TUMANDA” (DEC 10) & NOVEMBER 3 REFLECTIONS',
     sourceStatus: 'creative',
     visualKey: 'worn-cups-album',
     sceneImage: '/scenes/sa-wakas-08-tumatanda.jpg',
@@ -227,6 +430,43 @@ export const FUTURE_LETTERS = [
     ],
   },
 ];
+
+export const INTERLUDE_MILESTONES = {
+  eyebrow: 'CHAPTER I · MGA SA WAKAS NA NANGYARI NA',
+  heading: 'MGA TOTOONG “SA WAKAS” NA NAIBIGAY NA SA ATIN',
+  intro:
+    'BAGO NATIN BUKSAN ANG LABINTATLONG LIHAM NG HINAHARAP, BALIKAN MUNA NATIN ANG MGA TOTOONG MUNTING “SA WAKAS” NA NANGYARI NA — AT ANG MGA PATULOY NATING IPINAPANALANGIN SA PANGINOON.',
+  achievedLabel: 'NANGYARI NA',
+  prayingLabel: 'IPINAPANALANGIN PA',
+  achievedItems: [
+    {
+      id: 'pandacan',
+      date: 'DECEMBER 3, 2026',
+      title: 'CHICOOO IN PANDACAN',
+      lines: [
+        'AT SA WAKASSSSS!!!',
+        'CHICOOO IN PANDACAN — BALAGTAS 7-ELEVEN EDITION! HSHSHSHHSSH!',
+      ],
+      note: 'ISANG TOTOONG ARAW NA NAKATABI NA SA MGA ALAALA NATIN.',
+    },
+    {
+      id: 'jollibee',
+      date: 'NOVEMBER 26, 2026',
+      title: 'ISANG MUNTING NAKAKATAWANG “SA WAKAS”',
+      lines: [
+        'ASAWAAA NAGAWA KO NA SAWAKAS OMORDER NG GRAB SA JOLLIBEE SA LABAS LANG NAMIN SHSHHSHSHSHSH',
+      ],
+      note: 'KAHIT MGA SIMPLENG TAWA AT MUNTING KWENTO, MASARAP IBALITA SA’YO.',
+    },
+  ],
+  prayingItems: [
+    'SARILING FARM, TAHANAN, AT HARDIN MALAYO SA SIYUDAD',
+    'KAPAYAPAAN AT PAGKAKAUNAWAAN SA PAMILYA NG BAWAT ISA',
+    'SABAY NA PAGSAMBA, MGA BIYAHE, AT PAG-IISANG DIBDIB SA TAMANG PANAHON',
+    'ARAW-ARAW NA KAPE, ULAM, DESSERTS, AT PAGTANDA NANG MAGKASAMA',
+  ],
+  cta: 'SIMULAN ANG CHAPTER II · 13 LIHAM',
+};
 
 export const PRESENT_REFLECTION = {
   eyebrow: 'THE FINAL LETTER · SA NGAYON',

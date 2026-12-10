@@ -22,7 +22,7 @@ describe('SaWakasPage', () => {
     window.localStorage.clear();
   });
 
-  it('walks through the full ALL CAPS correspondence journey from envelope to prayer and restart', async () => {
+  it('walks through the full expanded 13-letter historical journey from envelope to prayer and restart', async () => {
     const user = userEvent.setup();
     renderPage();
 
@@ -33,47 +33,59 @@ describe('SaWakasPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'BUKSAN NATIN, ASAWA KO' }));
 
-    // Screen 1 — Origin
+    // Prologue — Noon pa man Archive
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: /ANG KASAYSAYAN NG MGA “SA WAKAS” NATIN/ })).toBeInTheDocument();
+    });
+    expect(screen.getByText('AUGUST 1')).toBeInTheDocument();
+    expect(screen.getByText('ANOTHER SAWAKAS OFF THE LIST.')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /TULOY SA DECEMBER 10, 12:07 PM/ }));
+
+    // Screen 1B — Origin
     await waitFor(() => {
       expect(screen.getByText(/WE CLAIM IT, LORD! IN JESUS NAME, AMEN!/i)).toBeInTheDocument();
     });
-    expect(screen.getByText(/CHICA · DECEMBER 10, 2026 · 12:07 PM/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /BASAHIN ANG PROLOGUE/ }));
 
-    await user.click(screen.getByRole('button', { name: /BASAHIN ANG UNANG LIHAM/ }));
-
-    // Screen 2 — Prologue
+    // Screen 2 — ICCT Prologue
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: 'YERO LANG ANG NAKITA KO' })).toBeInTheDocument();
     });
-    expect(screen.getByText('ISANG ALAALA MULA SA COLLEGE DAYS')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /TULOY SA CHAPTER I/ }));
 
-    await user.click(screen.getByRole('button', { name: /SIMULAN ANG WALONG LIHAM/ }));
+    // Chapter I — Mga SA WAKAS na nangyari na
+    await waitFor(() => {
+      expect(screen.getByText('CHICOOO IN PANDACAN')).toBeInTheDocument();
+    });
+    expect(screen.getByRole('heading', { name: 'NANGYARI NA' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'IPINAPANALANGIN PA' })).toBeInTheDocument();
 
-    // Screens 3–10 — Eight Future Letters
+    await user.click(screen.getByRole('button', { name: /SIMULAN ANG CHAPTER II/ }));
+
+    // Chapter II — 13 Future Letters
     for (let i = 0; i < FUTURE_LETTERS.length; i += 1) {
-      const letter = FUTURE_LETTERS[i];
       await waitFor(() => {
-        expect(screen.getByRole('heading', { name: letter.title })).toBeInTheDocument();
+        expect(screen.getByText(`LIHAM ${i + 1} / ${FUTURE_LETTERS.length}`)).toBeInTheDocument();
       });
-      expect(screen.getByText(`LIHAM ${i + 1} / ${FUTURE_LETTERS.length}`)).toBeInTheDocument();
 
-      if (i === 0) {
+      // Letter 04 is Bahay (key hotspot), Letter 05 is Kape (cup hotspot)
+      if (i === 3) {
         const keyHotspot = screen.getByRole('button', { name: 'PINDUTIN ANG SUSI SA LARAWAN' });
         await user.click(keyHotspot);
         expect(screen.getByText(/TAHANAN, HINDI LANG TIRAHAN\./)).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: /TINGNAN ULIT ANG LARAWAN/ })).toBeInTheDocument();
       }
-      if (i === 1) {
+      if (i === 4) {
         const coffeeHotspot = screen.getByRole('button', { name: 'PINDUTIN ANG TASA SA LARAWAN' });
         await user.click(coffeeHotspot);
         expect(screen.getByText(/ISANG MAINIT NA TASA/)).toBeInTheDocument();
       }
 
-      const nextLabel = i < FUTURE_LETTERS.length - 1 ? /SUSUNOD NA LIHAM/ : /ANG HULING LIHAM/;
+      const nextLabel = i < FUTURE_LETTERS.length - 1 ? /SUSUNOD NA LIHAM/ : /EPILOGUE · SA NGAYON →/;
       await user.click(screen.getByRole('button', { name: nextLabel }));
     }
 
-    // Screen 11 — SA NGAYON
+    // Epilogue — SA NGAYON
     await waitFor(() => {
       expect(
         screen.getByRole('heading', { name: 'BAGO ANG LAHAT NG SA WAKAS, MAY SA NGAYON.' }),
@@ -82,7 +94,7 @@ describe('SaWakasPage', () => {
 
     await user.click(screen.getByRole('button', { name: /BASAHIN ANG PANALANGIN AT DEDIKASYON/ }));
 
-    // Screen 12 — Prayer & Dedication
+    // Prayer & Dedication
     await waitFor(() => {
       expect(screen.getByText('PROVERBS 16:9')).toBeInTheDocument();
     });
@@ -94,7 +106,7 @@ describe('SaWakasPage', () => {
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'BUKSAN NATIN, ASAWA KO' })).toBeInTheDocument();
     });
-  });
+  }, 15000);
 
   it('supports quick-jump pill strip, keyboard arrows, and Escape-dismissible drawer', async () => {
     const user = userEvent.setup();
@@ -104,9 +116,9 @@ describe('SaWakasPage', () => {
     );
     renderPage();
 
-    // Quick-jump pill strip jumps directly to Letter 06
+    // Quick-jump pill strip jumps directly to Letter 10 (Paresaan)
     const strip = screen.getByRole('navigation', { name: 'MABILIS NA PAGLIPAT NG KABANATA' });
-    await user.click(within(strip).getByRole('button', { name: '06' }));
+    await user.click(within(strip).getByRole('button', { name: '10' }));
 
     await waitFor(() => {
       expect(
@@ -114,11 +126,11 @@ describe('SaWakasPage', () => {
       ).toBeInTheDocument();
     });
 
-    // Keyboard ArrowRight advances to Letter 07
+    // Keyboard ArrowRight advances to Letter 11 (Pag-iisang dibdib)
     await user.keyboard('{ArrowRight}');
     await waitFor(() => {
       expect(
-        screen.getByRole('heading', { name: 'SA WAKAS, KAKLASE KO NOON, KASAMA KO SA BUHAY' }),
+        screen.getByRole('heading', { name: 'SA WAKAS, ANG ARAW NG ATING PAG-IISANG DIBDIB' }),
       ).toBeInTheDocument();
     });
 
@@ -145,6 +157,6 @@ describe('SaWakasPage', () => {
       JSON.stringify({ stage: 'letter', letterIndex: 999 }),
     );
     renderPage();
-    expect(screen.getByRole('heading', { name: 'SA WAKAS, NASA BAHAY NA TAYO' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'SA WAKAS, PANGARAP NATIN NA ANG FARM' })).toBeInTheDocument();
   });
 });
