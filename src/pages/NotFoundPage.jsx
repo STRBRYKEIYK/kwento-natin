@@ -88,19 +88,19 @@ export default function NotFoundPage() {
               <UnwrittenBookIllustration />
 
               <h1 className="nf-title">
-                Ang kwento na ito ay hindi pa nasusulat.
+                ANG KWENTO NA ITO AY HINDI PA NASUSULAT.
               </h1>
 
               <p className="nf-body">
-                Abangan natin ito — marami pa tayong pahinang pupunuin nang magkasama,
-                asawa ko. <span className="nf-mwua">Mwuaaaaaaaaaaaa! ❤️</span>
+                ABANGAN NATIN ITO — MARAMI PA TAYONG PAHINANG PUPUNUIN NANG MAGKASAMA,
+                ASAWA KO. <span className="nf-mwua">MWUAAAAAAAAAAA! ❤️</span>
               </p>
 
-              <p className="nf-sign">— Chico, para kay Chica</p>
+              <p className="nf-sign">— CHICO, PARA KAY CHICA</p>
 
               <div className="nf-actions">
                 <Link to="/" className="nf-home-btn">
-                  <span aria-hidden="true">←</span> Bumalik sa Library Natin
+                  <span aria-hidden="true">←</span> BUMALIK SA LIBRARY NATIN
                 </Link>
               </div>
             </div>

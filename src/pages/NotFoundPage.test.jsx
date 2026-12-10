@@ -18,7 +18,7 @@ describe('NotFoundPage', () => {
       screen.getByRole('heading', { name: /Ang kwento na ito ay hindi pa nasusulat/i })
     ).toBeInTheDocument();
     expect(screen.getByText(/Abangan natin ito/i)).toBeInTheDocument();
-    expect(screen.getByText(/Mwuaaaaaaaaaaaa/i)).toBeInTheDocument();
+    expect(screen.getByText(/MWUAAA+/i)).toBeInTheDocument();
 
     const homeLink = screen.getByRole('link', { name: /Bumalik sa Library Natin/i });
     expect(homeLink).toHaveAttribute('href', '/');

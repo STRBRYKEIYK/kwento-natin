@@ -83,21 +83,23 @@
 }
 
 .nf-title {
-  margin: 0.2rem auto 0;
+  margin: 0.25rem auto 0;
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(1.75rem, 5.2vw, 2.35rem);
-  font-weight: 600;
-  line-height: 1.15;
+  font-size: clamp(1.55rem, 4.8vw, 2.08rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: 0.04em;
   color: #261e16;
-  max-width: 18ch;
+  max-width: 20ch;
 }
 
 .nf-body {
   margin: 0.9rem auto 0;
-  font-size: 0.96rem;
-  line-height: 1.65;
+  font-size: 0.88rem;
+  line-height: 1.72;
+  letter-spacing: 0.04em;
   color: #5b4d3d;
-  max-width: 38ch;
+  max-width: 40ch;
 }
 
 .nf-mwua {
