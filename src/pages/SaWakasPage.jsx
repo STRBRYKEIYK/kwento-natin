@@ -278,22 +278,16 @@ function Postcard3D({ letter, flipped, onFlip, onExpand }) {
           }}
         >
           <div className={`sw-postcard-inner ${flipped ? 'is-flipped' : ''}`}>
-            {/* Front: Gallery-mounted archival photograph or fine-art etching */}
+            {/* Front: Clean gallery-grade archival print (no cluttered corner stickers) */}
             <div
               className={`sw-postcard-face sw-postcard-front ${letter.atmosphere === 'evening' ? 'is-evening-card' : ''}`}
               onClick={onFlip}
             >
-              {/* Delicate antique brass photo corners */}
-              <span className="sw-corner sw-corner-tl" aria-hidden="true" />
-              <span className="sw-corner sw-corner-tr" aria-hidden="true" />
-              <span className="sw-corner sw-corner-bl" aria-hidden="true" />
-              <span className="sw-corner sw-corner-br" aria-hidden="true" />
-
               <div
                 className="sw-card-glare"
                 aria-hidden="true"
                 style={{
-                  background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255, 246, 226, 0.22), transparent 60%)`,
+                  background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255, 250, 240, 0.22), transparent 60%)`,
                 }}
               />
 
@@ -307,13 +301,6 @@ function Postcard3D({ letter, flipped, onFlip, onExpand }) {
                     decoding="async"
                     onError={() => setImgFailed(true)}
                   />
-                  <div className="sw-photo-vignette" aria-hidden="true" />
-                  <span className="sw-photo-stamp" aria-hidden="true">
-                    FOLIO {letter.number}
-                  </span>
-                  <span className="sw-photo-tap-pill" aria-hidden="true">
-                    PINDUTIN PARA BALIKTARIN
-                  </span>
                   {hotspot && (
                     <button
                       type="button"
@@ -335,15 +322,8 @@ function Postcard3D({ letter, flipped, onFlip, onExpand }) {
               ) : (
                 <div className="sw-svg-fallback-wrap">
                   <LetterIllustration visualKey={letter.visualKey} />
-                  <span className="sw-photo-tap-pill" aria-hidden="true">
-                    PINDUTIN PARA BALIKTARIN
-                  </span>
                 </div>
               )}
-
-              <div className="sw-postcard-caption-bar">
-                <span className="sw-postcard-caption">{letter.sceneCaption}</span>
-              </div>
             </div>
 
             {/* Back: Lined archival postcard reverse with Chico's note */}
@@ -362,39 +342,42 @@ function Postcard3D({ letter, flipped, onFlip, onExpand }) {
         </div>
       </div>
 
-      <div className="sw-postcard-controls">
-        <button
-          type="button"
-          className={`sw-detail-btn ${flipped ? 'is-revealed' : ''}`}
-          onClick={onFlip}
-          aria-pressed={flipped}
-        >
-          {hotspot && !flipped ? (
-            hotspot.type === 'key' ? <KeyIcon /> : <CupIcon />
-          ) : (
-            <FlipIcon />
-          )}
-          <span>
-            {flipped
-              ? 'TINGNAN ULIT ANG LARAWAN'
-              : letter.optionalDetail
-                ? letter.optionalDetail.prompt
-                : 'BALIKTARIN ANG LARAWAN'}
-          </span>
-        </button>
-
-        {hasPhoto && !flipped && (
+      <div className="sw-postcard-meta-row">
+        <span className="sw-postcard-caption">{letter.sceneCaption}</span>
+        <div className="sw-postcard-controls">
           <button
             type="button"
-            className="sw-expand-btn"
-            onClick={() =>
-              onExpand({ src: letter.sceneImage, alt: letter.sceneAlt, caption: letter.sceneCaption })
-            }
+            className={`sw-detail-btn ${flipped ? 'is-revealed' : ''}`}
+            onClick={onFlip}
+            aria-pressed={flipped}
           >
-            <ExpandIcon />
-            <span>PALAKIHIN</span>
+            {hotspot && !flipped ? (
+              hotspot.type === 'key' ? <KeyIcon /> : <CupIcon />
+            ) : (
+              <FlipIcon />
+            )}
+            <span>
+              {flipped
+                ? 'TINGNAN ULIT ANG LARAWAN'
+                : letter.optionalDetail
+                  ? letter.optionalDetail.prompt
+                  : 'BALIKTARIN'}
+            </span>
           </button>
-        )}
+
+          {hasPhoto && !flipped && (
+            <button
+              type="button"
+              className="sw-expand-btn"
+              onClick={() =>
+                onExpand({ src: letter.sceneImage, alt: letter.sceneAlt, caption: letter.sceneCaption })
+              }
+            >
+              <ExpandIcon />
+              <span>PALAKIHIN</span>
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -711,7 +694,7 @@ export default function SaWakasPage() {
             {isReading && (
               <button
                 type="button"
-                className="sw-icon-btn sw-mobile-index-btn"
+                className="sw-icon-btn"
                 onClick={() => setDrawerOpen(true)}
                 aria-label="BUKSAN ANG TALAAN NG MGA LIHAM"
                 aria-haspopup="dialog"
@@ -759,56 +742,10 @@ export default function SaWakasPage() {
         )}
 
         <main
-          className={`sw-main ${isReading ? 'has-sidebar' : ''}`}
+          className="sw-main"
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
-          {isReading && (
-            <aside className="sw-sidebar" aria-label="TALAAN NG MGA LIHAM">
-              <div className="sw-sidebar-card">
-                <div className="sw-sidebar-head">
-                  <p className="sw-sidebar-kicker">SA WAKAS · 11:11 PM</p>
-                  <h2 className="sw-sidebar-title">MGA LIHAM NATIN</h2>
-                  <p className="sw-sidebar-sub">10 DECEMBER 2026</p>
-                </div>
-
-                <ol className="sw-sidebar-list">
-                  {CHAPTERS.map((chap) => {
-                    const isActive = chap.key === currentChapterKey;
-                    const isVisited = visited.includes(chap.key);
-                    return (
-                      <li key={chap.key}>
-                        <button
-                          type="button"
-                          className={`sw-sidebar-item ${isActive ? 'is-current' : ''}`}
-                          aria-current={isActive ? 'page' : undefined}
-                          onClick={() => navigateTo(chap.stage, chap.letterIndex)}
-                        >
-                          <span className="sw-sidebar-num">{chap.num}</span>
-                          <span className="sw-sidebar-label">{chap.label}</span>
-                          {isVisited && !isActive && (
-                            <span className="sw-sidebar-dot" aria-hidden="true" />
-                          )}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ol>
-
-                <div className="sw-sidebar-foot">
-                  <button
-                    type="button"
-                    className="sw-sidebar-reset"
-                    onClick={() => navigateTo('envelope', 0)}
-                  >
-                    ← BALIK SA SOBRE
-                  </button>
-                  <p className="sw-kbd-hint">GAMITIN ANG ← AT → PARA LUMIPAT</p>
-                </div>
-              </div>
-            </aside>
-          )}
-
           <div className="sw-reading-column">
             <AnimatePresence mode="wait">
               <motion.section
