@@ -224,6 +224,7 @@ function Envelope3D({ headingRef, onOpen, onStartMusic }) {
             >
               {opening ? 'BINUBUKSAN ANG SOBRE...' : 'BUKSAN NATIN, ASAWA KO'}
             </button>
+            <p className="sw-envelope-song-note">MAY KASAMANG KANTA · IKAW AT AKO</p>
           </div>
         </div>
       </div>
@@ -486,7 +487,7 @@ export default function SaWakasPage() {
   const hasMountedRef = useRef(false);
   const activePillRef = useRef(null);
   const touchStartRef = useRef(null);
-  const { muted, startMusic, toggleMute, playPaperUnfold } = useSaWakasSound();
+  const { muted, playing, startMusic, toggleMute, playPaperUnfold } = useSaWakasSound();
 
   const currentChapterKey = getChapterKey(stage, letterIndex);
   const currentChapterIdx = CHAPTERS.findIndex((c) => c.key === currentChapterKey);
@@ -708,13 +709,21 @@ export default function SaWakasPage() {
               )}
               <button
                 type="button"
-                className="sw-icon-btn"
+                className={`sw-icon-btn sw-sound-pill ${playing ? 'is-playing' : ''}`}
                 onClick={toggleMute}
-                aria-pressed={!muted}
-                aria-label={muted ? 'I-ON ANG MARAHANG TUNOG' : 'I-MUTE ANG TUNOG'}
+                aria-pressed={playing}
+                aria-label={playing ? 'I-MUTE ANG TUNOG' : 'I-ON ANG MARAHANG TUNOG'}
               >
-                <SoundIcon muted={muted} />
-                <span className="sw-sound-label">{muted ? 'TAHIMIK' : 'TUNOG'}</span>
+                {playing ? (
+                  <span className="sw-eq" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                ) : (
+                  <SoundIcon muted />
+                )}
+                <span className="sw-sound-label">{playing ? 'IKAW AT AKO' : 'PATUGTUGIN'}</span>
               </button>
             </div>
           </header>
@@ -918,7 +927,7 @@ export default function SaWakasPage() {
                       onExpand={setLightboxPhoto}
                     />
 
-                    <div className="sw-prose">
+                    <div className="sw-prose sw-has-dropcap">
                       {activeLetter.body.map((para, idx) => (
                         <p key={idx}>{para}</p>
                       ))}
@@ -937,10 +946,15 @@ export default function SaWakasPage() {
                       <button type="button" className="sw-ghost-btn" onClick={handleBack}>
                         ← {letterIndex === 0 ? 'CHAPTER I' : `LIHAM ${String(letterIndex).padStart(2, '0')}`}
                       </button>
-                      <button type="button" className="sw-primary-btn" onClick={handleNext}>
-                        {letterIndex < ORDERED_LETTERS.length - 1
-                          ? 'SUSUNOD NA LIHAM →'
-                          : 'EPILOGUE · SA NGAYON →'}
+                      <button type="button" className="sw-primary-btn sw-next-rich-btn" onClick={handleNext}>
+                        {letterIndex < ORDERED_LETTERS.length - 1 ? (
+                          <>
+                            <span className="sw-next-kicker">SUSUNOD NA LIHAM →</span>
+                            <span className="sw-next-title">{ORDERED_LETTERS[letterIndex + 1].shortTitle}</span>
+                          </>
+                        ) : (
+                          <span>EPILOGUE · SA NGAYON →</span>
+                        )}
                       </button>
                     </nav>
                   </article>
