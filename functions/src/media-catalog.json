@@ -9721,6 +9721,15 @@
       "md5": "aOTl3EIUvAAcgjp4y7yPtQ==",
       "generation": "1796655420532521",
       "verified": true
+    },
+    "a56675399e3de103f73d9ee27eadcbd038d30a03bfc7d95c06ea9708e8851d7e": {
+      "object": "library/sha256/a56675399e3de103f73d9ee27eadcbd038d30a03bfc7d95c06ea9708e8851d7e.mp3",
+      "token": "740c3e86-cf5c-4aa3-a3cb-b7b49e5c7465",
+      "bytes": 6913197,
+      "contentType": "audio/mpeg",
+      "md5": "zJtDcnMVxHC6qFC71+jg/g==",
+      "generation": "1796911398823869",
+      "verified": true
     }
   },
   "paths": {
@@ -10904,7 +10913,8 @@
     "/assets/fourth-monthsary/dec3-25.jpg": "199d4a36291218543129b9e71090ec6f4af2a21db7169d7897822f6c3eedafb0",
     "/assets/fourth-monthsary/dec3-26.jpg": "61dcc7a89aea119346e78063aaa52c264b0b6a30ee400373ded730e66afcfa16",
     "/assets/fourth-monthsary/tara.m4a": "a41c6aed8c8d2986cb44bebe884548ffc7448c6b5234769879aea396494e996a",
-    "/assets/plaka/sa-lahat-ng-bukas-ikaw.mp3": "b90c8f6658af9fc99f31716c5311633aac50983176a3530d253f29a2b99d8507"
+    "/assets/plaka/sa-lahat-ng-bukas-ikaw.mp3": "b90c8f6658af9fc99f31716c5311633aac50983176a3530d253f29a2b99d8507",
+    "/assets/sa-wakas/ikaw-at-ako.mp3": "a56675399e3de103f73d9ee27eadcbd038d30a03bfc7d95c06ea9708e8851d7e"
   },
   "sources": {
     "apps/date-scheduler/public/five/img/b1.jpg": "bc38ecbcf22ee471a7d158eb5898e0fd88383d6b0477528b37c485a442d03e96",
@@ -12087,6 +12097,7 @@
     "public/assets/fourth-monthsary/dec3-25.jpg": "199d4a36291218543129b9e71090ec6f4af2a21db7169d7897822f6c3eedafb0",
     "public/assets/fourth-monthsary/dec3-26.jpg": "61dcc7a89aea119346e78063aaa52c264b0b6a30ee400373ded730e66afcfa16",
     "public/assets/fourth-monthsary/tara.m4a": "a41c6aed8c8d2986cb44bebe884548ffc7448c6b5234769879aea396494e996a",
-    "public/assets/plaka/sa-lahat-ng-bukas-ikaw.mp3": "b90c8f6658af9fc99f31716c5311633aac50983176a3530d253f29a2b99d8507"
+    "public/assets/plaka/sa-lahat-ng-bukas-ikaw.mp3": "b90c8f6658af9fc99f31716c5311633aac50983176a3530d253f29a2b99d8507",
+    "public/assets/sa-wakas/ikaw-at-ako.mp3": "a56675399e3de103f73d9ee27eadcbd038d30a03bfc7d95c06ea9708e8851d7e"
   }
 }

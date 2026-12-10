@@ -128,7 +128,7 @@ function prefersReducedMotion() {
 }
 
 /* 3D Interactive Sealed Linen Envelope on a Candlelit Desk */
-function Envelope3D({ headingRef, onOpen }) {
+function Envelope3D({ headingRef, onOpen, onStartMusic }) {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 35 });
   const [opening, setOpening] = useState(false);
   const timerRef = useRef(null);
@@ -158,6 +158,7 @@ function Envelope3D({ headingRef, onOpen }) {
 
   const handleTriggerOpen = () => {
     if (opening) return;
+    if (typeof onStartMusic === 'function') onStartMusic();
     if (prefersReducedMotion()) {
       onOpen();
       return;
@@ -485,7 +486,7 @@ export default function SaWakasPage() {
   const hasMountedRef = useRef(false);
   const activePillRef = useRef(null);
   const touchStartRef = useRef(null);
-  const { muted, toggleMute, playPaperUnfold } = useSaWakasSound();
+  const { muted, startMusic, toggleMute, playPaperUnfold } = useSaWakasSound();
 
   const currentChapterKey = getChapterKey(stage, letterIndex);
   const currentChapterIdx = CHAPTERS.findIndex((c) => c.key === currentChapterKey);
@@ -680,66 +681,68 @@ export default function SaWakasPage() {
           <div className="sw-progress-fill" style={{ width: `${progressPercent}%` }} />
         </div>
 
-        <header className="sw-topbar">
-          <Link to={libraryHref('/sa-wakas')} className="sw-topbar-link">
-            <span aria-hidden="true">←</span>
-            <span>LIBRARY</span>
-          </Link>
+        <div className="sw-sticky-chrome">
+          <header className="sw-topbar">
+            <Link to={libraryHref('/sa-wakas')} className="sw-topbar-link">
+              <span aria-hidden="true">←</span>
+              <span>LIBRARY</span>
+            </Link>
 
-          <div className="sw-topbar-center" aria-live="polite">
-            <span className="sw-progress-pill">{topbarStatus}</span>
-          </div>
+            <div className="sw-topbar-center" aria-live="polite">
+              <span className="sw-progress-pill">{topbarStatus}</span>
+            </div>
 
-          <div className="sw-topbar-actions">
-            {isReading && (
+            <div className="sw-topbar-actions">
+              {isReading && (
+                <button
+                  type="button"
+                  className="sw-icon-btn"
+                  onClick={() => setDrawerOpen(true)}
+                  aria-label="BUKSAN ANG TALAAN NG MGA LIHAM"
+                  aria-haspopup="dialog"
+                  aria-expanded={drawerOpen}
+                >
+                  <IndexIcon />
+                  <span className="sw-topbar-btn-label">MGA LIHAM</span>
+                </button>
+              )}
               <button
                 type="button"
                 className="sw-icon-btn"
-                onClick={() => setDrawerOpen(true)}
-                aria-label="BUKSAN ANG TALAAN NG MGA LIHAM"
-                aria-haspopup="dialog"
-                aria-expanded={drawerOpen}
+                onClick={toggleMute}
+                aria-pressed={!muted}
+                aria-label={muted ? 'I-ON ANG MARAHANG TUNOG' : 'I-MUTE ANG TUNOG'}
               >
-                <IndexIcon />
-                <span>MGA LIHAM</span>
+                <SoundIcon muted={muted} />
+                <span className="sw-sound-label">{muted ? 'TAHIMIK' : 'TUNOG'}</span>
               </button>
-            )}
-            <button
-              type="button"
-              className="sw-icon-btn"
-              onClick={toggleMute}
-              aria-pressed={!muted}
-              aria-label={muted ? 'I-ON ANG MARAHANG TUNOG' : 'I-MUTE ANG TUNOG'}
-            >
-              <SoundIcon muted={muted} />
-              <span className="sw-sound-label">{muted ? 'TAHIMIK' : 'TUNOG'}</span>
-            </button>
-          </div>
-        </header>
-
-        {isReading && (
-          <nav className="sw-chapter-strip" aria-label="MABILIS NA PAGLIPAT NG KABANATA">
-            <div className="sw-chapter-strip-inner">
-              {CHAPTERS.map((chap) => {
-                const isActive = chap.key === currentChapterKey;
-                const isVisited = visited.includes(chap.key);
-                return (
-                  <button
-                    key={chap.key}
-                    ref={isActive ? activePillRef : null}
-                    type="button"
-                    className={`sw-strip-pill ${isActive ? 'is-active' : ''} ${isVisited ? 'is-visited' : ''}`}
-                    aria-current={isActive ? 'page' : undefined}
-                    onClick={() => navigateTo(chap.stage, chap.letterIndex)}
-                  >
-                    <span>{chap.pill}</span>
-                    {isVisited && !isActive && <span className="sw-visited-dot" aria-hidden="true" />}
-                  </button>
-                );
-              })}
             </div>
-          </nav>
-        )}
+          </header>
+
+          {isReading && (
+            <nav className="sw-chapter-strip" aria-label="MABILIS NA PAGLIPAT NG KABANATA">
+              <div className="sw-chapter-strip-inner">
+                {CHAPTERS.map((chap) => {
+                  const isActive = chap.key === currentChapterKey;
+                  const isVisited = visited.includes(chap.key);
+                  return (
+                    <button
+                      key={chap.key}
+                      ref={isActive ? activePillRef : null}
+                      type="button"
+                      className={`sw-strip-pill ${isActive ? 'is-active' : ''} ${isVisited ? 'is-visited' : ''}`}
+                      aria-current={isActive ? 'page' : undefined}
+                      onClick={() => navigateTo(chap.stage, chap.letterIndex)}
+                    >
+                      <span>{chap.pill}</span>
+                      {isVisited && !isActive && <span className="sw-visited-dot" aria-hidden="true" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </nav>
+          )}
+        </div>
 
         <main
           className="sw-main"
@@ -757,7 +760,7 @@ export default function SaWakasPage() {
                 transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
               >
                 {stage === 'envelope' && (
-                  <Envelope3D headingRef={headingRef} onOpen={handleNext} />
+                  <Envelope3D headingRef={headingRef} onOpen={handleNext} onStartMusic={startMusic} />
                 )}
 
                 {stage === 'archive' && (
