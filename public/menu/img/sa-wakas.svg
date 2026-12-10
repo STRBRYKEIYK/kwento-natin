@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-label="SA WAKAS — The Days We've Been Waiting For">
+  <defs>
+    <radialGradient id="swBg" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#FAF6EE"/>
+      <stop offset="62%" stop-color="#F4EFE5"/>
+      <stop offset="100%" stop-color="#E5DAC7"/>
+    </radialGradient>
+    <linearGradient id="swEnv" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FCF9F2"/>
+      <stop offset="100%" stop-color="#F1E9DA"/>
+    </linearGradient>
+    <radialGradient id="swSeal" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#C9A673"/>
+      <stop offset="60%" stop-color="#AD895A"/>
+      <stop offset="100%" stop-color="#8A693E"/>
+    </radialGradient>
+    <filter id="swShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="24" stdDeviation="22" flood-color="#25241F" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="900" fill="url(#swBg)"/>
+
+  <!-- Subtle outer archival frame -->
+  <rect x="44" y="44" width="1112" height="812" rx="8" fill="none" stroke="#AD895A" stroke-opacity="0.32" stroke-width="1.5"/>
+
+  <!-- Sealed envelope centered -->
+  <g transform="translate(210, 165)" filter="url(#swShadow)">
+    <rect x="0" y="0" width="780" height="540" rx="14" fill="url(#swEnv)" stroke="#D4C7B1" stroke-width="2"/>
+    <!-- Envelope flap -->
+    <polygon points="0,0 780,0 390,225" fill="#ECE4D4" stroke="#D4C7B1" stroke-width="1.5"/>
+    <!-- Inner bottom fold lines -->
+    <line x1="16" y1="528" x2="320" y2="290" stroke="#DDD2BE" stroke-width="1.4"/>
+    <line x1="764" y1="528" x2="460" y2="290" stroke="#DDD2BE" stroke-width="1.4"/>
+
+    <!-- Postmark -->
+    <g transform="translate(676, 86) rotate(10)">
+      <circle cx="0" cy="0" r="46" fill="none" stroke="#68735C" stroke-width="1.8" stroke-dasharray="5 4" opacity="0.72"/>
+      <text x="0" y="-4" text-anchor="middle" fill="#68735C" font-family="Georgia, serif" font-size="16" font-weight="600" letter-spacing="2">11:11</text>
+      <text x="0" y="18" text-anchor="middle" fill="#68735C" font-family="sans-serif" font-size="11" letter-spacing="2">DEC 10</text>
+    </g>
+
+    <!-- Brass wax seal -->
+    <circle cx="390" cy="225" r="44" fill="url(#swSeal)"/>
+    <circle cx="390" cy="225" r="35" fill="none" stroke="#F8F1E3" stroke-opacity="0.45" stroke-width="1.2"/>
+    <text x="390" y="233" text-anchor="middle" fill="#FCF8EF" font-family="Georgia, serif" font-size="22" font-weight="600" letter-spacing="3">SW</text>
+
+    <!-- Typography -->
+    <text x="390" y="338" text-anchor="middle" fill="#68735C" font-family="sans-serif" font-size="15" font-weight="600" letter-spacing="5">11:11 PM SPECIAL · DECEMBER 10, 2026</text>
+    <text x="390" y="408" text-anchor="middle" fill="#25241F" font-family="Georgia, serif" font-size="56" font-weight="600" letter-spacing="4">SA WAKAS</text>
+    <text x="390" y="454" text-anchor="middle" fill="#5A554A" font-family="Georgia, serif" font-style="italic" font-size="24">The Days We’ve Been Waiting For</text>
+    <text x="390" y="502" text-anchor="middle" fill="#AD895A" font-family="sans-serif" font-size="13" letter-spacing="4">PARA SA AKING CHICAAAA</text>
+  </g>
+</svg>

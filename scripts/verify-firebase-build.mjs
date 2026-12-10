@@ -22,6 +22,7 @@ required.push('four-months/index.html', 'menu/img/fourth-monthsary.svg');
 required.push('tahanan/index.html', 'menu/img/tahanan.svg');
 required.push('family-bible/index.html', 'menu/img/family-bible.svg');
 required.push('unfinished-list/index.html', 'menu/img/unfinished-list.svg');
+required.push('sa-wakas/index.html', 'menu/img/sa-wakas.svg');
 required.push('models/tahanan/capybara.glb', 'models/tahanan/flowers.glb', 'models/tahanan/avocadoria.glb', 'models/tahanan/manifest.json');
 for (const file of required) await access(resolve(root, 'main', file));
 const tahanan = await readFile(resolve(root, 'main/tahanan/index.html'), 'utf8');
@@ -36,6 +37,10 @@ const unfinishedList = await readFile(resolve(root, 'main/unfinished-list/index.
 assert.ok(unfinishedList.includes('<title>11:11 PM · THE UNFINISHED LIST — CHICO & CHICA</title>'));
 assert.ok(unfinishedList.includes('noindex,nofollow,noarchive'));
 assert.ok(!unfinishedList.includes('content="undefined"'));
+const saWakas = await readFile(resolve(root, 'main/sa-wakas/index.html'), 'utf8');
+assert.ok(saWakas.includes('<title>11:11 PM · SA WAKAS — PARA SA AKING CHICAAAA</title>'));
+assert.ok(saWakas.includes('noindex,nofollow,noarchive'));
+assert.ok(!saWakas.includes('content="undefined"'));
 const fourth = await readFile(resolve(root, 'main/four-months/index.html'), 'utf8');
 assert.ok(fourth.includes('<title>12:12 AM · FOUR MONTHS, A THOUSAND LITTLE THINGS</title>'));
 assert.ok(fourth.includes('APAT NA BUWAN. MGA MUNTING ALAALA.'));

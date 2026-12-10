@@ -41,6 +41,7 @@ const TahananRoom = lazy(() => import('./pages/TahananRoom.jsx'));
 const PlakaPage = lazy(() => import('./pages/PlakaPage.jsx'));
 const FamilyBiblePage = lazy(() => import('./pages/FamilyBiblePage.jsx'));
 const UnfinishedListPage = lazy(() => import('./pages/UnfinishedListPage.jsx'));
+const SaWakasPage = lazy(() => import('./pages/SaWakasPage.jsx'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage.jsx'));
 
 createRoot(document.getElementById('root')).render(
@@ -73,6 +74,8 @@ createRoot(document.getElementById('root')).render(
           <Route path="/family-bible" element={<FamilyBiblePage />} />
           <Route path="/unfinished-list" element={<UnfinishedListPage />} />
           <Route path="/unfinished-list/" element={<UnfinishedListPage />} />
+          <Route path="/sa-wakas" element={<SaWakasPage />} />
+          <Route path="/sa-wakas/" element={<SaWakasPage />} />
           <Route path="/avocadoria" element={<AvocadoriaPage modelStage={({ opened, onOpen }) => <AvocadoriaModel opened={opened} onOpen={onOpen} />} />} />
           <Route path="/angkutob" element={<AngKutobRoute />} />
           <Route path="/four-months" element={<FourthMonthsaryPage />} />
