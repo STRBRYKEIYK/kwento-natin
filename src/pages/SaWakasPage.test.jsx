@@ -58,14 +58,14 @@ describe('SaWakasPage', () => {
       expect(screen.getByText(`LIHAM ${i + 1} / ${FUTURE_LETTERS.length}`)).toBeInTheDocument();
 
       if (i === 0) {
-        const keyBtn = screen.getByRole('button', { name: /PINDUTIN ANG MUNTING SUSI/ });
-        await user.click(keyBtn);
+        const keyHotspot = screen.getByRole('button', { name: 'PINDUTIN ANG SUSI SA LARAWAN' });
+        await user.click(keyHotspot);
         expect(screen.getByText(/TAHANAN, HINDI LANG TIRAHAN\./)).toBeInTheDocument();
         expect(screen.getByRole('button', { name: /TINGNAN ULIT ANG LARAWAN/ })).toBeInTheDocument();
       }
       if (i === 1) {
-        const saucerBtn = screen.getByRole('button', { name: /PINDUTIN ANG PLATITO/ });
-        await user.click(saucerBtn);
+        const coffeeHotspot = screen.getByRole('button', { name: 'PINDUTIN ANG TASA SA LARAWAN' });
+        await user.click(coffeeHotspot);
         expect(screen.getByText(/ISANG MAINIT NA TASA/)).toBeInTheDocument();
       }
 

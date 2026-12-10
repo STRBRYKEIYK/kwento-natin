@@ -190,6 +190,11 @@ function Envelope3D({ headingRef, onOpen }) {
 }
 
 /* 3D Interactive Tilt & Flip Editorial Photo Postcard */
+const PHOTO_HOTSPOTS = {
+  bahay: { left: '34%', top: '62%', icon: '🗝', label: 'PINDUTIN ANG SUSI SA LARAWAN' },
+  kape: { left: '62%', top: '56%', icon: '☕', label: 'PINDUTIN ANG TASA SA LARAWAN' },
+};
+
 function Postcard3D({ letter, flipped, onFlip, onExpand }) {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 40 });
   const [imgFailed, setImgFailed] = useState(false);
@@ -217,6 +222,7 @@ function Postcard3D({ letter, flipped, onFlip, onExpand }) {
   };
 
   const hasPhoto = Boolean(letter.sceneImage) && !imgFailed;
+  const hotspot = PHOTO_HOTSPOTS[letter.id] || null;
 
   return (
     <div className="sw-postcard-block">
@@ -233,7 +239,10 @@ function Postcard3D({ letter, flipped, onFlip, onExpand }) {
         >
           <div className={`sw-postcard-inner ${flipped ? 'is-flipped' : ''}`}>
             {/* Front: Real-life editorial still-life photograph (or SVG fallback) */}
-            <div className={`sw-postcard-face sw-postcard-front ${letter.atmosphere === 'evening' ? 'is-evening-card' : ''}`}>
+            <div
+              className={`sw-postcard-face sw-postcard-front ${letter.atmosphere === 'evening' ? 'is-evening-card' : ''}`}
+              onClick={onFlip}
+            >
               <div
                 className="sw-card-glare"
                 aria-hidden="true"
@@ -255,6 +264,26 @@ function Postcard3D({ letter, flipped, onFlip, onExpand }) {
                   <span className="sw-photo-stamp" aria-hidden="true">
                     LIHAM {letter.number}
                   </span>
+                  <span className="sw-photo-tap-pill" aria-hidden="true">
+                    PINDUTIN PARA BALIKTARIN ↻
+                  </span>
+                  {hotspot && (
+                    <button
+                      type="button"
+                      className="sw-photo-hotspot"
+                      style={{ left: hotspot.left, top: hotspot.top }}
+                      aria-label={hotspot.label}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onFlip();
+                      }}
+                    >
+                      <span className="sw-hotspot-ring" aria-hidden="true" />
+                      <span className="sw-hotspot-core" aria-hidden="true">
+                        {hotspot.icon}
+                      </span>
+                    </button>
+                  )}
                 </div>
               ) : (
                 <div className="sw-svg-fallback-wrap">
@@ -268,13 +297,16 @@ function Postcard3D({ letter, flipped, onFlip, onExpand }) {
             </div>
 
             {/* Back: Tactile vintage postcard back with Chico's note */}
-            <div className="sw-postcard-face sw-postcard-back">
+            <div className="sw-postcard-face sw-postcard-back" onClick={onFlip}>
               <div className="sw-postcard-back-head">
                 <span className="sw-postcard-back-tag">LIKOD NG LARAWAN · LIHAM {letter.number}</span>
                 <span className="sw-postcard-mini-stamp" aria-hidden="true">11:11</span>
               </div>
               <p className="sw-postcard-back-note">“{letter.postcardBackNote}”</p>
-              <p className="sw-postcard-back-sig">— CHICO PARA KAY CHICA · DEC 10, 2026</p>
+              <div className="sw-postcard-back-foot">
+                <span className="sw-postcard-back-hint">PINDUTIN PARA BUMALIK ↻</span>
+                <p className="sw-postcard-back-sig">— CHICO PARA KAY CHICA · DEC 10, 2026</p>
+              </div>
             </div>
           </div>
         </div>
@@ -287,7 +319,7 @@ function Postcard3D({ letter, flipped, onFlip, onExpand }) {
           onClick={onFlip}
           aria-pressed={flipped}
         >
-          <span aria-hidden="true">↻</span>
+          <span aria-hidden="true">{hotspot && !flipped ? hotspot.icon : '↻'}</span>
           <span>
             {flipped
               ? 'TINGNAN ULIT ANG LARAWAN'
