@@ -1,0 +1,148 @@
+/* Unwritten Story / 404 Keepsake Page — Warm candlelit library & cream parchment */
+
+.nf-shell {
+  min-height: 100dvh;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(1.25rem, env(safe-area-inset-top)) 1.1rem max(1.5rem, env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  overflow: hidden;
+  color: #f6eedf;
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+  background:
+    radial-gradient(circle at 50% 24%, rgba(84, 56, 34, 0.52), transparent 58%),
+    radial-gradient(circle at 82% 86%, rgba(182, 134, 56, 0.16), transparent 46%),
+    linear-gradient(165deg, #171310 0%, #100d0b 55%, #191410 100%);
+}
+
+.nf-ambient-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 42%, rgba(231, 199, 130, 0.11), transparent 52%);
+}
+
+.nf-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.14;
+  background-image:
+    repeating-linear-gradient(135deg, rgba(231, 199, 130, 0.08) 0 1px, transparent 1px 16px);
+}
+
+.nf-stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 540px;
+}
+
+.nf-card {
+  position: relative;
+  border-radius: 20px;
+  padding: 12px;
+  background: linear-gradient(155deg, rgba(56, 74, 60, 0.56) 0%, rgba(30, 40, 33, 0.72) 100%);
+  border: 1px solid rgba(231, 199, 130, 0.28);
+  box-shadow:
+    0 34px 68px -20px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(246, 224, 170, 0.22);
+  backdrop-filter: blur(12px);
+}
+
+.nf-card-inner {
+  position: relative;
+  border-radius: 13px;
+  padding: clamp(1.8rem, 5vw, 2.75rem) clamp(1.35rem, 4.5vw, 2.35rem);
+  text-align: center;
+  color: #2b231a;
+  background:
+    radial-gradient(circle at 1px 1px, rgba(133, 108, 76, 0.15) 1px, transparent 0) 0 0 / 22px 22px,
+    linear-gradient(180deg, #fbf5e8 0%, #f3e9d4 100%);
+  border: 1px solid rgba(154, 124, 82, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.nf-eyebrow {
+  margin: 0;
+  font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #8b765c;
+}
+
+.nf-book-svg {
+  width: min(176px, 52vw);
+  height: auto;
+  margin: 1rem auto 0.65rem;
+  display: block;
+}
+
+.nf-title {
+  margin: 0.2rem auto 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.75rem, 5.2vw, 2.35rem);
+  font-weight: 600;
+  line-height: 1.15;
+  color: #261e16;
+  max-width: 18ch;
+}
+
+.nf-body {
+  margin: 0.9rem auto 0;
+  font-size: 0.96rem;
+  line-height: 1.65;
+  color: #5b4d3d;
+  max-width: 38ch;
+}
+
+.nf-mwua {
+  font-weight: 600;
+  color: #9e4738;
+  white-space: nowrap;
+}
+
+.nf-sign {
+  margin: 0.95rem 0 0;
+  font-family: 'Caveat', cursive;
+  font-size: 1.42rem;
+  color: #6b5842;
+}
+
+.nf-actions {
+  margin-top: 1.65rem;
+  display: flex;
+  justify-content: center;
+}
+
+.nf-home-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.84rem 1.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(231, 199, 130, 0.42);
+  background: linear-gradient(155deg, #374a3c 0%, #243328 100%);
+  color: #f8eed9;
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  min-height: 48px;
+  box-shadow: 0 14px 28px -12px rgba(24, 34, 26, 0.65);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.nf-home-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 32px -12px rgba(24, 34, 26, 0.78);
+}
+
+.nf-home-btn:active {
+  transform: translateY(0);
+}

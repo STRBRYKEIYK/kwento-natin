@@ -41,6 +41,7 @@ const TahananRoom = lazy(() => import('./pages/TahananRoom.jsx'));
 const PlakaPage = lazy(() => import('./pages/PlakaPage.jsx'));
 const FamilyBiblePage = lazy(() => import('./pages/FamilyBiblePage.jsx'));
 const UnfinishedListPage = lazy(() => import('./pages/UnfinishedListPage.jsx'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage.jsx'));
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -86,6 +87,7 @@ createRoot(document.getElementById('root')).render(
               </LazyMotion>
             </MotionConfig>
           } />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
     </BrowserRouter>
