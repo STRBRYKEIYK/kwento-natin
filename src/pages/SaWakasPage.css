@@ -152,6 +152,80 @@
   letter-spacing: 0.06em;
 }
 
+/* Animated 3-bar acoustic equalizer for playing soundtrack */
+.sw-sound-pill.is-playing {
+  color: var(--sw-brass);
+}
+
+.sw-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 13px;
+  width: 13px;
+}
+
+.sw-eq i {
+  display: block;
+  width: 2.5px;
+  background: currentColor;
+  border-radius: 1px;
+  animation: swEqBar 1s ease-in-out infinite;
+}
+
+.sw-eq i:nth-child(1) { height: 55%; animation-delay: 0s; }
+.sw-eq i:nth-child(2) { height: 100%; animation-delay: 0.25s; }
+.sw-eq i:nth-child(3) { height: 70%; animation-delay: 0.5s; }
+
+@keyframes swEqBar {
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1); }
+}
+
+.sw-envelope-song-note {
+  margin: 1rem 0 0;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--sw-olive);
+}
+
+/* Editorial Drop Cap on Future Letters (tablet & desktop only for clean mobile flow) */
+@media (min-width: 640px) {
+  .sw-prose.sw-has-dropcap p:first-child::first-letter {
+    float: left;
+    font-family: var(--sw-font-serif);
+    font-size: 3.35rem;
+    line-height: 0.84;
+    padding: 0.18rem 0.6rem 0.05rem 0;
+    color: var(--sw-brass);
+    font-weight: 600;
+  }
+}
+
+/* Rich Next-Chapter Editorial Button */
+.sw-next-rich-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.12rem;
+  padding: 0.65rem 1.35rem;
+  text-align: right;
+}
+
+.sw-next-kicker {
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  opacity: 0.78;
+}
+
+.sw-next-title {
+  font-family: var(--sw-font-serif);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
 /* Unified Sticky Header + Chapter Strip (zero mobile overlap!) */
 .sw-sticky-chrome {
   position: sticky;
