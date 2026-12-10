@@ -48,7 +48,7 @@
     <!-- Typography -->
     <text x="390" y="338" text-anchor="middle" fill="#68735C" font-family="sans-serif" font-size="15" font-weight="600" letter-spacing="5">11:11 PM SPECIAL · DECEMBER 10, 2026</text>
     <text x="390" y="408" text-anchor="middle" fill="#25241F" font-family="Georgia, serif" font-size="56" font-weight="600" letter-spacing="4">SA WAKAS</text>
-    <text x="390" y="454" text-anchor="middle" fill="#5A554A" font-family="Georgia, serif" font-style="italic" font-size="24">The Days We’ve Been Waiting For</text>
+    <text x="390" y="454" text-anchor="middle" fill="#5A554A" font-family="Georgia, serif" font-style="italic" font-size="22" letter-spacing="2">THE DAYS WE’VE BEEN WAITING FOR</text>
     <text x="390" y="502" text-anchor="middle" fill="#AD895A" font-family="sans-serif" font-size="13" letter-spacing="4">PARA SA AKING CHICAAAA</text>
   </g>
 </svg>

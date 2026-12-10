@@ -1,43 +1,44 @@
-// Public content model for SA WAKAS — The Days We've Been Waiting For
-// Release: December 10, 2026 · 11:11 PM
+// Public content model for SA WAKAS — THE DAYS WE'VE BEEN WAITING FOR
+// Release: DECEMBER 10, 2026 · 11:11 PM
 
 export const SA_WAKAS_META = {
-  title: 'SA WAKAS — The Days We’ve Been Waiting For',
+  title: 'SA WAKAS — THE DAYS WE’VE BEEN WAITING FOR',
   documentTitle: '11:11 PM · SA WAKAS — PARA SA AKING CHICAAAA',
   addressee: 'PARA SA AKING CHICAAAA',
-  subtitle: "A letter from the days we're looking forward to.",
+  subtitle: "A LETTER FROM THE DAYS WE'RE LOOKING FORWARD TO.",
   dateStamp: '10 DEC 2026 · 11:11 PM',
-  dateFull: '10 December 2026 · 11:11 PM',
+  dateFull: '10 DECEMBER 2026 · 11:11 PM',
   storageKey: 'regalo:sa-wakas:v1',
 };
 
 export const ORIGIN_CONTENT = {
   eyebrow: 'THE ORIGIN · 12:07 PM',
+  heading: 'KUNG BAKIT NAISULAT ANG MGA LIHAM NA ITO',
   quote:
     'BALANG ARAW YUNG “SA WAKAS” NA HINIHINTAY KO/NATIN MATUTUPAD LAHAT. 🥹 WE CLAIM IT, LORD! IN JESUS NAME, AMEN! ❤️',
-  attribution: 'Chica · December 10, 2026 · 12:07 PM',
+  attribution: 'CHICA · DECEMBER 10, 2026 · 12:07 PM',
   sourceStatus: 'conversation-supplied',
   narration: [
     'ASAWA KO, NUNG SINABI MO KANINA YUNG TUNGKOL SA MGA “SA WAKAS” NA HINIHINTAY NATIN, NAISIP KO KUNG ANO KAYA ANG PAKIRAMDAM KAPAG ISA-ISA NA NATIN SILANG NARARANASAN.',
     'HINDI LANG SA MGA MENSAHE, HINDI LANG SA PAG-IIMAGINE, KUNDI SA MGA ORDINARYONG ARAW NG BUHAY NATIN. KAYA MAY MUNTING REGALO AKO SA’YO NGAYONG GABI: MGA LIHAM MULA SA KINABUKASANG IPINAPANALANGIN NATIN.',
   ],
-  cta: 'Basahin ang unang liham',
+  cta: 'BASAHIN ANG UNANG LIHAM',
 };
 
 export const PROLOGUE_MEMORY = {
   id: 'prologue-yero',
   eyebrow: 'PROLOGUE · ISANG ALAALA',
-  title: 'Yero lang ang nakita ko',
+  title: 'YERO LANG ANG NAKITA KO',
   mode: 'memory',
-  label: 'Isang alaala mula sa college days',
-  sourceNote: 'Totoong alaala — unang pagkikita sa ICCT Cainta',
+  label: 'ISANG ALAALA MULA SA COLLEGE DAYS',
+  sourceNote: 'TOTOONG ALAALA — UNANG PAGKIKITA SA ICCT CAINTA',
   sourceStatus: 'conversation-supplied',
   body: [
     'NAALALA MO PA BA YUNG FIRST TIME NATIN NAGKITA SA ICCT CAINTA? NAGHIHINTAY AKO SA KAKLASE NATIN NUNG SINABI MONG TUMINGIN AKO SA LIKOD.',
     'TUMINGIN NAMAN AKO, PERO YERO LANG NAKITA KO! HSHSHSHHSSH! TAPOS ILANG MINUTO LANG, NASA HARAP NA KITA.',
     'NOON, HINDI PA NATIN ALAM KUNG GAANO KARAMING BAGONG ALAALA ANG MABUBUO NATIN. AT NGAYON, ANG DAMI NA NATING PINAPANGARAP NANG MAGKASAMA.',
   ],
-  cta: 'Simulan ang walong liham',
+  cta: 'SIMULAN ANG WALONG LIHAM',
 };
 
 /**
@@ -63,9 +64,9 @@ export const FUTURE_LETTERS = [
     id: 'bahay',
     number: '01',
     title: 'SA WAKAS, NASA BAHAY NA TAYO',
-    shortTitle: 'Nasa Bahay Na Tayo',
+    shortTitle: 'NASA BAHAY NA TAYO',
     mode: 'imagined',
-    sourceNote: 'Inspired by our conversation about our future home and garden · Dec 10',
+    sourceNote: 'INSPIRED BY OUR CONVERSATION ABOUT OUR FUTURE HOME AND GARDEN · DEC 10',
     sourceStatus: 'creative',
     visualKey: 'keys-garden',
     body: [
@@ -74,17 +75,17 @@ export const FUTURE_LETTERS = [
       'ANG SIMPLENG “ASAWA KO, NANDITO KA PALA” AY MAY BAGONG KAHULUGAN NA.',
     ],
     optionalDetail: {
-      prompt: 'Pindutin ang munting susi',
-      reveal: 'Tahanan, hindi lang tirahan.',
+      prompt: 'PINDUTIN ANG MUNTING SUSI',
+      reveal: 'TAHANAN, HINDI LANG TIRAHAN.',
     },
   },
   {
     id: 'kape',
     number: '02',
     title: 'SA WAKAS, KAPE PARA SA DALAWA',
-    shortTitle: 'Kape Para sa Dalawa',
+    shortTitle: 'KAPE PARA SA DALAWA',
     mode: 'imagined',
-    sourceNote: 'Inspired by our afternoon talk about being future coworkers and deskmates · Dec 10',
+    sourceNote: 'INSPIRED BY OUR AFTERNOON TALK ABOUT BEING FUTURE COWORKERS AND DESKMATES · DEC 10',
     sourceStatus: 'creative',
     visualKey: 'coffee-desks',
     body: [
@@ -93,19 +94,19 @@ export const FUTURE_LETTERS = [
       'AKO ANG BARISTA MOOOO! HSHSHSHHSSH!',
     ],
     optionalDetail: {
-      prompt: 'Pindutin ang platito para sa pangalawang tasa',
-      reveal: 'Isang mainit na tasa, laging nakahanda para sa’yo.',
+      prompt: 'PINDUTIN ANG PLATITO PARA SA PANGALAWANG TASA',
+      reveal: 'ISANG MAINIT NA TASA, LAGING NAKAHANDA PARA SA’YO.',
     },
   },
   {
     id: 'kusina',
     number: '03',
     title: 'SA WAKAS, IKAW SA DESSERTS, AKO SA ULAM',
-    shortTitle: 'Ikaw sa Desserts, Ako sa Ulam',
+    shortTitle: 'IKAW SA DESSERTS, AKO SA ULAM',
     mode: 'imagined',
-    sourceNote: 'Inspired by our lunch talk about carbonara, garlic shrimp, and your desserts · Dec 10',
+    sourceNote: 'INSPIRED BY OUR LUNCH TALK ABOUT CARBONARA, GARLIC SHRIMP, AND YOUR DESSERTS · DEC 10',
     sourceQuote: 'TUMABA AT TUMANDA. ❤️',
-    sourceAttribution: 'Chica · December 10, 2026',
+    sourceAttribution: 'CHICA · DECEMBER 10, 2026',
     sourceStatus: 'conversation-supplied',
     visualKey: 'recipe-cards',
     body: [
@@ -118,11 +119,11 @@ export const FUTURE_LETTERS = [
     id: 'duyan',
     number: '04',
     title: 'SA WAKAS, MAY DUYAN NA PARA SA ATIN',
-    shortTitle: 'May Duyan Na Para sa Atin',
+    shortTitle: 'MAY DUYAN NA PARA SA ATIN',
     mode: 'imagined',
-    sourceNote: 'Inspired by our terrace hammock daydream · Dec 10',
+    sourceNote: 'INSPIRED BY OUR TERRACE HAMMOCK DAYDREAM · DEC 10',
     sourceQuote: 'ONE DAY.',
-    sourceAttribution: 'Chica · December 10, 2026',
+    sourceAttribution: 'CHICA · DECEMBER 10, 2026',
     sourceStatus: 'conversation-supplied',
     visualKey: 'terrace-hammock',
     body: [
@@ -134,9 +135,9 @@ export const FUTURE_LETTERS = [
     id: 'malengke',
     number: '05',
     title: 'SA WAKAS, MAGKASAMA NA SA MALENGKE AT UKAY',
-    shortTitle: 'Malengke at Ukay',
+    shortTitle: 'MALENGKE AT UKAY',
     mode: 'imagined',
-    sourceNote: 'Inspired by our afternoon plans about Saturday errands together · Dec 10',
+    sourceNote: 'INSPIRED BY OUR AFTERNOON PLANS ABOUT SATURDAY ERRANDS TOGETHER · DEC 10',
     sourceStatus: 'creative',
     visualKey: 'market-ukay',
     body: [
@@ -148,10 +149,10 @@ export const FUTURE_LETTERS = [
     id: 'paresaan',
     number: '06',
     title: 'SA WAKAS, MAGKAPARES SA PARESAAN',
-    shortTitle: 'Magkapares sa Paresaan',
+    shortTitle: 'MAGKAPARES SA PARESAAN',
     mode: 'imagined',
     atmosphere: 'evening',
-    sourceNote: 'Imagined future evening food trip when everything is ready and safe · Dec 10',
+    sourceNote: 'IMAGINED FUTURE EVENING FOOD TRIP WHEN EVERYTHING IS READY AND SAFE · DEC 10',
     sourceStatus: 'creative',
     visualKey: 'pares-evening',
     body: [
@@ -164,9 +165,9 @@ export const FUTURE_LETTERS = [
     id: 'kaklase',
     number: '07',
     title: 'SA WAKAS, KAKLASE KO NOON, KASAMA KO SA BUHAY',
-    shortTitle: 'Kaklase Noon, Kasama sa Buhay',
+    shortTitle: 'KAKLASE NOON, KASAMA SA BUHAY',
     mode: 'imagined',
-    sourceNote: 'Inspired by our ICCT Cainta memory and reflections on God’s timing · Dec 10',
+    sourceNote: 'INSPIRED BY OUR ICCT CAINTA MEMORY AND REFLECTIONS ON GOD’S TIMING · DEC 10',
     sourceStatus: 'creative',
     visualKey: 'notebook-album',
     body: [
@@ -179,9 +180,9 @@ export const FUTURE_LETTERS = [
     id: 'tumatanda',
     number: '08',
     title: 'SA WAKAS, TUMATANDA TAYONG MAGKASAMA',
-    shortTitle: 'Tumatanda Tayong Magkasama',
+    shortTitle: 'TUMATANDA TAYONG MAGKASAMA',
     mode: 'imagined',
-    sourceNote: 'Inspired by “TUMABA AT TUMANDA” and our quiet hopes for the years ahead · Dec 10',
+    sourceNote: 'INSPIRED BY “TUMABA AT TUMANDA” AND OUR QUIET HOPES FOR THE YEARS AHEAD · DEC 10',
     sourceStatus: 'creative',
     visualKey: 'worn-cups-album',
     body: [
@@ -193,23 +194,25 @@ export const FUTURE_LETTERS = [
 
 export const PRESENT_REFLECTION = {
   eyebrow: 'THE FINAL LETTER · SA NGAYON',
-  headline: 'Bago ang lahat ng SA WAKAS, may SA NGAYON.',
+  headline: 'BAGO ANG LAHAT NG SA WAKAS, MAY SA NGAYON.',
   mode: 'present',
   paragraphs: [
     'SA NGAYON, MAY PAGKAKATAON AKONG MAKILALA KA PA, MAKINIG SA’YO, AT MAHALIN KA SA MGA SIMPLENG PARAANG KAYA KONG GAWIN ARAW-ARAW. MAY MGA PANGARAP TAYONG PINAGHAHANDAAN, MAY MGA BAGAY PA TAYONG MATUTUTUNAN, AT MAY MGA ARAW NA KAILANGAN NATING MAGING MATIYAGA. HINDI KO GUSTONG MADALIIN ANG KINABUKASAN. GUSTO KONG PAHALAGAHAN ANG MGA ARAW NA MERON TAYO NGAYON, HABANG MAGKASAMA NATING INIHAHANDA ANG MGA SUSUNOD.',
     'SALAMAT, ASAWA KO, SA PAGBABAHAGI NG MGA PANGARAP MO SA AKIN. MAHALAGA SA AKIN ANG MGA MUNTING BAGAY NA NAPAG-UUSAPAN NATIN. AT IPINAPANALANGIN KO NA SA LAHAT NG ARAW NA DARATING, ANG PANGINOON ANG PATULOY NA MAGING GABAY NATIN.',
   ],
-  cta: 'Basahin ang panalangin at dedikasyon',
+  signOff: 'WITH LOVE, YOUR CHICO.',
+  cta: 'BASAHIN ANG PANALANGIN AT DEDIKASYON',
 };
 
 export const PRAYER_DEDICATION = {
   eyebrow: 'PANALANGIN AT DEDIKASYON',
-  scriptureRef: 'Proverbs 16:9',
+  heading: 'ISANG TAHIMIK NA PANALANGIN',
+  scriptureRef: 'PROVERBS 16:9',
   prayer:
     'PANGINOON, SALAMAT PO SA PAGKAKATAONG MAGMAHAL AT MAKILALA ANG ISA’T ISA. GABAYAN NIYO PO KAMI SA MGA DESISYON NAMIN, SA PAG-AALAGA NAMIN SA ISA’T ISA, AT SA MGA PANGARAP NA IPINAGKAKATIWALA NAMIN SA INYO. TURUAN NIYO PO KAMING MAGING MATIYAGA, MATAPAT, MAHINAHON AT MAPAGMAHAL. SA INYO PO NAMIN IPINAGTATIWALA ANG AMING KINABUKASAN. IN JESUS’ NAME, AMEN.',
-  salutation: 'Para kay Jersey Anne,',
+  salutation: 'PARA KAY JERSEY ANNE,',
   dedicationLine:
-    'From the Chico who once saw only yero, and now looks forward to sharing the ordinary days of life with you.',
-  signOff: 'With love, Keith Wilhelm.',
-  timestamp: '11:11 PM · December 10, 2026',
+    'FROM THE CHICO WHO ONCE SAW ONLY YERO, AND NOW LOOKS FORWARD TO SHARING THE ORDINARY DAYS OF LIFE WITH YOU.',
+  signOff: 'WITH LOVE, KEITH WILHELM.',
+  timestamp: '11:11 PM · DECEMBER 10, 2026',
 };
