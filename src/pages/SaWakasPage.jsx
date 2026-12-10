@@ -77,6 +77,241 @@ function writeSavedProgress(stage, letterIndex, visited) {
   }
 }
 
+function prefersReducedMotion() {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/* 3D Interactive Sealed Envelope with pointer tilt, moving sheen, and animated flap open */
+function Envelope3D({ headingRef, onOpen }) {
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 40 });
+  const [opening, setOpening] = useState(false);
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handlePointerMove = (event) => {
+    if (opening || event.pointerType === 'touch') return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const px = (event.clientX - rect.left) / rect.width;
+    const py = (event.clientY - rect.top) / rect.height;
+    setTilt({
+      rx: (0.5 - py) * 9,
+      ry: (px - 0.5) * 11,
+      gx: Math.round(px * 100),
+      gy: Math.round(py * 100),
+    });
+  };
+
+  const handlePointerLeave = () => {
+    setTilt({ rx: 0, ry: 0, gx: 50, gy: 40 });
+  };
+
+  const handleTriggerOpen = () => {
+    if (opening) return;
+    if (prefersReducedMotion()) {
+      onOpen();
+      return;
+    }
+    setOpening(true);
+    setTilt({ rx: 0, ry: 0, gx: 50, gy: 40 });
+    timerRef.current = setTimeout(() => {
+      onOpen();
+    }, 560);
+  };
+
+  return (
+    <div className="sw-envelope-scene">
+      <div
+        className={`sw-envelope-3d-wrap ${opening ? 'is-opening' : ''}`}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+      >
+        <div
+          className="sw-envelope-card"
+          style={{
+            transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+          }}
+        >
+          <div
+            className="sw-card-glare"
+            aria-hidden="true"
+            style={{
+              background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255, 249, 236, 0.42), transparent 62%)`,
+            }}
+          />
+
+          {/* Letter sheet peeking upward as flap opens */}
+          <div className="sw-envelope-peek-letter" aria-hidden="true">
+            <span>SA WAKAS · 11:11 PM</span>
+          </div>
+
+          {/* 3D Hinged Flap */}
+          <div className="sw-envelope-flap" aria-hidden="true" />
+          <div className="sw-envelope-border" aria-hidden="true" />
+
+          <div className="sw-postmark" aria-hidden="true">
+            <span>11:11</span>
+            <small>DEC 10</small>
+          </div>
+
+          <div className="sw-envelope-body">
+            <p className="sw-eyebrow">{SA_WAKAS_META.dateFull}</p>
+            <h1 ref={headingRef} tabIndex={-1} className="sw-envelope-title">
+              {SA_WAKAS_META.addressee}
+            </h1>
+            <p className="sw-envelope-subtitle">{SA_WAKAS_META.subtitle}</p>
+
+            <div className="sw-wax-seal" aria-hidden="true">
+              <span>SW</span>
+            </div>
+
+            <button
+              type="button"
+              className="sw-primary-btn sw-open-btn"
+              onClick={handleTriggerOpen}
+              disabled={opening}
+            >
+              {opening ? 'BINUBUKSAN ANG SOBRE...' : 'BUKSAN NATIN, ASAWA KO'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <p className="sw-quiet-note">
+        WALANG COUNTDOWN, WALANG KAILANGAN SAGUTIN — BASAHIN MO LANG SA SARILI MONG ORAS.
+      </p>
+    </div>
+  );
+}
+
+/* 3D Interactive Tilt & Flip Editorial Photo Postcard */
+function Postcard3D({ letter, flipped, onFlip, onExpand }) {
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 40 });
+  const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+    setTilt({ rx: 0, ry: 0, gx: 50, gy: 40 });
+  }, [letter.id]);
+
+  const handlePointerMove = (event) => {
+    if (event.pointerType === 'touch') return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const px = (event.clientX - rect.left) / rect.width;
+    const py = (event.clientY - rect.top) / rect.height;
+    setTilt({
+      rx: (0.5 - py) * 7,
+      ry: (px - 0.5) * 9,
+      gx: Math.round(px * 100),
+      gy: Math.round(py * 100),
+    });
+  };
+
+  const handlePointerLeave = () => {
+    setTilt({ rx: 0, ry: 0, gx: 50, gy: 40 });
+  };
+
+  const hasPhoto = Boolean(letter.sceneImage) && !imgFailed;
+
+  return (
+    <div className="sw-postcard-block">
+      <div
+        className="sw-postcard-3d-stage"
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+      >
+        <div
+          className={`sw-postcard-tilt ${flipped ? 'is-flipped' : ''}`}
+          style={{
+            transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+          }}
+        >
+          <div className={`sw-postcard-inner ${flipped ? 'is-flipped' : ''}`}>
+            {/* Front: Real-life editorial still-life photograph (or SVG fallback) */}
+            <div className={`sw-postcard-face sw-postcard-front ${letter.atmosphere === 'evening' ? 'is-evening-card' : ''}`}>
+              <div
+                className="sw-card-glare"
+                aria-hidden="true"
+                style={{
+                  background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255, 248, 232, 0.24), transparent 60%)`,
+                }}
+              />
+              {hasPhoto ? (
+                <div className="sw-photo-wrap">
+                  <img
+                    src={letter.sceneImage}
+                    alt={letter.sceneAlt || letter.title}
+                    className="sw-scene-photo"
+                    loading="lazy"
+                    decoding="async"
+                    onError={() => setImgFailed(true)}
+                  />
+                  <div className="sw-photo-vignette" aria-hidden="true" />
+                  <span className="sw-photo-stamp" aria-hidden="true">
+                    LIHAM {letter.number}
+                  </span>
+                </div>
+              ) : (
+                <div className="sw-svg-fallback-wrap">
+                  <LetterIllustration visualKey={letter.visualKey} />
+                </div>
+              )}
+
+              <div className="sw-postcard-caption-bar">
+                <span className="sw-postcard-caption">{letter.sceneCaption}</span>
+              </div>
+            </div>
+
+            {/* Back: Tactile vintage postcard back with Chico's note */}
+            <div className="sw-postcard-face sw-postcard-back">
+              <div className="sw-postcard-back-head">
+                <span className="sw-postcard-back-tag">LIKOD NG LARAWAN · LIHAM {letter.number}</span>
+                <span className="sw-postcard-mini-stamp" aria-hidden="true">11:11</span>
+              </div>
+              <p className="sw-postcard-back-note">“{letter.postcardBackNote}”</p>
+              <p className="sw-postcard-back-sig">— CHICO PARA KAY CHICA · DEC 10, 2026</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="sw-postcard-controls">
+        <button
+          type="button"
+          className={`sw-detail-btn ${flipped ? 'is-revealed' : ''}`}
+          onClick={onFlip}
+          aria-pressed={flipped}
+        >
+          <span aria-hidden="true">↻</span>
+          <span>
+            {flipped
+              ? 'TINGNAN ULIT ANG LARAWAN'
+              : letter.optionalDetail
+                ? letter.optionalDetail.prompt
+                : 'BALIKTARIN ANG LARAWAN'}
+          </span>
+        </button>
+
+        {hasPhoto && !flipped && (
+          <button
+            type="button"
+            className="sw-expand-btn"
+            onClick={() => onExpand({ src: letter.sceneImage, alt: letter.sceneAlt, caption: letter.sceneCaption })}
+          >
+            <span aria-hidden="true">⤢</span>
+            <span>PALAKIHIN</span>
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function drawDedicationCardPng() {
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
@@ -170,7 +405,8 @@ export default function SaWakasPage() {
     return Array.from(base);
   });
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [revealedDetails, setRevealedDetails] = useState({});
+  const [flippedCards, setFlippedCards] = useState({});
+  const [lightboxPhoto, setLightboxPhoto] = useState(null);
   const [saveNotice, setSaveNotice] = useState('');
 
   const headingRef = useRef(null);
@@ -229,6 +465,7 @@ export default function SaWakasPage() {
         setVisited((prev) => (prev.includes(key) ? prev : [...prev, key]));
       }
       setDrawerOpen(false);
+      setLightboxPhoto(null);
       setSaveNotice('');
     },
     [letterIndex, playPaperUnfold],
@@ -251,19 +488,24 @@ export default function SaWakasPage() {
   }, [stage, prevChapter, navigateTo]);
 
   const handleRestart = useCallback(() => {
-    setRevealedDetails({});
+    setFlippedCards({});
     setVisited([]);
     navigateTo('envelope', 0);
   }, [navigateTo]);
 
-  // Keyboard navigation: Escape closes drawer; ArrowLeft/ArrowRight flips chapters
   useEffect(() => {
     const onKeyDown = (event) => {
-      if (event.key === 'Escape' && drawerOpen) {
-        setDrawerOpen(false);
-        return;
+      if (event.key === 'Escape') {
+        if (lightboxPhoto) {
+          setLightboxPhoto(null);
+          return;
+        }
+        if (drawerOpen) {
+          setDrawerOpen(false);
+          return;
+        }
       }
-      if (drawerOpen || stage === 'envelope') return;
+      if (drawerOpen || lightboxPhoto || stage === 'envelope') return;
       const tag = event.target?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (event.key === 'ArrowRight' && nextChapter) {
@@ -276,9 +518,8 @@ export default function SaWakasPage() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [drawerOpen, stage, nextChapter, handleNext, handleBack]);
+  }, [drawerOpen, lightboxPhoto, stage, nextChapter, handleNext, handleBack]);
 
-  // Gentle horizontal touch swipe for mobile reading
   const handleTouchStart = useCallback((event) => {
     if (event.touches.length !== 1) return;
     const t = event.touches[0];
@@ -287,7 +528,7 @@ export default function SaWakasPage() {
 
   const handleTouchEnd = useCallback(
     (event) => {
-      if (!touchStartRef.current || stage === 'envelope' || drawerOpen) return;
+      if (!touchStartRef.current || stage === 'envelope' || drawerOpen || lightboxPhoto) return;
       const t = event.changedTouches[0];
       const dx = t.clientX - touchStartRef.current.x;
       const dy = t.clientY - touchStartRef.current.y;
@@ -300,12 +541,13 @@ export default function SaWakasPage() {
         }
       }
     },
-    [stage, drawerOpen, nextChapter, handleNext, handleBack],
+    [stage, drawerOpen, lightboxPhoto, nextChapter, handleNext, handleBack],
   );
 
-  const toggleDetail = useCallback((letterId) => {
-    setRevealedDetails((prev) => ({ ...prev, [letterId]: !prev[letterId] }));
-  }, []);
+  const toggleFlip = useCallback((letterId) => {
+    playPaperUnfold();
+    setFlippedCards((prev) => ({ ...prev, [letterId]: !prev[letterId] }));
+  }, [playPaperUnfold]);
 
   const handleSaveDedication = useCallback(() => {
     try {
@@ -345,8 +587,8 @@ export default function SaWakasPage() {
         className={`sw-root ${isEvening ? 'is-evening' : ''} ${isStillness ? 'is-stillness' : ''}`}
       >
         <div className="sw-paper-grain" aria-hidden="true" />
+        <div className="sw-ambient-glow" aria-hidden="true" />
 
-        {/* Subtle reading progress hairline */}
         <div className="sw-progress-track" aria-hidden="true">
           <div className="sw-progress-fill" style={{ width: `${progressPercent}%` }} />
         </div>
@@ -388,7 +630,6 @@ export default function SaWakasPage() {
           </div>
         </header>
 
-        {/* Mobile / Tablet Quick-Jump Chapter Pill Strip */}
         {isReading && (
           <nav className="sw-chapter-strip" aria-label="MABILIS NA PAGLIPAT NG KABANATA">
             <div className="sw-chapter-strip-inner">
@@ -418,7 +659,6 @@ export default function SaWakasPage() {
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
-          {/* Desktop Persistent Correspondence Sidebar */}
           {isReading && (
             <aside className="sw-sidebar" aria-label="TALAAN NG MGA LIHAM">
               <div className="sw-sidebar-card">
@@ -470,45 +710,13 @@ export default function SaWakasPage() {
               <motion.section
                 key={screenKey}
                 className="sw-stage"
-                initial={{ opacity: 0, y: 12 }}
+                initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
               >
                 {stage === 'envelope' && (
-                  <div className="sw-envelope-scene">
-                    <div className="sw-envelope-card">
-                      <div className="sw-envelope-flap" aria-hidden="true" />
-                      <div className="sw-envelope-border" aria-hidden="true" />
-                      <div className="sw-postmark" aria-hidden="true">
-                        <span>11:11</span>
-                        <small>DEC 10</small>
-                      </div>
-
-                      <div className="sw-envelope-body">
-                        <p className="sw-eyebrow">{SA_WAKAS_META.dateFull}</p>
-                        <h1 ref={headingRef} tabIndex={-1} className="sw-envelope-title">
-                          {SA_WAKAS_META.addressee}
-                        </h1>
-                        <p className="sw-envelope-subtitle">{SA_WAKAS_META.subtitle}</p>
-
-                        <div className="sw-wax-seal" aria-hidden="true">
-                          <span>SW</span>
-                        </div>
-
-                        <button
-                          type="button"
-                          className="sw-primary-btn sw-open-btn"
-                          onClick={handleNext}
-                        >
-                          BUKSAN NATIN, ASAWA KO
-                        </button>
-                      </div>
-                    </div>
-                    <p className="sw-quiet-note">
-                      WALANG COUNTDOWN, WALANG KAILANGAN SAGUTIN — BASAHIN MO LANG SA SARILI MONG ORAS.
-                    </p>
-                  </div>
+                  <Envelope3D headingRef={headingRef} onOpen={handleNext} />
                 )}
 
                 {stage === 'origin' && (
@@ -584,14 +792,11 @@ export default function SaWakasPage() {
                     </h1>
                     <p className="sw-source-note">{activeLetter.sourceNote}</p>
 
-                    <LetterIllustration
-                      visualKey={activeLetter.visualKey}
-                      detailRevealed={Boolean(revealedDetails[activeLetter.id])}
-                      onToggleDetail={
-                        activeLetter.optionalDetail ? () => toggleDetail(activeLetter.id) : undefined
-                      }
-                      detailPrompt={activeLetter.optionalDetail?.prompt}
-                      detailReveal={activeLetter.optionalDetail?.reveal}
+                    <Postcard3D
+                      letter={activeLetter}
+                      flipped={Boolean(flippedCards[activeLetter.id])}
+                      onFlip={() => toggleFlip(activeLetter.id)}
+                      onExpand={setLightboxPhoto}
                     />
 
                     <div className="sw-prose">
@@ -708,7 +913,6 @@ export default function SaWakasPage() {
           </div>
         </main>
 
-        {/* Mobile Sticky Bottom Thumb Dock */}
         {isReading && (
           <nav className="sw-mobile-dock" aria-label="MABILIS NA NAKARAAN AT SUSUNOD">
             <button type="button" className="sw-dock-btn" onClick={handleBack}>
@@ -744,6 +948,44 @@ export default function SaWakasPage() {
           </nav>
         )}
 
+        {/* Full-screen Photo Lightbox */}
+        <AnimatePresence>
+          {lightboxPhoto && (
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="LARAWAN NG HINAHARAP"
+              className="sw-lightbox-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setLightboxPhoto(null)}
+            >
+              <motion.figure
+                className="sw-lightbox-figure"
+                initial={{ scale: 0.94, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.96, opacity: 0 }}
+                transition={{ duration: 0.24 }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <img src={lightboxPhoto.src} alt={lightboxPhoto.alt} className="sw-lightbox-img" />
+                <figcaption className="sw-lightbox-cap">
+                  <span>{lightboxPhoto.caption}</span>
+                  <button
+                    type="button"
+                    className="sw-lightbox-close"
+                    onClick={() => setLightboxPhoto(null)}
+                  >
+                    ISARA ✕
+                  </button>
+                </figcaption>
+              </motion.figure>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Contents Drawer */}
         <AnimatePresence>
           {drawerOpen && (
             <motion.div

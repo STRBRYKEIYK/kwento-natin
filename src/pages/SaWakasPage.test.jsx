@@ -60,7 +60,8 @@ describe('SaWakasPage', () => {
       if (i === 0) {
         const keyBtn = screen.getByRole('button', { name: /PINDUTIN ANG MUNTING SUSI/ });
         await user.click(keyBtn);
-        expect(screen.getByText('TAHANAN, HINDI LANG TIRAHAN.')).toBeInTheDocument();
+        expect(screen.getByText(/TAHANAN, HINDI LANG TIRAHAN\./)).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /TINGNAN ULIT ANG LARAWAN/ })).toBeInTheDocument();
       }
       if (i === 1) {
         const saucerBtn = screen.getByRole('button', { name: /PINDUTIN ANG PLATITO/ });
