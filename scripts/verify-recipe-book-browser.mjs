@@ -29,6 +29,8 @@ try {
   await page.screenshot({ path: 'artifacts/recipe-book/desktop-cover.png', fullPage: true });
   await turnToFirst(page);
   for (const [index, duration] of [[0, 22.42], [1, 27.29]]) {
+    await page.getByRole('heading', { name: SEED_RECIPES[index].title, exact: true }).waitFor();
+    await page.waitForFunction(url => document.querySelector('video')?.getAttribute('src') === url, SEED_RECIPES[index].videoUrl);
     await page.locator('video').waitFor();
     // Bring lazy photos into the viewport before requiring them to decode.
     for (const img of await page.locator('img').all()) await img.scrollIntoViewIfNeeded();
