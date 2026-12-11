@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-label="Lutong May Pagmamahal — The Felipe Family Recipe Book">
+  <defs>
+    <radialGradient id="kitchenLight" cx="50%" cy="42%" r="64%">
+      <stop offset="0%" stop-color="#4d311f"/>
+      <stop offset="55%" stop-color="#2c1b11"/>
+      <stop offset="100%" stop-color="#170d08"/>
+    </radialGradient>
+    <linearGradient id="linenCover" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3e4b36"/>
+      <stop offset="52%" stop-color="#2e3928"/>
+      <stop offset="100%" stop-color="#20281c"/>
+    </linearGradient>
+    <linearGradient id="terracottaSpine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#5a2618"/>
+      <stop offset="38%" stop-color="#96462e"/>
+      <stop offset="76%" stop-color="#763421"/>
+      <stop offset="100%" stop-color="#4b1f13"/>
+    </linearGradient>
+    <linearGradient id="goldFoil" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c39543"/>
+      <stop offset="36%" stop-color="#f8e1a6"/>
+      <stop offset="68%" stop-color="#d7a952"/>
+      <stop offset="100%" stop-color="#9f742b"/>
+    </linearGradient>
+    <linearGradient id="creamPages" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#dfd0b2"/>
+      <stop offset="48%" stop-color="#f7eedb"/>
+      <stop offset="100%" stop-color="#cdb996"/>
+    </linearGradient>
+    <linearGradient id="tinLid" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d9b265"/>
+      <stop offset="45%" stop-color="#f6e0a8"/>
+      <stop offset="100%" stop-color="#9d732f"/>
+    </linearGradient>
+    <filter id="bookShadow" x="-20%" y="-20%" width="145%" height="145%">
+      <feDropShadow dx="0" dy="26" stdDeviation="24" flood-color="#090402" flood-opacity="0.78"/>
+    </filter>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#080402" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+
+  <!-- Warm wooden kitchen tabletop -->
+  <rect width="1200" height="900" fill="url(#kitchenLight)"/>
+  <g opacity="0.14" stroke="#d8a566" stroke-width="1.2" fill="none">
+    <path d="M0 110 Q320 96 640 114 T1200 106"/>
+    <path d="M0 248 Q380 264 760 242 T1200 256"/>
+    <path d="M0 432 Q300 416 620 438 T1200 426"/>
+    <path d="M0 634 Q360 652 720 628 T1200 644"/>
+    <path d="M0 792 Q310 778 680 798 T1200 786"/>
+  </g>
+
+  <!-- Subtle golden tin corner accent on tabletop -->
+  <g transform="translate(888, 560) rotate(9)" filter="url(#softShadow)" opacity="0.88">
+    <rect x="0" y="0" width="164" height="114" rx="14" fill="url(#tinLid)" stroke="#f8e6b8" stroke-opacity="0.4" stroke-width="1.5"/>
+    <rect x="10" y="10" width="144" height="94" rx="9" fill="none" stroke="#6f4d1a" stroke-opacity="0.45" stroke-width="1.5"/>
+    <rect x="20" y="20" width="124" height="74" rx="6" fill="#2c1d11" fill-opacity="0.16"/>
+    <text x="82" y="62" text-anchor="middle" fill="#4f340f" font-family="Georgia, serif" font-size="11" letter-spacing="2.4" opacity="0.72">HOME KITCHEN</text>
+  </g>
+
+  <!-- Warm kitchen ambient light motes -->
+  <g fill="#f6dfa8" opacity="0.34">
+    <circle cx="205" cy="186" r="3"/>
+    <circle cx="972" cy="218" r="2.6"/>
+    <circle cx="256" cy="708" r="2.2"/>
+    <circle cx="920" cy="738" r="2.8"/>
+  </g>
+
+  <!-- Closed Heirloom Recipe Book -->
+  <g transform="translate(350, 108)" filter="url(#bookShadow)">
+    <!-- Peeking terracotta ribbon bookmark -->
+    <polygon points="348,648 374,648 374,734 361,718 348,734" fill="#a2462d"/>
+
+    <!-- Cream paper block edges -->
+    <rect x="466" y="18" width="22" height="632" rx="4" fill="url(#creamPages)"/>
+    <g stroke="#b69e79" stroke-width="0.8" opacity="0.55">
+      <line x1="471" y1="24" x2="471" y2="644"/>
+      <line x1="476" y1="24" x2="476" y2="644"/>
+      <line x1="481" y1="24" x2="481" y2="644"/>
+    </g>
+    <rect x="44" y="648" width="438" height="16" rx="4" fill="url(#creamPages)"/>
+
+    <!-- Olive linen cover -->
+    <rect x="0" y="0" width="472" height="656" rx="16" fill="url(#linenCover)" stroke="#556549" stroke-width="1.5"/>
+
+    <!-- Terracotta bookcloth spine -->
+    <rect x="0" y="0" width="56" height="656" rx="12" fill="url(#terracottaSpine)"/>
+    <line x1="56" y1="8" x2="56" y2="648" stroke="#f5dfa4" stroke-opacity="0.42" stroke-width="1.4"/>
+    <line x1="63" y1="8" x2="63" y2="648" stroke="#182015" stroke-opacity="0.55" stroke-width="1.5"/>
+
+    <!-- Brass corner protectors -->
+    <path d="M446 0 H458 Q472 0 472 14 V26 L446 0 Z" fill="url(#goldFoil)" opacity="0.85"/>
+    <path d="M446 656 H458 Q472 656 472 642 V630 L446 656 Z" fill="url(#goldFoil)" opacity="0.85"/>
+
+    <!-- Embossed gold double frame -->
+    <rect x="82" y="34" width="360" height="588" rx="6" fill="none" stroke="url(#goldFoil)" stroke-opacity="0.58" stroke-width="1.5"/>
+    <rect x="94" y="46" width="336" height="564" rx="4" fill="none" stroke="url(#goldFoil)" stroke-opacity="0.3" stroke-width="1"/>
+
+    <!-- Olive & culinary botanical wreath emblem -->
+    <g transform="translate(262, 180)" stroke="url(#goldFoil)" fill="none" stroke-linecap="round">
+      <circle cx="0" cy="0" r="40" stroke-width="1.1" opacity="0.65"/>
+      <path d="M-26 20 C-34 2 -28 -20 -8 -28" stroke-width="1.3" opacity="0.82"/>
+      <path d="M26 20 C34 2 28 -20 8 -28" stroke-width="1.3" opacity="0.82"/>
+      <ellipse cx="-24" cy="4" rx="6" ry="3" transform="rotate(-35 -24 4)" fill="url(#goldFoil)" fill-opacity="0.35"/>
+      <ellipse cx="-18" cy="-14" rx="6" ry="3" transform="rotate(-18 -18 -14)" fill="url(#goldFoil)" fill-opacity="0.35"/>
+      <ellipse cx="24" cy="4" rx="6" ry="3" transform="rotate(35 24 4)" fill="url(#goldFoil)" fill-opacity="0.35"/>
+      <ellipse cx="18" cy="-14" rx="6" ry="3" transform="rotate(18 18 -14)" fill="url(#goldFoil)" fill-opacity="0.35"/>
+      <!-- Small heart & spoon silhouette -->
+      <path d="M0 -11 C-4 -17 -12 -14 -12 -7 C-12 0 0 9 0 9 C0 9 12 0 12 -7 C12 -14 4 -17 0 -11 Z" fill="url(#goldFoil)" fill-opacity="0.28" stroke-width="1.2"/>
+    </g>
+
+    <!-- Cover Typography -->
+    <text x="262" y="102" text-anchor="middle" fill="url(#goldFoil)" font-family="Georgia, serif" font-size="13" letter-spacing="5" opacity="0.88">EST. 2026</text>
+
+    <text x="262" y="274" text-anchor="middle" fill="url(#goldFoil)" font-family="Georgia, serif" font-size="31" font-weight="600" letter-spacing="1.4">The Felipe Family</text>
+    <text x="262" y="316" text-anchor="middle" fill="url(#goldFoil)" font-family="Georgia, serif" font-size="33" font-weight="600" letter-spacing="1.8">Recipe Book</text>
+
+    <line x1="186" y1="344" x2="338" y2="344" stroke="url(#goldFoil)" stroke-width="1.2" opacity="0.78"/>
+
+    <text x="262" y="384" text-anchor="middle" fill="#f1dca8" font-family="Georgia, serif" font-style="italic" font-size="17">Mga pagkaing may kasamang</text>
+    <text x="262" y="410" text-anchor="middle" fill="#f1dca8" font-family="Georgia, serif" font-style="italic" font-size="17">kwento, alaala at pagmamahal.</text>
+
+    <text x="262" y="518" text-anchor="middle" fill="url(#goldFoil)" font-family="Georgia, serif" font-size="18" font-weight="600" letter-spacing="5">CHICO &amp; CHICA</text>
+    <text x="262" y="560" text-anchor="middle" fill="#e6ca89" font-family="Georgia, serif" font-size="11" letter-spacing="3.2" opacity="0.8">FIRST EDITION · DECEMBER 11, 2026</text>
+  </g>
+</svg>

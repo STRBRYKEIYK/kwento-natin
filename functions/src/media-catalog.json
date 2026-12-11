@@ -9748,6 +9748,78 @@
       "md5": "mPwO2UxEi2YZ279Qg6qZCg==",
       "generation": "1796917008261589",
       "verified": true
+    },
+    "080ea768d46ae37f78fe59e6b6292897bc5ee9cface5046e4772d0439c284518": {
+      "object": "library/sha256/080ea768d46ae37f78fe59e6b6292897bc5ee9cface5046e4772d0439c284518.mp4",
+      "token": "a705c12f-e7fc-4e55-ab55-1857ac755675",
+      "bytes": 9494030,
+      "contentType": "video/mp4",
+      "md5": "Lov5faxKUixfF41RpXwTqg==",
+      "generation": "1796999702477513",
+      "verified": true
+    },
+    "47005a87c84434f2cf13dbe2d39f759ce138581f811fbea59fb42ccadf20474f": {
+      "object": "library/sha256/47005a87c84434f2cf13dbe2d39f759ce138581f811fbea59fb42ccadf20474f.jpg",
+      "token": "7b5801f4-b59f-462d-80d9-dcac7fd78c0c",
+      "bytes": 583354,
+      "contentType": "image/jpeg",
+      "md5": "qMJ4vEfdpJ2M5eLRuwwmlQ==",
+      "generation": "1796999703207965",
+      "verified": true
+    },
+    "8ede86c9973ab73a1c16cb1442cdf1f11d5e4778e68a227ce8b3887436b4279b": {
+      "object": "library/sha256/8ede86c9973ab73a1c16cb1442cdf1f11d5e4778e68a227ce8b3887436b4279b.jpg",
+      "token": "4ff00c53-1485-4e3b-a2ca-3a60e348675a",
+      "bytes": 398004,
+      "contentType": "image/jpeg",
+      "md5": "Uo/+WU+7gj91UbM2i7yT6Q==",
+      "generation": "1796999703878219",
+      "verified": true
+    },
+    "5116b429db65b5af992a2e0e0715657325330c4798ac3d160c5fd3c78b76c246": {
+      "object": "library/sha256/5116b429db65b5af992a2e0e0715657325330c4798ac3d160c5fd3c78b76c246.jpg",
+      "token": "31eb18aa-376a-49d5-9581-358520c13127",
+      "bytes": 805207,
+      "contentType": "image/jpeg",
+      "md5": "JkvQeZyXDrFRB7anKsvIUA==",
+      "generation": "1796999704860768",
+      "verified": true
+    },
+    "311ae8622c453f27e8528f307e132f87691e17be4b9e9a345e471b27f38f1d6c": {
+      "object": "library/sha256/311ae8622c453f27e8528f307e132f87691e17be4b9e9a345e471b27f38f1d6c.jpg",
+      "token": "349682c5-6757-4515-bc74-391cd7afe880",
+      "bytes": 769885,
+      "contentType": "image/jpeg",
+      "md5": "8vsmr2WPNAeBXTLDWXnmRw==",
+      "generation": "1796999706031071",
+      "verified": true
+    },
+    "bbb42f7229418e392c04e1932eef092eb3c736796308fb00bd2aee8d4ef62cb1": {
+      "object": "library/sha256/bbb42f7229418e392c04e1932eef092eb3c736796308fb00bd2aee8d4ef62cb1.jpg",
+      "token": "edef534b-18c4-49ce-b871-bf6530f587cf",
+      "bytes": 823061,
+      "contentType": "image/jpeg",
+      "md5": "MaqAVW8UaLQVDk6e4T8VOw==",
+      "generation": "1796999707135978",
+      "verified": true
+    },
+    "262e39b261f38afd3f52e4f1554df99b26945cfb1d426fb776a90d85279ba0e7": {
+      "object": "library/sha256/262e39b261f38afd3f52e4f1554df99b26945cfb1d426fb776a90d85279ba0e7.jpg",
+      "token": "e43c4c29-72f7-4071-a2ac-e9b79e809353",
+      "bytes": 936949,
+      "contentType": "image/jpeg",
+      "md5": "NyczIOEsDQHHFuOT3mRDiQ==",
+      "generation": "1796999708150018",
+      "verified": true
+    },
+    "bebbe27991204824dfdf1462f7008091a64cfafb75f07c32b62cdccad56040e7": {
+      "object": "library/sha256/bebbe27991204824dfdf1462f7008091a64cfafb75f07c32b62cdccad56040e7.mp4",
+      "token": "01c43c86-1e5c-4d63-935d-64efbb1bf319",
+      "bytes": 4554347,
+      "contentType": "video/mp4",
+      "md5": "bW1u7VC3+wrTMIoQtu+Ysw==",
+      "generation": "1796999850697376",
+      "verified": true
     }
   },
   "paths": {
@@ -10934,7 +11006,15 @@
     "/assets/plaka/sa-lahat-ng-bukas-ikaw.mp3": "b90c8f6658af9fc99f31716c5311633aac50983176a3530d253f29a2b99d8507",
     "/assets/sa-wakas/ikaw-at-ako.mp3": "a56675399e3de103f73d9ee27eadcbd038d30a03bfc7d95c06ea9708e8851d7e",
     "/assets/sa-wakas/the-wedding-song.mp3": "d2660cec75540e0ad33cae58974db3106a4765502eac99f652109fbb7eee2412",
-    "/assets/sa-wakas/bawat-daan.mp3": "889b1176c3d6e11ab4b8bc2750e615b0a55fcac638dd89a19c4d80359d52c70d"
+    "/assets/sa-wakas/bawat-daan.mp3": "889b1176c3d6e11ab4b8bc2750e615b0a55fcac638dd89a19c4d80359d52c70d",
+    "/assets/lutong-pagmamahal/appreciation.mp4": "080ea768d46ae37f78fe59e6b6292897bc5ee9cface5046e4772d0439c284518",
+    "/assets/lutong-pagmamahal/baked-sushi.jpg": "47005a87c84434f2cf13dbe2d39f759ce138581f811fbea59fb42ccadf20474f",
+    "/assets/lutong-pagmamahal/one-more-bite.jpg": "8ede86c9973ab73a1c16cb1442cdf1f11d5e4778e68a227ce8b3887436b4279b",
+    "/assets/lutong-pagmamahal/our-first-bites.jpg": "5116b429db65b5af992a2e0e0715657325330c4798ac3d160c5fd3c78b76c246",
+    "/assets/lutong-pagmamahal/our-table.jpg": "311ae8622c453f27e8528f307e132f87691e17be4b9e9a345e471b27f38f1d6c",
+    "/assets/lutong-pagmamahal/sharing-musubi.jpg": "bbb42f7229418e392c04e1932eef092eb3c736796308fb00bd2aee8d4ef62cb1",
+    "/assets/lutong-pagmamahal/tita-beth-tins.jpg": "262e39b261f38afd3f52e4f1554df99b26945cfb1d426fb776a90d85279ba0e7",
+    "/assets/lutong-pagmamahal/chico-message.mp4": "bebbe27991204824dfdf1462f7008091a64cfafb75f07c32b62cdccad56040e7"
   },
   "sources": {
     "apps/date-scheduler/public/five/img/b1.jpg": "bc38ecbcf22ee471a7d158eb5898e0fd88383d6b0477528b37c485a442d03e96",
@@ -12120,6 +12200,14 @@
     "public/assets/plaka/sa-lahat-ng-bukas-ikaw.mp3": "b90c8f6658af9fc99f31716c5311633aac50983176a3530d253f29a2b99d8507",
     "public/assets/sa-wakas/ikaw-at-ako.mp3": "a56675399e3de103f73d9ee27eadcbd038d30a03bfc7d95c06ea9708e8851d7e",
     "public/assets/sa-wakas/the-wedding-song.mp3": "d2660cec75540e0ad33cae58974db3106a4765502eac99f652109fbb7eee2412",
-    "public/assets/sa-wakas/bawat-daan.mp3": "889b1176c3d6e11ab4b8bc2750e615b0a55fcac638dd89a19c4d80359d52c70d"
+    "public/assets/sa-wakas/bawat-daan.mp3": "889b1176c3d6e11ab4b8bc2750e615b0a55fcac638dd89a19c4d80359d52c70d",
+    "public/assets/lutong-pagmamahal/appreciation.mp4": "080ea768d46ae37f78fe59e6b6292897bc5ee9cface5046e4772d0439c284518",
+    "public/assets/lutong-pagmamahal/baked-sushi.jpg": "47005a87c84434f2cf13dbe2d39f759ce138581f811fbea59fb42ccadf20474f",
+    "public/assets/lutong-pagmamahal/one-more-bite.jpg": "8ede86c9973ab73a1c16cb1442cdf1f11d5e4778e68a227ce8b3887436b4279b",
+    "public/assets/lutong-pagmamahal/our-first-bites.jpg": "5116b429db65b5af992a2e0e0715657325330c4798ac3d160c5fd3c78b76c246",
+    "public/assets/lutong-pagmamahal/our-table.jpg": "311ae8622c453f27e8528f307e132f87691e17be4b9e9a345e471b27f38f1d6c",
+    "public/assets/lutong-pagmamahal/sharing-musubi.jpg": "bbb42f7229418e392c04e1932eef092eb3c736796308fb00bd2aee8d4ef62cb1",
+    "public/assets/lutong-pagmamahal/tita-beth-tins.jpg": "262e39b261f38afd3f52e4f1554df99b26945cfb1d426fb776a90d85279ba0e7",
+    "public/assets/lutong-pagmamahal/chico-message.mp4": "bebbe27991204824dfdf1462f7008091a64cfafb75f07c32b62cdccad56040e7"
   }
 }

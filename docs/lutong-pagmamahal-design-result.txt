@@ -1,0 +1,41 @@
+Lutong May Pagmamahal — UI/UX Implementation Summary
+====================================================
+
+Owned files delivered:
+- src/pages/LutongPagmamahalPage.jsx
+- src/pages/LutongPagmamahalPage.css
+- public/menu/img/lutong-pagmamahal.svg
+- docs/lutong-pagmamahal-design-result.txt
+
+Implemented features:
+1. Opening Scene & Physical Heirloom Book Cover
+   - Warm wooden kitchen tabletop with overhead pendant lighting and subtle desktop golden kitchen-tin accent.
+   - Dimensional closed olive-linen recipe book with terracotta bookcloth spine, brass corner protectors, peeking terracotta silk ribbon, layered cream page edges, and embossed gold-foil cover identity:
+     EST. 2026 / The Felipe Family Recipe Book / Mga pagkaing may kasamang kwento, alaala at pagmamahal. / CHICO & CHICA / FIRST EDITION · DECEMBER 11, 2026.
+
+2. Open Two-Page Spread & Page-Turn Experience
+   - Desktop (>=900px) renders a true two-page cream cotton-paper spread inside the olive hardcover board with central gutter shading and layered page ridges; mobile (<900px) adapts to a single vertical book sheet with left-side binding shadow, swipe left/right page turning, and zero horizontal overflow down to 320px.
+   - Tasteful 3D perspective page-turn transitions via framer-motion wrapped in MotionConfig reducedMotion="user" (plus CSS prefers-reduced-motion support).
+   - Full navigation: Table of Contents (6 opening chapters + Future Recipe Collection), individual recipe spreads, Final Page ("THE SECRET INGREDIENT"), Prev/Next bar, Close Book button, Back to Library link, and keyboard shortcuts (ArrowLeft, ArrowRight, Home, End, Escape).
+
+3. Real Recipe Editing, Future Collection & Adding New Recipes
+   - Wired strictly to useRecipeBook() ({ recipes, status, saveRecipe, addRecipe, uploadPhoto }) and BOOK_META / FINAL_DEDICATION from recipeBookData.js.
+   - Stationery-native in-page editor supports editing title, byline, firstPrepared, memory, multiline ingredients, multiline instructions, and dedication with automatic focus management.
+   - Save feedback is shown strictly after await saveRecipe() resolves; errors preserve all unsaved edits in place and present a clear explanation with a Retry button.
+   - Inline "+ Add Recipe" flow on the Table of Contents calls addRecipe({ title, byline }), navigates straight to the new page, and opens the recipe editor.
+   - Blank fields and empty photo sections render tasteful ruled-paper / handwritten placeholder spaces without fabricating ingredients, quantities, dates, quotes, or stock food photos.
+
+4. Authentic Photos, Captions, Video & Audio
+   - Seeded and uploaded photos render in taped Polaroid frames with full-size lightbox preview, inline editable captions (persisted via saveRecipe), and two-step photo removal from the page (without deleting Storage objects).
+   - Photo upload validates JPEG, PNG, and WebP up to 10MB client-side before calling uploadPhoto(id, file) and persisting via saveRecipe.
+   - Any recipe with a seeded videoUrl (including both musubi.videoUrl and baked-sushi.videoUrl) renders a generic keyed <video key={activeRecipe.videoUrl} controls preload="metadata" playsInline onPlay={handlePauseMusic}> player that cleanly reloads across page turns and pauses background music on play; TOC also shows a Video badge for each chapter with videoUrl. No arbitrary video URL input is exposed.
+   - User-initiated Bawat Daan background music control (using BOOK_META.musicUrl only, no autoplay) plus an optional muteable Web Audio paper page-turn & cover-open synthesizer.
+
+5. Final Dedication & Accessibility
+   - Final spread pairs an heirloom golden-wreath keepsake plate (showing live counts of pages, written recipes, and pinned photos) with the exact FINAL_DEDICATION copy signed WITH LOVE, YOUR CHICO and date.
+   - >=44px tap targets, >=16px readable body and form text, ARIA live status announcements, visible focus rings, and sync status indicator (Live / Connecting / Offline).
+
+Verification & Gaps:
+- Verified with `npx vite build` (clean build) and `npx vitest run src/pages/recipeBook.test.jsx` (6/6 passing).
+- No commits, pushes, or deploys performed; no Codex-owned files were modified.
+- Known gap / note: Browser visual verification against live Firebase data and media assets is left to Codex's integration/verification pass.

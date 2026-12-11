@@ -1,0 +1,1 @@
+Inspect the two short, user-supplied December 11 meal videos to identify the appreciation clip. Return file names, durations and timestamped descriptions. Do not modify media.

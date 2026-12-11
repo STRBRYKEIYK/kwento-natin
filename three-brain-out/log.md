@@ -19,3 +19,4 @@
 [2026-12-05] route=review target=fourth-monthsary files=3 exit=0
 [2026-12-06 22:06 Manila] route=claude-rescue target=tahanan label-content-name-mismatch diagnosis=visible-svg-clock-text
 [2026-12-07 22:56 Asia/Manila] route=audio-check target=plaka duration=272.854729s result=unavailable-client-retired
+[2026-12-11 22:35] route=video-inspection target=recipe-book result=Gemini-client-unavailable fallback=local-frames

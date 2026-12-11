@@ -4,6 +4,7 @@
 .local-gantsilyo/
 .local-fourth/
 /artifacts/plaka/
+/artifacts/recipe-book/
 node_modules/
 dist/
 coverage/
