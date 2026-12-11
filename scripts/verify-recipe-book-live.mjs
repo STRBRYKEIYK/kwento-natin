@@ -5,7 +5,7 @@ import { SEED_RECIPES, FINAL_DEDICATION } from '../src/pages/recipeBookData.js';
 
 const directory = '.firebase-hosting/main/assets';
 const files = await readdir(directory);
-const bundles = [/^LutongPagmamahalPage-.*\.js$/, /^LutongPagmamahalPage-.*\.css$/, /^LibraryPage-.*\.js$/].map(pattern => files.find(file => pattern.test(file)));
+const bundles = [/^LutongPagmamahalPage-.*\.js$/, /^LutongPagmamahalPage-.*\.css$/, /^libraryData-.*\.js$/].map(pattern => files.find(file => pattern.test(file)));
 assert.ok(bundles.every(Boolean), 'Missing recipe book or library bundle');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 async function get(url) {
@@ -54,3 +54,10 @@ for (const recipe of SEED_RECIPES) {
   }
 }
 console.log('PASS six authentic photos and both supplied videos remain available from Firebase Storage');
+for (const name of ['chico-message', 'appreciation']) {
+  const response = await fetch(`https://chica.keicodes.dev/assets/lutong-pagmamahal/${name}.mp4`, { headers: { Range: 'bytes=0-255' }, signal: AbortSignal.timeout(15000) });
+  assert.equal(response.status, 206, 'Deployed media API must resolve the new video alias');
+  assert.match(response.headers.get('content-type'), /video\/mp4/);
+  await response.arrayBuffer();
+}
+console.log('PASS deployed media API resolves both new video aliases');
