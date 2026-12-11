@@ -879,7 +879,7 @@ export default function LutongPagmamahalPage() {
 
         {/* Floating Top Kitchen Table Bar */}
         <header className="lmp-topbar">
-          <div className="lmp-topbar-group">
+          <div className="lmp-topbar-group lmp-topbar-primary">
             <Link to={libraryHref('/lutong-pagmamahal')} className="lmp-back-link">
               <span aria-hidden="true">←</span>
               <span>Library</span>
@@ -893,75 +893,77 @@ export default function LutongPagmamahalPage() {
               <span className="lmp-status-dot" aria-hidden="true" />
               <span>{getStatusCopy(status)}</span>
             </span>
-          </div>
 
-          <div className="lmp-topbar-group">
-            {isOpen ? (
-              <>
+            <div className="lmp-topbar-audio">
+              {BOOK_META?.musicUrl ? (
                 <button
                   type="button"
-                  className={`lmp-top-btn ${spreadIndex === 0 ? 'is-active' : ''}`}
-                  onClick={() => goToSpread(0, -1)}
+                  className={`lmp-top-btn ${musicPlaying ? 'is-active' : ''}`}
+                  onClick={handleToggleMusic}
+                  aria-pressed={musicPlaying}
+                  aria-label={
+                    musicPlaying
+                      ? 'Pause Bawat Daan background music'
+                      : 'Play Bawat Daan background music'
+                  }
+                  title="Bawat Daan — Ebe Dancel"
                 >
-                  Contents
+                  <span className="lmp-top-btn-icon" aria-hidden="true">
+                    {musicPlaying ? '❚❚' : '♪'}
+                  </span>
+                  <span className="lmp-top-label-desktop">
+                    {musicPlaying ? 'Pause Music' : 'Bawat Daan'}
+                  </span>
                 </button>
-                <button
-                  type="button"
-                  className={`lmp-top-btn ${spreadIndex === finalSpreadIndex ? 'is-active' : ''}`}
-                  onClick={() => goToSpread(finalSpreadIndex, 1)}
-                >
-                  Final Page
-                </button>
-                <button
-                  type="button"
-                  className="lmp-top-btn"
-                  onClick={handleCloseBook}
-                >
-                  Close Book
-                </button>
-              </>
-            ) : null}
+              ) : null}
 
-            {BOOK_META?.musicUrl ? (
               <button
                 type="button"
-                className={`lmp-top-btn ${musicPlaying ? 'is-active' : ''}`}
-                onClick={handleToggleMusic}
-                aria-pressed={musicPlaying}
+                className="lmp-top-btn lmp-top-btn-icon-only"
+                onClick={audioFx.toggleFxMuted}
+                aria-pressed={!audioFx.fxMuted}
                 aria-label={
-                  musicPlaying
-                    ? 'Pause Bawat Daan background music'
-                    : 'Play Bawat Daan background music'
+                  audioFx.fxMuted
+                    ? 'Unmute page turn sound'
+                    : 'Mute page turn sound'
                 }
-                title="Bawat Daan — Ebe Dancel"
+                title={audioFx.fxMuted ? 'Page sound muted' : 'Page sound on'}
               >
                 <span className="lmp-top-btn-icon" aria-hidden="true">
-                  {musicPlaying ? '❚❚' : '♪'}
+                  {audioFx.fxMuted ? '🔇' : '🔊'}
                 </span>
-                <span>{musicPlaying ? 'Pause Music' : 'Bawat Daan'}</span>
+                <span className="lmp-sr-only">
+                  {audioFx.fxMuted ? 'Unmute page sound' : 'Mute page sound'}
+                </span>
               </button>
-            ) : null}
-
-            <button
-              type="button"
-              className="lmp-top-btn"
-              onClick={audioFx.toggleFxMuted}
-              aria-pressed={!audioFx.fxMuted}
-              aria-label={
-                audioFx.fxMuted
-                  ? 'Unmute page turn sound'
-                  : 'Mute page turn sound'
-              }
-              title={audioFx.fxMuted ? 'Page sound muted' : 'Page sound on'}
-            >
-              <span className="lmp-top-btn-icon" aria-hidden="true">
-                {audioFx.fxMuted ? '🔇' : '🔊'}
-              </span>
-              <span className="lmp-sr-only">
-                {audioFx.fxMuted ? 'Unmute page sound' : 'Mute page sound'}
-              </span>
-            </button>
+            </div>
           </div>
+
+          {isOpen ? (
+            <div className="lmp-topbar-group lmp-topbar-book-actions">
+              <button
+                type="button"
+                className={`lmp-top-btn ${spreadIndex === 0 ? 'is-active' : ''}`}
+                onClick={() => goToSpread(0, -1)}
+              >
+                Contents
+              </button>
+              <button
+                type="button"
+                className={`lmp-top-btn ${spreadIndex === finalSpreadIndex ? 'is-active' : ''}`}
+                onClick={() => goToSpread(finalSpreadIndex, 1)}
+              >
+                Final Page
+              </button>
+              <button
+                type="button"
+                className="lmp-top-btn"
+                onClick={handleCloseBook}
+              >
+                Close Book
+              </button>
+            </div>
+          ) : null}
         </header>
 
         {musicError ? (
@@ -1848,7 +1850,7 @@ export default function LutongPagmamahalPage() {
                                   </label>
                                   <input
                                     id="lmp-edit-first-prepared"
-                                    type="text"
+                                    type="date"
                                     className="lmp-input"
                                     value={draft.firstPrepared}
                                     onChange={(e) =>
@@ -1857,7 +1859,6 @@ export default function LutongPagmamahalPage() {
                                         e.target.value
                                       )
                                     }
-                                    placeholder="Hal. December 11, 2026"
                                     disabled={savingRecipe}
                                   />
                                 </div>

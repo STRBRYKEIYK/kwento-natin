@@ -37,5 +37,9 @@ Implemented features:
 
 Verification & Gaps:
 - Verified with `npx vite build` (clean build) and `npx vitest run src/pages/recipeBook.test.jsx` (6/6 passing).
+- Targeted integration polish applied:
+  - `firstPrepared` editor input uses `type="date"` (matching YYYY-MM-DD hook validation).
+  - Route-scoped `html:has(.lmp-root), body:has(.lmp-root)` reset removes the default 8px white browser margin.
+  - Compact phone topbar (`<= 640px`, non-sticky): single row on closed cover (`Library`, status, 44x44 icon music/FX buttons) and 2 compact rows when open (3-column `Contents / Final Page / Close Book`), with 320/360/390/430px overflow hardening.
+  - Preserved Codex's `libraryHref('/lutong-pagmamahal')` Library link.
 - No commits, pushes, or deploys performed; no Codex-owned files were modified.
-- Known gap / note: Browser visual verification against live Firebase data and media assets is left to Codex's integration/verification pass.
