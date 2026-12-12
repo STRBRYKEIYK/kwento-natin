@@ -9847,6 +9847,15 @@
       "md5": "hkupgCcrKTsCXuKWIDSKPw==",
       "generation": "1797085828223113",
       "verified": true
+    },
+    "23b49589f31d825d4a3ab5dd93bed1cf7293442ba2e64fdf46949ad0818b9078": {
+      "object": "library/sha256/23b49589f31d825d4a3ab5dd93bed1cf7293442ba2e64fdf46949ad0818b9078.mp4",
+      "token": "48e0cf1c-030f-4126-8663-8bef81aa1831",
+      "bytes": 3994492,
+      "contentType": "video/mp4",
+      "md5": "FoR9DexRZZ5q5NtT63rS7w==",
+      "generation": "1797088027085369",
+      "verified": true
     }
   },
   "paths": {
@@ -11044,7 +11053,7 @@
     "/assets/lutong-pagmamahal/chico-message.mp4": "bebbe27991204824dfdf1462f7008091a64cfafb75f07c32b62cdccad56040e7",
     "/assets/kabisado/kabisado.mp3": "c065dc0a847e3d585d0a456a185ae34f9647ee0c866db6179ff217b8e4216dbf",
     "/assets/kabisado/contact-header.jpg": "e5847a1ab8d607d3ff6ce492ded7994694dd09b996664edb821e7da9467f5632",
-    "/assets/kabisado/dec12-moment.mp4": "ed27c1892af2f8706d9d7ab35be14574eebd67635e0f1ca45b1db26e01050f81"
+    "/assets/kabisado/dec12-moment.mp4": "23b49589f31d825d4a3ab5dd93bed1cf7293442ba2e64fdf46949ad0818b9078"
   },
   "sources": {
     "apps/date-scheduler/public/five/img/b1.jpg": "bc38ecbcf22ee471a7d158eb5898e0fd88383d6b0477528b37c485a442d03e96",
@@ -12241,6 +12250,6 @@
     "public/assets/lutong-pagmamahal/chico-message.mp4": "bebbe27991204824dfdf1462f7008091a64cfafb75f07c32b62cdccad56040e7",
     "public/assets/kabisado/kabisado.mp3": "c065dc0a847e3d585d0a456a185ae34f9647ee0c866db6179ff217b8e4216dbf",
     "public/assets/kabisado/contact-header.jpg": "e5847a1ab8d607d3ff6ce492ded7994694dd09b996664edb821e7da9467f5632",
-    "public/assets/kabisado/dec12-moment.mp4": "ed27c1892af2f8706d9d7ab35be14574eebd67635e0f1ca45b1db26e01050f81"
+    "public/assets/kabisado/dec12-moment.mp4": "23b49589f31d825d4a3ab5dd93bed1cf7293442ba2e64fdf46949ad0818b9078"
   }
 }
