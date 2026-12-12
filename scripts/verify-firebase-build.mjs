@@ -24,6 +24,7 @@ required.push('family-bible/index.html', 'menu/img/family-bible.svg');
 required.push('unfinished-list/index.html', 'menu/img/unfinished-list.svg');
 required.push('sa-wakas/index.html', 'menu/img/sa-wakas.svg');
 required.push('lutong-pagmamahal/index.html', 'menu/img/lutong-pagmamahal.svg');
+required.push('kabisado/index.html', 'menu/img/kabisado.svg');
 required.push('models/tahanan/capybara.glb', 'models/tahanan/flowers.glb', 'models/tahanan/avocadoria.glb', 'models/tahanan/manifest.json');
 for (const file of required) await access(resolve(root, 'main', file));
 const tahanan = await readFile(resolve(root, 'main/tahanan/index.html'), 'utf8');
@@ -46,6 +47,10 @@ const recipeBook = await readFile(resolve(root, 'main/lutong-pagmamahal/index.ht
 assert.ok(recipeBook.includes('<title>11:11 PM · LUTONG MAY PAGMAMAHAL — CHICO & CHICA</title>'));
 assert.ok(recipeBook.includes('noindex,nofollow,noarchive'));
 assert.ok(!recipeBook.includes('content="undefined"'));
+const kabisado = await readFile(resolve(root, 'main/kabisado/index.html'), 'utf8');
+assert.ok(kabisado.includes('<title>11:11 PM · KABISADO — SA BAWAT DETALYE MO</title>'));
+assert.ok(kabisado.includes('noindex,nofollow,noarchive'));
+assert.ok(!kabisado.includes('content="undefined"'));
 const fourth = await readFile(resolve(root, 'main/four-months/index.html'), 'utf8');
 assert.ok(fourth.includes('<title>12:12 AM · FOUR MONTHS, A THOUSAND LITTLE THINGS</title>'));
 assert.ok(fourth.includes('APAT NA BUWAN. MGA MUNTING ALAALA.'));

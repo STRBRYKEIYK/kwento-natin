@@ -4,6 +4,12 @@ import { mediaUrl } from '../functions/src/shared/media.js';
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const invitations = [
   {
+    path: 'kabisado',
+    title: '11:11 PM · KABISADO — SA BAWAT DETALYE MO',
+    description: 'SA MARAMING DETALYE NG BUHAY KO, MAY BAHAGI MO. A SPECIAL 11:11 PM REGALO BY CHICO · DECEMBER 12, 2026.',
+    image: 'https://chica.keicodes.dev/menu/img/kabisado.svg',
+  },
+  {
     path: 'lutong-pagmamahal',
     title: '11:11 PM · LUTONG MAY PAGMAMAHAL — CHICO & CHICA',
     description: 'THE FELIPE FAMILY RECIPE BOOK. MGA PAGKAING MAY KASAMANG KWENTO, ALAALA AT PAGMAMAHAL. FIRST EDITION · DECEMBER 11, 2026.',
@@ -162,7 +168,7 @@ for (const { path, title, description, image } of invitations) {
   .replace(/(<meta property="og:title" content=")[^"]*/, `$1${title}`)
   .replace(/(<meta property="og:description" content=")[^"]*/, `$1${description}`)
   .replace(/(<meta property="og:image" content=")[^"]*/, `$1${mediaUrl(image).replaceAll('&','&amp;')}`);
-  if (['angkutob', 'four-months', 'tahanan', 'plaka', 'family-bible', 'unfinished-list', 'sa-wakas', 'lutong-pagmamahal'].includes(path)) page = page.replace('</head>', '    <meta name="robots" content="noindex,nofollow,noarchive" />\n    <meta name="referrer" content="no-referrer" />\n  </head>');
+  if (['angkutob', 'four-months', 'tahanan', 'plaka', 'family-bible', 'unfinished-list', 'sa-wakas', 'lutong-pagmamahal', 'kabisado'].includes(path)) page = page.replace('</head>', '    <meta name="robots" content="noindex,nofollow,noarchive" />\n    <meta name="referrer" content="no-referrer" />\n  </head>');
   const directory = new URL(`../dist/${path}/`, import.meta.url);
   await mkdir(directory, { recursive: true });
   await writeFile(new URL('index.html', directory), page);

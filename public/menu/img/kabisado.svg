@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-label="KABISADO — Sa bawat detalye mo">
+  <defs>
+    <radialGradient id="plumGlow" cx="50%" cy="46%" r="58%">
+      <stop offset="0%" stop-color="#702B3B" stop-opacity="0.72" />
+      <stop offset="48%" stop-color="#3E1E2B" stop-opacity="0.88" />
+      <stop offset="100%" stop-color="#291C25" stop-opacity="1" />
+    </radialGradient>
+    <radialGradient id="amberHalo" cx="50%" cy="46%" r="30%">
+      <stop offset="0%" stop-color="#D6A76C" stop-opacity="0.32" />
+      <stop offset="55%" stop-color="#BC777D" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#291C25" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="goldLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#D6A76C" stop-opacity="0" />
+      <stop offset="50%" stop-color="#D6A76C" stop-opacity="0.75" />
+      <stop offset="100%" stop-color="#D6A76C" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="900" fill="#291C25" />
+  <rect width="1200" height="900" fill="url(#plumGlow)" />
+  <circle cx="600" cy="415" r="320" fill="url(#amberHalo)" />
+  <circle cx="600" cy="415" r="260" fill="none" stroke="#D6A76C" stroke-opacity="0.22" stroke-width="1.2" />
+  <circle cx="600" cy="415" r="206" fill="none" stroke="#BC777D" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="3 9" />
+  <circle cx="600" cy="415" r="148" fill="none" stroke="#F3E6D3" stroke-opacity="0.16" stroke-width="1" />
+  <rect x="44" y="44" width="1112" height="812" fill="none" stroke="#D6A76C" stroke-opacity="0.24" stroke-width="1" rx="8" />
+  <text x="600" y="218" text-anchor="middle" fill="#D9BDA6" font-family="'DM Sans', sans-serif" font-size="18" letter-spacing="8">A SPECIAL REGALO BY CHICO · 11:11 PM</text>
+  <text x="600" y="424" text-anchor="middle" fill="#F3E6D3" font-family="'Cormorant Garamond', Georgia, serif" font-size="112" font-weight="500" letter-spacing="26">KABISADO</text>
+  <rect x="360" y="468" width="480" height="1.5" fill="url(#goldLine)" />
+  <text x="600" y="528" text-anchor="middle" fill="#D9BDA6" font-family="'Cormorant Garamond', Georgia, serif" font-style="italic" font-size="34" letter-spacing="2">Sa bawat detalye, ikaw ang naaalala.</text>
+  <text x="600" y="690" text-anchor="middle" fill="#BC777D" font-family="'DM Sans', sans-serif" font-size="16" letter-spacing="6">12.12.2026 · PARA SA AKING JERSEY ANNE</text>
+</svg>
