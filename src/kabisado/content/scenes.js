@@ -39,11 +39,19 @@ export const SCENES = [
     num: '01',
     title: 'Sa Pangalan Pa Lang',
     shortTitle: 'Pangalan',
-    cue: 0.10,
+    cue: 0.00,
+    endCue: 0.13,
     copy: 'MINSAN, ISANG PANGALAN LANG SA SCREEN ANG SAPAT PARA MAPANGITI AKO. HINDI DAHIL SA HABA NG PANGALAN, KUNDI DAHIL SA TAONG NAGLAGAY NOON.',
     names: {
       chicoInHerPhone: 'CHICOOO NA MAHAL NA MAHAL KOOOO',
       chicaInHisPhone: 'CHICAAAA NA MAHAL NA MAHAL KO',
+    },
+    momentVideo: {
+      src: mediaUrl('/assets/kabisado/dec12-moment.mp4'),
+      label: 'DEC 12 · 4:12 PM',
+      title: 'Ang sandaling napansin ko',
+      caption: 'Munting video mula ngayong hapon — ilang segundo lang matapos kong makita ang pangalan ko sa phone mo.',
+      durationLabel: '0:29',
     },
     exchange: [
       {
@@ -69,7 +77,8 @@ export const SCENES = [
     num: '02',
     title: 'Sa Bawat Himig',
     shortTitle: 'Himig',
-    cue: 0.23,
+    cue: 0.13,
+    endCue: 0.27,
     copy: 'MAY MGA HIMIG NA PAGKARINIG KO, NAIISIP KO AGAD KUNG MAGUGUSTUHAN MO RIN. PARANG MAY SARILI NANG ALAALA ANG BAWAT KANTANG NAIBABAHAGI NATIN.',
     memoryNotes: [
       {
@@ -101,7 +110,8 @@ export const SCENES = [
     num: '03',
     title: 'Sa Bawat Panlasa',
     shortTitle: 'Panlasa',
-    cue: 0.36,
+    cue: 0.27,
+    endCue: 0.42,
     copy: 'KAPAG MAY NATITIKMAN AKONG MASARAP, NAIISIP KO KUNG GUSTO MO RIN BA YUN. AT KAPAG IKAW MISMO ANG NAGHAHANDA NG PAGKAIN, MAY KASAMA ITONG ALAALANG HINDI KO MATITIKMAN SA IBANG LUGAR.',
     tastedMemories: [
       {
@@ -146,7 +156,8 @@ export const SCENES = [
     num: '04',
     title: 'Sa Bawat Oras',
     shortTitle: 'Oras',
-    cue: 0.50,
+    cue: 0.42,
+    endCue: 0.58,
     copy: "MAY MGA ORAS SA RELO NA NAGKAROON NG SARILING KAHULUGAN. DATI MGA NUMERO LANG SILA. NGAYON, MGA MUNTING PAGKAKATAONG MASABI KO SA'YO NA MAHAL KITA.",
     clockMoments: [
       {
@@ -212,7 +223,8 @@ export const SCENES = [
     num: '05',
     title: 'Sa Bawat Pagkikita',
     shortTitle: 'Pagkikita',
-    cue: 0.64,
+    cue: 0.58,
+    endCue: 0.74,
     copy: 'MAY MGA DETALYE NA HINDI KAYANG IKUWENTO NANG BUO NG LARAWAN. YUNG PAKIRAMDAM NG MAGKATABI TAYO, YUNG INIT NG KAMAY MO, AT YUNG SIMPLENG SAYA NA ABOT-KAMAY LANG KITA.',
     frames: [
       {
@@ -257,7 +269,8 @@ export const SCENES = [
     num: '06',
     title: 'Sa Bawat Pangarap',
     shortTitle: 'Pangarap',
-    cue: 0.76,
+    cue: 0.74,
+    endCue: 0.87,
     copy: "GUSTO KO PANG MAKITA KUNG PAANO TAYO LALAGO, KUNG PAANO NATIN AALAGAAN YUNG MGA BAGAY NA MAGKASAMA NATING SISIMULAN. BY GOD'S GRACE, MARAMI PA TAYONG MATUTUTUNAN SA BUHAY AT SA ISA'T ISA.",
     gardenQuote: {
       date: 'DECEMBER 10 · 12:04 PM',
@@ -276,7 +289,8 @@ export const SCENES = [
     num: '07',
     title: 'Sa Bawat Pagkilala',
     shortTitle: 'Pagkilala',
-    cue: 0.88,
+    cue: 0.87,
+    endCue: 1.00,
     copy: "MARAMI NA AKONG KABISADO TUNGKOL SA'YO, PERO HINDI IBIG SABIHIN NOON NA TAPOS NA KITANG KILALANIN.",
     portraitSrc: mediaUrl('/assets/img/b2.jpg'),
     portraitAlt: 'Larawan ni Chica na may hawak na red tulips at si Chicobara.',

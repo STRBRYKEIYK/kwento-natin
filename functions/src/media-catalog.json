@@ -9838,6 +9838,15 @@
       "md5": "ECjkFTkhQzuIAopEYH4o5Q==",
       "generation": "1797084488339051",
       "verified": true
+    },
+    "ed27c1892af2f8706d9d7ab35be14574eebd67635e0f1ca45b1db26e01050f81": {
+      "object": "library/sha256/ed27c1892af2f8706d9d7ab35be14574eebd67635e0f1ca45b1db26e01050f81.mp4",
+      "token": "1f1779c9-fe3d-4f5f-aa5a-0a4954ebab4f",
+      "bytes": 6485571,
+      "contentType": "video/mp4",
+      "md5": "hkupgCcrKTsCXuKWIDSKPw==",
+      "generation": "1797085828223113",
+      "verified": true
     }
   },
   "paths": {
@@ -11034,7 +11043,8 @@
     "/assets/lutong-pagmamahal/tita-beth-tins.jpg": "262e39b261f38afd3f52e4f1554df99b26945cfb1d426fb776a90d85279ba0e7",
     "/assets/lutong-pagmamahal/chico-message.mp4": "bebbe27991204824dfdf1462f7008091a64cfafb75f07c32b62cdccad56040e7",
     "/assets/kabisado/kabisado.mp3": "c065dc0a847e3d585d0a456a185ae34f9647ee0c866db6179ff217b8e4216dbf",
-    "/assets/kabisado/contact-header.jpg": "e5847a1ab8d607d3ff6ce492ded7994694dd09b996664edb821e7da9467f5632"
+    "/assets/kabisado/contact-header.jpg": "e5847a1ab8d607d3ff6ce492ded7994694dd09b996664edb821e7da9467f5632",
+    "/assets/kabisado/dec12-moment.mp4": "ed27c1892af2f8706d9d7ab35be14574eebd67635e0f1ca45b1db26e01050f81"
   },
   "sources": {
     "apps/date-scheduler/public/five/img/b1.jpg": "bc38ecbcf22ee471a7d158eb5898e0fd88383d6b0477528b37c485a442d03e96",
@@ -12230,6 +12240,7 @@
     "public/assets/lutong-pagmamahal/tita-beth-tins.jpg": "262e39b261f38afd3f52e4f1554df99b26945cfb1d426fb776a90d85279ba0e7",
     "public/assets/lutong-pagmamahal/chico-message.mp4": "bebbe27991204824dfdf1462f7008091a64cfafb75f07c32b62cdccad56040e7",
     "public/assets/kabisado/kabisado.mp3": "c065dc0a847e3d585d0a456a185ae34f9647ee0c866db6179ff217b8e4216dbf",
-    "public/assets/kabisado/contact-header.jpg": "e5847a1ab8d607d3ff6ce492ded7994694dd09b996664edb821e7da9467f5632"
+    "public/assets/kabisado/contact-header.jpg": "e5847a1ab8d607d3ff6ce492ded7994694dd09b996664edb821e7da9467f5632",
+    "public/assets/kabisado/dec12-moment.mp4": "ed27c1892af2f8706d9d7ab35be14574eebd67635e0f1ca45b1db26e01050f81"
   }
 }

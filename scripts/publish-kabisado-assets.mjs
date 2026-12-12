@@ -6,6 +6,7 @@ const bucket = 'chica-keicodes-dev.firebasestorage.app';
 const files = [
   { source: 'public/assets/kabisado/kabisado.mp3', extension: 'mp3', contentType: 'audio/mpeg' },
   { source: 'public/assets/kabisado/contact-header.jpg', extension: 'jpg', contentType: 'image/jpeg' },
+  { source: 'public/assets/kabisado/dec12-moment.mp4', extension: 'mp4', contentType: 'video/mp4' },
 ];
 
 const token = await firebaseAccessToken();

@@ -167,7 +167,36 @@ export function useKabisadoAudio({ onProgress } = {}) {
     }
   }, [duration, mode]);
 
+  const pausedForVideoRef = useRef(false);
+
+  const pauseForVideo = useCallback(() => {
+    const el = audioRef.current;
+    if (!el || el.paused) return;
+    pausedForVideoRef.current = true;
+    try {
+      el.pause();
+    } catch {
+      // Ignore jsdom pause errors
+    }
+    setPlaying(false);
+  }, []);
+
+  const resumeAfterVideo = useCallback(async () => {
+    if (!pausedForVideoRef.current) return;
+    pausedForVideoRef.current = false;
+    const el = audioRef.current;
+    if (!el || mode !== 'audio') return;
+    try {
+      const p = el.play();
+      if (p && typeof p.then === 'function') await p;
+      setPlaying(true);
+    } catch {
+      setPlaying(false);
+    }
+  }, [mode]);
+
   const resetAudio = useCallback(() => {
+    pausedForVideoRef.current = false;
     const el = audioRef.current;
     if (el) {
       try {
@@ -201,6 +230,8 @@ export function useKabisadoAudio({ onProgress } = {}) {
     togglePlay,
     toggleMute,
     seekToFraction,
+    pauseForVideo,
+    resumeAfterVideo,
     resetAudio,
   };
 }

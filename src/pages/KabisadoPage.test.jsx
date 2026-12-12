@@ -60,8 +60,8 @@ describe('KabisadoPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Basahin ang Liham/i }));
     const dialog = await screen.findByRole('dialog');
     expect(dialog).toBeInTheDocument();
-    expect(screen.getByText(/KABISADO — PARA SA AKING JERSEY ANNE/i)).toBeInTheDocument();
-    expect(screen.getByText(/ANG IYONG CHICOOO NA MAHAL NA MAHAL KA\./i)).toBeInTheDocument();
+    expect(within(dialog).getByRole('heading', { name: /KABISADO — PARA SA AKING JERSEY ANNE/i })).toBeInTheDocument();
+    expect(within(dialog).getByText(/ANG IYONG CHICOOO NA MAHAL NA MAHAL KA\./i)).toBeInTheDocument();
 
     // Replay resets to prologue
     fireEvent.click(within(dialog).getByRole('button', { name: /Ulitin mula sa simula/i }));
@@ -69,7 +69,7 @@ describe('KabisadoPage', () => {
     expect(pauseSpy).toHaveBeenCalled();
   });
 
-  it('initiates audio playback only when the user clicks Start with music', async () => {
+  it('initiates audio playback only when the user clicks Start with music and renders the 4:12 PM video keepsake', async () => {
     render(
       <MemoryRouter initialEntries={['/kabisado/']}>
         <KabisadoPage />
@@ -79,5 +79,6 @@ describe('KabisadoPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Simulan kasama ang musika/i }));
     expect(playSpy).toHaveBeenCalledTimes(1);
     expect(await screen.findByRole('heading', { name: /Sa Pangalan Pa Lang/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Panoorin ang video: Ang sandaling napansin ko/i })).toBeInTheDocument();
   });
 });

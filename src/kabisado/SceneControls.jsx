@@ -56,18 +56,40 @@ export function SceneControls({
   const isLast = sceneIndex >= scenes.length - 1;
   const current = scenes[sceneIndex] || scenes[0];
 
+  const handleProgressClick = (e) => {
+    if (audio.mode !== 'audio') return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (!rect.width) return;
+    const fraction = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    audio.seekToFraction(fraction);
+  };
+
   return (
     <nav className="kb-dock" aria-label="Kontrol ng eksena at musika">
-      <div className="kb-dock-progress" aria-hidden="true">
-        <div
-          className="kb-dock-progress-fill"
-          style={{
-            width:
-              audio.mode === 'audio'
-                ? `${Math.round(audio.progress * 100)}%`
-                : `${Math.round(((sceneIndex + 1) / scenes.length) * 100)}%`,
-          }}
-        />
+      <div className="kb-story-bars" aria-hidden="true">
+        {scenes.map((scene, idx) => {
+          let fill = 0;
+          if (audio.mode === 'audio') {
+            const span = Math.max(0.01, (scene.endCue ?? 1) - (scene.cue ?? 0));
+            if (audio.progress >= (scene.endCue ?? 1)) fill = 100;
+            else if (audio.progress > (scene.cue ?? 0)) {
+              fill = Math.round(((audio.progress - (scene.cue ?? 0)) / span) * 100);
+            }
+          } else {
+            fill = idx <= sceneIndex ? 100 : 0;
+          }
+          return (
+            <button
+              key={scene.id}
+              type="button"
+              tabIndex={-1}
+              className={`kb-story-bar ${idx === sceneIndex ? 'is-current' : ''}`}
+              onClick={() => onSelectScene(idx)}
+            >
+              <span className="kb-story-bar-fill" style={{ width: `${fill}%` }} />
+            </button>
+          );
+        })}
       </div>
 
       <div className="kb-dock-row">
@@ -115,6 +137,13 @@ export function SceneControls({
           )}
 
           <div className="kb-audio-meta">
+            {audio.playing && (
+              <span className="kb-eq" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+            )}
             <span className="kb-audio-label">
               {audio.error
                 ? 'Tahimik na pagbabasa'
@@ -159,7 +188,9 @@ export function SceneControls({
                 title={`${scene.num} — ${scene.title}`}
                 className={`kb-chapter-dot ${idx === sceneIndex ? 'is-active' : ''}`}
                 onClick={() => onSelectScene(idx)}
-              />
+              >
+                <span className="kb-chapter-pill-text">{scene.shortTitle}</span>
+              </button>
             ))}
           </div>
 

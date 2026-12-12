@@ -126,6 +126,12 @@ export default function KabisadoPage() {
   }, [phase, letterOpen, handleNext, handlePrev]);
 
   const activeScene = SCENES[sceneIndex] || SCENES[0];
+  const sceneSpan = Math.max(0.01, (activeScene.endCue ?? 1) - (activeScene.cue ?? 0));
+  const sceneProgress =
+    audio.mode === 'audio'
+      ? Math.max(0, Math.min(1, (audio.progress - (activeScene.cue ?? 0)) / sceneSpan))
+      : 0;
+  const isSynced = audio.mode === 'audio' && audio.playing && autoSync && !letterOpen;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -136,6 +142,13 @@ export default function KabisadoPage() {
         <div className="kb-backdrop" aria-hidden="true">
           <div className="kb-halation kb-halation--top" />
           <div className="kb-halation kb-halation--bottom" />
+          <div className="kb-motes">
+            <span className="kb-mote kb-mote--1" />
+            <span className="kb-mote kb-mote--2" />
+            <span className="kb-mote kb-mote--3" />
+            <span className="kb-mote kb-mote--4" />
+            <span className="kb-mote kb-mote--5" />
+          </div>
           <div className="kb-grain" />
         </div>
 
@@ -158,8 +171,12 @@ export default function KabisadoPage() {
                 key={activeScene.id}
                 scene={activeScene}
                 isPlaying={audio.playing}
+                sceneProgress={sceneProgress}
+                isSynced={isSynced}
                 onOpenLetter={() => setLetterOpen(true)}
                 onReplay={handleReplay}
+                onVideoPlay={audio.pauseForVideo}
+                onVideoStop={audio.resumeAfterVideo}
               />
             )}
           </AnimatePresence>
