@@ -343,11 +343,11 @@ function KitchenSvg() {
   );
 }
 
-function TerraceSvg() {
+function TerraceSvg({ fanned }) {
   return (
     <svg
       viewBox="0 0 640 360"
-      className="mi-svg mi-svg--terrace"
+      className={`mi-svg mi-svg--terrace${fanned ? ' is-fanned' : ''}`}
       role="img"
       aria-label="An evening terrace under string lights with a warm glowing charcoal grill and two chairs side by side"
     >
@@ -527,11 +527,16 @@ function WarmLightSvg({ brightened }) {
   );
 }
 
-export function SceneIllustration({ sceneId, doorOpening = false, lightBrightened = false }) {
+export function SceneIllustration({
+  sceneId,
+  doorOpening = false,
+  lightBrightened = false,
+  embersFanned = false,
+}) {
   if (sceneId === 'arrival') return <ArrivalHouseSvg doorOpening={doorOpening} />;
   if (sceneId === 'doorway') return <DoorwaySvg />;
   if (sceneId === 'kitchen') return <KitchenSvg />;
-  if (sceneId === 'terrace') return <TerraceSvg />;
+  if (sceneId === 'terrace') return <TerraceSvg fanned={embersFanned} />;
   if (sceneId === 'warm-light') return <WarmLightSvg brightened={lightBrightened} />;
   return null;
 }

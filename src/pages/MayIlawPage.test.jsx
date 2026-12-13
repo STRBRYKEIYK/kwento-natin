@@ -20,18 +20,18 @@ describe('MayIlawPage', () => {
   it('renders the nocturnal arrival scene with front door CTA and library link', () => {
     renderPage();
     expect(screen.getByRole('heading', { name: /May ilaw na naghihintay sa'yo\./i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Buksan ang pinto/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Buksan ang pinto$/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Bumalik sa Library/i })).toHaveAttribute('href', '/');
   });
 
-  it('walks through all six scenes from front door to final letter and back home', () => {
+  it('walks through all six scenes, unseals the final letter, sends a hug, and loops home', async () => {
     vi.useFakeTimers();
     renderPage();
 
-    // Open the front door (with brief door animation)
+    // Open the front door (with golden light transition)
     fireEvent.click(screen.getByRole('button', { name: /^Buksan ang pinto$/i }));
-    act(() => {
-      vi.advanceTimersByTime(450);
+    await act(async () => {
+      vi.advanceTimersByTime(520);
     });
 
     expect(screen.getByRole('heading', { name: /01 · Sa may pintuan/i })).toBeInTheDocument();
@@ -52,10 +52,19 @@ describe('MayIlawPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /May isa pa akong ipapakita/i }));
     expect(screen.getByRole('heading', { name: /04 · Ang ilaw na iiwan natin/i })).toBeInTheDocument();
 
-    // Final letter
+    // Sealed envelope before revealing the final letter
     fireEvent.click(screen.getByRole('button', { name: /Basahin ang sulat ni Chico/i }));
+    const envelopeBtn = screen.getByRole('button', { name: /Buksan ang sulat ni Chico para kay Chica/i });
+    expect(envelopeBtn).toBeInTheDocument();
+
+    // Unseal the wax-sealed envelope
+    fireEvent.click(envelopeBtn);
     expect(screen.getByRole('heading', { name: /Para sa aking Chica/i })).toBeInTheDocument();
     expect(screen.getByText(/HAPPY SPECIAL 11:11, ASAWAAAA KOOOO/i)).toBeInTheDocument();
+
+    // Send a hug back to Chico
+    fireEvent.click(screen.getByRole('button', { name: /Magpadala ng yakap kay Chico/i }));
+    expect(screen.getByText(/Naramdaman ni Chicooo ang yakap mo/i)).toBeInTheDocument();
 
     // Loop back to arrival
     fireEvent.click(screen.getByRole('button', { name: /Balikan ang ating tahanan/i }));
@@ -68,6 +77,6 @@ describe('MayIlawPage', () => {
     expect(screen.getByRole('heading', { name: /03 · Sa terrace/i })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /6\. Sulat/i }));
-    expect(screen.getByRole('heading', { name: /Para sa aking Chica/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Buksan ang sulat ni Chico para kay Chica/i })).toBeInTheDocument();
   });
 });
