@@ -63,10 +63,6 @@ export default function MayIlawPage() {
     };
   }, []);
 
-  useEffect(() => {
-    audio.setMood(scene.ambientMood);
-  }, [audio, scene.ambientMood]);
-
   const goToScene = useCallback(
     (nextIndex) => {
       const normalized = ((nextIndex % SCENES.length) + SCENES.length) % SCENES.length;

@@ -1,8 +1,9 @@
 import React from 'react';
-import { describe, expect, it, vi, afterEach } from 'vitest';
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import MayIlawPage from './MayIlawPage.jsx';
+import { MockAudio, currentAudio } from '../letter/test/setup.js';
 
 function renderPage() {
   return render(
@@ -13,6 +14,12 @@ function renderPage() {
 }
 
 describe('MayIlawPage', () => {
+  beforeEach(() => {
+    vi.stubGlobal('Audio', class extends MockAudio {
+      constructor(src) { super(); this.src = src; }
+      removeAttribute(name) { if (name === 'src') this.src = ''; }
+    });
+  });
   afterEach(() => {
     vi.useRealTimers();
   });
@@ -78,5 +85,26 @@ describe('MayIlawPage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /6\. Sulat/i }));
     expect(screen.getByRole('button', { name: /Buksan ang sulat ni Chico para kay Chica/i })).toBeInTheDocument();
+  });
+
+  it('keeps the cover playing between chapters and respects an explicit pause', async () => {
+    const { unmount } = renderPage();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Buksan ang tunog ng gabi/i }));
+    });
+    const track = currentAudio();
+    expect(track.src).toContain('firebasestorage.googleapis.com');
+    expect(track.paused).toBe(false);
+    track.currentTime = 42;
+    fireEvent.click(screen.getByRole('button', { name: /4\. Terrace/i }));
+    expect(currentAudio()).toBe(track);
+    expect(track.currentTime).toBe(42);
+    fireEvent.click(screen.getByRole('button', { name: /Patayin ang tunog ng gabi/i }));
+    expect(track.paused).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: /1\. Labas/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Buksan ang pinto$/i }));
+    expect(track.playCalls).toBe(1);
+    unmount();
+    expect(track.paused).toBe(true);
   });
 });
