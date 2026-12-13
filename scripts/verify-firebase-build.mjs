@@ -25,7 +25,7 @@ required.push('unfinished-list/index.html', 'menu/img/unfinished-list.svg');
 required.push('sa-wakas/index.html', 'menu/img/sa-wakas.svg');
 required.push('lutong-pagmamahal/index.html', 'menu/img/lutong-pagmamahal.svg');
 required.push('kabisado/index.html', 'menu/img/kabisado.svg');
-required.push('may-ilaw/index.html', 'menu/img/may-ilaw.svg');
+required.push('may-ilaw/index.html', 'menu/img/may-ilaw.svg', 'scenes/may-ilaw-arrival.jpg', 'scenes/may-ilaw-doorway.jpg', 'scenes/may-ilaw-kitchen.jpg', 'scenes/may-ilaw-terrace.jpg', 'scenes/may-ilaw-warm-light.jpg');
 required.push('models/tahanan/capybara.glb', 'models/tahanan/flowers.glb', 'models/tahanan/avocadoria.glb', 'models/tahanan/manifest.json');
 for (const file of required) await access(resolve(root, 'main', file));
 const tahanan = await readFile(resolve(root, 'main/tahanan/index.html'), 'utf8');
@@ -106,7 +106,7 @@ async function walk(directory) {
       assert.ok(!/^chat(?: \(\d+\))?\.txt$/i.test(entry.name), 'Raw chat export was included');
       assert.ok(!entry.name.startsWith('.env'), 'Environment file was included');
       const relPath = relative(root, path).replaceAll('\\', '/');
-      const generatedScenery = ['main/scenes/biyahe-ride-realistic.png', 'main/scenes/biyahe-stop-realistic.png'].includes(relPath) || /^main\/scenes\/sa-wakas-[a-z0-9-]+\.jpg$/.test(relPath);
+      const generatedScenery = ['main/scenes/biyahe-ride-realistic.png', 'main/scenes/biyahe-stop-realistic.png'].includes(relPath) || /^main\/scenes\/(?:sa-wakas|may-ilaw)-[a-z0-9-]+\.jpg$/.test(relPath);
       assert.ok(generatedScenery || !/\.(?:jpe?g|png|webp|gif|avif|heic|mp4|mov|webm|mp3|m4a|ogg|wav)$/i.test(entry.name), 'Personal media must be external to Hosting: '+relPath);
       const info = await stat(path);
       if (generatedScenery) assert.ok(info.size < 3 * 1024**2, 'Generated scenery exceeds 3 MB');
@@ -152,5 +152,11 @@ for (const name of ['turntable', 'vinyl']) {
   plakaModelBytes += model.size;
 }
 assert.ok(plakaModelBytes < 4 * 1024**2, 'The two plaka models exceed 4 MB combined');
-assert.ok(total - plakaModelBytes - tahananModelBytes - coupleModel.size - ringModel.size - scooterModel.size - necklaceModel.size - avocadoriaModel.size - capybaraModel.size - bouquetModel.size - rideScenery.size - stopScenery.size < 25 * 1024**2,'The six hosting bundles excluding the supplied models and generated scenery unexpectedly exceed 25 MB');
+let mayIlawSceneryBytes = 0;
+for (const name of ['arrival', 'doorway', 'kitchen', 'terrace', 'warm-light']) {
+  const img = await stat(resolve(root, `main/scenes/may-ilaw-${name}.jpg`));
+  assert.ok(img.size < 2 * 1024**2, `May Ilaw ${name} scenery exceeds 2 MB`);
+  mayIlawSceneryBytes += img.size;
+}
+assert.ok(total - mayIlawSceneryBytes - plakaModelBytes - tahananModelBytes - coupleModel.size - ringModel.size - scooterModel.size - necklaceModel.size - avocadoriaModel.size - capybaraModel.size - bouquetModel.size - rideScenery.size - stopScenery.size < 25 * 1024**2,'The six hosting bundles excluding the supplied models and generated scenery unexpectedly exceed 25 MB');
 console.log(`Verified six sites, API routing, recordings, albums, and shared messages (${count} files, ${Math.round(total / 1024 ** 2)} MB).`);

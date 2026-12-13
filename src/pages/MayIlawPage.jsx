@@ -2,19 +2,18 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MotionConfig, motion } from 'framer-motion';
 import { MAY_ILAW_META, SCENES } from '../may-ilaw/content/scenes.js';
-import { SceneIllustration } from '../may-ilaw/SceneIllustrations.jsx';
 import { useMayIlawAudio } from '../may-ilaw/useMayIlawAudio.js';
 import './MayIlawPage.css';
 
 const SCENE_CHIMES = [440, 523.25, 587.33, 659.25, 523.25, 698.46];
 
 const SKY_FIREFLIES = [
-  { id: 'f1', left: '9%', top: '22%', delay: '0s', dur: '7.5s' },
-  { id: 'f2', left: '84%', top: '18%', delay: '1.8s', dur: '8.4s' },
-  { id: 'f3', left: '16%', top: '68%', delay: '2.9s', dur: '6.8s' },
-  { id: 'f4', left: '88%', top: '62%', delay: '0.9s', dur: '7.9s' },
-  { id: 'f5', left: '52%', top: '12%', delay: '3.4s', dur: '9.1s' },
-  { id: 'f6', left: '72%', top: '82%', delay: '1.4s', dur: '7.2s' },
+  { id: 'f1', left: '8%', top: '20%', delay: '0s', dur: '8.2s' },
+  { id: 'f2', left: '87%', top: '16%', delay: '1.8s', dur: '9.0s' },
+  { id: 'f3', left: '14%', top: '72%', delay: '2.9s', dur: '7.4s' },
+  { id: 'f4', left: '90%', top: '66%', delay: '0.9s', dur: '8.6s' },
+  { id: 'f5', left: '54%', top: '10%', delay: '3.4s', dur: '9.6s' },
+  { id: 'f6', left: '74%', top: '84%', delay: '1.4s', dur: '7.8s' },
 ];
 
 export default function MayIlawPage() {
@@ -45,6 +44,16 @@ export default function MayIlawPage() {
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     const prevTheme = themeMeta?.getAttribute('content');
     if (themeMeta) themeMeta.setAttribute('content', MAY_ILAW_META.themeColor);
+
+    // Preload all scene photos in background so room transitions are instant
+    if (typeof Image !== 'undefined') {
+      SCENES.forEach((s) => {
+        if (s.image) {
+          const img = new Image();
+          img.src = s.image;
+        }
+      });
+    }
 
     return () => {
       document.title = prevTitle;
@@ -96,7 +105,7 @@ export default function MayIlawPage() {
       doorTimerRef.current = setTimeout(() => {
         setDoorOpening(false);
         goToScene(1);
-      }, 480);
+      }, 520);
       return;
     }
     goToScene(sceneIndex + 1);
@@ -119,7 +128,7 @@ export default function MayIlawPage() {
       if (hotspot.id === 'charcoal-grill') {
         setEmbersFanned(true);
         if (fanTimerRef.current) clearTimeout(fanTimerRef.current);
-        fanTimerRef.current = setTimeout(() => setEmbersFanned(false), 1800);
+        fanTimerRef.current = setTimeout(() => setEmbersFanned(false), 2000);
       }
       setActiveHotspotId((prev) => (prev === hotspot.id ? null : hotspot.id));
       audio.playChime(659.25);
@@ -184,7 +193,13 @@ export default function MayIlawPage() {
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
-        <div className="mi-ambient-glow" aria-hidden="true" />
+        {/* Full-viewport color-matched blurred photo ambiance */}
+        <div
+          className="mi-backdrop-photo"
+          style={scene.image ? { backgroundImage: `url(${scene.image})` } : undefined}
+          aria-hidden="true"
+        />
+        <div className="mi-backdrop-scrim" aria-hidden="true" />
         <div className="mi-door-flash" aria-hidden="true" />
 
         <div className="mi-sky-particles" aria-hidden="true">
@@ -230,19 +245,40 @@ export default function MayIlawPage() {
             aria-live="polite"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
           >
             {!isFinalLetter ? (
               <>
-                <div className="mi-stage-card">
-                  <div className="mi-stage-frame">
-                    <SceneIllustration
-                      sceneId={scene.id}
-                      doorOpening={doorOpening}
-                      lightBrightened={lightBrightened}
-                      embersFanned={embersFanned}
+                <div className="mi-cinema-card">
+                  <div className="mi-cinema-frame">
+                    <img
+                      src={scene.image}
+                      alt={scene.imageAlt}
+                      className={`mi-photo${doorOpening ? ' is-zooming-in' : ''}${embersFanned ? ' is-warm-flare' : ''}${lightBrightened && scene.id === 'warm-light' ? ' is-lamp-lit' : ''}`}
                     />
 
+                    {/* Atmospheric cinematic overlays */}
+                    <div className="mi-photo-vignette" aria-hidden="true" />
+                    {embersFanned && scene.id === 'terrace' && (
+                      <div className="mi-ember-bloom" aria-hidden="true" />
+                    )}
+                    {lightBrightened && scene.id === 'warm-light' && (
+                      <div className="mi-lamp-bloom" aria-hidden="true" />
+                    )}
+
+                    {/* Top-left subtle scene index badge + top-right discovery badge */}
+                    <div className="mi-frame-hud" aria-hidden="true">
+                      <span className="mi-hud-pill">
+                        {String(sceneIndex + 1).padStart(2, '0')} / {String(SCENES.length).padStart(2, '0')}
+                      </span>
+                      {inspectableHotspots.length > 0 && (
+                        <span className="mi-hud-pill mi-hud-pill--gold">
+                          ✦ {discoveredInScene}/{inspectableHotspots.length}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Precision photorealistic hotspots */}
                     {scene.hotspots.map((hotspot) => {
                       const isSelected = activeHotspotId === hotspot.id;
                       const isDiscovered = discoveredIds.has(hotspot.id);
@@ -266,31 +302,54 @@ export default function MayIlawPage() {
                         </button>
                       );
                     })}
-                  </div>
 
-                  <div className="mi-stage-caption">
-                    {activeHotspot ? (
-                      <div className="mi-whisper" role="status">
-                        <span className="mi-whisper__label">{activeHotspot.label}</span>
-                        <p className="mi-whisper__text">{activeHotspot.note}</p>
-                      </div>
-                    ) : (
-                      <div className="mi-stage-hint-row">
-                        <p className="mi-stage-hint">{scene.hint}</p>
-                        {inspectableHotspots.length > 0 && (
-                          <span className="mi-discovery-pill" aria-label="Mga nadiskubreng detalye">
-                            ✦ {discoveredInScene}/{inspectableHotspots.length}
-                          </span>
-                        )}
+                    {/* Floating frosted-glass whisper overlay inside frame */}
+                    {activeHotspot && (
+                      <div className="mi-whisper-overlay" role="status">
+                        <div className="mi-whisper-card">
+                          <div className="mi-whisper-card__head">
+                            <span className="mi-whisper__label">{activeHotspot.label}</span>
+                            <button
+                              type="button"
+                              className="mi-whisper__close"
+                              onClick={() => setActiveHotspotId(null)}
+                              aria-label="Isara ang tala"
+                            >
+                              ×
+                            </button>
+                          </div>
+                          <p className="mi-whisper__text">{activeHotspot.note}</p>
+                        </div>
                       </div>
                     )}
                   </div>
-                </div>
 
-                <div className="mi-copy">
-                  <p className="mi-chapter-label">{scene.chapter}</p>
-                  <h1 className="mi-title">{scene.title}</h1>
-                  <p className="mi-body">{scene.body}</p>
+                  {/* Editorial glass caption bar beneath the photograph */}
+                  <div className="mi-story-panel">
+                    <p className="mi-chapter-label">{scene.chapter}</p>
+                    <h1 className="mi-title">{scene.title}</h1>
+                    <p className="mi-body">{scene.body}</p>
+                    <p className="mi-story-hint">{scene.hint}</p>
+
+                    <div className="mi-actions">
+                      {sceneIndex > 0 && (
+                        <button
+                          type="button"
+                          className="mi-btn mi-btn--ghost"
+                          onClick={() => goToScene(sceneIndex - 1)}
+                        >
+                          ← Balik
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="mi-btn mi-btn--primary"
+                        onClick={handlePrimaryAction}
+                      >
+                        {scene.cta}
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </>
             ) : !letterOpened ? (
@@ -309,79 +368,86 @@ export default function MayIlawPage() {
                   <span className="mi-envelope__title">May sulat na naghihintay sa’yo</span>
                   <span className="mi-envelope__cta">Pindutin ang selyo para buksan</span>
                 </button>
-              </div>
-            ) : (
-              <motion.article
-                className="mi-letter-card"
-                aria-label="Sulat ni Chico para kay Chica"
-                initial={{ opacity: 0, scale: 0.97, y: 10 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <div className="mi-letter-card__crest" aria-hidden="true">
-                  <span>♡</span>
-                </div>
-                <p className="mi-letter-card__stamp">
-                  {MAY_ILAW_META.eyebrow} · {MAY_ILAW_META.dateStamp}
-                </p>
-                <h1 className="mi-letter-card__title">{scene.title}</h1>
-                <div className="mi-letter-card__rule" aria-hidden="true" />
-                <div className="mi-letter-card__paragraphs">
-                  {scene.paragraphs.map((line, idx) => (
-                    <motion.p
-                      key={line}
-                      className="mi-letter-card__body"
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.45, delay: 0.1 + idx * 0.14 }}
-                    >
-                      {line}
-                    </motion.p>
-                  ))}
-                </div>
-                <p className="mi-letter-card__signature">{scene.signature}</p>
-                <p className="mi-letter-card__ps">{scene.postscript}</p>
-
-                <div className="mi-hug-area">
+                <div className="mi-actions">
                   <button
                     type="button"
-                    className={`mi-hug-btn${hugSentCount > 0 ? ' is-sent' : ''}`}
-                    onClick={handleSendHug}
+                    className="mi-btn mi-btn--ghost"
+                    onClick={() => goToScene(sceneIndex - 1)}
                   >
-                    <span aria-hidden="true">♡</span>
-                    <span>
-                      {hugSentCount > 0 ? `Nagpadala ng yakap (${hugSentCount})` : 'Magpadala ng yakap kay Chico'}
-                    </span>
+                    ← Balik
                   </button>
-                  {hugSentCount > 0 && (
-                    <p key={hugSentCount} className="mi-hug-toast" role="status">
-                      {scene.hugToast}
-                    </p>
-                  )}
                 </div>
-              </motion.article>
-            )}
+              </div>
+            ) : (
+              <>
+                <motion.article
+                  className="mi-letter-card"
+                  aria-label="Sulat ni Chico para kay Chica"
+                  initial={{ opacity: 0, scale: 0.97, y: 10 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <div className="mi-letter-card__crest" aria-hidden="true">
+                    <span>♡</span>
+                  </div>
+                  <p className="mi-letter-card__stamp">
+                    {MAY_ILAW_META.eyebrow} · {MAY_ILAW_META.dateStamp}
+                  </p>
+                  <h1 className="mi-letter-card__title">{scene.title}</h1>
+                  <div className="mi-letter-card__rule" aria-hidden="true" />
+                  <div className="mi-letter-card__paragraphs">
+                    {scene.paragraphs.map((line, idx) => (
+                      <motion.p
+                        key={line}
+                        className="mi-letter-card__body"
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.45, delay: 0.1 + idx * 0.14 }}
+                      >
+                        {line}
+                      </motion.p>
+                    ))}
+                  </div>
+                  <p className="mi-letter-card__signature">{scene.signature}</p>
+                  <p className="mi-letter-card__ps">{scene.postscript}</p>
 
-            <div className="mi-actions">
-              {sceneIndex > 0 && (
-                <button
-                  type="button"
-                  className="mi-btn mi-btn--ghost"
-                  onClick={() => goToScene(sceneIndex - 1)}
-                >
-                  ← Balik
-                </button>
-              )}
-              {(!isFinalLetter || letterOpened) && (
-                <button
-                  type="button"
-                  className="mi-btn mi-btn--primary"
-                  onClick={handlePrimaryAction}
-                >
-                  {scene.cta}
-                </button>
-              )}
-            </div>
+                  <div className="mi-hug-area">
+                    <button
+                      type="button"
+                      className={`mi-hug-btn${hugSentCount > 0 ? ' is-sent' : ''}`}
+                      onClick={handleSendHug}
+                    >
+                      <span aria-hidden="true">♡</span>
+                      <span>
+                        {hugSentCount > 0 ? `Nagpadala ng yakap (${hugSentCount})` : 'Magpadala ng yakap kay Chico'}
+                      </span>
+                    </button>
+                    {hugSentCount > 0 && (
+                      <p key={hugSentCount} className="mi-hug-toast" role="status">
+                        {scene.hugToast}
+                      </p>
+                    )}
+                  </div>
+                </motion.article>
+
+                <div className="mi-actions">
+                  <button
+                    type="button"
+                    className="mi-btn mi-btn--ghost"
+                    onClick={() => goToScene(sceneIndex - 1)}
+                  >
+                    ← Balik
+                  </button>
+                  <button
+                    type="button"
+                    className="mi-btn mi-btn--primary"
+                    onClick={handlePrimaryAction}
+                  >
+                    {scene.cta}
+                  </button>
+                </div>
+              </>
+            )}
           </motion.section>
         </main>
 

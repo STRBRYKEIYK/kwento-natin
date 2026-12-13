@@ -7,7 +7,7 @@ const invitations = [
     path: 'may-ilaw',
     title: "11:11 PM · MAY ILAW NA NAGHIHINTAY SA'YO — CHICO & CHICA",
     description: "HALIKA POOOO, ASAWAAAA KOOOO. MAY PINTO AKONG GUSTONG BUKSAN NATING DALAWAAAA. SPECIAL 11:11 PM · DECEMBER 13, 2026.",
-    image: 'https://chica.keicodes.dev/menu/img/may-ilaw.svg',
+    image: 'https://chica.keicodes.dev/scenes/may-ilaw-arrival.jpg',
   },
   {
     path: 'kabisado',
