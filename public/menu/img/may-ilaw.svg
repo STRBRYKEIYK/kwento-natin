@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-label="11:11 — May Ilaw Na Naghihintay Sa'yo">
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#09111b" />
+      <stop offset="55%" stop-color="#132030" />
+      <stop offset="100%" stop-color="#1a1c22" />
+    </linearGradient>
+    <radialGradient id="houseGlow" cx="50%" cy="56%" r="44%">
+      <stop offset="0%" stop-color="#ffd892" stop-opacity="0.44" />
+      <stop offset="48%" stop-color="#e39d52" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#132030" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="goldRule" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e6b97d" stop-opacity="0" />
+      <stop offset="50%" stop-color="#e6b97d" stop-opacity="0.82" />
+      <stop offset="100%" stop-color="#e6b97d" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="900" fill="url(#sky)" />
+  <circle cx="600" cy="510" r="390" fill="url(#houseGlow)" />
+
+  <!-- Moon & stars -->
+  <circle cx="940" cy="172" r="34" fill="#f7e3bb" />
+  <g fill="#f4e6c8">
+    <circle cx="212" cy="154" r="2.6" />
+    <circle cx="348" cy="124" r="2.1" />
+    <circle cx="486" cy="176" r="1.9" />
+    <circle cx="742" cy="138" r="2.4" />
+    <circle cx="834" cy="204" r="1.8" />
+    <circle cx="1026" cy="238" r="2.2" />
+  </g>
+
+  <!-- Outer editorial border -->
+  <rect x="44" y="44" width="1112" height="812" fill="none" stroke="#e6b97d" stroke-opacity="0.24" stroke-width="1.2" rx="10" />
+
+  <!-- Top stamp -->
+  <text x="600" y="138" text-anchor="middle" fill="#e6b97d" font-family="'DM Sans', sans-serif" font-size="18" letter-spacing="8">
+    CHICO &amp; CHICA · SPECIAL 11:11 PM
+  </text>
+
+  <!-- Minimal glowing house silhouette -->
+  <g transform="translate(360, 224)">
+    <path d="M24 176 L240 62 L456 176 Z" fill="#3a2d29" stroke="#745c4e" stroke-width="3" />
+    <rect x="64" y="172" width="352" height="156" rx="4" fill="#7c624d" />
+    <rect x="206" y="220" width="68" height="108" rx="3" fill="#433025" />
+    <circle cx="262" cy="276" r="3.5" fill="#f2ca8a" />
+    <rect x="104" y="206" width="68" height="62" rx="3" fill="#ffd993" stroke="#453327" stroke-width="5" />
+    <path d="M138 206 V268 M104 237 H172" stroke="#453327" stroke-width="3" />
+    <rect x="308" y="206" width="68" height="62" rx="3" fill="#ffd993" stroke="#453327" stroke-width="5" />
+    <path d="M342 206 V268 M308 237 H376" stroke="#453327" stroke-width="3" />
+    <circle cx="240" cy="134" r="18" fill="#ffd993" stroke="#453327" stroke-width="4" />
+  </g>
+
+  <!-- Title & subtitle -->
+  <text x="600" y="644" text-anchor="middle" fill="#f8ead4" font-family="'Cormorant Garamond', Georgia, serif" font-size="68" font-weight="500" letter-spacing="4">
+    May Ilaw Na Naghihintay Sa’yo
+  </text>
+  <rect x="340" y="676" width="520" height="1.5" fill="url(#goldRule)" />
+  <text x="600" y="728" text-anchor="middle" fill="#dfd0bc" font-family="'Cormorant Garamond', Georgia, serif" font-style="italic" font-size="30" letter-spacing="1.5">
+    Halika, asawa ko. May pinto akong gustong buksan nating dalawa.
+  </text>
+  <text x="600" y="796" text-anchor="middle" fill="#c99c74" font-family="'DM Sans', sans-serif" font-size="16" letter-spacing="6">
+    12.13.2026 · PARA SA AKING CHICA
+  </text>
+</svg>

@@ -44,6 +44,7 @@ const UnfinishedListPage = lazy(() => import('./pages/UnfinishedListPage.jsx'));
 const SaWakasPage = lazy(() => import('./pages/SaWakasPage.jsx'));
 const LutongPagmamahalPage = lazy(() => import('./pages/LutongPagmamahalPage.jsx'));
 const KabisadoPage = lazy(() => import('./pages/KabisadoPage.jsx'));
+const MayIlawPage = lazy(() => import('./pages/MayIlawPage.jsx'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage.jsx'));
 
 createRoot(document.getElementById('root')).render(
@@ -81,6 +82,8 @@ createRoot(document.getElementById('root')).render(
           <Route path="/lutong-pagmamahal" element={<LutongPagmamahalPage />} />
           <Route path="/kabisado" element={<KabisadoPage />} />
           <Route path="/kabisado/" element={<KabisadoPage />} />
+          <Route path="/may-ilaw" element={<MayIlawPage />} />
+          <Route path="/may-ilaw/" element={<MayIlawPage />} />
           <Route path="/avocadoria" element={<AvocadoriaPage modelStage={({ opened, onOpen }) => <AvocadoriaModel opened={opened} onOpen={onOpen} />} />} />
           <Route path="/angkutob" element={<AngKutobRoute />} />
           <Route path="/four-months" element={<FourthMonthsaryPage />} />
