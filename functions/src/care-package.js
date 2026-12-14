@@ -149,7 +149,27 @@ export function deriveMysteryState(record, nowMs) {
   return 'AWAITING_CHICO';
 }
 
-function buildPublicView(record, nowMs, access = { canManage: false }, reveal = null) {
+function normalizeStoredReveal(existing) {
+  const doc = existing && typeof existing === 'object' ? existing : {};
+  const linkCheck = normalizeTrackingLinks(
+    Array.isArray(doc.trackingLinks) ? doc.trackingLinks : undefined,
+    doc.trackingUrl,
+    doc.trackingLabel
+  );
+  const links = linkCheck.links || [];
+  return {
+    title: cleanText(doc.title, 120, 'A Special Delivery Is On Its Way'),
+    message: cleanMultilineText(doc.message || doc.story || '', 4000, ''),
+    story: cleanMultilineText(doc.story || doc.message || '', 4000, ''),
+    trackingLinks: links,
+    trackingUrl: links[0]?.url || null,
+    trackingLabel: links[0]?.label || '',
+    contents: Array.isArray(doc.contents) ? doc.contents : [],
+    photos: Array.isArray(doc.photos) ? doc.photos : [],
+  };
+}
+
+function buildPublicView(record, nowMs, access = { canManage: false }, reveal = null, ownerDraft = null) {
   const state = deriveMysteryState(record, nowMs);
   const view = {
     ok: true,
@@ -166,6 +186,9 @@ function buildPublicView(record, nowMs, access = { canManage: false }, reveal = 
     view.deviceAuthorized = Boolean(access.deviceAuthorized);
     view.ipAuthorized = Boolean(access.ipAuthorized);
     view.hasOwnerConfig = Boolean(record?.salt && /^[a-f0-9]{64}$/.test(record?.codeHash || ''));
+    if (ownerDraft) {
+      view.ownerDraft = ownerDraft;
+    }
   }
   if (state === 'RELEASED') {
     view.releasedAt = record?.releasedAt || null;
@@ -284,8 +307,10 @@ export function createCarePackageApi({
       if (isMysteryGet) {
         const access = await checkOwnerAccess(req, record, nowMs);
         const state = deriveMysteryState(record, nowMs);
-        const reveal = state === 'RELEASED' ? await store.readRevealContent() : null;
-        return res.status(200).json(buildPublicView(record, nowMs, access, reveal));
+        const storedReveal = state === 'RELEASED' || access.canManage ? await store.readRevealContent() : null;
+        const reveal = state === 'RELEASED' ? storedReveal : null;
+        const ownerDraft = access.canManage ? normalizeStoredReveal(storedReveal) : null;
+        return res.status(200).json(buildPublicView(record, nowMs, access, reveal, ownerDraft));
       }
 
       if (imageMatch) {
@@ -319,8 +344,10 @@ export function createCarePackageApi({
         res.setHeader('Set-Cookie', deviceCookieHeader('', 0));
         const access = await checkOwnerAccess({ ...req, headers: { ...req.headers, cookie: '' } }, record, nowMs);
         const state = deriveMysteryState(record, nowMs);
-        const reveal = state === 'RELEASED' ? await store.readRevealContent() : null;
-        return res.status(200).json(buildPublicView(record, nowMs, access, reveal));
+        const storedReveal = state === 'RELEASED' || access.canManage ? await store.readRevealContent() : null;
+        const reveal = state === 'RELEASED' ? storedReveal : null;
+        const ownerDraft = access.canManage ? normalizeStoredReveal(storedReveal) : null;
+        return res.status(200).json(buildPublicView(record, nowMs, access, reveal, ownerDraft));
       }
 
       if (isEnroll) {
@@ -354,13 +381,16 @@ export function createCarePackageApi({
         });
         res.setHeader('Set-Cookie', deviceCookieHeader(deviceToken, DEVICE_SESSION_MS / 1000));
         const state = deriveMysteryState(updated, nowMs);
-        const reveal = state === 'RELEASED' ? await store.readRevealContent() : null;
+        const storedReveal = await store.readRevealContent();
+        const reveal = state === 'RELEASED' ? storedReveal : null;
+        const ownerDraft = normalizeStoredReveal(storedReveal);
         return res.status(200).json(
           buildPublicView(
             updated,
             nowMs,
             { canManage: true, deviceAuthorized: true, ipAuthorized: false },
-            reveal
+            reveal,
+            ownerDraft
           )
         );
       }
@@ -403,13 +433,16 @@ export function createCarePackageApi({
           updatedAt: nowIso,
         });
         const state = deriveMysteryState(updated, nowMs);
-        const reveal = state === 'RELEASED' ? await store.readRevealContent() : null;
+        const storedReveal = await store.readRevealContent();
+        const reveal = state === 'RELEASED' ? storedReveal : null;
+        const ownerDraft = normalizeStoredReveal(storedReveal);
         return res.status(200).json(
           buildPublicView(
             updated,
             nowMs,
             { ...access, canManage: true, ipAuthorized: true },
-            reveal
+            reveal,
+            ownerDraft
           )
         );
       }
@@ -442,28 +475,10 @@ export function createCarePackageApi({
         }
         const updated = await store.writeState(patch);
         const state = deriveMysteryState(updated, nowMs);
-        const reveal = state === 'RELEASED' ? await store.readRevealContent() : null;
-        return res.status(200).json(buildPublicView(updated, nowMs, access, reveal));
-      }
-
-      function normalizeStoredReveal(existing) {
-        const doc = existing && typeof existing === 'object' ? existing : {};
-        const linkCheck = normalizeTrackingLinks(
-          Array.isArray(doc.trackingLinks) ? doc.trackingLinks : undefined,
-          doc.trackingUrl,
-          doc.trackingLabel
-        );
-        const links = linkCheck.links || [];
-        return {
-          title: cleanText(doc.title, 120, 'A Special Delivery Is On Its Way'),
-          message: cleanMultilineText(doc.message || doc.story || '', 4000, ''),
-          story: cleanMultilineText(doc.story || doc.message || '', 4000, ''),
-          trackingLinks: links,
-          trackingUrl: links[0]?.url || null,
-          trackingLabel: links[0]?.label || '',
-          contents: Array.isArray(doc.contents) ? doc.contents : [],
-          photos: Array.isArray(doc.photos) ? doc.photos : [],
-        };
+        const storedReveal = await store.readRevealContent();
+        const reveal = state === 'RELEASED' ? storedReveal : null;
+        const ownerDraft = normalizeStoredReveal(storedReveal);
+        return res.status(200).json(buildPublicView(updated, nowMs, access, reveal, ownerDraft));
       }
 
       async function mergeAndSaveRevealPayload(bodyPayload) {
@@ -518,7 +533,8 @@ export function createCarePackageApi({
           record,
           nowMs,
           access,
-          state === 'RELEASED' ? saved.reveal : null
+          state === 'RELEASED' ? saved.reveal : null,
+          saved.reveal
         );
         view.hasRevealPayload = true;
         view.draft = saved.reveal;
@@ -546,7 +562,7 @@ export function createCarePackageApi({
           if (saved.error) return sendError(400, saved.error);
           reveal = saved.reveal;
         } else {
-          reveal = await store.readRevealContent();
+          reveal = normalizeStoredReveal(await store.readRevealContent());
         }
         const updated = await store.writeState({
           released: true,
@@ -554,7 +570,7 @@ export function createCarePackageApi({
           archived: false,
           updatedAt: nowIso,
         });
-        return res.status(200).json(buildPublicView(updated, nowMs, access, reveal));
+        return res.status(200).json(buildPublicView(updated, nowMs, access, reveal, reveal));
       }
 
       if (isSeal) {
@@ -564,7 +580,8 @@ export function createCarePackageApi({
           archived: Boolean(body.archived),
           updatedAt: nowIso,
         });
-        return res.status(200).json(buildPublicView(updated, nowMs, access, null));
+        const ownerDraft = normalizeStoredReveal(await store.readRevealContent());
+        return res.status(200).json(buildPublicView(updated, nowMs, access, null, ownerDraft));
       }
 
       return sendError(404, 'not_found');

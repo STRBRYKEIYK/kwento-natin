@@ -487,7 +487,7 @@ test('reveal-content and release securely store and reveal Chico message and htt
   assert.equal(res.body.hasRevealPayload, true);
   assert.equal(res.body.reveal, undefined);
 
-  // Public GET must NOT leak draft message or tracking link before release
+  // Public GET from non-owner IP must NOT leak draft message, ownerDraft, or tracking link before release
   res = mockRes();
   await api(
     {
@@ -498,7 +498,28 @@ test('reveal-content and release securely store and reveal Chico message and htt
     res
   );
   assert.equal(res.statusCode, 200);
+  assert.equal(res.body.canManage, false);
   assert.equal(res.body.reveal, undefined);
+  assert.equal(res.body.ownerDraft, undefined);
+
+  // GET from Keith's allowlisted IP DOES receive ownerDraft so his Dispatch fields stay prefilled
+  res = mockRes();
+  await api(
+    {
+      method: 'GET',
+      originalUrl: `${CARE_PACKAGE_PATH}/mystery`,
+      headers: { 'fastly-client-ip': keithIp },
+    },
+    res
+  );
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.canManage, true);
+  assert.equal(res.body.reveal, undefined);
+  assert.equal(res.body.ownerDraft.title, 'May Padating Na Alaga');
+  assert.equal(res.body.ownerDraft.message, 'Mahal na mahal kita, Asawaaaa!\nClick mo yung Grab link below.');
+  assert.deepEqual(res.body.ownerDraft.trackingLinks, [
+    { label: 'Track Grab Delivery', url: 'https://app.grab.com/s/test123' },
+  ]);
 
   // Advance to target time and authorize release with updated link inline
   currentNow = Date.parse('2026-12-20T23:11:00+08:00');

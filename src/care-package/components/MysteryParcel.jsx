@@ -131,19 +131,20 @@ export function MysteryParcel({
   const [messageInput, setMessageInput] = useState(() => initialRecord?.publicMessage || '');
   const [scheduleDirty, setScheduleDirty] = useState(false);
 
+  const initialPrefill = initialRecord?.ownerDraft || initialRecord?.reveal;
   const [revealTitleInput, setRevealTitleInput] = useState(
-    () => initialRecord?.reveal?.title || ''
+    () => initialPrefill?.title || ''
   );
   const [revealMessageInput, setRevealMessageInput] = useState(
-    () => initialRecord?.reveal?.message || initialRecord?.reveal?.story || ''
+    () => initialPrefill?.message || initialPrefill?.story || ''
   );
   const [contentsTextInput, setContentsTextInput] = useState(() =>
-    Array.isArray(initialRecord?.reveal?.contents)
-      ? initialRecord.reveal.contents.join('\n')
+    Array.isArray(initialPrefill?.contents)
+      ? initialPrefill.contents.join('\n')
       : ''
   );
   const [trackingLinksInput, setTrackingLinksInput] = useState(() =>
-    linksToEditorRows(initialRecord?.reveal)
+    linksToEditorRows(initialPrefill)
   );
   const [revealDirty, setRevealDirty] = useState(false);
 
@@ -178,10 +179,11 @@ export function MysteryParcel({
   }, [record.targetAt, record.publicMessage, scheduleDirty]);
 
   useEffect(() => {
-    if (!revealDirty && record.reveal) {
-      applyDraftToForm(record.reveal);
+    const saved = record.ownerDraft || record.reveal;
+    if (!revealDirty && saved) {
+      applyDraftToForm(saved);
     }
-  }, [record.reveal, revealDirty, applyDraftToForm]);
+  }, [record.ownerDraft, record.reveal, revealDirty, applyDraftToForm]);
 
   const fetchState = useCallback(async () => {
     try {
@@ -378,8 +380,20 @@ export function MysteryParcel({
   const revealText = record.reveal?.message || record.reveal?.story || '';
   const revealLinks = normalizeRevealLinksForView(record.reveal);
 
+  const handleCopyCountdownLink = async () => {
+    const shareUrl = `${window.location.origin}/care-package/#countdown`;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+      }
+      setOwnerStatus(`Copied share link: ${shareUrl}`);
+    } catch {
+      setOwnerStatus(`Share link: ${shareUrl}`);
+    }
+  };
+
   return (
-    <section className="cp-mystery-section" aria-labelledby="cp-mystery-title">
+    <section id="countdown" className="cp-mystery-section" aria-labelledby="cp-mystery-title">
       <div className="cp-mystery-card">
         <div className="cp-mystery-head">
           <span className="cp-mystery-badge">SPECIAL DELIVERY NO. ???</span>
@@ -549,10 +563,22 @@ export function MysteryParcel({
                   <button
                     type="button"
                     className="cp-btn-secondary"
-                    disabled={ownerBusy || !passphrase}
-                    onClick={() => runOwnerAction('draft')}
+                    disabled={ownerBusy}
+                    onClick={async () => {
+                      setScheduleDirty(false);
+                      setRevealDirty(false);
+                      await fetchState();
+                      setOwnerStatus('Reloaded saved details.');
+                    }}
                   >
-                    Load Saved Draft
+                    Reload Saved Details
+                  </button>
+                  <button
+                    type="button"
+                    className="cp-btn-secondary"
+                    onClick={handleCopyCountdownLink}
+                  >
+                    Copy Countdown Link
                   </button>
                 </div>
 

@@ -213,7 +213,7 @@ describe('CarePackagePage', () => {
   });
 
   it('shows Chico’s Dispatch only when authorized via IP/device or ?dispatch= enrollment link', async () => {
-    // 1. Authorized IP / device with pre-existing schedule
+    // 1. Authorized IP / device with pre-existing schedule and ownerDraft
     globalThis.fetch.mockResolvedValueOnce({
       ok: true,
       json: async () => ({
@@ -228,6 +228,15 @@ describe('CarePackagePage', () => {
         ipAuthorized: true,
         deviceAuthorized: false,
         hasOwnerConfig: true,
+        ownerDraft: {
+          title: 'Saved Heading',
+          message: 'Saved love note',
+          contents: ['Pocari Sweat', 'Apples'],
+          trackingLinks: [
+            { label: 'Grab – Watsons', url: 'https://app.grab.com/s/saved1' },
+            { label: 'Lalamove', url: 'https://share.lalamove.com/?id=saved2' },
+          ],
+        },
       }),
     });
 
@@ -244,13 +253,16 @@ describe('CarePackagePage', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: /Chico’s Dispatch/i }));
     expect(screen.getByLabelText(/Comeback date & time/i)).toHaveValue('2026-12-25T23:11');
+    expect(screen.getByLabelText(/Reveal heading/i)).toHaveValue('Saved Heading');
+    expect(screen.getByLabelText(/Reveal message for Chica/i)).toHaveValue('Saved love note');
+    expect(screen.getByLabelText(/What’s inside \/ bullet points/i)).toHaveValue('Pocari Sweat\nApples');
+    expect(screen.getByLabelText('Delivery tracking link 1')).toHaveValue('https://app.grab.com/s/saved1');
+    expect(screen.getByLabelText('Delivery tracking link 2')).toHaveValue('https://share.lalamove.com/?id=saved2');
     expect(screen.getByRole('button', { name: /Clear Schedule/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Load Saved Draft/i })).toBeInTheDocument();
-    expect(screen.getByLabelText(/Reveal message for Chica/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/What’s inside \/ bullet points/i)).toBeInTheDocument();
-    expect(screen.getByLabelText('Delivery tracking link 1')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Reload Saved Details/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Copy Countdown Link/i })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /\+ Add another tracking link/i }));
-    expect(screen.getByLabelText('Delivery tracking link 2')).toBeInTheDocument();
+    expect(screen.getByLabelText('Delivery tracking link 3')).toBeInTheDocument();
     first.unmount();
 
     // 2. One-time ?dispatch= enrollment token strips query string and unlocks dispatch panel
@@ -279,6 +291,26 @@ describe('CarePackagePage', () => {
       expect(window.location.search).toBe('');
       expect(screen.getByText(/This device is now authorized for Chico’s Dispatch/i)).toBeInTheDocument();
     });
+    window.history.replaceState({}, '', origUrl);
+  });
+
+  it('auto-opens and scrolls straight to the countdown clock when opened via #countdown', async () => {
+    const origUrl = window.location.href;
+    const scrollSpy = vi.fn();
+    Element.prototype.scrollIntoView = scrollSpy;
+    window.history.replaceState({}, '', '/care-package/#countdown');
+
+    renderCarePackage();
+
+    // Opens directly into archive without clicking the arrival box
+    expect(screen.queryByRole('button', { name: /Buksan ang archive/i })).not.toBeInTheDocument();
+    const section = document.getElementById('countdown');
+    expect(section).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(scrollSpy).toHaveBeenCalled();
+    });
+
     window.history.replaceState({}, '', origUrl);
   });
 });

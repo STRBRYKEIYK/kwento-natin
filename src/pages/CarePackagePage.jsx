@@ -16,6 +16,13 @@ import './CarePackagePage.css';
 
 const OPENED_KEY = 'chica.carePackage.opened.v1';
 
+function wantsCountdownAnchor() {
+  if (typeof window === 'undefined') return false;
+  const hash = window.location.hash.toLowerCase();
+  if (hash === '#countdown' || hash === '#mystery') return true;
+  return new URLSearchParams(window.location.search).get('to') === 'countdown';
+}
+
 function readOpenedIds() {
   try {
     const raw = window.sessionStorage.getItem(OPENED_KEY);
@@ -27,7 +34,7 @@ function readOpenedIds() {
 }
 
 export default function CarePackagePage() {
-  const [archiveEntered, setArchiveEntered] = useState(false);
+  const [archiveEntered, setArchiveEntered] = useState(() => wantsCountdownAnchor());
   const [openingArrival, setOpeningArrival] = useState(false);
   const [activeId, setActiveId] = useState(null);
   const [openedIds, setOpenedIds] = useState(() => readOpenedIds());
@@ -38,6 +45,28 @@ export default function CarePackagePage() {
   useEffect(() => {
     document.title = '11:11 PM · ALAGANG CHICOOO — LITTLE PACKAGES, ENDLESS LOVE';
   }, []);
+
+  useEffect(() => {
+    const scrollToCountdown = () => {
+      if (!wantsCountdownAnchor()) return;
+      setArchiveEntered(true);
+      const reduced =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const runScroll = () => {
+        const el = document.getElementById('countdown');
+        if (el && typeof el.scrollIntoView === 'function') {
+          el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+        }
+      };
+      window.requestAnimationFrame(runScroll);
+      window.setTimeout(runScroll, 180);
+    };
+
+    scrollToCountdown();
+    window.addEventListener('hashchange', scrollToCountdown);
+    return () => window.removeEventListener('hashchange', scrollToCountdown);
+  }, [archiveEntered]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
