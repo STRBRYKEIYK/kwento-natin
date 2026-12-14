@@ -177,26 +177,38 @@ if (args.includes('--status') || args.length === 0) {
 } else if (args.includes('--set-reveal-fields')) {
   const title = flagValue('--title') || 'A Special Delivery Is On Its Way';
   const message = flagValue('--message') || '';
-  const rawLink = flagValue('--link');
-  const label = flagValue('--link-label') || '';
-  const trackingUrl = rawLink !== undefined ? validateTrackingUrl(rawLink) : null;
-  if (rawLink !== undefined && trackingUrl === undefined) {
-    throw new Error('Tracking link must be a valid https:// URL.');
+  const rawLinks = [];
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--link' && i + 1 < args.length) rawLinks.push(args[i + 1]);
   }
+  const trackingLinks = [];
+  for (const rawEntry of rawLinks) {
+    const parts = rawEntry.includes('|') ? rawEntry.split('|') : ['', rawEntry];
+    const lbl = parts.length > 1 ? parts[0].trim() : '';
+    const urlStr = parts.length > 1 ? parts.slice(1).join('|').trim() : parts[0].trim();
+    const validated = validateTrackingUrl(urlStr);
+    if (!validated) throw new Error(`Invalid https:// tracking link: ${urlStr}`);
+    trackingLinks.push({ label: lbl, url: validated });
+  }
+  const itemsRaw = flagValue('--items') || '';
+  const contents = itemsRaw
+    ? itemsRaw.split(';').map((s) => s.trim()).filter(Boolean)
+    : [];
   const payload = {
     title,
     message,
     story: message,
-    trackingUrl,
-    trackingLabel: label,
-    contents: [],
+    trackingLinks,
+    trackingUrl: trackingLinks[0]?.url || null,
+    trackingLabel: trackingLinks[0]?.label || '',
+    contents,
     photos: [],
   };
   await firebaseRequest(`${BASE}/content/mystery`, {
     method: 'PATCH',
     body: JSON.stringify({ fields: { json: { stringValue: JSON.stringify(payload) } } }),
   });
-  console.log('Updated private mystery reveal message and tracking link.');
+  console.log('Updated private mystery reveal message, items, and tracking links.');
 } else if (args.includes('--release')) {
   const current = await readState();
   const nowMs = Date.now();

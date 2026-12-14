@@ -1050,12 +1050,32 @@
   border-left: 3px solid var(--cp-burgundy);
 }
 
-.cp-tracking-box {
+.cp-reveal-packing-slip {
   margin: 0 0 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #fffdf9;
+  border: 1px solid rgba(129, 81, 60, 0.24);
+}
+
+.cp-reveal-packing-slip h4 {
+  margin: 0 0 8px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.28rem;
+}
+
+.cp-tracking-list {
+  margin: 0 0 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.cp-tracking-box {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 5px;
 }
 
 .cp-tracking-cta {
@@ -1188,6 +1208,82 @@
   border: none;
   border-top: 1px dashed rgba(129, 81, 60, 0.28);
   margin: 4px 0;
+}
+
+.cp-owner-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cp-owner-links-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cp-owner-group-label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cp-tracking-row {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.cp-tracking-row input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(129, 81, 60, 0.4);
+  background: #fffdf9;
+  color: var(--cp-ink);
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.cp-remove-link-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 8px;
+  border: 1px solid rgba(129, 81, 60, 0.38);
+  background: transparent;
+  color: var(--cp-ink);
+  cursor: pointer;
+}
+
+.cp-add-link-btn,
+.cp-owner-actions button.cp-btn-secondary,
+.cp-owner-inline-actions button.cp-btn-secondary {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--cp-terracotta);
+  background: transparent;
+  color: var(--cp-terracotta);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cp-owner-inline-actions button.cp-btn-secondary:disabled,
+.cp-owner-actions button.cp-btn-secondary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 520px) {
+  .cp-tracking-row {
+    grid-template-columns: 1fr auto;
+  }
+  .cp-tracking-row input[type='url'] {
+    grid-column: 1 / -1;
+  }
 }
 
 .cp-owner-actions {

@@ -172,7 +172,10 @@ describe('CarePackagePage', () => {
         reveal: {
           title: 'Welcome Home Care Box',
           message: 'Sabay natin itong binuksan, Asawaaaa!',
-          trackingUrl: 'https://app.grab.com/s/carebox1111',
+          trackingLinks: [
+            { label: '', url: 'https://app.grab.com/s/carebox1111' },
+            { label: 'Lalamove – Extra Soup', url: 'https://share.lalamove.com/?id=soup22' },
+          ],
           contents: ['Handwritten letter', 'Warm matcha & cookies'],
           photos: [],
         },
@@ -193,10 +196,13 @@ describe('CarePackagePage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Buksan kasama si Chicooo/i }));
     expect(screen.getByText('Welcome Home Care Box')).toBeInTheDocument();
     expect(screen.getByText('Sabay natin itong binuksan, Asawaaaa!')).toBeInTheDocument();
-    const trackLink = screen.getByRole('link', { name: /Track on Grab/i });
-    expect(trackLink).toHaveAttribute('href', 'https://app.grab.com/s/carebox1111');
-    expect(trackLink).toHaveAttribute('target', '_blank');
-    expect(trackLink).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(screen.getByText('Inside This Delivery')).toBeInTheDocument();
+    const grabLink = screen.getByRole('link', { name: /Track on Grab/i });
+    expect(grabLink).toHaveAttribute('href', 'https://app.grab.com/s/carebox1111');
+    expect(grabLink).toHaveAttribute('target', '_blank');
+    expect(grabLink).toHaveAttribute('rel', 'noopener noreferrer');
+    const lalamoveLink = screen.getByRole('link', { name: /Lalamove – Extra Soup/i });
+    expect(lalamoveLink).toHaveAttribute('href', 'https://share.lalamove.com/?id=soup22');
     expect(screen.getByText('Handwritten letter')).toBeInTheDocument();
   });
 
@@ -207,16 +213,16 @@ describe('CarePackagePage', () => {
   });
 
   it('shows Chico’s Dispatch only when authorized via IP/device or ?dispatch= enrollment link', async () => {
-    // 1. Authorized IP / device
+    // 1. Authorized IP / device with pre-existing schedule
     globalThis.fetch.mockResolvedValueOnce({
       ok: true,
       json: async () => ({
         ok: true,
         id: 'mystery-09',
         title: 'Special Delivery No. ???',
-        targetAt: null,
-        state: 'UNSCHEDULED',
-        publicMessage: 'Our next comeback is being prepared.',
+        targetAt: '2026-12-25T23:11:00+08:00',
+        state: 'COUNTING_DOWN',
+        publicMessage: 'Come back here with Chicooo when it’s time.',
         serverNow: '2026-12-14T14:00:00.000Z',
         canManage: true,
         ipAuthorized: true,
@@ -237,8 +243,14 @@ describe('CarePackagePage', () => {
       expect(screen.getByRole('button', { name: /Chico’s Dispatch/i })).toBeInTheDocument();
     });
     fireEvent.click(screen.getByRole('button', { name: /Chico’s Dispatch/i }));
+    expect(screen.getByLabelText(/Comeback date & time/i)).toHaveValue('2026-12-25T23:11');
+    expect(screen.getByRole('button', { name: /Clear Schedule/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Load Saved Draft/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/Reveal message for Chica/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Delivery tracking link/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/What’s inside \/ bullet points/i)).toBeInTheDocument();
+    expect(screen.getByLabelText('Delivery tracking link 1')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /\+ Add another tracking link/i }));
+    expect(screen.getByLabelText('Delivery tracking link 2')).toBeInTheDocument();
     first.unmount();
 
     // 2. One-time ?dispatch= enrollment token strips query string and unlocks dispatch panel

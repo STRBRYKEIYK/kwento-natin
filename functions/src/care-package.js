@@ -88,6 +88,45 @@ export function validateTrackingUrl(raw) {
   }
 }
 
+export function normalizeTrackingLinks(rawLinks, fallbackUrl = null, fallbackLabel = '') {
+  if (Array.isArray(rawLinks)) {
+    const out = [];
+    for (const entry of rawLinks.slice(0, 10)) {
+      if (!entry || typeof entry !== 'object') continue;
+      const rawUrl = typeof entry.url === 'string' ? entry.url.trim() : '';
+      const rawLabel = cleanText(entry.label, 80, '');
+      if (!rawUrl && !rawLabel) continue;
+      if (!rawUrl) return { error: 'invalid_tracking_url' };
+      const validated = validateTrackingUrl(rawUrl);
+      if (!validated) return { error: 'invalid_tracking_url' };
+      out.push({ url: validated, label: rawLabel });
+    }
+    return { links: out };
+  }
+  if (fallbackUrl !== undefined && fallbackUrl !== null && String(fallbackUrl).trim() !== '') {
+    const validated = validateTrackingUrl(fallbackUrl);
+    if (!validated) return { error: 'invalid_tracking_url' };
+    return { links: [{ url: validated, label: cleanText(fallbackLabel, 80, '') }] };
+  }
+  return { links: [] };
+}
+
+export function parseContentsList(contents, contentsText) {
+  if (Array.isArray(contents)) {
+    return contents.map((item) => cleanText(item, 180, '')).filter(Boolean).slice(0, 24);
+  }
+  if (typeof contentsText === 'string') {
+    return contentsText
+      .replace(/\r\n?/g, '\n')
+      .split('\n')
+      .map((line) => line.replace(/^\s*(?:[-*•]+|\d+[.)])\s*/, ''))
+      .map((line) => cleanText(line, 180, ''))
+      .filter(Boolean)
+      .slice(0, 24);
+  }
+  return undefined;
+}
+
 const ISO_WITH_OFFSET = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/;
 
 export function validateTargetAt(raw) {
@@ -209,6 +248,7 @@ export function createCarePackageApi({
       const isLogoutDevice = path === `${CARE_PACKAGE_PATH}/admin/logout-device`;
       const isTrustIp = path === `${CARE_PACKAGE_PATH}/admin/trust-ip`;
       const isSchedule = path === `${CARE_PACKAGE_PATH}/admin/schedule`;
+      const isDraft = path === `${CARE_PACKAGE_PATH}/admin/draft`;
       const isRevealContent = path === `${CARE_PACKAGE_PATH}/admin/reveal-content`;
       const isRelease = path === `${CARE_PACKAGE_PATH}/admin/release`;
       const isSeal = path === `${CARE_PACKAGE_PATH}/admin/seal`;
@@ -223,6 +263,7 @@ export function createCarePackageApi({
         !isLogoutDevice &&
         !isTrustIp &&
         !isSchedule &&
+        !isDraft &&
         !isRevealContent &&
         !isRelease &&
         !isSeal &&
@@ -231,7 +272,7 @@ export function createCarePackageApi({
         return sendError(404, 'not_found');
       }
 
-      const isPost = isEnroll || isLogoutDevice || isTrustIp || isSchedule || isRevealContent || isRelease || isSeal;
+      const isPost = isEnroll || isLogoutDevice || isTrustIp || isSchedule || isDraft || isRevealContent || isRelease || isSeal;
       if (req.method !== (isPost ? 'POST' : 'GET')) {
         res.setHeader('Allow', isPost ? 'POST' : 'GET');
         return sendError(405, 'method_not_allowed');
@@ -405,17 +446,28 @@ export function createCarePackageApi({
         return res.status(200).json(buildPublicView(updated, nowMs, access, reveal));
       }
 
-      async function mergeAndSaveRevealPayload(bodyPayload) {
-        const existing = (await store.readRevealContent()) || {};
-        const next = {
-          title: cleanText(existing.title, 120, 'A Special Delivery Is On Its Way'),
-          message: cleanMultilineText(existing.message || existing.story || '', 4000, ''),
-          story: cleanMultilineText(existing.story || existing.message || '', 4000, ''),
-          trackingUrl: existing.trackingUrl || null,
-          trackingLabel: cleanText(existing.trackingLabel, 80, ''),
-          contents: Array.isArray(existing.contents) ? existing.contents : [],
-          photos: Array.isArray(existing.photos) ? existing.photos : [],
+      function normalizeStoredReveal(existing) {
+        const doc = existing && typeof existing === 'object' ? existing : {};
+        const linkCheck = normalizeTrackingLinks(
+          Array.isArray(doc.trackingLinks) ? doc.trackingLinks : undefined,
+          doc.trackingUrl,
+          doc.trackingLabel
+        );
+        const links = linkCheck.links || [];
+        return {
+          title: cleanText(doc.title, 120, 'A Special Delivery Is On Its Way'),
+          message: cleanMultilineText(doc.message || doc.story || '', 4000, ''),
+          story: cleanMultilineText(doc.story || doc.message || '', 4000, ''),
+          trackingLinks: links,
+          trackingUrl: links[0]?.url || null,
+          trackingLabel: links[0]?.label || '',
+          contents: Array.isArray(doc.contents) ? doc.contents : [],
+          photos: Array.isArray(doc.photos) ? doc.photos : [],
         };
+      }
+
+      async function mergeAndSaveRevealPayload(bodyPayload) {
+        const next = normalizeStoredReveal(await store.readRevealContent());
 
         if (bodyPayload.revealTitle !== undefined) {
           next.title = cleanText(bodyPayload.revealTitle, 120, 'A Special Delivery Is On Its Way');
@@ -425,22 +477,37 @@ export function createCarePackageApi({
           next.message = cleanedMsg;
           next.story = cleanedMsg;
         }
-        if (bodyPayload.trackingUrl !== undefined) {
-          const validatedUrl = validateTrackingUrl(bodyPayload.trackingUrl);
-          if (validatedUrl === undefined) return { error: 'invalid_tracking_url' };
-          next.trackingUrl = validatedUrl;
+        if (
+          bodyPayload.trackingLinks !== undefined ||
+          bodyPayload.trackingUrl !== undefined ||
+          bodyPayload.trackingLabel !== undefined
+        ) {
+          const linkResult = normalizeTrackingLinks(
+            bodyPayload.trackingLinks !== undefined ? bodyPayload.trackingLinks : undefined,
+            bodyPayload.trackingUrl !== undefined ? bodyPayload.trackingUrl : next.trackingUrl,
+            bodyPayload.trackingLabel !== undefined ? bodyPayload.trackingLabel : next.trackingLabel
+          );
+          if (linkResult.error) return { error: linkResult.error };
+          next.trackingLinks = linkResult.links;
+          next.trackingUrl = linkResult.links[0]?.url || null;
+          next.trackingLabel = linkResult.links[0]?.label || '';
         }
-        if (bodyPayload.trackingLabel !== undefined) {
-          next.trackingLabel = cleanText(bodyPayload.trackingLabel, 80, '');
-        }
-        if (Array.isArray(bodyPayload.contents)) {
-          next.contents = bodyPayload.contents
-            .map((item) => cleanText(item, 180, ''))
-            .filter(Boolean)
-            .slice(0, 24);
+        const parsedContents = parseContentsList(bodyPayload.contents, bodyPayload.contentsText);
+        if (parsedContents !== undefined) {
+          next.contents = parsedContents;
         }
         await store.writeRevealContent(next);
         return { reveal: next };
+      }
+
+      if (isDraft) {
+        const draft = normalizeStoredReveal(await store.readRevealContent());
+        return res.status(200).json({
+          ok: true,
+          targetAt: record.targetAt || null,
+          publicMessage: cleanText(record.publicMessage, 280, DEFAULT_PUBLIC_RECORD.publicMessage),
+          draft,
+        });
       }
 
       if (isRevealContent) {
@@ -454,6 +521,7 @@ export function createCarePackageApi({
           state === 'RELEASED' ? saved.reveal : null
         );
         view.hasRevealPayload = true;
+        view.draft = saved.reveal;
         return res.status(200).json(view);
       }
 
@@ -469,7 +537,9 @@ export function createCarePackageApi({
           body.revealMessage !== undefined ||
           body.trackingUrl !== undefined ||
           body.trackingLabel !== undefined ||
-          Array.isArray(body.contents);
+          body.trackingLinks !== undefined ||
+          body.contents !== undefined ||
+          body.contentsText !== undefined;
         let reveal;
         if (hasInlineReveal) {
           const saved = await mergeAndSaveRevealPayload(body);

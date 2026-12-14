@@ -510,7 +510,11 @@ test('reveal-content and release securely store and reveal Chico message and htt
       headers: { origin: 'https://chica.keicodes.dev', 'fastly-client-ip': keithIp },
       body: {
         passphrase,
-        trackingUrl: 'https://share.lalamove.com/?id=999',
+        trackingLinks: [
+          { label: 'Grab – Watsons', url: 'https://app.grab.com/s/watsons1111' },
+          { label: 'Lalamove – Fruits', url: 'https://share.lalamove.com/?id=999' },
+        ],
+        contentsText: '- KoolFever\n- Pocari Sweat 2L\n• Apples for Cobe',
       },
     },
     res
@@ -519,6 +523,41 @@ test('reveal-content and release securely store and reveal Chico message and htt
   assert.equal(res.body.state, 'RELEASED');
   assert.equal(res.body.reveal.title, 'May Padating Na Alaga');
   assert.equal(res.body.reveal.message, 'Mahal na mahal kita, Asawaaaa!\nClick mo yung Grab link below.');
-  assert.equal(res.body.reveal.trackingUrl, 'https://share.lalamove.com/?id=999');
-  assert.equal(res.body.reveal.trackingLabel, 'Track Grab Delivery');
+  assert.deepEqual(res.body.reveal.trackingLinks, [
+    { label: 'Grab – Watsons', url: 'https://app.grab.com/s/watsons1111' },
+    { label: 'Lalamove – Fruits', url: 'https://share.lalamove.com/?id=999' },
+  ]);
+  assert.deepEqual(res.body.reveal.contents, ['KoolFever', 'Pocari Sweat 2L', 'Apples for Cobe']);
+
+  // Owner can load saved draft with passphrase
+  res = mockRes();
+  await api(
+    {
+      method: 'POST',
+      originalUrl: `${CARE_PACKAGE_PATH}/admin/draft`,
+      headers: { origin: 'https://chica.keicodes.dev', 'fastly-client-ip': keithIp },
+      body: { passphrase },
+    },
+    res
+  );
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.draft.trackingLinks.length, 2);
+  assert.deepEqual(res.body.draft.contents, ['KoolFever', 'Pocari Sweat 2L', 'Apples for Cobe']);
+
+  // Invalid tracking link inside trackingLinks array is rejected
+  res = mockRes();
+  await api(
+    {
+      method: 'POST',
+      originalUrl: `${CARE_PACKAGE_PATH}/admin/reveal-content`,
+      headers: { origin: 'https://chica.keicodes.dev', 'fastly-client-ip': keithIp },
+      body: {
+        passphrase,
+        trackingLinks: [{ label: 'Bad', url: 'http://insecure.example' }],
+      },
+    },
+    res
+  );
+  assert.equal(res.statusCode, 400);
+  assert.equal(res.body.error, 'invalid_tracking_url');
 });

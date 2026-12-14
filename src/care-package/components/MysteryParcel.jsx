@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  MANILA_TZ,
   computeRemainingMs,
   deriveMysteryState,
   formatManilaAppointment,
+  parseTargetMs,
   splitDuration,
 } from '../countdown.js';
 
 const API_BASE = '/date/api/care-package';
+const EMPTY_LINK_ROW = { label: '', url: '' };
 
 const DEFAULT_RECORD = {
   id: 'mystery-09',
@@ -27,6 +30,22 @@ function toManilaOffsetIso(localDateTime) {
   if (!localDateTime) return null;
   const normalized = localDateTime.length === 16 ? `${localDateTime}:00` : localDateTime;
   return `${normalized}+08:00`;
+}
+
+function formatManilaDateTimeLocal(targetAt) {
+  const ms = parseTargetMs(targetAt);
+  if (ms === null) return '';
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: MANILA_TZ,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(ms));
+  const get = (type) => parts.find((p) => p.type === type)?.value || '';
+  return `${get('year')}-${get('month')}-${get('day')}T${get('hour')}:${get('minute')}`;
 }
 
 function parseSafeTrackingUrl(raw) {
@@ -51,6 +70,42 @@ function deriveTrackingLabel(parsedUrl, customLabel) {
   return 'Track Your Care Package';
 }
 
+function normalizeRevealLinksForView(reveal) {
+  if (!reveal || typeof reveal !== 'object') return [];
+  const rawList =
+    Array.isArray(reveal.trackingLinks) && reveal.trackingLinks.length > 0
+      ? reveal.trackingLinks
+      : reveal.trackingUrl
+        ? [{ url: reveal.trackingUrl, label: reveal.trackingLabel || '' }]
+        : [];
+  const out = [];
+  for (const item of rawList) {
+    const parsed = parseSafeTrackingUrl(item?.url);
+    if (!parsed) continue;
+    out.push({
+      parsed,
+      href: parsed.toString(),
+      label: deriveTrackingLabel(parsed, item?.label),
+      host: parsed.hostname,
+    });
+  }
+  return out;
+}
+
+function linksToEditorRows(reveal) {
+  if (!reveal || typeof reveal !== 'object') return [{ ...EMPTY_LINK_ROW }];
+  if (Array.isArray(reveal.trackingLinks) && reveal.trackingLinks.length > 0) {
+    return reveal.trackingLinks.map((item) => ({
+      label: item?.label || '',
+      url: item?.url || '',
+    }));
+  }
+  if (reveal.trackingUrl) {
+    return [{ label: reveal.trackingLabel || '', url: reveal.trackingUrl }];
+  }
+  return [{ ...EMPTY_LINK_ROW }];
+}
+
 export function MysteryParcel({
   apiBase = API_BASE,
   initialRecord = null,
@@ -70,14 +125,39 @@ export function MysteryParcel({
   // Owner dispatch controls (rendered ONLY when record.canManage === true)
   const [ownerOpen, setOwnerOpen] = useState(Boolean(initialDispatchMessage));
   const [passphrase, setPassphrase] = useState('');
-  const [targetInput, setTargetInput] = useState('');
-  const [messageInput, setMessageInput] = useState('');
-  const [revealTitleInput, setRevealTitleInput] = useState('');
-  const [revealMessageInput, setRevealMessageInput] = useState('');
-  const [trackingUrlInput, setTrackingUrlInput] = useState('');
-  const [trackingLabelInput, setTrackingLabelInput] = useState('');
+  const [targetInput, setTargetInput] = useState(() =>
+    formatManilaDateTimeLocal(initialRecord?.targetAt)
+  );
+  const [messageInput, setMessageInput] = useState(() => initialRecord?.publicMessage || '');
+  const [scheduleDirty, setScheduleDirty] = useState(false);
+
+  const [revealTitleInput, setRevealTitleInput] = useState(
+    () => initialRecord?.reveal?.title || ''
+  );
+  const [revealMessageInput, setRevealMessageInput] = useState(
+    () => initialRecord?.reveal?.message || initialRecord?.reveal?.story || ''
+  );
+  const [contentsTextInput, setContentsTextInput] = useState(() =>
+    Array.isArray(initialRecord?.reveal?.contents)
+      ? initialRecord.reveal.contents.join('\n')
+      : ''
+  );
+  const [trackingLinksInput, setTrackingLinksInput] = useState(() =>
+    linksToEditorRows(initialRecord?.reveal)
+  );
+  const [revealDirty, setRevealDirty] = useState(false);
+
   const [ownerStatus, setOwnerStatus] = useState(initialDispatchMessage);
   const [ownerBusy, setOwnerBusy] = useState(false);
+
+  const applyDraftToForm = useCallback((draft) => {
+    if (!draft) return;
+    setRevealTitleInput(draft.title || '');
+    setRevealMessageInput(draft.message || draft.story || '');
+    setContentsTextInput(Array.isArray(draft.contents) ? draft.contents.join('\n') : '');
+    setTrackingLinksInput(linksToEditorRows(draft));
+    setRevealDirty(false);
+  }, []);
 
   useEffect(() => {
     if (initialRecord) {
@@ -89,6 +169,19 @@ export function MysteryParcel({
       setOwnerStatus(initialDispatchMessage);
     }
   }, [initialRecord, initialDispatchMessage]);
+
+  useEffect(() => {
+    if (!scheduleDirty) {
+      setTargetInput(formatManilaDateTimeLocal(record.targetAt));
+      setMessageInput(record.publicMessage || '');
+    }
+  }, [record.targetAt, record.publicMessage, scheduleDirty]);
+
+  useEffect(() => {
+    if (!revealDirty && record.reveal) {
+      applyDraftToForm(record.reveal);
+    }
+  }, [record.reveal, revealDirty, applyDraftToForm]);
 
   const fetchState = useCallback(async () => {
     try {
@@ -167,12 +260,27 @@ export function MysteryParcel({
     setShakeNotice('Our next comeback is still being carefully prepared for you.');
   };
 
-  const buildRevealPayload = () => {
+  const buildRevealPayload = (includeEmpty = false) => {
     const payload = {};
-    if (revealTitleInput.trim()) payload.revealTitle = revealTitleInput.trim();
-    if (revealMessageInput.trim()) payload.revealMessage = revealMessageInput.trim();
-    if (trackingUrlInput.trim()) payload.trackingUrl = trackingUrlInput.trim();
-    if (trackingLabelInput.trim()) payload.trackingLabel = trackingLabelInput.trim();
+    const cleanedLinks = trackingLinksInput
+      .map((row) => ({
+        label: row.label.trim(),
+        url: row.url.trim(),
+      }))
+      .filter((row) => row.label || row.url);
+
+    if (includeEmpty || revealTitleInput.trim()) {
+      payload.revealTitle = revealTitleInput.trim();
+    }
+    if (includeEmpty || revealMessageInput.trim()) {
+      payload.revealMessage = revealMessageInput.trim();
+    }
+    if (includeEmpty || contentsTextInput.trim()) {
+      payload.contentsText = contentsTextInput;
+    }
+    if (includeEmpty || cleanedLinks.length > 0) {
+      payload.trackingLinks = cleanedLinks;
+    }
     return payload;
   };
 
@@ -193,7 +301,7 @@ export function MysteryParcel({
         if (data?.error === 'too_early') {
           setOwnerStatus('Hindi pa pooo — cannot release before the scheduled comeback time.');
         } else if (data?.error === 'invalid_tracking_url') {
-          setOwnerStatus('Please enter a valid https:// tracking link (e.g. Grab or Lalamove).');
+          setOwnerStatus('Every tracking link must be a valid https:// URL (e.g. Grab or Lalamove).');
         } else if (data?.error === 'unauthorized') {
           setOwnerStatus('Incorrect passphrase.');
         } else if (data?.error === 'device_not_authorized') {
@@ -207,19 +315,35 @@ export function MysteryParcel({
         }
         return;
       }
+
+      if (endpoint === 'draft') {
+        applyDraftToForm(data.draft);
+        setTargetInput(formatManilaDateTimeLocal(data.targetAt));
+        setMessageInput(data.publicMessage || '');
+        setScheduleDirty(false);
+        setOwnerStatus('Loaded saved draft & schedule.');
+        return;
+      }
+
       const parsedServerNow = data.serverNow ? Date.parse(data.serverNow) : Date.now();
       const offset = Number.isFinite(parsedServerNow) ? parsedServerNow - Date.now() : serverOffsetMs;
       setServerOffsetMs(offset);
       setNowMs(Date.now() + offset);
       setRecord(data);
+
       if (endpoint === 'logout-device') {
         setOwnerOpen(false);
         setOwnerStatus('');
       } else if (endpoint === 'trust-ip') {
         setOwnerStatus('Current IP address added to Chico’s allowlist.');
+      } else if (endpoint === 'schedule') {
+        setScheduleDirty(false);
+        setOwnerStatus(data.targetAt ? `Updated (${data.state}).` : 'Schedule cleared (UNSCHEDULED).');
       } else if (endpoint === 'reveal-content') {
-        setOwnerStatus('Private reveal message & tracking link saved.');
+        if (data.draft) applyDraftToForm(data.draft);
+        setOwnerStatus('Private reveal message, items & tracking links saved.');
       } else {
+        setRevealDirty(false);
         setOwnerStatus(`Updated (${data.state}).`);
       }
     } catch {
@@ -229,8 +353,30 @@ export function MysteryParcel({
     }
   };
 
+  const updateLinkRow = (idx, key, value) => {
+    setRevealDirty(true);
+    setTrackingLinksInput((prev) =>
+      prev.map((row, i) => (i === idx ? { ...row, [key]: value } : row))
+    );
+  };
+
+  const addLinkRow = () => {
+    setRevealDirty(true);
+    setTrackingLinksInput((prev) =>
+      prev.length >= 10 ? prev : [...prev, { ...EMPTY_LINK_ROW }]
+    );
+  };
+
+  const removeLinkRow = (idx) => {
+    setRevealDirty(true);
+    setTrackingLinksInput((prev) => {
+      if (prev.length <= 1) return [{ ...EMPTY_LINK_ROW }];
+      return prev.filter((_, i) => i !== idx);
+    });
+  };
+
   const revealText = record.reveal?.message || record.reveal?.story || '';
-  const safeTrackingUrl = parseSafeTrackingUrl(record.reveal?.trackingUrl);
+  const revealLinks = normalizeRevealLinksForView(record.reveal);
 
   return (
     <section className="cp-mystery-section" aria-labelledby="cp-mystery-title">
@@ -285,25 +431,32 @@ export function MysteryParcel({
                 <p className="cp-reveal-story">{revealText}</p>
               </div>
             )}
-            {safeTrackingUrl && (
-              <div className="cp-tracking-box">
-                <a
-                  href={safeTrackingUrl.toString()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="cp-tracking-cta"
-                >
-                  {deriveTrackingLabel(safeTrackingUrl, record.reveal.trackingLabel)} →
-                </a>
-                <span className="cp-tracking-domain">{safeTrackingUrl.hostname}</span>
+            {Array.isArray(record.reveal.contents) && record.reveal.contents.length > 0 && (
+              <div className="cp-reveal-packing-slip">
+                <h4>Inside This Delivery</h4>
+                <ul className="cp-reveal-list">
+                  {record.reveal.contents.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
               </div>
             )}
-            {Array.isArray(record.reveal.contents) && record.reveal.contents.length > 0 && (
-              <ul className="cp-reveal-list">
-                {record.reveal.contents.map((item) => (
-                  <li key={item}>{item}</li>
+            {revealLinks.length > 0 && (
+              <div className="cp-tracking-list">
+                {revealLinks.map((link, idx) => (
+                  <div key={`${link.href}-${idx}`} className="cp-tracking-box">
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="cp-tracking-cta"
+                    >
+                      {link.label} →
+                    </a>
+                    <span className="cp-tracking-domain">{link.host}</span>
+                  </div>
                 ))}
-              </ul>
+              </div>
             )}
             {Array.isArray(record.reveal.photos) && record.reveal.photos.length > 0 && (
               <div className="cp-reveal-photos">
@@ -380,6 +533,7 @@ export function MysteryParcel({
                     .filter(Boolean)
                     .join(' · ') || 'Owner session'}
                 </p>
+
                 <label className="cp-owner-field">
                   <span>Passphrase</span>
                   <input
@@ -391,12 +545,26 @@ export function MysteryParcel({
                   />
                 </label>
 
+                <div className="cp-owner-inline-actions">
+                  <button
+                    type="button"
+                    className="cp-btn-secondary"
+                    disabled={ownerBusy || !passphrase}
+                    onClick={() => runOwnerAction('draft')}
+                  >
+                    Load Saved Draft
+                  </button>
+                </div>
+
                 <label className="cp-owner-field">
                   <span>Comeback date &amp; time (Asia/Manila)</span>
                   <input
                     type="datetime-local"
                     value={targetInput}
-                    onChange={(e) => setTargetInput(e.target.value)}
+                    onChange={(e) => {
+                      setScheduleDirty(true);
+                      setTargetInput(e.target.value);
+                    }}
                   />
                 </label>
 
@@ -405,50 +573,11 @@ export function MysteryParcel({
                   <input
                     type="text"
                     value={messageInput}
-                    onChange={(e) => setMessageInput(e.target.value)}
+                    onChange={(e) => {
+                      setScheduleDirty(true);
+                      setMessageInput(e.target.value);
+                    }}
                     placeholder="Come back here with Chicooo when it's time."
-                  />
-                </label>
-
-                <hr className="cp-owner-divider" />
-
-                <label className="cp-owner-field">
-                  <span>Reveal heading (shown after reveal)</span>
-                  <input
-                    type="text"
-                    value={revealTitleInput}
-                    onChange={(e) => setRevealTitleInput(e.target.value)}
-                    placeholder="A Special Delivery Is On Its Way"
-                  />
-                </label>
-
-                <label className="cp-owner-field">
-                  <span>Reveal message for Chica (shown after reveal)</span>
-                  <textarea
-                    rows={4}
-                    value={revealMessageInput}
-                    onChange={(e) => setRevealMessageInput(e.target.value)}
-                    placeholder="Write your personal message for when she opens this package..."
-                  />
-                </label>
-
-                <label className="cp-owner-field">
-                  <span>Delivery tracking link (Grab, Lalamove, etc.)</span>
-                  <input
-                    type="url"
-                    value={trackingUrlInput}
-                    onChange={(e) => setTrackingUrlInput(e.target.value)}
-                    placeholder="https://app.grab.com/s/..."
-                  />
-                </label>
-
-                <label className="cp-owner-field">
-                  <span>Tracking button label (optional)</span>
-                  <input
-                    type="text"
-                    value={trackingLabelInput}
-                    onChange={(e) => setTrackingLabelInput(e.target.value)}
-                    placeholder="Track Your Care Package"
                   />
                 </label>
 
@@ -467,20 +596,117 @@ export function MysteryParcel({
                   </button>
                   <button
                     type="button"
+                    className="cp-btn-secondary"
                     disabled={ownerBusy || !passphrase}
-                    onClick={() => runOwnerAction('reveal-content', buildRevealPayload())}
+                    onClick={() => {
+                      setTargetInput('');
+                      runOwnerAction('schedule', { targetAt: null });
+                    }}
                   >
-                    Save Message &amp; Link
+                    Clear Schedule
+                  </button>
+                </div>
+
+                <hr className="cp-owner-divider" />
+
+                <label className="cp-owner-field">
+                  <span>Reveal heading (shown after reveal)</span>
+                  <input
+                    type="text"
+                    value={revealTitleInput}
+                    onChange={(e) => {
+                      setRevealDirty(true);
+                      setRevealTitleInput(e.target.value);
+                    }}
+                    placeholder="A Special Delivery Is On Its Way"
+                  />
+                </label>
+
+                <label className="cp-owner-field">
+                  <span>Reveal message for Chica (shown after reveal)</span>
+                  <textarea
+                    rows={4}
+                    value={revealMessageInput}
+                    onChange={(e) => {
+                      setRevealDirty(true);
+                      setRevealMessageInput(e.target.value);
+                    }}
+                    placeholder="Write your personal message for when she opens this package..."
+                  />
+                </label>
+
+                <label className="cp-owner-field">
+                  <span>What’s inside / bullet points (optional, one per line)</span>
+                  <textarea
+                    rows={3}
+                    value={contentsTextInput}
+                    onChange={(e) => {
+                      setRevealDirty(true);
+                      setContentsTextInput(e.target.value);
+                    }}
+                    placeholder={'Pocari Sweat 2L\nKoolFever cooling sheets\nWarm hug from Chicooo'}
+                  />
+                </label>
+
+                <div className="cp-owner-links-group">
+                  <span className="cp-owner-group-label">
+                    Delivery tracking links (Grab, Lalamove, etc.)
+                  </span>
+                  {trackingLinksInput.map((row, idx) => (
+                    <div key={idx} className="cp-tracking-row">
+                      <input
+                        type="text"
+                        aria-label={`Tracking link ${idx + 1} label`}
+                        value={row.label}
+                        onChange={(e) => updateLinkRow(idx, 'label', e.target.value)}
+                        placeholder="Label (e.g. Grab – Watsons)"
+                      />
+                      <input
+                        type="url"
+                        aria-label={`Delivery tracking link ${idx + 1}`}
+                        value={row.url}
+                        onChange={(e) => updateLinkRow(idx, 'url', e.target.value)}
+                        placeholder="https://app.grab.com/s/..."
+                      />
+                      <button
+                        type="button"
+                        className="cp-remove-link-btn"
+                        aria-label={`Remove tracking link ${idx + 1}`}
+                        onClick={() => removeLinkRow(idx)}
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  ))}
+                  {trackingLinksInput.length < 10 && (
+                    <button
+                      type="button"
+                      className="cp-add-link-btn"
+                      onClick={addLinkRow}
+                    >
+                      + Add another tracking link
+                    </button>
+                  )}
+                </div>
+
+                <div className="cp-owner-actions">
+                  <button
+                    type="button"
+                    disabled={ownerBusy || !passphrase}
+                    onClick={() => runOwnerAction('reveal-content', buildRevealPayload(true))}
+                  >
+                    Save Message &amp; Links
                   </button>
                   <button
                     type="button"
                     disabled={ownerBusy || !passphrase}
-                    onClick={() => runOwnerAction('release', buildRevealPayload())}
+                    onClick={() => runOwnerAction('release', buildRevealPayload(false))}
                   >
                     Authorize Reveal
                   </button>
                   <button
                     type="button"
+                    className="cp-btn-secondary"
                     disabled={ownerBusy || !passphrase}
                     onClick={() => runOwnerAction('seal')}
                   >
@@ -488,6 +714,7 @@ export function MysteryParcel({
                   </button>
                   <button
                     type="button"
+                    className="cp-btn-secondary"
                     disabled={ownerBusy || !passphrase}
                     onClick={() => runOwnerAction('trust-ip')}
                   >
@@ -496,6 +723,7 @@ export function MysteryParcel({
                   {record.deviceAuthorized && (
                     <button
                       type="button"
+                      className="cp-btn-secondary"
                       disabled={ownerBusy}
                       onClick={() => runOwnerAction('logout-device')}
                     >
