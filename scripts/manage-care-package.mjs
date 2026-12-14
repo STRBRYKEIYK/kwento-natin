@@ -1,10 +1,11 @@
 import { readFile } from 'node:fs/promises';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { firebaseRequest } from './firebase-auth.mjs';
-import { hashOwnerPassphrase, deriveMysteryState, validateTargetAt } from '../functions/src/care-package.js';
+import { hashIp, hashOwnerPassphrase, deriveMysteryState, validateTargetAt } from '../functions/src/care-package.js';
 
 const PROJECT = 'chica-keicodes-dev';
 const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/_privateKeepsakes/care-package`;
+const ENROLL_TTL_MS = 15 * 60 * 1000;
 
 function fromFsValue(v) {
   if (!v) return undefined;
@@ -13,6 +14,9 @@ function fromFsValue(v) {
   if ('nullValue' in v) return null;
   if ('integerValue' in v) return Number(v.integerValue);
   if ('doubleValue' in v) return Number(v.doubleValue);
+  if ('arrayValue' in v) {
+    return (v.arrayValue.values || []).map(fromFsValue).filter((x) => x !== undefined);
+  }
   return undefined;
 }
 
@@ -27,6 +31,7 @@ function toFsValue(v) {
   if (v === null || v === undefined) return { nullValue: null };
   if (typeof v === 'boolean') return { booleanValue: v };
   if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+  if (Array.isArray(v)) return { arrayValue: { values: v.map(toFsValue) } };
   return { stringValue: String(v) };
 }
 
@@ -35,14 +40,14 @@ async function readState() {
     const doc = await firebaseRequest(BASE);
     return fromFsDoc(doc);
   } catch (err) {
-    if (String(err.message).includes('404')) return {};
+    if (String(err.message).includes('404') || err.status === 404) return {};
     throw err;
   }
 }
 
 async function patchState(patch) {
   const keys = Object.keys(patch);
-  const query = keys.map(k => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join('&');
+  const query = keys.map((k) => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join('&');
   const fields = {};
   for (const [k, v] of Object.entries(patch)) fields[k] = toFsValue(v);
   const doc = await firebaseRequest(`${BASE}?${query}`, {
@@ -63,8 +68,12 @@ if (args.includes('--status') || args.length === 0) {
   const safe = { ...state };
   delete safe.salt;
   delete safe.codeHash;
+  const ipCount = Array.isArray(safe.allowedIpHashes) ? safe.allowedIpHashes.length : 0;
+  delete safe.allowedIpHashes;
   console.log('Current mystery state:', {
     ...safe,
+    allowedIpCount: ipCount,
+    deviceVersion: safe.deviceVersion || 1,
     derivedState: deriveMysteryState(state, Date.now()),
     hasOwnerConfig: Boolean(state.salt && state.codeHash),
   });
@@ -77,6 +86,66 @@ if (args.includes('--status') || args.length === 0) {
   const codeHash = await hashOwnerPassphrase(passphrase, salt);
   await patchState({ salt, codeHash, updatedAt: new Date().toISOString() });
   console.log('Owner passphrase hash updated in _privateKeepsakes/care-package.');
+} else if (args.includes('--allow-ip')) {
+  const ip = flagValue('--allow-ip');
+  if (!ip) throw new Error('Provide --allow-ip <ip-address>');
+  const h = hashIp(ip);
+  const current = await readState();
+  const existing = Array.isArray(current.allowedIpHashes) ? current.allowedIpHashes : [];
+  const nextIps = [...new Set([...existing, h])].slice(-10);
+  await patchState({
+    allowedIpHashes: nextIps,
+    requireDeviceOrIp: true,
+    updatedAt: new Date().toISOString(),
+  });
+  console.log(`Added hashed IP (${h.slice(0, 12)}...) to allowlist (${nextIps.length} total).`);
+} else if (args.includes('--allow-my-ip')) {
+  const ipRes = await fetch('https://api.ipify.org?format=json', { signal: AbortSignal.timeout(10000) });
+  if (!ipRes.ok) throw new Error('Could not resolve current public IP.');
+  const { ip } = await ipRes.json();
+  if (!ip) throw new Error('Empty IP returned by ipify.');
+  const h = hashIp(ip);
+  const current = await readState();
+  const existing = Array.isArray(current.allowedIpHashes) ? current.allowedIpHashes : [];
+  const nextIps = [...new Set([...existing, h])].slice(-10);
+  await patchState({
+    allowedIpHashes: nextIps,
+    requireDeviceOrIp: true,
+    updatedAt: new Date().toISOString(),
+  });
+  console.log(`Added your current IP (${ip}) hash (${h.slice(0, 12)}...) to allowlist (${nextIps.length} total).`);
+} else if (args.includes('--clear-ips')) {
+  await patchState({
+    allowedIpHashes: [],
+    updatedAt: new Date().toISOString(),
+  });
+  console.log('Cleared all allowlisted IP hashes.');
+} else if (args.includes('--mint-device-link')) {
+  const label = flagValue('--label') || 'Keith Device';
+  const token = randomBytes(24).toString('base64url');
+  const tokenHash = createHash('sha256').update(token).digest('hex');
+  const nowMs = Date.now();
+  await firebaseRequest(`${BASE}/enrollTokens/${tokenHash}`, {
+    method: 'PATCH',
+    body: JSON.stringify({
+      fields: {
+        createdAt: { integerValue: String(nowMs) },
+        expiresAt: { integerValue: String(nowMs + ENROLL_TTL_MS) },
+        label: { stringValue: label },
+      },
+    }),
+  });
+  console.log('One-time device authorization link (valid 15 minutes):');
+  console.log(`https://chica.keicodes.dev/care-package/?dispatch=${token}`);
+} else if (args.includes('--revoke-devices')) {
+  const current = await readState();
+  const nextVersion = Number(current.deviceVersion || 1) + 1;
+  await patchState({
+    deviceVersion: nextVersion,
+    requireDeviceOrIp: true,
+    updatedAt: new Date().toISOString(),
+  });
+  console.log(`Revoked all previously enrolled devices (deviceVersion -> ${nextVersion}).`);
 } else if (args.includes('--schedule')) {
   const rawTarget = flagValue('--schedule');
   const targetAt = rawTarget === 'clear' ? null : validateTargetAt(rawTarget);
@@ -127,5 +196,7 @@ if (args.includes('--status') || args.length === 0) {
   });
   console.log('Mystery package sealed:', { state: deriveMysteryState(next, Date.now()) });
 } else {
-  console.log('Usage: node scripts/manage-care-package.mjs [--status | --set-passphrase | --schedule <ISO|clear> [--message "..."] | --set-reveal <file.json> | --release | --seal [--archive]]');
+  console.log(
+    'Usage: node scripts/manage-care-package.mjs [--status | --set-passphrase | --allow-ip <ip> | --allow-my-ip | --clear-ips | --mint-device-link [--label "..."] | --revoke-devices | --schedule <ISO|clear> [--message "..."] | --set-reveal <file.json> | --release | --seal [--archive]]'
+  );
 }

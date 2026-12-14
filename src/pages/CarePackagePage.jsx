@@ -31,10 +31,45 @@ export default function CarePackagePage() {
   const [openingArrival, setOpeningArrival] = useState(false);
   const [activeId, setActiveId] = useState(null);
   const [openedIds, setOpenedIds] = useState(() => readOpenedIds());
+  const [enrolledRecord, setEnrolledRecord] = useState(null);
+  const [dispatchMessage, setDispatchMessage] = useState('');
   const scrollBeforeModal = useRef(0);
 
   useEffect(() => {
     document.title = '11:11 PM · ALAGANG CHICOOO — LITTLE PACKAGES, ENDLESS LOVE';
+  }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('dispatch');
+    if (!token) return;
+    params.delete('dispatch');
+    const cleanQuery = params.toString();
+    const nextUrl = `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ''}${window.location.hash}`;
+    window.history.replaceState({}, '', nextUrl);
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/date/api/care-package/admin/enroll', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!cancelled && res.ok && data?.ok) {
+          setEnrolledRecord(data);
+          setDispatchMessage('This device is now authorized for Chico’s Dispatch.');
+          setArchiveEntered(true);
+        }
+      } catch {
+        // Ignore invalid/offline token cleanly without exposing dispatch UI
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const activeIndex = useMemo(
@@ -227,7 +262,10 @@ export default function CarePackagePage() {
             </section>
 
             {/* Closing Mystery Care Package */}
-            <MysteryParcel />
+            <MysteryParcel
+              initialRecord={enrolledRecord}
+              initialDispatchMessage={dispatchMessage}
+            />
 
             <footer className="cp-page-footer">
               <p>Alagang Chicooo · Little Packages, Endless Love · Built to keep growing with us</p>

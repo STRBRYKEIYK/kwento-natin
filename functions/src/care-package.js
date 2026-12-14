@@ -1,9 +1,10 @@
-import { createHash, timingSafeEqual, scrypt as scryptCallback } from 'node:crypto';
+import { createHash, randomBytes, timingSafeEqual, scrypt as scryptCallback } from 'node:crypto';
 import { promisify } from 'node:util';
 
 const scrypt = promisify(scryptCallback);
 
 export const CARE_PACKAGE_PATH = '/date/api/care-package';
+const DEVICE_SESSION_MS = 90 * 24 * 60 * 60 * 1000; // 90 days
 
 const DEFAULT_PUBLIC_RECORD = {
   id: 'mystery-09',
@@ -20,6 +21,36 @@ const ORIGINS = new Set([
 ]);
 
 const digest = (value) => createHash('sha256').update(value).digest('hex');
+
+export function hashIp(ip) {
+  const normalized = String(ip || '').trim().toLowerCase();
+  if (!normalized) return '';
+  return digest(normalized);
+}
+
+export function extractClientIp(req) {
+  const fastly = req.headers?.['fastly-client-ip'];
+  if (typeof fastly === 'string' && fastly.trim()) return fastly.trim();
+  const xff = req.headers?.['x-forwarded-for'];
+  if (typeof xff === 'string' && xff.trim()) {
+    return xff.split(',')[0].trim();
+  }
+  const raw = req.ip || req.socket?.remoteAddress || '';
+  return String(raw).trim();
+}
+
+function deviceCookieValue(req) {
+  const parts = String(req.headers?.cookie || '')
+    .split(';')
+    .map((s) => s.trim());
+  const match = parts.find((s) => s.startsWith('__session='));
+  const value = match ? match.slice('__session='.length) : '';
+  return /^[a-zA-Z0-9_-]{43}$/.test(value) ? value : null;
+}
+
+function deviceCookieHeader(value, maxAgeSeconds) {
+  return `__session=${value}; Path=${CARE_PACKAGE_PATH}; Max-Age=${maxAgeSeconds}; HttpOnly; Secure; SameSite=Strict`;
+}
 
 export async function hashOwnerPassphrase(passphrase, salt) {
   return Buffer.from(
@@ -55,7 +86,7 @@ export function deriveMysteryState(record, nowMs) {
   return 'AWAITING_CHICO';
 }
 
-function buildPublicView(record, nowMs, reveal = null) {
+function buildPublicView(record, nowMs, access = { canManage: false }, reveal = null) {
   const state = deriveMysteryState(record, nowMs);
   const view = {
     ok: true,
@@ -66,8 +97,13 @@ function buildPublicView(record, nowMs, reveal = null) {
     publicMessage: cleanText(record?.publicMessage, 280, DEFAULT_PUBLIC_RECORD.publicMessage),
     updatedAt: record?.updatedAt || null,
     serverNow: new Date(nowMs).toISOString(),
-    hasOwnerConfig: Boolean(record?.salt && /^[a-f0-9]{64}$/.test(record?.codeHash || '')),
+    canManage: Boolean(access?.canManage),
   };
+  if (access?.canManage) {
+    view.deviceAuthorized = Boolean(access.deviceAuthorized);
+    view.ipAuthorized = Boolean(access.ipAuthorized);
+    view.hasOwnerConfig = Boolean(record?.salt && /^[a-f0-9]{64}$/.test(record?.codeHash || ''));
+  }
   if (state === 'RELEASED') {
     view.releasedAt = record?.releasedAt || null;
     view.reveal = reveal || {
@@ -98,9 +134,43 @@ export function createCarePackageApi({
     return next;
   };
 
+  async function checkOwnerAccess(req, record, nowMs) {
+    const clientIp = extractClientIp(req);
+    const clientIpHash = hashIp(clientIp);
+    const allowedIps = Array.isArray(record?.allowedIpHashes) ? record.allowedIpHashes : [];
+    const ipAuthorized = Boolean(clientIpHash && allowedIps.includes(clientIpHash));
+
+    let deviceAuthorized = false;
+    const token = deviceCookieValue(req);
+    if (token && store.readDevice) {
+      const device = await store.readDevice(digest(token));
+      const expectedVersion = Number(record?.deviceVersion || 1);
+      if (
+        device &&
+        Number.isFinite(device.expiresAt) &&
+        device.expiresAt > nowMs &&
+        Number(device.version || 1) === expectedVersion
+      ) {
+        deviceAuthorized = true;
+      }
+    }
+
+    return {
+      canManage: deviceAuthorized || ipAuthorized,
+      deviceAuthorized,
+      ipAuthorized,
+      clientIpHash,
+    };
+  }
+
+  function hasAccessRestrictions(record) {
+    const hasIps = Array.isArray(record?.allowedIpHashes) && record.allowedIpHashes.length > 0;
+    return Boolean(hasIps || record?.requireDeviceOrIp === true);
+  }
+
   return async function carePackageApi(req, res) {
     res.setHeader('Cache-Control', 'private, no-store, max-age=0');
-    res.setHeader('Vary', 'Origin');
+    res.setHeader('Vary', 'Cookie, Origin');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
@@ -111,16 +181,31 @@ export function createCarePackageApi({
 
     try {
       const isMysteryGet = path === `${CARE_PACKAGE_PATH}/mystery`;
+      const isEnroll = path === `${CARE_PACKAGE_PATH}/admin/enroll`;
+      const isLogoutDevice = path === `${CARE_PACKAGE_PATH}/admin/logout-device`;
+      const isTrustIp = path === `${CARE_PACKAGE_PATH}/admin/trust-ip`;
       const isSchedule = path === `${CARE_PACKAGE_PATH}/admin/schedule`;
       const isRelease = path === `${CARE_PACKAGE_PATH}/admin/release`;
       const isSeal = path === `${CARE_PACKAGE_PATH}/admin/seal`;
-      const imageMatch = new RegExp(`^${CARE_PACKAGE_PATH}/reveal-image/([a-z0-9_-]{1,40}\\.(?:jpg|jpeg|png|webp))$`, 'i').exec(path);
+      const imageMatch = new RegExp(
+        `^${CARE_PACKAGE_PATH}/reveal-image/([a-z0-9_-]{1,40}\\.(?:jpg|jpeg|png|webp))$`,
+        'i'
+      ).exec(path);
 
-      if (!isMysteryGet && !isSchedule && !isRelease && !isSeal && !imageMatch) {
+      if (
+        !isMysteryGet &&
+        !isEnroll &&
+        !isLogoutDevice &&
+        !isTrustIp &&
+        !isSchedule &&
+        !isRelease &&
+        !isSeal &&
+        !imageMatch
+      ) {
         return sendError(404, 'not_found');
       }
 
-      const isPost = isSchedule || isRelease || isSeal;
+      const isPost = isEnroll || isLogoutDevice || isTrustIp || isSchedule || isRelease || isSeal;
       if (req.method !== (isPost ? 'POST' : 'GET')) {
         res.setHeader('Allow', isPost ? 'POST' : 'GET');
         return sendError(405, 'method_not_allowed');
@@ -130,9 +215,10 @@ export function createCarePackageApi({
       const record = (await store.readState()) || {};
 
       if (isMysteryGet) {
+        const access = await checkOwnerAccess(req, record, nowMs);
         const state = deriveMysteryState(record, nowMs);
         const reveal = state === 'RELEASED' ? await store.readRevealContent() : null;
-        return res.status(200).json(buildPublicView(record, nowMs, reveal));
+        return res.status(200).json(buildPublicView(record, nowMs, access, reveal));
       }
 
       if (imageMatch) {
@@ -149,20 +235,81 @@ export function createCarePackageApi({
         return res.status(200).send(bytes);
       }
 
-      // Owner mutation endpoints: origin check, rate limit, scrypt verification.
+      // Origin & CSRF guard for all POST admin actions
       const origin = req.headers?.origin;
       if (!origin || !allowedOrigins.has(origin) || req.headers?.['sec-fetch-site'] === 'cross-site') {
         return sendError(403, 'origin');
       }
 
       const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
+      const clientKey = digest(extractClientIp(req) || 'unknown');
+
+      if (isLogoutDevice) {
+        const token = deviceCookieValue(req);
+        if (token && store.deleteDevice) {
+          await store.deleteDevice(digest(token));
+        }
+        res.setHeader('Set-Cookie', deviceCookieHeader('', 0));
+        const access = await checkOwnerAccess({ ...req, headers: { ...req.headers, cookie: '' } }, record, nowMs);
+        const state = deriveMysteryState(record, nowMs);
+        const reveal = state === 'RELEASED' ? await store.readRevealContent() : null;
+        return res.status(200).json(buildPublicView(record, nowMs, access, reveal));
+      }
+
+      if (isEnroll) {
+        const enrollToken = body.token;
+        if (typeof enrollToken !== 'string' || enrollToken.length < 16 || enrollToken.length > 128) {
+          return sendError(401, 'invalid_token');
+        }
+        if (!(await store.takeAttempt(clientKey, nowMs))) {
+          res.setHeader('Retry-After', '900');
+          return sendError(429, 'retry_later');
+        }
+        const consumed = store.consumeEnrollToken
+          ? await store.consumeEnrollToken(digest(enrollToken), nowMs)
+          : null;
+        if (!consumed) {
+          return sendError(401, 'invalid_token');
+        }
+
+        const deviceToken = randomBytes(32).toString('base64url');
+        const version = Number(record?.deviceVersion || 1);
+        await store.putDevice(digest(deviceToken), {
+          createdAt: nowMs,
+          expiresAt: nowMs + DEVICE_SESSION_MS,
+          version,
+          label: cleanText(consumed.label, 80, 'Keith Device'),
+        });
+        const updated = await store.writeState({
+          requireDeviceOrIp: true,
+          deviceVersion: version,
+          updatedAt: new Date(nowMs).toISOString(),
+        });
+        res.setHeader('Set-Cookie', deviceCookieHeader(deviceToken, DEVICE_SESSION_MS / 1000));
+        const state = deriveMysteryState(updated, nowMs);
+        const reveal = state === 'RELEASED' ? await store.readRevealContent() : null;
+        return res.status(200).json(
+          buildPublicView(
+            updated,
+            nowMs,
+            { canManage: true, deviceAuthorized: true, ipAuthorized: false },
+            reveal
+          )
+        );
+      }
+
+      // Schedule, Release, Seal, Trust IP: check device/IP access if restricted + passphrase
+      const access = await checkOwnerAccess(req, record, nowMs);
+      if (hasAccessRestrictions(record) && !access.canManage) {
+        return sendError(403, 'device_not_authorized');
+      }
+
       const passphrase = body.passphrase;
       if (typeof passphrase !== 'string' || passphrase.length < 8 || passphrase.length > 128) {
         return sendError(401, 'unauthorized');
       }
 
-      const client = digest(String(req.ip || req.socket?.remoteAddress || 'unknown'));
-      if (!(await store.takeAttempt(client, nowMs))) {
+      if (!(await store.takeAttempt(clientKey, nowMs))) {
         res.setHeader('Retry-After', '900');
         return sendError(429, 'retry_later');
       }
@@ -176,6 +323,29 @@ export function createCarePackageApi({
       }
 
       const nowIso = new Date(nowMs).toISOString();
+
+      if (isTrustIp) {
+        if (!access.clientIpHash) {
+          return sendError(400, 'missing_ip');
+        }
+        const existing = Array.isArray(record.allowedIpHashes) ? record.allowedIpHashes : [];
+        const nextIps = [...new Set([...existing, access.clientIpHash])].slice(-10);
+        const updated = await store.writeState({
+          allowedIpHashes: nextIps,
+          requireDeviceOrIp: true,
+          updatedAt: nowIso,
+        });
+        const state = deriveMysteryState(updated, nowMs);
+        const reveal = state === 'RELEASED' ? await store.readRevealContent() : null;
+        return res.status(200).json(
+          buildPublicView(
+            updated,
+            nowMs,
+            { ...access, canManage: true, ipAuthorized: true },
+            reveal
+          )
+        );
+      }
 
       if (isSchedule) {
         const parsedTarget = validateTargetAt(body.targetAt);
@@ -206,7 +376,7 @@ export function createCarePackageApi({
         const updated = await store.writeState(patch);
         const state = deriveMysteryState(updated, nowMs);
         const reveal = state === 'RELEASED' ? await store.readRevealContent() : null;
-        return res.status(200).json(buildPublicView(updated, nowMs, reveal));
+        return res.status(200).json(buildPublicView(updated, nowMs, access, reveal));
       }
 
       if (isRelease) {
@@ -223,7 +393,7 @@ export function createCarePackageApi({
           updatedAt: nowIso,
         });
         const reveal = await store.readRevealContent();
-        return res.status(200).json(buildPublicView(updated, nowMs, reveal));
+        return res.status(200).json(buildPublicView(updated, nowMs, access, reveal));
       }
 
       if (isSeal) {
@@ -233,7 +403,7 @@ export function createCarePackageApi({
           archived: Boolean(body.archived),
           updatedAt: nowIso,
         });
-        return res.status(200).json(buildPublicView(updated, nowMs, null));
+        return res.status(200).json(buildPublicView(updated, nowMs, access, null));
       }
 
       return sendError(404, 'not_found');

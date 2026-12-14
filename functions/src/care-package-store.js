@@ -2,6 +2,8 @@ export function createCarePackageStore(db, bucket) {
   const root = db.collection('_privateKeepsakes').doc('care-package');
   const contentDoc = root.collection('content').doc('mystery');
   const attempts = root.collection('attempts');
+  const devices = root.collection('devices');
+  const enrollTokens = root.collection('enrollTokens');
 
   return {
     async readState() {
@@ -44,6 +46,37 @@ export function createCarePackageStore(db, bucket) {
         if (Number(error?.code) === 404) return null;
         throw error;
       }
+    },
+
+    async putDevice(id, value) {
+      await devices.doc(id).set(value);
+    },
+
+    async readDevice(id) {
+      const snap = await devices.doc(id).get();
+      return snap.exists ? snap.data() : null;
+    },
+
+    async deleteDevice(id) {
+      await devices.doc(id).delete();
+    },
+
+    async putEnrollToken(id, value) {
+      await enrollTokens.doc(id).set(value);
+    },
+
+    async consumeEnrollToken(id, now) {
+      return db.runTransaction(async (transaction) => {
+        const ref = enrollTokens.doc(id);
+        const snap = await transaction.get(ref);
+        if (!snap.exists) return null;
+        const data = snap.data();
+        transaction.delete(ref);
+        if (!data || !Number.isFinite(data.expiresAt) || data.expiresAt <= now) {
+          return null;
+        }
+        return data;
+      });
     },
 
     async takeAttempt(id, now) {

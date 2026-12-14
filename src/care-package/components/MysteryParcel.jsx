@@ -16,6 +16,9 @@ const DEFAULT_RECORD = {
   publicMessage: 'Our next comeback is being prepared.',
   updatedAt: null,
   serverNow: null,
+  canManage: false,
+  deviceAuthorized: false,
+  ipAuthorized: false,
   hasOwnerConfig: false,
   reveal: null,
 };
@@ -26,27 +29,47 @@ function toManilaOffsetIso(localDateTime) {
   return `${normalized}+08:00`;
 }
 
-export function MysteryParcel({ apiBase = API_BASE }) {
-  const [record, setRecord] = useState(DEFAULT_RECORD);
-  const [serverOffsetMs, setServerOffsetMs] = useState(0);
+export function MysteryParcel({
+  apiBase = API_BASE,
+  initialRecord = null,
+  initialDispatchMessage = '',
+}) {
+  const [record, setRecord] = useState(() => initialRecord || DEFAULT_RECORD);
+  const [serverOffsetMs, setServerOffsetMs] = useState(() => {
+    if (!initialRecord?.serverNow) return 0;
+    const parsed = Date.parse(initialRecord.serverNow);
+    return Number.isFinite(parsed) ? parsed - Date.now() : 0;
+  });
   const [nowMs, setNowMs] = useState(() => Date.now());
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialRecord);
   const [shakeNotice, setShakeNotice] = useState('');
   const [unboxed, setUnboxed] = useState(false);
 
-  // Owner dispatch controls (discreet panel)
-  const [ownerOpen, setOwnerOpen] = useState(false);
+  // Owner dispatch controls (rendered ONLY when record.canManage === true)
+  const [ownerOpen, setOwnerOpen] = useState(Boolean(initialDispatchMessage));
   const [passphrase, setPassphrase] = useState('');
   const [targetInput, setTargetInput] = useState('');
   const [messageInput, setMessageInput] = useState('');
-  const [ownerStatus, setOwnerStatus] = useState('');
+  const [ownerStatus, setOwnerStatus] = useState(initialDispatchMessage);
   const [ownerBusy, setOwnerBusy] = useState(false);
+
+  useEffect(() => {
+    if (initialRecord) {
+      setRecord(initialRecord);
+      setLoading(false);
+    }
+    if (initialDispatchMessage) {
+      setOwnerOpen(true);
+      setOwnerStatus(initialDispatchMessage);
+    }
+  }, [initialRecord, initialDispatchMessage]);
 
   const fetchState = useCallback(async () => {
     try {
       const response = await fetch(`${apiBase}/mystery`, {
         method: 'GET',
         cache: 'no-store',
+        credentials: 'same-origin',
       });
       if (!response.ok) return;
       const data = await response.json();
@@ -118,14 +141,17 @@ export function MysteryParcel({ apiBase = API_BASE }) {
     setShakeNotice('Our next comeback is still being carefully prepared for you.');
   };
 
-  const runOwnerAction = async (endpoint, payload) => {
+  const runOwnerAction = async (endpoint, payload = {}) => {
     setOwnerBusy(true);
     setOwnerStatus('');
     try {
       const response = await fetch(`${apiBase}/admin/${endpoint}`, {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ passphrase, ...payload }),
+        body: JSON.stringify(
+          endpoint === 'logout-device' ? payload : { passphrase, ...payload }
+        ),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data?.ok) {
@@ -133,6 +159,8 @@ export function MysteryParcel({ apiBase = API_BASE }) {
           setOwnerStatus('Hindi pa pooo — cannot release before the scheduled comeback time.');
         } else if (data?.error === 'unauthorized') {
           setOwnerStatus('Incorrect passphrase.');
+        } else if (data?.error === 'device_not_authorized') {
+          setOwnerStatus('This device or IP is not authorized.');
         } else if (data?.error === 'owner_not_configured') {
           setOwnerStatus('Owner passphrase has not been configured yet.');
         } else if (data?.error === 'retry_later') {
@@ -147,7 +175,14 @@ export function MysteryParcel({ apiBase = API_BASE }) {
       setServerOffsetMs(offset);
       setNowMs(Date.now() + offset);
       setRecord(data);
-      setOwnerStatus(`Updated (${data.state}).`);
+      if (endpoint === 'logout-device') {
+        setOwnerOpen(false);
+        setOwnerStatus('');
+      } else if (endpoint === 'trust-ip') {
+        setOwnerStatus('Current IP address added to Chico’s allowlist.');
+      } else {
+        setOwnerStatus(`Updated (${data.state}).`);
+      }
     } catch {
       setOwnerStatus('Network error while contacting server.');
     } finally {
@@ -262,89 +297,113 @@ export function MysteryParcel({ apiBase = API_BASE }) {
           </div>
         )}
 
-        {/* Discreet Owner Dispatch Panel */}
-        <div className="cp-owner-wrap">
-          <button
-            type="button"
-            className="cp-owner-toggle"
-            onClick={() => setOwnerOpen((prev) => !prev)}
-            aria-expanded={ownerOpen}
-          >
-            {ownerOpen ? 'Hide Chico’s Dispatch' : 'Chico’s Dispatch'}
-          </button>
+        {/* Owner Dispatch Panel — strictly hidden unless server confirms Keith's device or IP */}
+        {record.canManage === true && (
+          <div className="cp-owner-wrap">
+            <button
+              type="button"
+              className="cp-owner-toggle"
+              onClick={() => setOwnerOpen((prev) => !prev)}
+              aria-expanded={ownerOpen}
+            >
+              {ownerOpen ? 'Hide Chico’s Dispatch' : 'Chico’s Dispatch'}
+            </button>
 
-          {ownerOpen && (
-            <div className="cp-owner-panel">
-              <p className="cp-owner-hint">
-                Owner controls (Asia/Manila). Server time is enforced on every reveal.
-              </p>
-              <label className="cp-owner-field">
-                <span>Passphrase</span>
-                <input
-                  type="password"
-                  value={passphrase}
-                  onChange={(e) => setPassphrase(e.target.value)}
-                  placeholder="Enter owner passphrase"
-                  autoComplete="off"
-                />
-              </label>
-
-              <label className="cp-owner-field">
-                <span>Comeback date &amp; time (Asia/Manila)</span>
-                <input
-                  type="datetime-local"
-                  value={targetInput}
-                  onChange={(e) => setTargetInput(e.target.value)}
-                />
-              </label>
-
-              <label className="cp-owner-field">
-                <span>Public note (optional)</span>
-                <input
-                  type="text"
-                  value={messageInput}
-                  onChange={(e) => setMessageInput(e.target.value)}
-                  placeholder="Come back here with Chicooo when it's time."
-                />
-              </label>
-
-              <div className="cp-owner-actions">
-                <button
-                  type="button"
-                  disabled={ownerBusy || !passphrase}
-                  onClick={() =>
-                    runOwnerAction('schedule', {
-                      targetAt: toManilaOffsetIso(targetInput),
-                      ...(messageInput.trim() ? { publicMessage: messageInput.trim() } : {}),
-                    })
-                  }
-                >
-                  Save Schedule
-                </button>
-                <button
-                  type="button"
-                  disabled={ownerBusy || !passphrase}
-                  onClick={() => runOwnerAction('release', {})}
-                >
-                  Authorize Reveal
-                </button>
-                <button
-                  type="button"
-                  disabled={ownerBusy || !passphrase}
-                  onClick={() => runOwnerAction('seal', {})}
-                >
-                  Re-seal
-                </button>
-              </div>
-
-              {ownerStatus && (
-                <p className="cp-owner-status" role="status">
-                  {ownerStatus}
+            {ownerOpen && (
+              <div className="cp-owner-panel">
+                <p className="cp-owner-hint">
+                  Owner controls (Asia/Manila) ·{' '}
+                  {[
+                    record.deviceAuthorized ? 'Authorized device' : null,
+                    record.ipAuthorized ? 'Allowlisted IP' : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ') || 'Owner session'}
                 </p>
-              )}
-            </div>
-          )}
-        </div>
+                <label className="cp-owner-field">
+                  <span>Passphrase</span>
+                  <input
+                    type="password"
+                    value={passphrase}
+                    onChange={(e) => setPassphrase(e.target.value)}
+                    placeholder="Enter owner passphrase"
+                    autoComplete="off"
+                  />
+                </label>
+
+                <label className="cp-owner-field">
+                  <span>Comeback date &amp; time (Asia/Manila)</span>
+                  <input
+                    type="datetime-local"
+                    value={targetInput}
+                    onChange={(e) => setTargetInput(e.target.value)}
+                  />
+                </label>
+
+                <label className="cp-owner-field">
+                  <span>Public note (optional)</span>
+                  <input
+                    type="text"
+                    value={messageInput}
+                    onChange={(e) => setMessageInput(e.target.value)}
+                    placeholder="Come back here with Chicooo when it's time."
+                  />
+                </label>
+
+                <div className="cp-owner-actions">
+                  <button
+                    type="button"
+                    disabled={ownerBusy || !passphrase}
+                    onClick={() =>
+                      runOwnerAction('schedule', {
+                        targetAt: toManilaOffsetIso(targetInput),
+                        ...(messageInput.trim() ? { publicMessage: messageInput.trim() } : {}),
+                      })
+                    }
+                  >
+                    Save Schedule
+                  </button>
+                  <button
+                    type="button"
+                    disabled={ownerBusy || !passphrase}
+                    onClick={() => runOwnerAction('release')}
+                  >
+                    Authorize Reveal
+                  </button>
+                  <button
+                    type="button"
+                    disabled={ownerBusy || !passphrase}
+                    onClick={() => runOwnerAction('seal')}
+                  >
+                    Re-seal
+                  </button>
+                  <button
+                    type="button"
+                    disabled={ownerBusy || !passphrase}
+                    onClick={() => runOwnerAction('trust-ip')}
+                  >
+                    Trust This IP
+                  </button>
+                  {record.deviceAuthorized && (
+                    <button
+                      type="button"
+                      disabled={ownerBusy}
+                      onClick={() => runOwnerAction('logout-device')}
+                    >
+                      Forget This Device
+                    </button>
+                  )}
+                </div>
+
+                {ownerStatus && (
+                  <p className="cp-owner-status" role="status">
+                    {ownerStatus}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );

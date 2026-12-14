@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import {
   CARE_PACKAGE_PATH,
   createCarePackageApi,
   deriveMysteryState,
+  hashIp,
   hashOwnerPassphrase,
 } from '../src/care-package.js';
 
@@ -12,6 +13,8 @@ function createMemoryStore(initialState = null, initialReveal = null) {
   let state = initialState ? { ...initialState } : null;
   let reveal = initialReveal ? structuredClone(initialReveal) : null;
   const attempts = new Map();
+  const devices = new Map();
+  const enrollTokens = new Map();
 
   return {
     async readState() {
@@ -29,6 +32,25 @@ function createMemoryStore(initialState = null, initialReveal = null) {
     },
     async readRevealImage(name) {
       return name === 'secret.jpg' ? Buffer.from([1, 2, 3]) : null;
+    },
+    async putDevice(id, value) {
+      devices.set(id, { ...value });
+    },
+    async readDevice(id) {
+      const d = devices.get(id);
+      return d ? { ...d } : null;
+    },
+    async deleteDevice(id) {
+      devices.delete(id);
+    },
+    async putEnrollToken(id, value) {
+      enrollTokens.set(id, { ...value });
+    },
+    async consumeEnrollToken(id, now) {
+      const data = enrollTokens.get(id);
+      enrollTokens.delete(id);
+      if (!data || !Number.isFinite(data.expiresAt) || data.expiresAt <= now) return null;
+      return { ...data };
     },
     async takeAttempt(id, now) {
       const current = attempts.get(id);
@@ -273,4 +295,149 @@ test('owner schedule updates targetAt and rate limits repeated bad passphrases',
     throttled
   );
   assert.equal(throttled.statusCode, 429);
+});
+
+test('device enrollment cookie and IP allowlist restrict Chico dispatch visibility and admin actions', async () => {
+  const currentNow = Date.parse('2026-12-15T10:00:00+08:00');
+  const keithIp = '203.0.113.42';
+  const chicaIp = '198.51.100.7';
+  const { store, passphrase } = await setupConfiguredStore({
+    allowedIpHashes: [hashIp(keithIp)],
+    requireDeviceOrIp: true,
+    deviceVersion: 1,
+  });
+
+  // Mint one-time enrollment token
+  const rawToken = randomBytes(24).toString('base64url');
+  const tokenHash = createHash('sha256').update(rawToken).digest('hex');
+  await store.putEnrollToken(tokenHash, {
+    createdAt: currentNow,
+    expiresAt: currentNow + 900000,
+    label: 'Keith Phone',
+  });
+
+  const api = createCarePackageApi({ store, now: () => currentNow });
+
+  // 1. Chica's normal request gets canManage: false and never sees allowedIpHashes
+  let res = mockRes();
+  await api(
+    {
+      method: 'GET',
+      originalUrl: `${CARE_PACKAGE_PATH}/mystery`,
+      headers: { 'fastly-client-ip': chicaIp },
+    },
+    res
+  );
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.canManage, false);
+  assert.equal(res.body.allowedIpHashes, undefined);
+
+  // 2. Chica cannot call admin schedule even if she somehow guessed passphrase
+  res = mockRes();
+  await api(
+    {
+      method: 'POST',
+      originalUrl: `${CARE_PACKAGE_PATH}/admin/schedule`,
+      headers: { origin: 'https://chica.keicodes.dev', 'fastly-client-ip': chicaIp },
+      body: { passphrase, targetAt: '2026-12-25T23:11:00+08:00' },
+    },
+    res
+  );
+  assert.equal(res.statusCode, 403);
+  assert.equal(res.body.error, 'device_not_authorized');
+
+  // 3. Keith's allowlisted IP gets canManage: true
+  res = mockRes();
+  await api(
+    {
+      method: 'GET',
+      originalUrl: `${CARE_PACKAGE_PATH}/mystery`,
+      headers: { 'x-forwarded-for': `${keithIp}, 10.0.0.1` },
+    },
+    res
+  );
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.canManage, true);
+  assert.equal(res.body.ipAuthorized, true);
+
+  // 4. Keith enrolls his phone on a roaming IP using the one-time token
+  res = mockRes();
+  await api(
+    {
+      method: 'POST',
+      originalUrl: `${CARE_PACKAGE_PATH}/admin/enroll`,
+      headers: { origin: 'https://chica.keicodes.dev', 'fastly-client-ip': '192.0.2.88' },
+      body: { token: rawToken },
+    },
+    res
+  );
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.canManage, true);
+  assert.equal(res.body.deviceAuthorized, true);
+  const setCookie = res.headers['set-cookie'];
+  assert.ok(setCookie && setCookie.startsWith('__session='));
+  assert.ok(setCookie.includes('Path=/date/api/care-package'));
+  assert.ok(setCookie.includes('HttpOnly'));
+  const sessionCookie = setCookie.split(';')[0];
+
+  // Reusing the same enrollment token fails
+  res = mockRes();
+  await api(
+    {
+      method: 'POST',
+      originalUrl: `${CARE_PACKAGE_PATH}/admin/enroll`,
+      headers: { origin: 'https://chica.keicodes.dev', 'fastly-client-ip': '192.0.2.88' },
+      body: { token: rawToken },
+    },
+    res
+  );
+  assert.equal(res.statusCode, 401);
+
+  // Enrolled device on non-allowlisted IP still has canManage: true and can trust its IP
+  res = mockRes();
+  await api(
+    {
+      method: 'POST',
+      originalUrl: `${CARE_PACKAGE_PATH}/admin/trust-ip`,
+      headers: {
+        origin: 'https://chica.keicodes.dev',
+        'fastly-client-ip': '192.0.2.88',
+        cookie: sessionCookie,
+      },
+      body: { passphrase },
+    },
+    res
+  );
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.ipAuthorized, true);
+
+  // Logout device clears cookie and revokes session
+  res = mockRes();
+  await api(
+    {
+      method: 'POST',
+      originalUrl: `${CARE_PACKAGE_PATH}/admin/logout-device`,
+      headers: {
+        origin: 'https://chica.keicodes.dev',
+        'fastly-client-ip': '192.0.2.99',
+        cookie: sessionCookie,
+      },
+    },
+    res
+  );
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.canManage, false);
+  assert.ok(res.headers['set-cookie'].includes('Max-Age=0'));
+
+  // Replaying old cookie after logout fails
+  res = mockRes();
+  await api(
+    {
+      method: 'GET',
+      originalUrl: `${CARE_PACKAGE_PATH}/mystery`,
+      headers: { 'fastly-client-ip': '192.0.2.99', cookie: sessionCookie },
+    },
+    res
+  );
+  assert.equal(res.body.canManage, false);
 });

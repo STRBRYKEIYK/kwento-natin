@@ -37,6 +37,7 @@ describe('CarePackagePage', () => {
           state: 'UNSCHEDULED',
           publicMessage: 'Our next comeback is being prepared.',
           serverNow: '2026-12-14T14:00:00.000Z',
+          canManage: false,
           hasOwnerConfig: false,
         }),
       }))
@@ -101,6 +102,9 @@ describe('CarePackagePage', () => {
     // Close parcel modal via Escape
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    // Chico's Dispatch is completely hidden for non-owner visitors
+    expect(screen.queryByRole('button', { name: /Chico’s Dispatch/i })).not.toBeInTheDocument();
   });
 
   it('keeps mystery package sealed when counting down or awaiting Chico, and reveals only when RELEASED', async () => {
@@ -193,5 +197,66 @@ describe('CarePackagePage', () => {
     const chaptersSource = readFileSync(resolve(process.cwd(), 'src/care-package/content/chapters.js'), 'utf8');
     expect(chaptersSource).not.toContain('codeHash');
     expect(chaptersSource).not.toContain('CARE_PACKAGE_PASSPHRASE');
+  });
+
+  it('shows Chico’s Dispatch only when authorized via IP/device or ?dispatch= enrollment link', async () => {
+    // 1. Authorized IP / device
+    globalThis.fetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        ok: true,
+        id: 'mystery-09',
+        title: 'Special Delivery No. ???',
+        targetAt: null,
+        state: 'UNSCHEDULED',
+        publicMessage: 'Our next comeback is being prepared.',
+        serverNow: '2026-12-14T14:00:00.000Z',
+        canManage: true,
+        ipAuthorized: true,
+        deviceAuthorized: false,
+        hasOwnerConfig: true,
+      }),
+    });
+
+    const first = renderCarePackage();
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole('button', { name: /Buksan ang archive/i }));
+    await act(async () => {
+      vi.advanceTimersByTime(350);
+    });
+    vi.useRealTimers();
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Chico’s Dispatch/i })).toBeInTheDocument();
+    });
+    first.unmount();
+
+    // 2. One-time ?dispatch= enrollment token strips query string and unlocks dispatch panel
+    const origUrl = window.location.href;
+    window.history.replaceState({}, '', '/care-package/?dispatch=sample-one-time-token-123');
+    globalThis.fetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        ok: true,
+        id: 'mystery-09',
+        title: 'Special Delivery No. ???',
+        targetAt: null,
+        state: 'UNSCHEDULED',
+        publicMessage: 'Our next comeback is being prepared.',
+        serverNow: '2026-12-14T14:00:00.000Z',
+        canManage: true,
+        deviceAuthorized: true,
+        ipAuthorized: false,
+        hasOwnerConfig: true,
+      }),
+    });
+
+    renderCarePackage();
+
+    await waitFor(() => {
+      expect(window.location.search).toBe('');
+      expect(screen.getByText(/This device is now authorized for Chico’s Dispatch/i)).toBeInTheDocument();
+    });
+    window.history.replaceState({}, '', origUrl);
   });
 });
