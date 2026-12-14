@@ -61,6 +61,7 @@ export const LIB = [
     { title: 'Unlimited Love Card', blurb: 'Isang card at isang voucher — unlimited love mula kay Chicooo mo.', href: '/regalo/chicaaa', made: '2026-11-25', stamp: 'NOV 25', img: '/menu/img/chicaaa-card.png', iw: 600, ih: 600 },
     { title: 'Avocadoria · Ang Lasa ng Pag-alala', time: '11:11', blurb: 'ISANG LATA NG CHEESECAKE, APAT NA SURPRISE DELIVERY, AT ISANG MUNTING TRADISYON NA NAGSIMULA SA ABOKADO AT GATAS. ANG DATING LAMAN AY DESSERT, NGAYON AY MGA ALAALA NATIN.', href: '/avocadoria', made: '2026-12-02', stamp: 'DEC 2', img: '/menu/img/avocadoria.svg', iw: 1200, ih: 900 },
     { title: 'THE FLOWERS THAT NEVER WILT', time: '11:11', blurb: 'YUNG CROCHET FLOWERS NA GALING SA’YO. LIMANG MUNTING PASASALAMAT AT ISANG LIHAM PARA SA BABAENG NAGMAMAHAL SA AKIN.', href: '/gantsilyo', made: '2026-12-05', stamp: 'DEC 5', img: '/menu/img/gantsilyo.svg', iw: 1200, ih: 900 },
+    { title: 'Alagang Chicooo', time: '11:11', blurb: 'LITTLE PACKAGES, ENDLESS LOVE. WALONG MUNTING PADALA AT ALAALA NG PAG-AALAGA — AT ISANG SARADONG PARCEL NA SABAY NATING BUBUKSAN SA TAMANG ORAS.', href: '/care-package', made: '2026-12-14', stamp: 'DEC 14', img: '/menu/img/care-package.svg', iw: 1200, ih: 900 },
   ] },
 ];
 

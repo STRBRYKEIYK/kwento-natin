@@ -1,0 +1,197 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import CarePackagePage from './CarePackagePage.jsx';
+
+function renderCarePackage() {
+  return render(
+    <MemoryRouter initialEntries={['/care-package']}>
+      <CarePackagePage />
+    </MemoryRouter>
+  );
+}
+
+describe('CarePackagePage', () => {
+  beforeEach(() => {
+    window.sessionStorage.clear();
+    vi.stubGlobal('scrollTo', vi.fn());
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      }
+    );
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({
+          ok: true,
+          id: 'mystery-09',
+          title: 'Special Delivery No. ???',
+          targetAt: null,
+          state: 'UNSCHEDULED',
+          publicMessage: 'Our next comeback is being prepared.',
+          serverNow: '2026-12-14T14:00:00.000Z',
+          hasOwnerConfig: false,
+        }),
+      }))
+    );
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('opens from the sealed arrival parcel into all 8 chronological chapters, interlude, and bonus memories', async () => {
+    renderCarePackage();
+
+    const openBtn = screen.getByRole('button', { name: /Buksan ang archive/i });
+    vi.useFakeTimers();
+    fireEvent.click(openBtn);
+    await act(async () => {
+      vi.advanceTimersByTime(350);
+    });
+    vi.useRealTimers();
+
+    expect(screen.getByText('Our Little Memories')).toBeInTheDocument();
+    expect(screen.getByText('0 / 8 parcels opened')).toBeInTheDocument();
+
+    // Verify all 8 chapters in chronological order
+    const expectedTitles = [
+      'The First Care Package',
+      'Mini Care Package',
+      'Five Cheeseburgers & A Coincidence',
+      'Cooking Together From Afar',
+      'Alagang Chicooo',
+      'A Little Package for Your Well-Being',
+      'Avocado Comfort Package',
+      'Operation Care Package',
+    ];
+    for (const title of expectedTitles) {
+      expect(screen.getByRole('heading', { level: 3, name: title })).toBeInTheDocument();
+    }
+
+    // Interlude and bonus Avocadoria link
+    expect(screen.getByText('QUIET INTERLUDE · NOT A NEW DELIVERY')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Visit Avocadoria Keepsake/i })).toHaveAttribute('href', '/avocadoria');
+
+    // Open Chapter 03 (no supplied photos -> honest placeholder)
+    fireEvent.click(screen.getByRole('button', { name: /Open parcel 03/i }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByText('A little memory still to be added')).toBeInTheDocument();
+
+    // Navigate to Chapter 04 -> 05 (Namesake)
+    fireEvent.click(screen.getByRole('button', { name: /Next Parcel/i }));
+    expect(screen.getByText('STAGE 01 · NOV 5 DELIVERY')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Next Parcel/i }));
+    expect(screen.getByText('“ALAGANG CHICOOOO”')).toBeInTheDocument();
+
+    // Open lightbox on Chapter 05 photo and close via Escape
+    fireEvent.click(screen.getByRole('button', { name: /View full size photo/i }));
+    expect(screen.getByRole('dialog', { name: 'Full size photograph' })).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: 'Full size photograph' })).not.toBeInTheDocument();
+
+    // Close parcel modal via Escape
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('keeps mystery package sealed when counting down or awaiting Chico, and reveals only when RELEASED', async () => {
+    const scenarios = [
+      {
+        state: 'COUNTING_DOWN',
+        targetAt: '2026-12-20T23:11:00+08:00',
+        serverNow: '2026-12-19T23:11:00+08:00',
+        expectedText: /Hindi pa pooo!/i,
+      },
+      {
+        state: 'AWAITING_CHICO',
+        targetAt: '2026-12-20T23:11:00+08:00',
+        serverNow: '2026-12-20T23:15:00+08:00',
+        expectedText: /Sabay natin itong bubuksan kapag ready na tayo/i,
+      },
+    ];
+
+    for (const s of scenarios) {
+      globalThis.fetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          ok: true,
+          id: 'mystery-09',
+          title: 'Special Delivery No. ???',
+          targetAt: s.targetAt,
+          state: s.state,
+          publicMessage: 'Come back here with Chicooo when it’s time.',
+          serverNow: s.serverNow,
+          hasOwnerConfig: true,
+        }),
+      });
+
+      const { unmount } = renderCarePackage();
+      vi.useFakeTimers();
+      fireEvent.click(screen.getByRole('button', { name: /Buksan ang archive/i }));
+      await act(async () => {
+        vi.advanceTimersByTime(350);
+      });
+      vi.useRealTimers();
+
+      await waitFor(() => {
+        expect(screen.getByText(/Comeback appointment/i)).toBeInTheDocument();
+      });
+
+      const mysteryBtn = screen.getByRole('button', { name: /Special delivery for my Chicaaa/i });
+      fireEvent.click(mysteryBtn);
+      expect(screen.getByRole('status')).toHaveTextContent(s.expectedText);
+      unmount();
+    }
+
+    // Authorized RELEASED state
+    globalThis.fetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        ok: true,
+        id: 'mystery-09',
+        title: 'Special Delivery No. 09',
+        targetAt: '2026-12-20T23:11:00+08:00',
+        state: 'RELEASED',
+        publicMessage: 'Come back here with Chicooo when it’s time.',
+        serverNow: '2026-12-20T23:15:00+08:00',
+        hasOwnerConfig: true,
+        reveal: {
+          title: 'Welcome Home Care Box',
+          story: 'Sabay natin itong binuksan, Asawaaaa!',
+          contents: ['Handwritten letter', 'Warm matcha & cookies'],
+          photos: [],
+        },
+      }),
+    });
+
+    renderCarePackage();
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole('button', { name: /Buksan ang archive/i }));
+    await act(async () => {
+      vi.advanceTimersByTime(350);
+    });
+    vi.useRealTimers();
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Buksan kasama si Chicooo/i })).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Buksan kasama si Chicooo/i }));
+    expect(screen.getByText('Welcome Home Care Box')).toBeInTheDocument();
+    expect(screen.getByText('Handwritten letter')).toBeInTheDocument();
+  });
+
+  it('never embeds unreleased mystery payload or owner credentials in static frontend source', () => {
+    const chaptersSource = readFileSync(resolve(process.cwd(), 'src/care-package/content/chapters.js'), 'utf8');
+    expect(chaptersSource).not.toContain('codeHash');
+    expect(chaptersSource).not.toContain('CARE_PACKAGE_PASSPHRASE');
+  });
+});

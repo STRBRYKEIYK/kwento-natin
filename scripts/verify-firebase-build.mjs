@@ -26,6 +26,7 @@ required.push('sa-wakas/index.html', 'menu/img/sa-wakas.svg');
 required.push('lutong-pagmamahal/index.html', 'menu/img/lutong-pagmamahal.svg');
 required.push('kabisado/index.html', 'menu/img/kabisado.svg');
 required.push('may-ilaw/index.html', 'menu/img/may-ilaw.svg', 'scenes/may-ilaw-arrival.jpg', 'scenes/may-ilaw-doorway.jpg', 'scenes/may-ilaw-kitchen.jpg', 'scenes/may-ilaw-terrace.jpg', 'scenes/may-ilaw-warm-light.jpg');
+required.push('care-package/index.html', 'menu/img/care-package.svg');
 required.push('models/tahanan/capybara.glb', 'models/tahanan/flowers.glb', 'models/tahanan/avocadoria.glb', 'models/tahanan/manifest.json');
 for (const file of required) await access(resolve(root, 'main', file));
 const tahanan = await readFile(resolve(root, 'main/tahanan/index.html'), 'utf8');
@@ -56,6 +57,10 @@ const mayIlaw = await readFile(resolve(root, 'main/may-ilaw/index.html'), 'utf8'
 assert.ok(mayIlaw.includes("<title>11:11 PM · MAY ILAW NA NAGHIHINTAY SA'YO — CHICO & CHICA</title>"));
 assert.ok(mayIlaw.includes('noindex,nofollow,noarchive'));
 assert.ok(!mayIlaw.includes('content="undefined"'));
+const carePackage = await readFile(resolve(root, 'main/care-package/index.html'), 'utf8');
+assert.ok(carePackage.includes('<title>11:11 PM · ALAGANG CHICOOO — LITTLE PACKAGES, ENDLESS LOVE</title>'));
+assert.ok(carePackage.includes('noindex,nofollow,noarchive'));
+assert.ok(!carePackage.includes('content="undefined"'));
 const fourth = await readFile(resolve(root, 'main/four-months/index.html'), 'utf8');
 assert.ok(fourth.includes('<title>12:12 AM · FOUR MONTHS, A THOUSAND LITTLE THINGS</title>'));
 assert.ok(fourth.includes('APAT NA BUWAN. MGA MUNTING ALAALA.'));

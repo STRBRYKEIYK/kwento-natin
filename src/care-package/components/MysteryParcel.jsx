@@ -1,0 +1,351 @@
+import { useCallback, useEffect, useState } from 'react';
+import {
+  computeRemainingMs,
+  deriveMysteryState,
+  formatManilaAppointment,
+  splitDuration,
+} from '../countdown.js';
+
+const API_BASE = '/date/api/care-package';
+
+const DEFAULT_RECORD = {
+  id: 'mystery-09',
+  title: 'Special Delivery No. ???',
+  targetAt: null,
+  state: 'UNSCHEDULED',
+  publicMessage: 'Our next comeback is being prepared.',
+  updatedAt: null,
+  serverNow: null,
+  hasOwnerConfig: false,
+  reveal: null,
+};
+
+function toManilaOffsetIso(localDateTime) {
+  if (!localDateTime) return null;
+  const normalized = localDateTime.length === 16 ? `${localDateTime}:00` : localDateTime;
+  return `${normalized}+08:00`;
+}
+
+export function MysteryParcel({ apiBase = API_BASE }) {
+  const [record, setRecord] = useState(DEFAULT_RECORD);
+  const [serverOffsetMs, setServerOffsetMs] = useState(0);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const [loading, setLoading] = useState(true);
+  const [shakeNotice, setShakeNotice] = useState('');
+  const [unboxed, setUnboxed] = useState(false);
+
+  // Owner dispatch controls (discreet panel)
+  const [ownerOpen, setOwnerOpen] = useState(false);
+  const [passphrase, setPassphrase] = useState('');
+  const [targetInput, setTargetInput] = useState('');
+  const [messageInput, setMessageInput] = useState('');
+  const [ownerStatus, setOwnerStatus] = useState('');
+  const [ownerBusy, setOwnerBusy] = useState(false);
+
+  const fetchState = useCallback(async () => {
+    try {
+      const response = await fetch(`${apiBase}/mystery`, {
+        method: 'GET',
+        cache: 'no-store',
+      });
+      if (!response.ok) return;
+      const data = await response.json();
+      if (!data?.ok) return;
+      const parsedServerNow = data.serverNow ? Date.parse(data.serverNow) : Date.now();
+      const localNow = Date.now();
+      const offset = Number.isFinite(parsedServerNow) ? parsedServerNow - localNow : 0;
+      setServerOffsetMs(offset);
+      setNowMs(localNow + offset);
+      setRecord(data);
+    } catch {
+      // Keep current state cleanly if offline
+    } finally {
+      setLoading(false);
+    }
+  }, [apiBase]);
+
+  useEffect(() => {
+    fetchState();
+  }, [fetchState]);
+
+  useEffect(() => {
+    const tick = () => setNowMs(Date.now() + serverOffsetMs);
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        fetchState();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [serverOffsetMs, fetchState]);
+
+  const effectiveState = deriveMysteryState(
+    {
+      ...record,
+      released: record.released === true || record.state === 'RELEASED',
+      archived: record.archived === true || record.state === 'ARCHIVED',
+    },
+    nowMs
+  );
+  const remainingMs =
+    effectiveState === 'COUNTING_DOWN'
+      ? computeRemainingMs(record.targetAt, nowMs)
+      : effectiveState === 'AWAITING_CHICO' || effectiveState === 'RELEASED' || effectiveState === 'ARCHIVED'
+        ? 0
+        : null;
+  const digits = splitDuration(remainingMs);
+  const appointmentText = formatManilaAppointment(record.targetAt);
+
+  const handleSealedTap = () => {
+    if (effectiveState === 'RELEASED') {
+      setUnboxed(true);
+      setShakeNotice('');
+      return;
+    }
+    if (effectiveState === 'AWAITING_CHICO') {
+      setShakeNotice('It’s time, Asawaaaa! Sabay natin itong bubuksan kapag ready na tayo ni Chico.');
+      return;
+    }
+    if (effectiveState === 'COUNTING_DOWN') {
+      setShakeNotice('Hindi pa pooo! May nakatakdang oras tayo para sabay natin itong buksan.');
+      return;
+    }
+    setShakeNotice('Our next comeback is still being carefully prepared for you.');
+  };
+
+  const runOwnerAction = async (endpoint, payload) => {
+    setOwnerBusy(true);
+    setOwnerStatus('');
+    try {
+      const response = await fetch(`${apiBase}/admin/${endpoint}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ passphrase, ...payload }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data?.ok) {
+        if (data?.error === 'too_early') {
+          setOwnerStatus('Hindi pa pooo — cannot release before the scheduled comeback time.');
+        } else if (data?.error === 'unauthorized') {
+          setOwnerStatus('Incorrect passphrase.');
+        } else if (data?.error === 'owner_not_configured') {
+          setOwnerStatus('Owner passphrase has not been configured yet.');
+        } else if (data?.error === 'retry_later') {
+          setOwnerStatus('Too many attempts. Please wait 15 minutes.');
+        } else {
+          setOwnerStatus(data?.error || 'Could not update mystery package.');
+        }
+        return;
+      }
+      const parsedServerNow = data.serverNow ? Date.parse(data.serverNow) : Date.now();
+      const offset = Number.isFinite(parsedServerNow) ? parsedServerNow - Date.now() : serverOffsetMs;
+      setServerOffsetMs(offset);
+      setNowMs(Date.now() + offset);
+      setRecord(data);
+      setOwnerStatus(`Updated (${data.state}).`);
+    } catch {
+      setOwnerStatus('Network error while contacting server.');
+    } finally {
+      setOwnerBusy(false);
+    }
+  };
+
+  return (
+    <section className="cp-mystery-section" aria-labelledby="cp-mystery-title">
+      <div className="cp-mystery-card">
+        <div className="cp-mystery-head">
+          <span className="cp-mystery-badge">SPECIAL DELIVERY NO. ???</span>
+          <h2 id="cp-mystery-title" className="cp-mystery-title">
+            {record.title || 'Special Delivery No. ???'}
+          </h2>
+          <p className="cp-mystery-lead">
+            {effectiveState === 'UNSCHEDULED' && 'Our next comeback is being prepared.'}
+            {effectiveState === 'COUNTING_DOWN' && 'Something new is waiting for our next moment together.'}
+            {effectiveState === 'AWAITING_CHICO' && 'IT’S TIME, ASAWAAAA! SABAY NATIN ITONG BUKSAN KAPAG READY NA TAYO.'}
+            {effectiveState === 'RELEASED' && 'Sabay na nating binubuksan ang bagong padala, Asawaaaa!'}
+            {effectiveState === 'ARCHIVED' && 'This special delivery has joined our collection.'}
+          </p>
+        </div>
+
+        {/* Countdown Grid */}
+        <div className="cp-countdown-grid" aria-label="Comeback countdown">
+          {[
+            ['DAYS', digits.days],
+            ['HOURS', digits.hours],
+            ['MINUTES', digits.minutes],
+            ['SECONDS', digits.seconds],
+          ].map(([label, val]) => (
+            <div key={label} className="cp-count-cell">
+              <span className="cp-count-num">{val}</span>
+              <span className="cp-count-lbl">{label}</span>
+            </div>
+          ))}
+        </div>
+
+        {appointmentText && (
+          <p className="cp-appointment-line">
+            Comeback appointment: <strong>{appointmentText}</strong>
+          </p>
+        )}
+
+        {record.publicMessage && (
+          <p className="cp-public-note">{record.publicMessage}</p>
+        )}
+
+        {/* Interactive Mystery Parcel */}
+        {effectiveState === 'RELEASED' && unboxed && record.reveal ? (
+          <div className="cp-reveal-panel">
+            <span className="cp-reveal-tag">AUTHORIZED REVEAL · SABAY NATIN BINUKSAN</span>
+            <h3>{record.reveal.title}</h3>
+            {record.reveal.story && <p className="cp-reveal-story">{record.reveal.story}</p>}
+            {Array.isArray(record.reveal.contents) && record.reveal.contents.length > 0 && (
+              <ul className="cp-reveal-list">
+                {record.reveal.contents.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            )}
+            {Array.isArray(record.reveal.photos) && record.reveal.photos.length > 0 && (
+              <div className="cp-reveal-photos">
+                {record.reveal.photos.map((photo, idx) => (
+                  <figure key={photo.src || idx} className="cp-reveal-polaroid">
+                    <img src={photo.src} alt={photo.alt || 'New care package memory'} />
+                    {photo.caption && <figcaption>{photo.caption}</figcaption>}
+                  </figure>
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="cp-mystery-box-wrap">
+            <button
+              type="button"
+              className={`cp-mystery-parcel${shakeNotice ? ' is-nudged' : ''}${effectiveState === 'RELEASED' ? ' is-ready' : ''}`}
+              onClick={handleSealedTap}
+              aria-label={
+                effectiveState === 'RELEASED'
+                  ? 'Buksan kasama si Chicooo'
+                  : 'Special delivery for my Chicaaa — still sealed'
+              }
+            >
+              <span className="cp-mystery-ribbon-v" aria-hidden="true" />
+              <span className="cp-mystery-ribbon-h" aria-hidden="true" />
+              <span className="cp-mystery-label">Special delivery for my Chicaaa</span>
+              <span className="cp-mystery-wax" aria-hidden="true">
+                {effectiveState === 'RELEASED' ? 'OPEN' : 'SEALED'}
+              </span>
+              <span className="cp-mystery-cta">
+                {effectiveState === 'RELEASED'
+                  ? 'Buksan kasama si Chicooo'
+                  : 'Open my package'}
+              </span>
+            </button>
+
+            <p className="cp-mystery-footnote">
+              {loading
+                ? 'Checking appointment clock...'
+                : effectiveState === 'AWAITING_CHICO'
+                  ? 'The countdown has finished, and the seal stays closed until Chico authorizes opening it together.'
+                  : 'Come back here with Chicooo when it’s time.'}
+            </p>
+
+            {shakeNotice && (
+              <p className="cp-shake-toast" role="status">
+                {shakeNotice}
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* Discreet Owner Dispatch Panel */}
+        <div className="cp-owner-wrap">
+          <button
+            type="button"
+            className="cp-owner-toggle"
+            onClick={() => setOwnerOpen((prev) => !prev)}
+            aria-expanded={ownerOpen}
+          >
+            {ownerOpen ? 'Hide Chico’s Dispatch' : 'Chico’s Dispatch'}
+          </button>
+
+          {ownerOpen && (
+            <div className="cp-owner-panel">
+              <p className="cp-owner-hint">
+                Owner controls (Asia/Manila). Server time is enforced on every reveal.
+              </p>
+              <label className="cp-owner-field">
+                <span>Passphrase</span>
+                <input
+                  type="password"
+                  value={passphrase}
+                  onChange={(e) => setPassphrase(e.target.value)}
+                  placeholder="Enter owner passphrase"
+                  autoComplete="off"
+                />
+              </label>
+
+              <label className="cp-owner-field">
+                <span>Comeback date &amp; time (Asia/Manila)</span>
+                <input
+                  type="datetime-local"
+                  value={targetInput}
+                  onChange={(e) => setTargetInput(e.target.value)}
+                />
+              </label>
+
+              <label className="cp-owner-field">
+                <span>Public note (optional)</span>
+                <input
+                  type="text"
+                  value={messageInput}
+                  onChange={(e) => setMessageInput(e.target.value)}
+                  placeholder="Come back here with Chicooo when it's time."
+                />
+              </label>
+
+              <div className="cp-owner-actions">
+                <button
+                  type="button"
+                  disabled={ownerBusy || !passphrase}
+                  onClick={() =>
+                    runOwnerAction('schedule', {
+                      targetAt: toManilaOffsetIso(targetInput),
+                      ...(messageInput.trim() ? { publicMessage: messageInput.trim() } : {}),
+                    })
+                  }
+                >
+                  Save Schedule
+                </button>
+                <button
+                  type="button"
+                  disabled={ownerBusy || !passphrase}
+                  onClick={() => runOwnerAction('release', {})}
+                >
+                  Authorize Reveal
+                </button>
+                <button
+                  type="button"
+                  disabled={ownerBusy || !passphrase}
+                  onClick={() => runOwnerAction('seal', {})}
+                >
+                  Re-seal
+                </button>
+              </div>
+
+              {ownerStatus && (
+                <p className="cp-owner-status" role="status">
+                  {ownerStatus}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

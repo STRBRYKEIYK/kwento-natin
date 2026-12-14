@@ -9865,6 +9865,123 @@
       "md5": "q/c+Jv+mRlPnKcBwvQspPQ==",
       "generation": "1797167675632696",
       "verified": true
+    },
+    "5df3adbcb38e8cc5c75bfbca5df49dc2326a93058ae0bed8c6ac113142b9b75b": {
+      "object": "library/sha256/5df3adbcb38e8cc5c75bfbca5df49dc2326a93058ae0bed8c6ac113142b9b75b.jpg",
+      "token": "2e62a8bb-0166-4b53-9ade-68bc76b70fcd",
+      "bytes": 112824,
+      "contentType": "image/jpeg",
+      "md5": "9RzxwSus/YDjhi9dkuyoCQ==",
+      "generation": "1797257838505145",
+      "verified": true
+    },
+    "c890f0e16dbb2bde702aada1cff74fecc545e45ab2eae54f7e5bb3b2ae6e269e": {
+      "object": "library/sha256/c890f0e16dbb2bde702aada1cff74fecc545e45ab2eae54f7e5bb3b2ae6e269e.jpg",
+      "token": "bc6c6d6f-302f-4c56-b3a5-605cb8a03d8c",
+      "bytes": 109926,
+      "contentType": "image/jpeg",
+      "md5": "WsJGJ/2N+2Ee79YH8UGNGQ==",
+      "generation": "1797257838975249",
+      "verified": true
+    },
+    "b5328dbc7caeeacd0d9049795528d11bde64dd216eca2d38bbab2363ec910720": {
+      "object": "library/sha256/b5328dbc7caeeacd0d9049795528d11bde64dd216eca2d38bbab2363ec910720.jpg",
+      "token": "1f0f0775-2007-456c-9f16-e7fd3c7ec310",
+      "bytes": 117930,
+      "contentType": "image/jpeg",
+      "md5": "k09KGZYxNj4L+t0zroLTRg==",
+      "generation": "1797257839395625",
+      "verified": true
+    },
+    "7853b3a3ed7253ecb03a10c9ae78a6545bfa82f99b6edc7f8961f4021ba9d19b": {
+      "object": "library/sha256/7853b3a3ed7253ecb03a10c9ae78a6545bfa82f99b6edc7f8961f4021ba9d19b.jpg",
+      "token": "c256908b-6fb1-484f-891a-278359705f93",
+      "bytes": 82762,
+      "contentType": "image/jpeg",
+      "md5": "Rdv0nbHVq+I5rWIZJojKyA==",
+      "generation": "1797257839825502",
+      "verified": true
+    },
+    "4f9d7dda5794a2e468619e61a7695e3e66c2f5ccc6a5d831da99425a0150aabf": {
+      "object": "library/sha256/4f9d7dda5794a2e468619e61a7695e3e66c2f5ccc6a5d831da99425a0150aabf.jpg",
+      "token": "431794d4-3ad2-42b8-8920-086a20decb27",
+      "bytes": 109203,
+      "contentType": "image/jpeg",
+      "md5": "fx/zL/4G2arGAeRBz15uJQ==",
+      "generation": "1797257840245042",
+      "verified": true
+    },
+    "5271bfc7944b884ae3686a15d919e6a6d12639fba2389fedd5eed9ed6485fb7d": {
+      "object": "library/sha256/5271bfc7944b884ae3686a15d919e6a6d12639fba2389fedd5eed9ed6485fb7d.jpg",
+      "token": "1b64e48e-ff5a-46e6-8743-5a65a6f66872",
+      "bytes": 52273,
+      "contentType": "image/jpeg",
+      "md5": "FaVjKlkIiVMT2n/y1SeD/w==",
+      "generation": "1797257840753969",
+      "verified": true
+    },
+    "5c2ea69f4f0dc123e018ca06b320e9e15933a314afff2a424f088b87562ba47a": {
+      "object": "library/sha256/5c2ea69f4f0dc123e018ca06b320e9e15933a314afff2a424f088b87562ba47a.jpg",
+      "token": "e8a3e15f-77c7-4833-b241-5e7ba40f7065",
+      "bytes": 106067,
+      "contentType": "image/jpeg",
+      "md5": "D9y+WaZFJ3OGUGUlwQfyrQ==",
+      "generation": "1797257841371256",
+      "verified": true
+    },
+    "a391f79a78b650528a5e52cfe62506d0f45c6a900c069dc66a998e5e2b9a4c9f": {
+      "object": "library/sha256/a391f79a78b650528a5e52cfe62506d0f45c6a900c069dc66a998e5e2b9a4c9f.jpg",
+      "token": "b80dd35b-1e62-4cbb-970a-9740dc479813",
+      "bytes": 26733,
+      "contentType": "image/jpeg",
+      "md5": "7iYqf95WRkVu1Opgna8tmw==",
+      "generation": "1797257841819438",
+      "verified": true
+    },
+    "f0878dc46e85c72e804579539bf149bf61eba8d58a7d98bf0ffab5d0a9c1b61a": {
+      "object": "library/sha256/f0878dc46e85c72e804579539bf149bf61eba8d58a7d98bf0ffab5d0a9c1b61a.png",
+      "token": "2be01d06-bc42-4868-9537-3a6235cc2ce3",
+      "bytes": 135380,
+      "contentType": "image/png",
+      "md5": "OZRhY5Ck9KvNKO+BmjFiHQ==",
+      "generation": "1797257842340798",
+      "verified": true
+    },
+    "2e30a57e504e862a002674e6452a2681de67cc5e5cedfb404453cac6dd050196": {
+      "object": "library/sha256/2e30a57e504e862a002674e6452a2681de67cc5e5cedfb404453cac6dd050196.jpg",
+      "token": "155c7cdd-62e5-4499-b578-3c3f2c17cf00",
+      "bytes": 46398,
+      "contentType": "image/jpeg",
+      "md5": "EQrGFl8Xm+DKoG1j8j/TZQ==",
+      "generation": "1797257842752466",
+      "verified": true
+    },
+    "607260a5e3791cc6133ab6524cd96f492c6b724f4d320a20c307f2d8bd9ca839": {
+      "object": "library/sha256/607260a5e3791cc6133ab6524cd96f492c6b724f4d320a20c307f2d8bd9ca839.jpg",
+      "token": "d3ea1431-5ec2-4651-b8ce-e846c1d37886",
+      "bytes": 131094,
+      "contentType": "image/jpeg",
+      "md5": "rSEn2iNG02p/Vx7ZynLjYw==",
+      "generation": "1797257843368535",
+      "verified": true
+    },
+    "a14f06dbb8beb51b8f2fbcf26eaffe2ef6a3ac6cd7108d27133be9ca3efc3acb": {
+      "object": "library/sha256/a14f06dbb8beb51b8f2fbcf26eaffe2ef6a3ac6cd7108d27133be9ca3efc3acb.jpg",
+      "token": "46cd9cc1-718c-4a9a-9623-09e3bf89ec03",
+      "bytes": 57292,
+      "contentType": "image/jpeg",
+      "md5": "o2pr3c12UWd3ztbN8xZM2A==",
+      "generation": "1797257855042546",
+      "verified": true
+    },
+    "7d801dd19631b05dc236d8d4a0777f7a9bbcde94f204372fcbfbc7b4939722f4": {
+      "object": "library/sha256/7d801dd19631b05dc236d8d4a0777f7a9bbcde94f204372fcbfbc7b4939722f4.jpg",
+      "token": "44eb95ea-2b2c-49cd-92d5-b3d6da34129e",
+      "bytes": 110794,
+      "contentType": "image/jpeg",
+      "md5": "45jeyY51I/F2GW/qTvkVIw==",
+      "generation": "1797257855933668",
+      "verified": true
     }
   },
   "paths": {
@@ -11063,7 +11180,20 @@
     "/assets/kabisado/kabisado.mp3": "c065dc0a847e3d585d0a456a185ae34f9647ee0c866db6179ff217b8e4216dbf",
     "/assets/kabisado/contact-header.jpg": "e5847a1ab8d607d3ff6ce492ded7994694dd09b996664edb821e7da9467f5632",
     "/assets/kabisado/dec12-moment.mp4": "23b49589f31d825d4a3ab5dd93bed1cf7293442ba2e64fdf46949ad0818b9078",
-    "/assets/may-ilaw/simple.mp3": "2cc4cfd178cdf9844813f8f7c29d7f1833af4e76327ed859e55762d02ba2fdcb"
+    "/assets/may-ilaw/simple.mp3": "2cc4cfd178cdf9844813f8f7c29d7f1833af4e76327ed859e55762d02ba2fdcb",
+    "/assets/care-package/bonus-nov20-mcdo.jpg": "5df3adbcb38e8cc5c75bfbca5df49dc2326a93058ae0bed8c6ac113142b9b75b",
+    "/assets/care-package/ch01-oct02-watsons.jpg": "c890f0e16dbb2bde702aada1cff74fecc545e45ab2eae54f7e5bb3b2ae6e269e",
+    "/assets/care-package/ch02-oct04-watsons.jpg": "b5328dbc7caeeacd0d9049795528d11bde64dd216eca2d38bbab2363ec910720",
+    "/assets/care-package/ch04-nov06-pasta-closeup.jpg": "7853b3a3ed7253ecb03a10c9ae78a6545bfa82f99b6edc7f8961f4021ba9d19b",
+    "/assets/care-package/ch04-nov06-pasta-plate.jpg": "4f9d7dda5794a2e468619e61a7695e3e66c2f5ccc6a5d831da99425a0150aabf",
+    "/assets/care-package/ch04-nov06-truffle-oil.jpg": "5271bfc7944b884ae3686a15d919e6a6d12639fba2389fedd5eed9ed6485fb7d",
+    "/assets/care-package/ch05-nov09-alagang-chicooo.jpg": "5c2ea69f4f0dc123e018ca06b320e9e15933a314afff2a424f088b87562ba47a",
+    "/assets/care-package/ch07-nov21-big-scoop.jpg": "a391f79a78b650528a5e52cfe62506d0f45c6a900c069dc66a998e5e2b9a4c9f",
+    "/assets/care-package/ch07-nov21-dispatch-note.png": "f0878dc46e85c72e804579539bf149bf61eba8d58a7d98bf0ffab5d0a9c1b61a",
+    "/assets/care-package/ch08-dec05-cobe-apple.jpg": "2e30a57e504e862a002674e6452a2681de67cc5e5cedfb404453cac6dd050196",
+    "/assets/care-package/ch08-dec05-fruit-table.jpg": "607260a5e3791cc6133ab6524cd96f492c6b724f4d320a20c307f2d8bd9ca839",
+    "/assets/care-package/ch08-dec05-kids-apples.jpg": "a14f06dbb8beb51b8f2fbcf26eaffe2ef6a3ac6cd7108d27133be9ca3efc3acb",
+    "/assets/care-package/ch08-dec05-spread.jpg": "7d801dd19631b05dc236d8d4a0777f7a9bbcde94f204372fcbfbc7b4939722f4"
   },
   "sources": {
     "apps/date-scheduler/public/five/img/b1.jpg": "bc38ecbcf22ee471a7d158eb5898e0fd88383d6b0477528b37c485a442d03e96",
@@ -12261,6 +12391,19 @@
     "public/assets/kabisado/kabisado.mp3": "c065dc0a847e3d585d0a456a185ae34f9647ee0c866db6179ff217b8e4216dbf",
     "public/assets/kabisado/contact-header.jpg": "e5847a1ab8d607d3ff6ce492ded7994694dd09b996664edb821e7da9467f5632",
     "public/assets/kabisado/dec12-moment.mp4": "23b49589f31d825d4a3ab5dd93bed1cf7293442ba2e64fdf46949ad0818b9078",
-    "public/assets/may-ilaw/simple.mp3": "2cc4cfd178cdf9844813f8f7c29d7f1833af4e76327ed859e55762d02ba2fdcb"
+    "public/assets/may-ilaw/simple.mp3": "2cc4cfd178cdf9844813f8f7c29d7f1833af4e76327ed859e55762d02ba2fdcb",
+    "public/assets/care-package/bonus-nov20-mcdo.jpg": "5df3adbcb38e8cc5c75bfbca5df49dc2326a93058ae0bed8c6ac113142b9b75b",
+    "public/assets/care-package/ch01-oct02-watsons.jpg": "c890f0e16dbb2bde702aada1cff74fecc545e45ab2eae54f7e5bb3b2ae6e269e",
+    "public/assets/care-package/ch02-oct04-watsons.jpg": "b5328dbc7caeeacd0d9049795528d11bde64dd216eca2d38bbab2363ec910720",
+    "public/assets/care-package/ch04-nov06-pasta-closeup.jpg": "7853b3a3ed7253ecb03a10c9ae78a6545bfa82f99b6edc7f8961f4021ba9d19b",
+    "public/assets/care-package/ch04-nov06-pasta-plate.jpg": "4f9d7dda5794a2e468619e61a7695e3e66c2f5ccc6a5d831da99425a0150aabf",
+    "public/assets/care-package/ch04-nov06-truffle-oil.jpg": "5271bfc7944b884ae3686a15d919e6a6d12639fba2389fedd5eed9ed6485fb7d",
+    "public/assets/care-package/ch05-nov09-alagang-chicooo.jpg": "5c2ea69f4f0dc123e018ca06b320e9e15933a314afff2a424f088b87562ba47a",
+    "public/assets/care-package/ch07-nov21-big-scoop.jpg": "a391f79a78b650528a5e52cfe62506d0f45c6a900c069dc66a998e5e2b9a4c9f",
+    "public/assets/care-package/ch07-nov21-dispatch-note.png": "f0878dc46e85c72e804579539bf149bf61eba8d58a7d98bf0ffab5d0a9c1b61a",
+    "public/assets/care-package/ch08-dec05-cobe-apple.jpg": "2e30a57e504e862a002674e6452a2681de67cc5e5cedfb404453cac6dd050196",
+    "public/assets/care-package/ch08-dec05-fruit-table.jpg": "607260a5e3791cc6133ab6524cd96f492c6b724f4d320a20c307f2d8bd9ca839",
+    "public/assets/care-package/ch08-dec05-kids-apples.jpg": "a14f06dbb8beb51b8f2fbcf26eaffe2ef6a3ac6cd7108d27133be9ca3efc3acb",
+    "public/assets/care-package/ch08-dec05-spread.jpg": "7d801dd19631b05dc236d8d4a0777f7a9bbcde94f204372fcbfbc7b4939722f4"
   }
 }

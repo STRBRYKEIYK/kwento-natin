@@ -4,6 +4,12 @@ import { mediaUrl } from '../functions/src/shared/media.js';
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const invitations = [
   {
+    path: 'care-package',
+    title: '11:11 PM · ALAGANG CHICOOO — LITTLE PACKAGES, ENDLESS LOVE',
+    description: 'BAWAT PADALA, MAY KWENTO. ISANG MUNTING TAHANAN NG MGA CARE PACKAGES AT ALAALA NINA CHICO AT CHICA — AT ISANG SURPRISE NA SABAY NATING BUBUKSAN.',
+    image: 'https://chica.keicodes.dev/menu/img/care-package.svg',
+  },
+  {
     path: 'may-ilaw',
     title: "11:11 PM · MAY ILAW NA NAGHIHINTAY SA'YO — CHICO & CHICA",
     description: "HALIKA POOOO, ASAWAAAA KOOOO. MAY PINTO AKONG GUSTONG BUKSAN NATING DALAWAAAA. SPECIAL 11:11 PM · DECEMBER 13, 2026.",
@@ -174,7 +180,7 @@ for (const { path, title, description, image } of invitations) {
   .replace(/(<meta property="og:title" content=")[^"]*/, `$1${title}`)
   .replace(/(<meta property="og:description" content=")[^"]*/, `$1${description}`)
   .replace(/(<meta property="og:image" content=")[^"]*/, `$1${mediaUrl(image).replaceAll('&','&amp;')}`);
-  if (['angkutob', 'four-months', 'tahanan', 'plaka', 'family-bible', 'unfinished-list', 'sa-wakas', 'lutong-pagmamahal', 'kabisado', 'may-ilaw'].includes(path)) page = page.replace('</head>', '    <meta name="robots" content="noindex,nofollow,noarchive" />\n    <meta name="referrer" content="no-referrer" />\n  </head>');
+  if (['angkutob', 'four-months', 'tahanan', 'plaka', 'family-bible', 'unfinished-list', 'sa-wakas', 'lutong-pagmamahal', 'kabisado', 'may-ilaw', 'care-package'].includes(path)) page = page.replace('</head>', '    <meta name="robots" content="noindex,nofollow,noarchive" />\n    <meta name="referrer" content="no-referrer" />\n  </head>');
   const directory = new URL(`../dist/${path}/`, import.meta.url);
   await mkdir(directory, { recursive: true });
   await writeFile(new URL('index.html', directory), page);

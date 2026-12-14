@@ -9,16 +9,22 @@ import { createApi } from './api.js';
 import { createStore } from './store.js';
 import { createKeepsakeApi, KEEPSAKE_PATH } from './auth/keepsake.js';
 import { createKeepsakeStore } from './private-keepsake-store.js';
+import { createCarePackageApi, CARE_PACKAGE_PATH } from './care-package.js';
+import { createCarePackageStore } from './care-package-store.js';
 
 initializeApp({ storageBucket: 'chica-keicodes-dev.firebasestorage.app' });
-const store = createStore(getFirestore(), getStorage().bucket());
+const db = getFirestore();
+const bucket = getStorage().bucket();
+const store = createStore(db, bucket);
 const notificationConfig = defineJsonSecret('CHICA_NOTIFICATIONS');
-const keepsakeApi = createKeepsakeApi({ store: createKeepsakeStore(getFirestore(), getStorage().bucket()), reportError: error => console.error('Private keepsake unavailable:', error.name) });
+const keepsakeApi = createKeepsakeApi({ store: createKeepsakeStore(db, bucket), reportError: error => console.error('Private keepsake unavailable:', error.name) });
+const carePackageApi = createCarePackageApi({ store: createCarePackageStore(db, bucket), reportError: error => console.error('Care package mystery API unavailable:', error.name) });
 let api;
 
 export const chicaApi = onRequest({ region: 'asia-southeast1', memory: '256MiB', minInstances: 0, maxInstances: 1, concurrency: 20, timeoutSeconds: 60, secrets: [notificationConfig], invoker: 'public' }, (req, res) => {
   const path = (req.originalUrl || req.url || '').split('?')[0];
   if (path === KEEPSAKE_PATH || path.startsWith(`${KEEPSAKE_PATH}/`)) return keepsakeApi(req, res);
+  if (path === CARE_PACKAGE_PATH || path.startsWith(`${CARE_PACKAGE_PATH}/`)) return carePackageApi(req, res);
   if (!api) {
     const config = notificationConfig.value();
     api = createApi({ store, notifyDate: message => notifyDate(message, config.scheduler || {}), notifyVoucher: (text, subject) => notifyVoucher(text, subject, config.vouchers || {}), channels: () => channels(config.scheduler || {}) });
