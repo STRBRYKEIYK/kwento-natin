@@ -67,10 +67,10 @@ describe('CarePackagePage', () => {
     const expectedTitles = [
       'The First Care Package',
       'Mini Care Package',
-      'Five Cheeseburgers & A Coincidence',
       'Cooking Together From Afar',
       'Alagang Chicooo',
       'A Little Package for Your Well-Being',
+      'Different Tables, Same Dinner',
       'Avocado Comfort Package',
       'Operation Care Package',
     ];
@@ -82,22 +82,23 @@ describe('CarePackagePage', () => {
     expect(screen.getByText('QUIET INTERLUDE · NOT A NEW DELIVERY')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Visit Avocadoria Keepsake/i })).toHaveAttribute('href', '/avocadoria');
 
-    // Open Chapter 03 (no supplied photos -> honest placeholder)
-    fireEvent.click(screen.getByRole('button', { name: /Open parcel 03/i }));
+    // Open Chapter 05 (no supplied photos -> honest placeholder)
+    fireEvent.click(screen.getByRole('button', { name: /Open parcel 05/i }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(screen.getByText('A little memory still to be added')).toBeInTheDocument();
 
-    // Navigate to Chapter 04 -> 05 (Namesake)
-    fireEvent.click(screen.getByRole('button', { name: /Next Parcel/i }));
-    expect(screen.getByText('STAGE 01 · NOV 5 DELIVERY')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Next Parcel/i }));
+    // Navigate back to Chapter 04 (Namesake) and Chapter 03 (Cooking Together)
+    fireEvent.click(screen.getByRole('button', { name: /Previous Parcel/i }));
     expect(screen.getByText('“ALAGANG CHICOOOO”')).toBeInTheDocument();
 
-    // Open lightbox on Chapter 05 photo and close via Escape
+    // Open lightbox on Chapter 04 photo and close via Escape
     fireEvent.click(screen.getByRole('button', { name: /View full size photo/i }));
     expect(screen.getByRole('dialog', { name: 'Full size photograph' })).toBeInTheDocument();
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog', { name: 'Full size photograph' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Previous Parcel/i }));
+    expect(screen.getByText('STAGE 01 · NOV 5 DELIVERY')).toBeInTheDocument();
 
     // Close parcel modal via Escape
     fireEvent.keyDown(window, { key: 'Escape' });

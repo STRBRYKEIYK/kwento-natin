@@ -220,7 +220,7 @@ export default function CarePackagePage() {
               <p className="cp-bonus-sub">{BONUS_MEMORIES.subtitle}</p>
 
               <div className="cp-bonus-grid">
-                <article className="cp-bonus-card">
+                <article className="cp-bonus-card cp-bonus-card--wide">
                   <div className="cp-bonus-photo">
                     <img
                       src={BONUS_MEMORIES.avocadoria.image}
@@ -236,26 +236,6 @@ export default function CarePackagePage() {
                     <Link to={BONUS_MEMORIES.avocadoria.href} className="cp-bonus-link">
                       {BONUS_MEMORIES.avocadoria.cta} →
                     </Link>
-                  </div>
-                </article>
-
-                <article className="cp-bonus-card">
-                  <div className="cp-bonus-photo">
-                    <img
-                      src={BONUS_MEMORIES.nov20Mcdo.image}
-                      alt={BONUS_MEMORIES.nov20Mcdo.imageAlt}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                  <div className="cp-bonus-copy">
-                    <span className="cp-bonus-badge">{BONUS_MEMORIES.nov20Mcdo.badge}</span>
-                    <h3>{BONUS_MEMORIES.nov20Mcdo.title}</h3>
-                    <p>{BONUS_MEMORIES.nov20Mcdo.body}</p>
-                    <blockquote className="cp-bonus-quote">
-                      {BONUS_MEMORIES.nov20Mcdo.quote}
-                      <footer>— {BONUS_MEMORIES.nov20Mcdo.quoteMeta}</footer>
-                    </blockquote>
                   </div>
                 </article>
               </div>

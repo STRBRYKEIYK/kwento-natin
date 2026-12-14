@@ -116,46 +116,8 @@ export const CARE_CHAPTERS = [
     missingPhotoNote: 'One album companion photo (6:46:44 PM) is still waiting to be recovered.',
   },
   {
-    id: 'oct-21-comfort-food',
-    number: '03',
-    kind: 'comfort',
-    kindLabel: 'COMFORT FOOD',
-    dateIso: '2026-10-21',
-    dateLabel: 'October 21, 2026',
-    stamp: 'OCT 21',
-    title: 'Five Cheeseburgers & A Coincidence',
-    subtitle: 'Comfort meryenda when your appetite felt off',
-    origin: 'McDonald’s – Sta. Ana Manila',
-    isNamesake: false,
-    verifiedContents: [
-      'Five cheeseburgers & fries for your family',
-      'Coincidentally matched by Papa bringing home five cheeseburgers too',
-    ],
-    story:
-      'Sabi mo noon, parang wala kang panlasa sa meryenda at hindi mo alam ang kakainin mo. Nagpadala ako ng limang cheeseburger mula sa McDonald’s Sta. Ana—tapos pagka-order ko, nagulat ako dahil may limang cheeseburger din pala na dala si Papa sa bahay. Para bang sabay tayong nag-meryenda.',
-    quotes: [
-      {
-        speaker: 'Chicaaa',
-        time: '5:32 PM',
-        text: 'Thank youuu, Chicooo!!! 🥹♥️♥️',
-      },
-      {
-        speaker: 'Chicooo',
-        time: '5:46 PM',
-        text: 'BUMILI PO AKO 5 SAINYOOO TAPOS MAY LIMA RING CHEESE BURGER DITOOO SHSHSHHSHSHS',
-      },
-      {
-        speaker: 'Chicaaa',
-        time: '6:06 PM',
-        text: "LIKE KUNG ANO MAN O KUNG PAANO MO'KO ALAGAAN PAG MAGKASAMA GANUN MO'KO ALAGAAN DIN SA MALAYO 🥺",
-      },
-    ],
-    photos: [],
-    missingPhotoNote: 'A little memory still to be added — Oct 21 photos (5:25:24 PM & 5:32:56 PM) have not been recovered yet.',
-  },
-  {
     id: 'nov-05-truffle-pasta',
-    number: '04',
+    number: '03',
     kind: 'cooking',
     kindLabel: 'COOKING TOGETHER',
     dateIso: '2026-11-05',
@@ -230,7 +192,7 @@ export const CARE_CHAPTERS = [
   },
   {
     id: 'nov-09-alagang-chicooo',
-    number: '05',
+    number: '04',
     kind: 'rediscovery',
     kindLabel: 'REDISCOVERY · NAMESAKE',
     dateIso: '2026-11-09',
@@ -278,11 +240,11 @@ export const CARE_CHAPTERS = [
   },
   {
     id: 'nov-20-wellness',
-    number: '06',
+    number: '05',
     kind: 'delivery',
     kindLabel: 'WELLNESS DELIVERY',
     dateIso: '2026-11-20',
-    dateLabel: 'November 20, 2026',
+    dateLabel: 'November 20, 2026 · Morning',
     stamp: 'NOV 20',
     title: 'A Little Package for Your Well-Being',
     subtitle: 'Sent when you mentioned feeling dizzy on the road',
@@ -312,7 +274,53 @@ export const CARE_CHAPTERS = [
       },
     ],
     photos: [],
-    missingPhotoNote: 'A little memory still to be added — Nov 20 wellness delivery photos (11:58:37 AM & 11:58:39 AM) have not been recovered yet.',
+    missingPhotoNote: 'A little memory still to be added — Nov 20 morning wellness photos (11:58:37 AM & 11:58:39 AM) have not been recovered yet.',
+  },
+  {
+    id: 'nov-20-different-tables',
+    number: '06',
+    kind: 'comfort',
+    kindLabel: 'COMFORT FOOD',
+    dateIso: '2026-11-20',
+    dateLabel: 'November 20, 2026 · 9:53 PM',
+    stamp: 'NOV 20',
+    title: 'Different Tables, Same Dinner',
+    subtitle: 'Shared McDonald’s dinner across two tables',
+    origin: 'McDonald’s – Sta. Ana Manila',
+    isNamesake: false,
+    verifiedContents: [
+      'Cheeseburgers with tomatoes and lettuce',
+      'Large Fries, K-Melon Float, and Hot Fudge Sundae',
+      'Shared over a late-night call from two different tables',
+    ],
+    story:
+      'Nung gabing iyon, nag-McDonald’s tayong pareho kahit magkaiba ang mesa natin. Habang kumakain tayo ng cheeseburger na may tomatoes at lettuce, fries, K-Melon, at hot fudge, parang nagkaroon tayo ng sariling little dinner date kahit magkalayo.',
+    quotes: [
+      {
+        speaker: 'Chicaaa',
+        time: '9:56 PM',
+        text: 'PWEDEEE KO NA KAININ ASAWAAA? HSHAHAHHAHAHA',
+      },
+      {
+        speaker: 'Chicooo',
+        time: '10:10 PM',
+        text: 'ANG CUTE LANG PONG ISIPIN NA PAREHO TAYONG MAY CHEESEBURGER MCDO WITH TOMATOES AND LETTUCE, FRIES, K-MELON, AND HOT FUDGEEEE!!! 🥹 PARANG MAY LITTLE DINNER DATE TAYO KAHIT MAGKAIBA YUNG LUGAR NATINNN!!!',
+      },
+      {
+        speaker: 'Chicooo',
+        time: '10:10 PM',
+        text: 'DISTANCE MAY KEEP US AT DIFFERENT TABLES TONIGHT, BUT IT CAN NEVER STOP ME FROM SHARING MY LOVE WITH YOUUUU!!!',
+      },
+    ],
+    photos: [
+      {
+        id: 'ch06-mcdo-table',
+        src: mediaUrl('/assets/care-package/bonus-nov20-mcdo.jpg'),
+        alt: 'McDonald’s brown delivery bag, fries, cheeseburgers, and melon drink on a wooden table from November 20, 2026.',
+        caption: 'Different tables, same dinner — McDonald’s Sta. Ana Manila',
+        timestampLabel: 'Nov 20, 2026 · 9:53 PM',
+      },
+    ],
   },
   {
     id: 'nov-21-avocado-comfort',
@@ -460,7 +468,7 @@ export const NOV_23_INTERLUDE = {
 
 export const BONUS_MEMORIES = {
   title: 'Smaller Sweet Memories Along the Way',
-  subtitle: 'Because our care story began even before October—with dessert tins and late-night dinners.',
+  subtitle: 'Because our care story began even before October—with our first Avocadoria dessert tins.',
   avocadoria: {
     badge: 'SEPTEMBER 2, 7, 13 & 25 · 4 DELIVERIES',
     title: 'The Avocadoria Tradition',
@@ -469,14 +477,5 @@ export const BONUS_MEMORIES = {
     cta: 'Visit Avocadoria Keepsake',
     image: mediaUrl('/assets/avocadoria/first-delivery.jpg'),
     imageAlt: 'Our first Avocadoria cheesecake tin from September 2, 2026.',
-  },
-  nov20Mcdo: {
-    badge: 'NOVEMBER 20 · 9:53 PM',
-    title: 'Different Tables, Same Dinner',
-    body: 'Later that same November 20 night, we shared the exact same McDonald’s dinner from two different tables—cheeseburger with tomatoes and lettuce, fries, K-Melon, and hot fudge.',
-    quote: '“DISTANCE MAY KEEP US AT DIFFERENT TABLES TONIGHT, BUT IT CAN NEVER STOP ME FROM SHARING MY LOVE WITH YOUUUU!!!”',
-    quoteMeta: 'Chicooo · 10:10 PM',
-    image: mediaUrl('/assets/care-package/bonus-nov20-mcdo.jpg'),
-    imageAlt: 'McDonald’s brown delivery bag, fries, cheeseburgers, and melon drink from November 20, 2026.',
   },
 };
