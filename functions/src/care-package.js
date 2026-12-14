@@ -64,6 +64,30 @@ function cleanText(value, maxLen, fallback = '') {
   return trimmed ? trimmed.slice(0, maxLen) : fallback;
 }
 
+function cleanMultilineText(value, maxLen, fallback = '') {
+  if (typeof value !== 'string') return fallback;
+  const normalized = value
+    .replace(/\r\n?/g, '\n')
+    .replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '')
+    .trim();
+  return normalized ? normalized.slice(0, maxLen) : fallback;
+}
+
+export function validateTrackingUrl(raw) {
+  if (raw === null || raw === '') return null;
+  if (typeof raw !== 'string') return undefined;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (trimmed.length > 500) return undefined;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:') return undefined;
+    return parsed.toString();
+  } catch {
+    return undefined;
+  }
+}
+
 const ISO_WITH_OFFSET = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/;
 
 export function validateTargetAt(raw) {
@@ -185,6 +209,7 @@ export function createCarePackageApi({
       const isLogoutDevice = path === `${CARE_PACKAGE_PATH}/admin/logout-device`;
       const isTrustIp = path === `${CARE_PACKAGE_PATH}/admin/trust-ip`;
       const isSchedule = path === `${CARE_PACKAGE_PATH}/admin/schedule`;
+      const isRevealContent = path === `${CARE_PACKAGE_PATH}/admin/reveal-content`;
       const isRelease = path === `${CARE_PACKAGE_PATH}/admin/release`;
       const isSeal = path === `${CARE_PACKAGE_PATH}/admin/seal`;
       const imageMatch = new RegExp(
@@ -198,6 +223,7 @@ export function createCarePackageApi({
         !isLogoutDevice &&
         !isTrustIp &&
         !isSchedule &&
+        !isRevealContent &&
         !isRelease &&
         !isSeal &&
         !imageMatch
@@ -205,7 +231,7 @@ export function createCarePackageApi({
         return sendError(404, 'not_found');
       }
 
-      const isPost = isEnroll || isLogoutDevice || isTrustIp || isSchedule || isRelease || isSeal;
+      const isPost = isEnroll || isLogoutDevice || isTrustIp || isSchedule || isRevealContent || isRelease || isSeal;
       if (req.method !== (isPost ? 'POST' : 'GET')) {
         res.setHeader('Allow', isPost ? 'POST' : 'GET');
         return sendError(405, 'method_not_allowed');
@@ -379,6 +405,58 @@ export function createCarePackageApi({
         return res.status(200).json(buildPublicView(updated, nowMs, access, reveal));
       }
 
+      async function mergeAndSaveRevealPayload(bodyPayload) {
+        const existing = (await store.readRevealContent()) || {};
+        const next = {
+          title: cleanText(existing.title, 120, 'A Special Delivery Is On Its Way'),
+          message: cleanMultilineText(existing.message || existing.story || '', 4000, ''),
+          story: cleanMultilineText(existing.story || existing.message || '', 4000, ''),
+          trackingUrl: existing.trackingUrl || null,
+          trackingLabel: cleanText(existing.trackingLabel, 80, ''),
+          contents: Array.isArray(existing.contents) ? existing.contents : [],
+          photos: Array.isArray(existing.photos) ? existing.photos : [],
+        };
+
+        if (bodyPayload.revealTitle !== undefined) {
+          next.title = cleanText(bodyPayload.revealTitle, 120, 'A Special Delivery Is On Its Way');
+        }
+        if (bodyPayload.revealMessage !== undefined) {
+          const cleanedMsg = cleanMultilineText(bodyPayload.revealMessage, 4000, '');
+          next.message = cleanedMsg;
+          next.story = cleanedMsg;
+        }
+        if (bodyPayload.trackingUrl !== undefined) {
+          const validatedUrl = validateTrackingUrl(bodyPayload.trackingUrl);
+          if (validatedUrl === undefined) return { error: 'invalid_tracking_url' };
+          next.trackingUrl = validatedUrl;
+        }
+        if (bodyPayload.trackingLabel !== undefined) {
+          next.trackingLabel = cleanText(bodyPayload.trackingLabel, 80, '');
+        }
+        if (Array.isArray(bodyPayload.contents)) {
+          next.contents = bodyPayload.contents
+            .map((item) => cleanText(item, 180, ''))
+            .filter(Boolean)
+            .slice(0, 24);
+        }
+        await store.writeRevealContent(next);
+        return { reveal: next };
+      }
+
+      if (isRevealContent) {
+        const saved = await mergeAndSaveRevealPayload(body);
+        if (saved.error) return sendError(400, saved.error);
+        const state = deriveMysteryState(record, nowMs);
+        const view = buildPublicView(
+          record,
+          nowMs,
+          access,
+          state === 'RELEASED' ? saved.reveal : null
+        );
+        view.hasRevealPayload = true;
+        return res.status(200).json(view);
+      }
+
       if (isRelease) {
         if (!record.targetAt || !Number.isFinite(Date.parse(record.targetAt)) || nowMs < Date.parse(record.targetAt)) {
           return sendError(409, 'too_early', {
@@ -386,13 +464,26 @@ export function createCarePackageApi({
             targetAt: record.targetAt || null,
           });
         }
+        const hasInlineReveal =
+          body.revealTitle !== undefined ||
+          body.revealMessage !== undefined ||
+          body.trackingUrl !== undefined ||
+          body.trackingLabel !== undefined ||
+          Array.isArray(body.contents);
+        let reveal;
+        if (hasInlineReveal) {
+          const saved = await mergeAndSaveRevealPayload(body);
+          if (saved.error) return sendError(400, saved.error);
+          reveal = saved.reveal;
+        } else {
+          reveal = await store.readRevealContent();
+        }
         const updated = await store.writeState({
           released: true,
           releasedAt: nowIso,
           archived: false,
           updatedAt: nowIso,
         });
-        const reveal = await store.readRevealContent();
         return res.status(200).json(buildPublicView(updated, nowMs, access, reveal));
       }
 

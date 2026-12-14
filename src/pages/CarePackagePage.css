@@ -1035,9 +1035,55 @@
 }
 
 .cp-reveal-story {
-  margin: 0 0 14px;
+  margin: 0;
   line-height: 1.65;
+  font-size: 14.5px;
+  white-space: pre-line;
+}
+
+.cp-reveal-letter {
+  margin: 12px 0 16px;
+  padding: 16px;
+  border-radius: 12px;
+  background: linear-gradient(175deg, #FBF5EA 0%, #F1E3CD 100%);
+  border: 1px solid rgba(129, 81, 60, 0.28);
+  border-left: 3px solid var(--cp-burgundy);
+}
+
+.cp-tracking-box {
+  margin: 0 0 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.cp-tracking-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: var(--cp-burgundy-dark);
+  color: var(--cp-ivory);
   font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  box-shadow: 0 10px 20px -12px rgba(60, 48, 42, 0.55);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.cp-tracking-cta:hover {
+  background: var(--cp-burgundy);
+  transform: translateY(-2px);
+}
+
+.cp-tracking-domain {
+  font-family: 'Courier Prime', monospace;
+  font-size: 11px;
+  color: var(--cp-ink-soft);
 }
 
 .cp-reveal-list {
@@ -1119,7 +1165,8 @@
   font-weight: 600;
 }
 
-.cp-owner-field input {
+.cp-owner-field input,
+.cp-owner-field textarea {
   min-height: 44px;
   padding: 8px 10px;
   border-radius: 8px;
@@ -1128,6 +1175,19 @@
   color: var(--cp-ink);
   font-family: inherit;
   font-size: 14px;
+}
+
+.cp-owner-field textarea {
+  min-height: 96px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.cp-owner-divider {
+  width: 100%;
+  border: none;
+  border-top: 1px dashed rgba(129, 81, 60, 0.28);
+  margin: 4px 0;
 }
 
 .cp-owner-actions {

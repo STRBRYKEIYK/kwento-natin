@@ -441,3 +441,84 @@ test('device enrollment cookie and IP allowlist restrict Chico dispatch visibili
   );
   assert.equal(res.body.canManage, false);
 });
+
+test('reveal-content and release securely store and reveal Chico message and https tracking link only after targetAt', async () => {
+  let currentNow = Date.parse('2026-12-18T10:00:00+08:00');
+  const keithIp = '203.0.113.42';
+  const { store, passphrase } = await setupConfiguredStore({
+    targetAt: '2026-12-20T23:11:00+08:00',
+    allowedIpHashes: [hashIp(keithIp)],
+    requireDeviceOrIp: true,
+  });
+  const api = createCarePackageApi({ store, now: () => currentNow });
+
+  // Reject unsafe non-https tracking links
+  let res = mockRes();
+  await api(
+    {
+      method: 'POST',
+      originalUrl: `${CARE_PACKAGE_PATH}/admin/reveal-content`,
+      headers: { origin: 'https://chica.keicodes.dev', 'fastly-client-ip': keithIp },
+      body: { passphrase, revealMessage: 'Hello', trackingUrl: 'javascript:alert(1)' },
+    },
+    res
+  );
+  assert.equal(res.statusCode, 400);
+  assert.equal(res.body.error, 'invalid_tracking_url');
+
+  // Save draft message & Grab tracking link while still counting down
+  res = mockRes();
+  await api(
+    {
+      method: 'POST',
+      originalUrl: `${CARE_PACKAGE_PATH}/admin/reveal-content`,
+      headers: { origin: 'https://chica.keicodes.dev', 'fastly-client-ip': keithIp },
+      body: {
+        passphrase,
+        revealTitle: 'May Padating Na Alaga',
+        revealMessage: 'Mahal na mahal kita, Asawaaaa!\nClick mo yung Grab link below.',
+        trackingUrl: 'https://app.grab.com/s/test123',
+        trackingLabel: 'Track Grab Delivery',
+      },
+    },
+    res
+  );
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.hasRevealPayload, true);
+  assert.equal(res.body.reveal, undefined);
+
+  // Public GET must NOT leak draft message or tracking link before release
+  res = mockRes();
+  await api(
+    {
+      method: 'GET',
+      originalUrl: `${CARE_PACKAGE_PATH}/mystery`,
+      headers: { 'fastly-client-ip': '198.51.100.99' },
+    },
+    res
+  );
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.reveal, undefined);
+
+  // Advance to target time and authorize release with updated link inline
+  currentNow = Date.parse('2026-12-20T23:11:00+08:00');
+  res = mockRes();
+  await api(
+    {
+      method: 'POST',
+      originalUrl: `${CARE_PACKAGE_PATH}/admin/release`,
+      headers: { origin: 'https://chica.keicodes.dev', 'fastly-client-ip': keithIp },
+      body: {
+        passphrase,
+        trackingUrl: 'https://share.lalamove.com/?id=999',
+      },
+    },
+    res
+  );
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.state, 'RELEASED');
+  assert.equal(res.body.reveal.title, 'May Padating Na Alaga');
+  assert.equal(res.body.reveal.message, 'Mahal na mahal kita, Asawaaaa!\nClick mo yung Grab link below.');
+  assert.equal(res.body.reveal.trackingUrl, 'https://share.lalamove.com/?id=999');
+  assert.equal(res.body.reveal.trackingLabel, 'Track Grab Delivery');
+});

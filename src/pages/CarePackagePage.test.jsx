@@ -171,7 +171,8 @@ describe('CarePackagePage', () => {
         hasOwnerConfig: true,
         reveal: {
           title: 'Welcome Home Care Box',
-          story: 'Sabay natin itong binuksan, Asawaaaa!',
+          message: 'Sabay natin itong binuksan, Asawaaaa!',
+          trackingUrl: 'https://app.grab.com/s/carebox1111',
           contents: ['Handwritten letter', 'Warm matcha & cookies'],
           photos: [],
         },
@@ -191,6 +192,11 @@ describe('CarePackagePage', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: /Buksan kasama si Chicooo/i }));
     expect(screen.getByText('Welcome Home Care Box')).toBeInTheDocument();
+    expect(screen.getByText('Sabay natin itong binuksan, Asawaaaa!')).toBeInTheDocument();
+    const trackLink = screen.getByRole('link', { name: /Track on Grab/i });
+    expect(trackLink).toHaveAttribute('href', 'https://app.grab.com/s/carebox1111');
+    expect(trackLink).toHaveAttribute('target', '_blank');
+    expect(trackLink).toHaveAttribute('rel', 'noopener noreferrer');
     expect(screen.getByText('Handwritten letter')).toBeInTheDocument();
   });
 
@@ -230,6 +236,9 @@ describe('CarePackagePage', () => {
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /Chico’s Dispatch/i })).toBeInTheDocument();
     });
+    fireEvent.click(screen.getByRole('button', { name: /Chico’s Dispatch/i }));
+    expect(screen.getByLabelText(/Reveal message for Chica/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Delivery tracking link/i)).toBeInTheDocument();
     first.unmount();
 
     // 2. One-time ?dispatch= enrollment token strips query string and unlocks dispatch panel

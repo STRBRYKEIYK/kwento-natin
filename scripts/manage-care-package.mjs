@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { createHash, randomBytes } from 'node:crypto';
 import { firebaseRequest } from './firebase-auth.mjs';
-import { hashIp, hashOwnerPassphrase, deriveMysteryState, validateTargetAt } from '../functions/src/care-package.js';
+import { hashIp, hashOwnerPassphrase, deriveMysteryState, validateTargetAt, validateTrackingUrl } from '../functions/src/care-package.js';
 
 const PROJECT = 'chica-keicodes-dev';
 const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/_privateKeepsakes/care-package`;
@@ -174,6 +174,29 @@ if (args.includes('--status') || args.length === 0) {
     body: JSON.stringify({ fields: { json: { stringValue: JSON.stringify(payload) } } }),
   });
   console.log('Updated private mystery reveal payload.');
+} else if (args.includes('--set-reveal-fields')) {
+  const title = flagValue('--title') || 'A Special Delivery Is On Its Way';
+  const message = flagValue('--message') || '';
+  const rawLink = flagValue('--link');
+  const label = flagValue('--link-label') || '';
+  const trackingUrl = rawLink !== undefined ? validateTrackingUrl(rawLink) : null;
+  if (rawLink !== undefined && trackingUrl === undefined) {
+    throw new Error('Tracking link must be a valid https:// URL.');
+  }
+  const payload = {
+    title,
+    message,
+    story: message,
+    trackingUrl,
+    trackingLabel: label,
+    contents: [],
+    photos: [],
+  };
+  await firebaseRequest(`${BASE}/content/mystery`, {
+    method: 'PATCH',
+    body: JSON.stringify({ fields: { json: { stringValue: JSON.stringify(payload) } } }),
+  });
+  console.log('Updated private mystery reveal message and tracking link.');
 } else if (args.includes('--release')) {
   const current = await readState();
   const nowMs = Date.now();
