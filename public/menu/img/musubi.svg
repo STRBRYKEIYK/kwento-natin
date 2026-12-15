@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-label="11:11 PM Musubi — I Miss Youuu Bibi">
+  <defs>
+    <radialGradient id="riceGlow" cx="50%" cy="44%" r="65%">
+      <stop offset="0%" stop-color="#FFFDF6"/>
+      <stop offset="60%" stop-color="#FAF5E8"/>
+      <stop offset="100%" stop-color="#EDE2CB"/>
+    </radialGradient>
+    <linearGradient id="woodBoard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D7B78E"/>
+      <stop offset="55%" stop-color="#C39E72"/>
+      <stop offset="100%" stop-color="#A88258"/>
+    </linearGradient>
+    <linearGradient id="spamGlaze" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#BE6F46"/>
+      <stop offset="52%" stop-color="#AD603B"/>
+      <stop offset="100%" stop-color="#7F3F22"/>
+    </linearGradient>
+    <linearGradient id="steamedEgg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F7D686"/>
+      <stop offset="100%" stop-color="#E4B554"/>
+    </linearGradient>
+    <linearGradient id="noriWrap" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#354A37"/>
+      <stop offset="50%" stop-color="#293B2B"/>
+      <stop offset="100%" stop-color="#1E2C20"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="20" stdDeviation="20" flood-color="#49372A" flood-opacity="0.18"/>
+    </filter>
+    <filter id="musubiShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#3A281C" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+
+  <!-- Rice cream paper canvas -->
+  <rect width="1200" height="900" fill="url(#riceGlow)"/>
+
+  <!-- Subtle kraft paper grain lines -->
+  <g stroke="#BC6455" stroke-opacity="0.08" stroke-width="1.2" fill="none">
+    <path d="M0 120 Q360 110 720 124 T1200 116"/>
+    <path d="M0 780 Q400 792 800 774 T1200 786"/>
+  </g>
+
+  <!-- Outer editorial scrapbook frame -->
+  <rect x="44" y="44" width="1112" height="812" rx="22" fill="none" stroke="#293B2B" stroke-opacity="0.22" stroke-width="2"/>
+  <rect x="60" y="60" width="1080" height="780" rx="16" fill="none" stroke="#AD603B" stroke-opacity="0.26" stroke-width="1" stroke-dasharray="6 6"/>
+
+  <!-- Top stamp & date -->
+  <text x="600" y="132" text-anchor="middle" fill="#BC6455" font-family="Georgia, serif" font-size="18" letter-spacing="6" font-weight="600">11:11 PM · DECEMBER 15, 2026</text>
+  <line x1="420" y1="154" x2="780" y2="154" stroke="#49372A" stroke-opacity="0.22" stroke-width="1"/>
+
+  <!-- Wooden serving board -->
+  <g transform="translate(270, 224)" filter="url(#cardShadow)">
+    <rect x="0" y="150" width="660" height="230" rx="28" fill="url(#woodBoard)" stroke="#8A653F" stroke-width="2"/>
+    <path d="M36 184 Q330 174 624 188" stroke="#8A653F" stroke-opacity="0.25" stroke-width="1.5" fill="none"/>
+    <path d="M44 342 Q330 352 616 338" stroke="#8A653F" stroke-opacity="0.25" stroke-width="1.5" fill="none"/>
+
+    <!-- Centered layered musubi (exact order: nori bottom, egg, thin glaze, rice, Spam, nori wrap) -->
+    <g transform="translate(130, 58)" filter="url(#musubiShadow)">
+      <!-- Bottom nori strip -->
+      <rect x="-26" y="218" width="452" height="16" rx="6" fill="url(#noriWrap)"/>
+      <!-- Steamed egg bottom layer -->
+      <rect x="14" y="166" width="372" height="54" rx="16" fill="url(#steamedEgg)" stroke="#C7963A" stroke-width="1.5"/>
+      <!-- Thin glossy glaze between egg and rice -->
+      <rect x="18" y="158" width="364" height="10" rx="5" fill="#8C3E1E" fill-opacity="0.88"/>
+      <path d="M42 162 H354" stroke="#F8D8B0" stroke-opacity="0.6" stroke-width="2" stroke-linecap="round"/>
+      <!-- Molded Japanese rice -->
+      <rect x="10" y="88" width="380" height="72" rx="18" fill="#FFFDF8" stroke="#E0D5BE" stroke-width="2"/>
+      <!-- Furikake flecks in rice -->
+      <g fill="#293B2B" opacity="0.65">
+        <circle cx="74" cy="118" r="2.6"/>
+        <circle cx="118" cy="136" r="2.2"/>
+        <circle cx="284" cy="114" r="2.5"/>
+        <circle cx="326" cy="138" r="2.1"/>
+        <circle cx="96" cy="144" r="1.8"/>
+        <circle cx="308" cy="126" r="2.4"/>
+      </g>
+      <!-- Glazed Chicken Spam top layer -->
+      <rect x="16" y="42" width="368" height="48" rx="16" fill="url(#spamGlaze)" stroke="#70351B" stroke-width="1.5"/>
+      <path d="M46 54 H220" stroke="#F4C7A1" stroke-opacity="0.45" stroke-width="4" stroke-linecap="round"/>
+      <!-- Center Nori Wrap Band -->
+      <rect x="128" y="34" width="144" height="202" rx="8" fill="url(#noriWrap)" stroke="#182319" stroke-width="1.5"/>
+      <!-- Subtle nori texture sheen -->
+      <path d="M148 56 V214 M174 48 V220 M252 56 V214" stroke="#4D6B50" stroke-opacity="0.28" stroke-width="2" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- Editorial Titles -->
+  <text x="600" y="676" text-anchor="middle" fill="#293B2B" font-family="Georgia, serif" font-size="56" font-weight="700" letter-spacing="3">MUSUBI</text>
+  <text x="600" y="724" text-anchor="middle" fill="#BC6455" font-family="Georgia, serif" font-style="italic" font-size="28" letter-spacing="2">I MISS YOUUU BIBI!!!</text>
+  <text x="600" y="782" text-anchor="middle" fill="#49372A" font-family="Georgia, serif" font-size="16" letter-spacing="3.2" opacity="0.82">FROM YOUR HANDS, TO MINE, TO OUR FUTURE KITCHEN</text>
+</svg>

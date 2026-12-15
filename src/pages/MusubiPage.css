@@ -1,0 +1,1395 @@
+:root {
+  --ms-rice: #FAF5E8;
+  --ms-paper: #F3EAD6;
+  --ms-card: #FFFDF7;
+  --ms-nori: #293B2B;
+  --ms-nori-soft: #3B533E;
+  --ms-spam: #AD603B;
+  --ms-egg: #EFC66C;
+  --ms-terracotta: #BC6455;
+  --ms-ink: #49372A;
+  --ms-ink-soft: #6F5948;
+  --ms-border: rgba(73, 55, 42, 0.16);
+}
+
+.ms-page {
+  position: relative;
+  min-height: 100dvh;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(239, 198, 108, 0.16), transparent 42%),
+    radial-gradient(circle at 88% 72%, rgba(173, 96, 59, 0.1), transparent 46%),
+    var(--ms-rice);
+  color: var(--ms-ink);
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+  overflow-x: clip;
+}
+
+.ms-paper-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: radial-gradient(var(--ms-ink) 0.75px, transparent 0.75px);
+  background-size: 16px 16px;
+  z-index: 0;
+}
+
+.ms-page button:focus-visible,
+.ms-page a:focus-visible {
+  outline: 2.5px solid var(--ms-nori);
+  outline-offset: 3px;
+}
+
+/* Topbar */
+.ms-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(250, 245, 232, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--ms-border);
+}
+
+.ms-topbar-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ms-page .back-link {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(41, 59, 43, 0.28);
+  background: var(--ms-card);
+  color: var(--ms-nori);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ms-page .back-link svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+}
+
+.ms-chapter-nav {
+  display: none;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+@media (min-width: 960px) {
+  .ms-chapter-nav {
+    display: flex;
+  }
+}
+
+.ms-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ms-ink-soft);
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+
+.ms-nav-pill:hover {
+  border-color: var(--ms-border);
+  background: var(--ms-card);
+  color: var(--ms-nori);
+}
+
+.ms-nav-num {
+  font-family: 'Courier Prime', monospace;
+  font-size: 11px;
+  color: var(--ms-terracotta);
+}
+
+.ms-audio-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ms-pill-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(73, 55, 42, 0.25);
+  background: var(--ms-card);
+  color: var(--ms-ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ms-pill-btn.is-active {
+  background: var(--ms-nori);
+  color: var(--ms-rice);
+  border-color: var(--ms-nori);
+}
+
+.ms-audio-error {
+  margin: 0;
+  padding: 4px 14px 8px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ms-terracotta);
+}
+
+/* Main Layout */
+.ms-main {
+  position: relative;
+  z-index: 1;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 20px 14px 72px;
+}
+
+@media (min-width: 768px) {
+  .ms-main {
+    padding: 32px 24px 96px;
+  }
+}
+
+/* Buttons */
+.ms-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+
+.ms-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ms-btn-primary {
+  background: var(--ms-nori);
+  color: var(--ms-rice);
+}
+
+.ms-btn-primary:hover:not(:disabled) {
+  background: var(--ms-nori-soft);
+}
+
+.ms-btn-terracotta {
+  background: var(--ms-terracotta);
+  color: #fffaf3;
+}
+
+.ms-btn-terracotta:hover:not(:disabled) {
+  background: #a35143;
+}
+
+.ms-btn-outline {
+  background: var(--ms-card);
+  color: var(--ms-nori);
+  border-color: rgba(41, 59, 43, 0.32);
+}
+
+.ms-btn-outline:hover:not(:disabled) {
+  background: var(--ms-paper);
+}
+
+.ms-btn-ghost {
+  background: transparent;
+  color: var(--ms-ink-soft);
+  border-color: var(--ms-border);
+}
+
+.ms-btn-ghost:hover:not(:disabled) {
+  background: var(--ms-paper);
+  color: var(--ms-ink);
+}
+
+/* Hero */
+.ms-hero {
+  margin-bottom: 44px;
+}
+
+.ms-hero-card {
+  background: var(--ms-card);
+  border: 1px solid var(--ms-border);
+  border-radius: 24px;
+  padding: 28px 18px;
+  text-align: center;
+  box-shadow: 0 18px 40px rgba(73, 55, 42, 0.08);
+}
+
+@media (min-width: 768px) {
+  .ms-hero-card {
+    padding: 46px 40px;
+  }
+}
+
+.ms-date-stamp {
+  font-family: 'Courier Prime', monospace;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: var(--ms-terracotta);
+  margin: 0 0 12px;
+}
+
+.ms-hero-emblem {
+  width: 152px;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto 10px;
+  display: block;
+}
+
+.ms-hero-kicker {
+  font-family: 'Caveat', cursive;
+  font-size: 24px;
+  color: var(--ms-spam);
+  margin: 0 0 6px;
+}
+
+.ms-hero-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  line-height: 1.1;
+  color: var(--ms-nori);
+  margin: 0 0 10px;
+}
+
+.ms-hero-subtitle {
+  font-size: 16px;
+  color: var(--ms-ink-soft);
+  max-width: 560px;
+  margin: 0 auto 18px;
+}
+
+.ms-arc-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ms-nori);
+  background: var(--ms-paper);
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin: 0 auto 22px;
+  max-width: 700px;
+}
+
+.ms-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Sections */
+.ms-section {
+  margin-top: 56px;
+  scroll-margin-top: 84px;
+}
+
+.ms-section-head {
+  margin-bottom: 20px;
+}
+
+.ms-chapter-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--ms-nori);
+  color: var(--ms-rice);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.ms-eyebrow {
+  font-family: 'Courier Prime', monospace;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--ms-terracotta);
+  margin: 0 0 6px;
+}
+
+.ms-section-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.7rem, 3.8vw, 2.55rem);
+  line-height: 1.14;
+  color: var(--ms-nori);
+  margin: 0 0 8px;
+}
+
+.ms-section-lead {
+  font-size: 15.5px;
+  color: var(--ms-ink-soft);
+  max-width: 720px;
+  margin: 0;
+}
+
+/* Cards & Grids */
+.ms-two-col {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .ms-two-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ms-card {
+  background: var(--ms-card);
+  border: 1px solid var(--ms-border);
+  border-radius: 20px;
+  padding: 20px 18px;
+  box-shadow: 0 10px 26px rgba(73, 55, 42, 0.05);
+}
+
+.ms-card-date {
+  font-family: 'Courier Prime', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ms-spam);
+  margin: 0 0 8px;
+}
+
+.ms-card-copy {
+  margin: 0 0 14px;
+  font-size: 14.5px;
+  color: var(--ms-ink);
+}
+
+/* Chat Quotes */
+.ms-quote-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ms-chat-bubble {
+  border-radius: 14px;
+  padding: 10px 13px;
+  border: 1px solid var(--ms-border);
+  max-width: 100%;
+  word-break: break-word;
+}
+
+.ms-chat-bubble.is-chica {
+  background: #F6EFE2;
+  border-left: 4px solid var(--ms-terracotta);
+}
+
+.ms-chat-bubble.is-chico {
+  background: #EEF3EE;
+  border-left: 4px solid var(--ms-nori);
+}
+
+.ms-bubble-meta {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ms-ink-soft);
+  margin-bottom: 3px;
+}
+
+.ms-bubble-text {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ms-ink);
+}
+
+.ms-gate-word {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ms-terracotta);
+}
+
+.ms-letter-snippet {
+  margin: 14px 0 0;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--ms-paper);
+  border-left: 3px solid var(--ms-spam);
+  font-size: 13.5px;
+}
+
+.ms-snippet-time {
+  display: block;
+  font-family: 'Courier Prime', monospace;
+  font-size: 11px;
+  color: var(--ms-spam);
+  margin-bottom: 4px;
+}
+
+.ms-letter-snippet p {
+  margin: 0;
+}
+
+/* Polaroids & Photos */
+.ms-photo-trio {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+@media (min-width: 680px) {
+  .ms-photo-trio {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.ms-polaroid {
+  position: relative;
+  margin: 0;
+  background: #fffefb;
+  border: 1px solid var(--ms-border);
+  border-radius: 16px;
+  padding: 10px 10px 14px;
+  box-shadow: 0 10px 24px rgba(73, 55, 42, 0.08);
+}
+
+.ms-polaroid-stamp {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--ms-egg);
+  color: var(--ms-ink);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.ms-photo-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.ms-photo-trigger img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.ms-polaroid figcaption {
+  margin-top: 9px;
+  font-size: 13px;
+  color: var(--ms-ink-soft);
+}
+
+.ms-lutong-callout {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--ms-paper);
+  border: 1px solid rgba(173, 96, 59, 0.25);
+}
+
+@media (min-width: 720px) {
+  .ms-lutong-callout {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.ms-callout-title {
+  margin: 0 0 4px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 24px;
+  color: var(--ms-nori);
+}
+
+.ms-callout-copy {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ms-ink-soft);
+  max-width: 600px;
+}
+
+/* Chapter 2 */
+.ms-two-pieces-card {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: center;
+}
+
+.ms-plate-wrap {
+  text-align: center;
+}
+
+.ms-plate-svg {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  display: block;
+  margin: 0 auto 14px;
+}
+
+.ms-muted-note {
+  margin: 10px auto 0;
+  font-size: 13px;
+  color: var(--ms-ink-soft);
+  max-width: 460px;
+}
+
+/* Chapter 3 */
+.ms-kiss-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.ms-unlock-banner {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--ms-border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ms-unlock-banner > strong {
+  color: var(--ms-nori);
+  font-size: 16px;
+}
+
+/* Chapter 4 Recipe */
+.ms-recipe-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.ms-recipe-author {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--ms-ink-soft);
+}
+
+.ms-recipe-doc-title {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 26px;
+  color: var(--ms-nori);
+}
+
+.ms-recipe-softlock {
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--ms-paper);
+  margin-bottom: 14px;
+}
+
+.ms-tab-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.ms-tab-btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--ms-border);
+  background: var(--ms-paper);
+  color: var(--ms-ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ms-tab-btn.is-active {
+  background: var(--ms-nori);
+  color: var(--ms-rice);
+  border-color: var(--ms-nori);
+}
+
+.ms-recipe-typeset {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+@media (min-width: 768px) {
+  .ms-recipe-typeset {
+    grid-template-columns: 1fr 1.6fr;
+  }
+}
+
+.ms-ingredients-box,
+.ms-procedure-list,
+.ms-practical-box {
+  background: var(--ms-paper);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.ms-ingredients-box h4,
+.ms-procedure-list h4,
+.ms-practical-box h4 {
+  margin: 0 0 10px;
+  color: var(--ms-nori);
+}
+
+.ms-ingredients-box ul,
+.ms-practical-box ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.ms-procedure-list ol {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ms-step-title {
+  display: block;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ms-spam);
+}
+
+.ms-procedure-step p {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+
+.ms-facsimile-box {
+  background: #232A24;
+  color: #F4EFE3;
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.ms-facsimile-meta {
+  font-family: 'Courier Prime', monospace;
+  font-size: 12px;
+  color: var(--ms-egg);
+  margin: 0 0 10px;
+}
+
+.ms-facsimile-pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: 'Courier Prime', monospace;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+/* Chapter 5 Diary */
+.ms-diary-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ms-diary-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ms-diary-time {
+  font-family: 'Courier Prime', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ms-nori);
+}
+
+.ms-diary-tag {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--ms-egg);
+  color: var(--ms-ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ms-diary-card {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  background: var(--ms-card);
+  border: 1px solid var(--ms-border);
+  border-radius: 18px;
+  padding: 16px;
+}
+
+@media (min-width: 760px) {
+  .ms-diary-card {
+    grid-template-columns: 280px 1fr;
+  }
+}
+
+.ms-diary-media {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ms-diary-video {
+  width: 100%;
+  border-radius: 12px;
+  background: #1B211C;
+  max-height: 320px;
+}
+
+.ms-diary-content h3 {
+  margin: 0 0 6px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 24px;
+  color: var(--ms-nori);
+}
+
+.ms-diary-narration {
+  margin: 0 0 8px;
+  font-size: 14.5px;
+}
+
+.ms-chef-note {
+  font-family: 'Caveat', cursive;
+  font-size: 20px;
+  color: var(--ms-spam);
+  margin: 0 0 12px;
+}
+
+/* Chapter 6 Musubi Builder */
+.ms-builder {
+  background: var(--ms-card);
+  border: 1px solid var(--ms-border);
+  border-radius: 22px;
+  padding: 18px 14px;
+  box-shadow: 0 14px 32px rgba(73, 55, 42, 0.08);
+}
+
+@media (min-width: 768px) {
+  .ms-builder {
+    padding: 24px;
+  }
+}
+
+.ms-builder-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.ms-builder-progress {
+  margin: 0;
+  font-weight: 700;
+  color: var(--ms-nori);
+}
+
+.ms-builder-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ms-builder-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+@media (min-width: 840px) {
+  .ms-builder-grid {
+    grid-template-columns: 1.05fr 0.95fr;
+  }
+}
+
+.ms-stage-card {
+  background: var(--ms-paper);
+  border: 2px dashed rgba(41, 59, 43, 0.24);
+  border-radius: 18px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ms-stage-card.is-drag-over {
+  border-color: var(--ms-nori);
+  background: #EFE3CA;
+}
+
+.ms-assembly-svg {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.ms-layer-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  justify-content: center;
+}
+
+.ms-layer-pill {
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(73, 55, 42, 0.08);
+  color: var(--ms-ink-soft);
+}
+
+.ms-layer-pill.is-placed {
+  background: var(--ms-nori);
+  color: var(--ms-rice);
+}
+
+.ms-builder-feedback {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--ms-card);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ms-nori);
+}
+
+.ms-builder-feedback.is-hint {
+  color: var(--ms-terracotta);
+  border-left: 3px solid var(--ms-terracotta);
+}
+
+.ms-complete-reveal {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.ms-complete-photo-frame {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 3px solid var(--ms-card);
+  box-shadow: 0 12px 24px rgba(73, 55, 42, 0.16);
+}
+
+.ms-complete-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.ms-complete-stamp {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: rgba(41, 59, 43, 0.88);
+  color: var(--ms-rice);
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.ms-complete-headline {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--ms-nori);
+}
+
+.ms-complete-quote {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ms-spam);
+  font-weight: 600;
+}
+
+.ms-tray-title {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ms-ink-soft);
+}
+
+.ms-tray-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ms-tray-item {
+  width: 100%;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--ms-border);
+  background: var(--ms-card);
+  color: var(--ms-ink);
+  cursor: pointer;
+}
+
+.ms-tray-item.is-next {
+  border-color: var(--ms-nori);
+  background: #F4F8F4;
+}
+
+.ms-tray-item.is-done {
+  opacity: 0.65;
+  background: var(--ms-paper);
+  cursor: default;
+}
+
+.ms-swatch {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+}
+
+.ms-swatch-nori,
+.ms-swatch-wrap {
+  background: var(--ms-nori);
+}
+.ms-swatch-egg {
+  background: var(--ms-egg);
+}
+.ms-swatch-sauce {
+  background: linear-gradient(135deg, #8F3D1C, #C46A3C);
+}
+.ms-swatch-rice {
+  background: #FFFDF7;
+}
+.ms-swatch-spam {
+  background: var(--ms-spam);
+}
+
+.ms-tray-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ms-tray-label {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ms-nori);
+}
+
+.ms-tray-detail {
+  font-size: 12.5px;
+  color: var(--ms-ink-soft);
+}
+
+.ms-tray-hint {
+  font-family: 'Courier Prime', monospace;
+  font-size: 11px;
+  color: var(--ms-spam);
+}
+
+.ms-tray-state {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ms-nori);
+}
+
+/* Chapter 7 Celebration & Certificate */
+.ms-celebration-section {
+  position: relative;
+}
+
+.ms-confetti-layer {
+  position: relative;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ms-confetti-piece {
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 14px;
+  border-radius: 3px;
+  opacity: 0;
+  animation: msConfettiFall 2.4s ease-out forwards;
+}
+
+@keyframes msConfettiFall {
+  0% {
+    transform: translateY(-10px) rotate(0deg);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(150px) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+.ms-worth-it-row {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ms-worth-it-stamp {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 2px solid var(--ms-terracotta);
+  color: var(--ms-terracotta);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  font-size: 13px;
+}
+
+.ms-celebration-quotes {
+  margin-top: 18px;
+}
+
+.ms-certificate {
+  margin-top: 22px;
+  background: var(--ms-card);
+  border: 2px solid var(--ms-nori);
+  border-radius: 22px;
+  padding: 10px;
+  box-shadow: 0 18px 40px rgba(73, 55, 42, 0.1);
+}
+
+.ms-certificate-inner {
+  border: 1px dashed var(--ms-spam);
+  border-radius: 16px;
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.ms-certificate-eyebrow {
+  font-family: 'Courier Prime', monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  color: var(--ms-terracotta);
+  margin: 0 0 8px;
+}
+
+.ms-certificate-title {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.5rem, 3.6vw, 2.3rem);
+  color: var(--ms-nori);
+}
+
+.ms-certificate-rule {
+  width: 120px;
+  height: 2px;
+  background: var(--ms-egg);
+  margin: 12px auto;
+}
+
+.ms-certificate-subtitle {
+  margin: 0 auto 18px;
+  max-width: 560px;
+  font-size: 14px;
+  color: var(--ms-ink-soft);
+}
+
+.ms-certificate-credits {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+@media (min-width: 640px) {
+  .ms-certificate-credits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ms-credit-box {
+  background: var(--ms-paper);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.ms-credit-label {
+  display: block;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ms-terracotta);
+}
+
+.ms-credit-name {
+  display: block;
+  margin-top: 4px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 22px;
+  color: var(--ms-nori);
+}
+
+.ms-certificate-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.ms-certificate-seal {
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: var(--ms-nori);
+  color: var(--ms-egg);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.ms-certificate-date {
+  margin: 0;
+  font-size: 14px;
+}
+
+.ms-certificate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.ms-export-status {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--ms-nori);
+}
+
+/* Chapter 8 Someday */
+.ms-future-badge {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--ms-egg);
+  color: var(--ms-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.ms-future-illustration-wrap {
+  margin-bottom: 20px;
+}
+
+.ms-future-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 18px;
+  border: 1px solid var(--ms-border);
+}
+
+.ms-dedication-card {
+  background: var(--ms-card);
+  border: 1px solid var(--ms-border);
+  border-radius: 20px;
+  padding: 24px 18px;
+}
+
+@media (min-width: 768px) {
+  .ms-dedication-card {
+    padding: 32px;
+  }
+}
+
+.ms-dedication-body p {
+  margin: 0 0 14px;
+  font-size: 14.5px;
+  color: var(--ms-ink);
+}
+
+.ms-dedication-body p.is-emphasis {
+  font-weight: 700;
+  color: var(--ms-nori);
+}
+
+.ms-ending-screen {
+  margin-top: 22px;
+  background: var(--ms-nori);
+  color: var(--ms-rice);
+  border-radius: 20px;
+  padding: 26px 18px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ms-ending-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.15rem, 2.8vw, 1.55rem);
+}
+
+.ms-ending-date {
+  color: var(--ms-egg);
+  font-weight: 700;
+}
+
+.ms-footer-actions {
+  margin-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Lightbox */
+.ms-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(24, 30, 25, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.ms-lightbox-inner {
+  max-width: 780px;
+  width: 100%;
+  background: var(--ms-card);
+  border-radius: 18px;
+  padding: 14px;
+  text-align: center;
+}
+
+.ms-lightbox-inner img {
+  display: block;
+  max-width: 100%;
+  max-height: 70vh;
+  margin: 10px auto;
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+.ms-lightbox-caption {
+  margin: 8px 0 4px;
+  font-size: 13.5px;
+  color: var(--ms-ink-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-confetti-piece {
+    animation: none;
+    display: none;
+  }
+  .ms-btn,
+  .ms-nav-pill {
+    transition: none;
+  }
+}
+
+@media print {
+  .ms-topbar,
+  .ms-hero,
+  #chapter-1,
+  #chapter-2,
+  #chapter-3,
+  #chapter-4,
+  #chapter-5,
+  #chapter-6,
+  #chapter-8,
+  .ms-certificate-actions,
+  .ms-confetti-layer,
+  .ms-photo-trio,
+  .ms-celebration-quotes,
+  .ms-section-head {
+    display: none !important;
+  }
+  .ms-certificate {
+    border: 2px solid #293B2B;
+    box-shadow: none;
+  }
+}

@@ -27,6 +27,7 @@ required.push('lutong-pagmamahal/index.html', 'menu/img/lutong-pagmamahal.svg');
 required.push('kabisado/index.html', 'menu/img/kabisado.svg');
 required.push('may-ilaw/index.html', 'menu/img/may-ilaw.svg', 'scenes/may-ilaw-arrival.jpg', 'scenes/may-ilaw-doorway.jpg', 'scenes/may-ilaw-kitchen.jpg', 'scenes/may-ilaw-terrace.jpg', 'scenes/may-ilaw-warm-light.jpg');
 required.push('care-package/index.html', 'menu/img/care-package.svg');
+required.push('musubi/index.html', 'menu/img/musubi.svg');
 required.push('models/tahanan/capybara.glb', 'models/tahanan/flowers.glb', 'models/tahanan/avocadoria.glb', 'models/tahanan/manifest.json');
 for (const file of required) await access(resolve(root, 'main', file));
 const tahanan = await readFile(resolve(root, 'main/tahanan/index.html'), 'utf8');
@@ -61,6 +62,10 @@ const carePackage = await readFile(resolve(root, 'main/care-package/index.html')
 assert.ok(carePackage.includes('<title>11:11 PM · ALAGANG CHICOOO — LITTLE PACKAGES, ENDLESS LOVE</title>'));
 assert.ok(carePackage.includes('noindex,nofollow,noarchive'));
 assert.ok(!carePackage.includes('content="undefined"'));
+const musubi = await readFile(resolve(root, 'main/musubi/index.html'), 'utf8');
+assert.ok(musubi.includes('<title>11:11 PM · MUSUBI — I MISS YOUUU BIBI!!!</title>'));
+assert.ok(musubi.includes('noindex,nofollow,noarchive'));
+assert.ok(!musubi.includes('content="undefined"'));
 const fourth = await readFile(resolve(root, 'main/four-months/index.html'), 'utf8');
 assert.ok(fourth.includes('<title>12:12 AM · FOUR MONTHS, A THOUSAND LITTLE THINGS</title>'));
 assert.ok(fourth.includes('APAT NA BUWAN. MGA MUNTING ALAALA.'));

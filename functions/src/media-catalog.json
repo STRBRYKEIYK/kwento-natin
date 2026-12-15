@@ -9982,6 +9982,159 @@
       "md5": "45jeyY51I/F2GW/qTvkVIw==",
       "generation": "1797257855933668",
       "verified": true
+    },
+    "2c081610fae0408490996cea9e67973c3ca461f009462d99389f47d63af44564": {
+      "object": "library/sha256/2c081610fae0408490996cea9e67973c3ca461f009462d99389f47d63af44564.jpg",
+      "token": "b75d4f68-12fe-4b2a-a0dc-f896bd37d41c",
+      "bytes": 164185,
+      "contentType": "image/jpeg",
+      "md5": "yqKlG0fOVrDVDa6Y307tcg==",
+      "generation": "1797344223044042",
+      "verified": true
+    },
+    "f5132edac15f844a1d4abf52fcd76f2359b86985de7108daa50359e9e920c21e": {
+      "object": "library/sha256/f5132edac15f844a1d4abf52fcd76f2359b86985de7108daa50359e9e920c21e.jpg",
+      "token": "dc44c4d0-603a-40df-8064-8a6bb8702cc9",
+      "bytes": 219153,
+      "contentType": "image/jpeg",
+      "md5": "CCLZ6lOskxG2WIZEtbvvBA==",
+      "generation": "1797344223478631",
+      "verified": true
+    },
+    "c20686647696c6d4ecf87979a9999edc4123afcdb3aeae9363121d95cbe44dab": {
+      "object": "library/sha256/c20686647696c6d4ecf87979a9999edc4123afcdb3aeae9363121d95cbe44dab.jpg",
+      "token": "1425861b-f71e-48e9-b2cb-ad91c8cf6dc8",
+      "bytes": 23086,
+      "contentType": "image/jpeg",
+      "md5": "B/UCUNJgnntQnJUckYihXw==",
+      "generation": "1797344223790949",
+      "verified": true
+    },
+    "924777f6b4614caa165c658e79d87db0c8e7a83474c5172c082ebd27f9061ec8": {
+      "object": "library/sha256/924777f6b4614caa165c658e79d87db0c8e7a83474c5172c082ebd27f9061ec8.mp4",
+      "token": "82e9eb12-112c-4580-ae2c-f9d3210dba6f",
+      "bytes": 1660082,
+      "contentType": "video/mp4",
+      "md5": "Hc2Ot+ZG0zhUaRjSnGs4dw==",
+      "generation": "1797344224426611",
+      "verified": true
+    },
+    "ae3efc8828bdd12aac5924adf88ea5cd9439b5e2ea84db4e0a0b08d4e2b1bad4": {
+      "object": "library/sha256/ae3efc8828bdd12aac5924adf88ea5cd9439b5e2ea84db4e0a0b08d4e2b1bad4.jpg",
+      "token": "67f822e0-feab-41f0-8bd0-ec66d4567cba",
+      "bytes": 222275,
+      "contentType": "image/jpeg",
+      "md5": "D5B0aRUQXk7/2uuRCB00gw==",
+      "generation": "1797344224845937",
+      "verified": true
+    },
+    "aced92640c77ee6445015a942e672fd4bc58d1fc13b40b9276d46cafd2701a7e": {
+      "object": "library/sha256/aced92640c77ee6445015a942e672fd4bc58d1fc13b40b9276d46cafd2701a7e.jpg",
+      "token": "38778280-b980-4a90-ba24-e360c277e4b7",
+      "bytes": 30604,
+      "contentType": "image/jpeg",
+      "md5": "9CfHOYkGw7IgO0W33ew5mQ==",
+      "generation": "1797344225109717",
+      "verified": true
+    },
+    "fbde8270ae326182f8a116f73a864ee97c359da7566dee2cd12ed6da1aee5a55": {
+      "object": "library/sha256/fbde8270ae326182f8a116f73a864ee97c359da7566dee2cd12ed6da1aee5a55.mp4",
+      "token": "245fb3a8-7853-490e-981b-a619ae709372",
+      "bytes": 1219488,
+      "contentType": "video/mp4",
+      "md5": "gBMrMVaE8SnobyGwDwE+kg==",
+      "generation": "1797344225680854",
+      "verified": true
+    },
+    "d598475fd1e2375aab7ac67c3865ac811691c983bc3b0a511bd18bbfe6c2dce1": {
+      "object": "library/sha256/d598475fd1e2375aab7ac67c3865ac811691c983bc3b0a511bd18bbfe6c2dce1.jpg",
+      "token": "1353defc-0f47-48a4-ae15-d33c8a4c05c2",
+      "bytes": 181103,
+      "contentType": "image/jpeg",
+      "md5": "fCkP3WppL7h5l78OfS8kIw==",
+      "generation": "1797344226063240",
+      "verified": true
+    },
+    "2b59cca5326ccaace456d83789e64ea2541defca7dc3b41b1fb01df9d4593f91": {
+      "object": "library/sha256/2b59cca5326ccaace456d83789e64ea2541defca7dc3b41b1fb01df9d4593f91.jpg",
+      "token": "3024aa86-6b95-4217-aea3-7d97dde90cff",
+      "bytes": 23961,
+      "contentType": "image/jpeg",
+      "md5": "g/AIjjMdZpMZTQ52P/UKkA==",
+      "generation": "1797344226326753",
+      "verified": true
+    },
+    "510f4cc4a87fc66c84ce03e3a17193f4de9f3af63115687b1d9bacf17d0eb5b5": {
+      "object": "library/sha256/510f4cc4a87fc66c84ce03e3a17193f4de9f3af63115687b1d9bacf17d0eb5b5.mp4",
+      "token": "c9fe2335-ae61-43a1-8470-32c2f5fa1b38",
+      "bytes": 687055,
+      "contentType": "video/mp4",
+      "md5": "j50U3Vk2FSaMZI2gSD8Fzg==",
+      "generation": "1797344226886259",
+      "verified": true
+    },
+    "683aa8b2e2b1230a2276fd3bd50632c7e97bebb8fcaea1dd7c779f09df878dd5": {
+      "object": "library/sha256/683aa8b2e2b1230a2276fd3bd50632c7e97bebb8fcaea1dd7c779f09df878dd5.jpg",
+      "token": "ae2f8392-e94d-4d12-befe-84784900e73e",
+      "bytes": 166917,
+      "contentType": "image/jpeg",
+      "md5": "h9mfA+hzW/Q991LzH1synA==",
+      "generation": "1797344227263619",
+      "verified": true
+    },
+    "5ebec5cc71b6769decf9ec30e860953b1d465a2aa5ebb24e210959333eb9adfc": {
+      "object": "library/sha256/5ebec5cc71b6769decf9ec30e860953b1d465a2aa5ebb24e210959333eb9adfc.jpg",
+      "token": "a60d935a-c00f-4474-860c-298d6f305109",
+      "bytes": 15150,
+      "contentType": "image/jpeg",
+      "md5": "2xGDN+qH3l5Oq8Ymfd67Hg==",
+      "generation": "1797344227527624",
+      "verified": true
+    },
+    "274c5517d1c1da990aee85c1c11dff1189ff53c0db3275648bf636b96d7cbca1": {
+      "object": "library/sha256/274c5517d1c1da990aee85c1c11dff1189ff53c0db3275648bf636b96d7cbca1.jpg",
+      "token": "7e74dc9d-f6c5-4aa5-aacc-8958ae4b0b1d",
+      "bytes": 18807,
+      "contentType": "image/jpeg",
+      "md5": "h+AqdArkbDb9gqKhkU2A5g==",
+      "generation": "1797344227852757",
+      "verified": true
+    },
+    "248480cad10195788f499479ff467cfa81600ef6b11e4e1d950e1d3f14d46a79": {
+      "object": "library/sha256/248480cad10195788f499479ff467cfa81600ef6b11e4e1d950e1d3f14d46a79.mp4",
+      "token": "4931e9fb-95d8-4765-9b66-e08e86c6a689",
+      "bytes": 996516,
+      "contentType": "video/mp4",
+      "md5": "NpqZra0jh8Acp10hxZ/S9g==",
+      "generation": "1797344228408034",
+      "verified": true
+    },
+    "363172f59fb868b29594eb05029636ad5f3e400ba1df6c9f9baaa175ac47a143": {
+      "object": "library/sha256/363172f59fb868b29594eb05029636ad5f3e400ba1df6c9f9baaa175ac47a143.jpg",
+      "token": "1281c440-90bd-4fbd-b4af-4ee964989798",
+      "bytes": 196832,
+      "contentType": "image/jpeg",
+      "md5": "eQ5QRufqBZKvR0gO+su3uw==",
+      "generation": "1797344228837422",
+      "verified": true
+    },
+    "83e793cefbcf5d7cf817517031a9010c1cca0be5b92204fec760a779c7bed132": {
+      "object": "library/sha256/83e793cefbcf5d7cf817517031a9010c1cca0be5b92204fec760a779c7bed132.jpg",
+      "token": "22bef6c8-be2d-4dd8-93f8-e76d377e0f3c",
+      "bytes": 19846,
+      "contentType": "image/jpeg",
+      "md5": "lLHCudAl/uCP1bdFHpEQ5g==",
+      "generation": "1797344229119822",
+      "verified": true
+    },
+    "65e097c57fc023fd8e59b695767bd060d97e219c16a53bc884b845909565376d": {
+      "object": "library/sha256/65e097c57fc023fd8e59b695767bd060d97e219c16a53bc884b845909565376d.jpg",
+      "token": "6db0c240-fbfd-4f1d-a42f-eaf462bfab99",
+      "bytes": 159865,
+      "contentType": "image/jpeg",
+      "md5": "rcumYOonxno8Ivkvnjov3g==",
+      "generation": "1797344229508396",
+      "verified": true
     }
   },
   "paths": {
@@ -11193,7 +11346,24 @@
     "/assets/care-package/ch08-dec05-cobe-apple.jpg": "2e30a57e504e862a002674e6452a2681de67cc5e5cedfb404453cac6dd050196",
     "/assets/care-package/ch08-dec05-fruit-table.jpg": "607260a5e3791cc6133ab6524cd96f492c6b724f4d320a20c307f2d8bd9ca839",
     "/assets/care-package/ch08-dec05-kids-apples.jpg": "a14f06dbb8beb51b8f2fbcf26eaffe2ef6a3ac6cd7108d27133be9ca3efc3acb",
-    "/assets/care-package/ch08-dec05-spread.jpg": "7d801dd19631b05dc236d8d4a0777f7a9bbcde94f204372fcbfbc7b4939722f4"
+    "/assets/care-package/ch08-dec05-spread.jpg": "7d801dd19631b05dc236d8d4a0777f7a9bbcde94f204372fcbfbc7b4939722f4",
+    "/assets/musubi/broken-spam.jpg": "2c081610fae0408490996cea9e67973c3ca461f009462d99389f47d63af44564",
+    "/assets/musubi/egg-bubbles.jpg": "f5132edac15f844a1d4abf52fcd76f2359b86985de7108daa50359e9e920c21e",
+    "/assets/musubi/egg-individual-steam-poster.jpg": "c20686647696c6d4ecf87979a9999edc4123afcdb3aeae9363121d95cbe44dab",
+    "/assets/musubi/egg-individual-steam.mp4": "924777f6b4614caa165c658e79d87db0c8e7a83474c5172c082ebd27f9061ec8",
+    "/assets/musubi/egg-smooth.jpg": "ae3efc8828bdd12aac5924adf88ea5cd9439b5e2ea84db4e0a0b08d4e2b1bad4",
+    "/assets/musubi/egg-steaming-poster.jpg": "aced92640c77ee6445015a942e672fd4bc58d1fc13b40b9276d46cafd2701a7e",
+    "/assets/musubi/egg-steaming.mp4": "fbde8270ae326182f8a116f73a864ee97c359da7566dee2cd12ed6da1aee5a55",
+    "/assets/musubi/fried-spam.jpg": "d598475fd1e2375aab7ac67c3865ac811691c983bc3b0a511bd18bbfe6c2dce1",
+    "/assets/musubi/furikake-mix-poster.jpg": "2b59cca5326ccaace456d83789e64ea2541defca7dc3b41b1fb01df9d4593f91",
+    "/assets/musubi/furikake-mix.mp4": "510f4cc4a87fc66c84ce03e3a17193f4de9f3af63115687b1d9bacf17d0eb5b5",
+    "/assets/musubi/hero-musubi.jpg": "683aa8b2e2b1230a2276fd3bd50632c7e97bebb8fcaea1dd7c779f09df878dd5",
+    "/assets/musubi/pink-mold.jpg": "5ebec5cc71b6769decf9ec30e860953b1d465a2aa5ebb24e210959333eb9adfc",
+    "/assets/musubi/rice-prep-poster.jpg": "274c5517d1c1da990aee85c1c11dff1189ff53c0db3275648bf636b96d7cbca1",
+    "/assets/musubi/rice-prep.mp4": "248480cad10195788f499479ff467cfa81600ef6b11e4e1d950e1d3f14d46a79",
+    "/assets/musubi/steamer-pot.jpg": "363172f59fb868b29594eb05029636ad5f3e400ba1df6c9f9baaa175ac47a143",
+    "/assets/musubi/thumbs-up-selfie.jpg": "83e793cefbcf5d7cf817517031a9010c1cca0be5b92204fec760a779c7bed132",
+    "/assets/musubi/two-musubi-plate.jpg": "65e097c57fc023fd8e59b695767bd060d97e219c16a53bc884b845909565376d"
   },
   "sources": {
     "apps/date-scheduler/public/five/img/b1.jpg": "bc38ecbcf22ee471a7d158eb5898e0fd88383d6b0477528b37c485a442d03e96",
@@ -12404,6 +12574,23 @@
     "public/assets/care-package/ch08-dec05-cobe-apple.jpg": "2e30a57e504e862a002674e6452a2681de67cc5e5cedfb404453cac6dd050196",
     "public/assets/care-package/ch08-dec05-fruit-table.jpg": "607260a5e3791cc6133ab6524cd96f492c6b724f4d320a20c307f2d8bd9ca839",
     "public/assets/care-package/ch08-dec05-kids-apples.jpg": "a14f06dbb8beb51b8f2fbcf26eaffe2ef6a3ac6cd7108d27133be9ca3efc3acb",
-    "public/assets/care-package/ch08-dec05-spread.jpg": "7d801dd19631b05dc236d8d4a0777f7a9bbcde94f204372fcbfbc7b4939722f4"
+    "public/assets/care-package/ch08-dec05-spread.jpg": "7d801dd19631b05dc236d8d4a0777f7a9bbcde94f204372fcbfbc7b4939722f4",
+    "public/assets/musubi/broken-spam.jpg": "2c081610fae0408490996cea9e67973c3ca461f009462d99389f47d63af44564",
+    "public/assets/musubi/egg-bubbles.jpg": "f5132edac15f844a1d4abf52fcd76f2359b86985de7108daa50359e9e920c21e",
+    "public/assets/musubi/egg-individual-steam-poster.jpg": "c20686647696c6d4ecf87979a9999edc4123afcdb3aeae9363121d95cbe44dab",
+    "public/assets/musubi/egg-individual-steam.mp4": "924777f6b4614caa165c658e79d87db0c8e7a83474c5172c082ebd27f9061ec8",
+    "public/assets/musubi/egg-smooth.jpg": "ae3efc8828bdd12aac5924adf88ea5cd9439b5e2ea84db4e0a0b08d4e2b1bad4",
+    "public/assets/musubi/egg-steaming-poster.jpg": "aced92640c77ee6445015a942e672fd4bc58d1fc13b40b9276d46cafd2701a7e",
+    "public/assets/musubi/egg-steaming.mp4": "fbde8270ae326182f8a116f73a864ee97c359da7566dee2cd12ed6da1aee5a55",
+    "public/assets/musubi/fried-spam.jpg": "d598475fd1e2375aab7ac67c3865ac811691c983bc3b0a511bd18bbfe6c2dce1",
+    "public/assets/musubi/furikake-mix-poster.jpg": "2b59cca5326ccaace456d83789e64ea2541defca7dc3b41b1fb01df9d4593f91",
+    "public/assets/musubi/furikake-mix.mp4": "510f4cc4a87fc66c84ce03e3a17193f4de9f3af63115687b1d9bacf17d0eb5b5",
+    "public/assets/musubi/hero-musubi.jpg": "683aa8b2e2b1230a2276fd3bd50632c7e97bebb8fcaea1dd7c779f09df878dd5",
+    "public/assets/musubi/pink-mold.jpg": "5ebec5cc71b6769decf9ec30e860953b1d465a2aa5ebb24e210959333eb9adfc",
+    "public/assets/musubi/rice-prep-poster.jpg": "274c5517d1c1da990aee85c1c11dff1189ff53c0db3275648bf636b96d7cbca1",
+    "public/assets/musubi/rice-prep.mp4": "248480cad10195788f499479ff467cfa81600ef6b11e4e1d950e1d3f14d46a79",
+    "public/assets/musubi/steamer-pot.jpg": "363172f59fb868b29594eb05029636ad5f3e400ba1df6c9f9baaa175ac47a143",
+    "public/assets/musubi/thumbs-up-selfie.jpg": "83e793cefbcf5d7cf817517031a9010c1cca0be5b92204fec760a779c7bed132",
+    "public/assets/musubi/two-musubi-plate.jpg": "65e097c57fc023fd8e59b695767bd060d97e219c16a53bc884b845909565376d"
   }
 }
