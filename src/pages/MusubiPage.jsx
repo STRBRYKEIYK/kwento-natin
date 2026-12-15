@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MotionConfig, motion } from 'framer-motion';
 import { BackLink } from '../library/BackLink.jsx';
@@ -38,16 +38,45 @@ const CONFETTI_PIECES = [
   { id: 'c10', left: '93%', color: '#293B2B', delay: '0.35s' },
 ];
 
+const HERO_SHORTCUTS = [
+  { href: '#chapter-4', label: 'Her Recipe', hint: 'Dec 15 · 12:14 AM' },
+  { href: '#chapter-5', label: 'Cooking Diary', hint: '10 real moments' },
+  { href: '#chapter-6', label: 'Build Musubi', hint: '6-step stack' },
+  { href: '#chapter-8', label: 'Final Letter', hint: 'Someday' },
+];
+
+const DIARY_SHORTCUTS = [
+  { id: 'prep-rice', label: 'Prep' },
+  { id: 'broken-spam', label: 'Broken Spam' },
+  { id: 'golden-spam', label: 'Golden Spam' },
+  { id: 'egg-steamer', label: 'Steamer' },
+  { id: 'egg-bubbles', label: 'Air Bubbles' },
+  { id: 'egg-breakthrough', label: 'Smooth Egg' },
+  { id: 'pink-mold', label: 'Pink Mold' },
+  { id: 'late-dinner', label: 'Plating' },
+  { id: 'success-reveal', label: 'Success!' },
+];
+
 export default function MusubiPage() {
   const [twoPiecesRevealed, setTwoPiecesRevealed] = useState(false);
   const [kissCount, setKissCount] = useState(0);
   const [recipeUnlocked, setRecipeUnlocked] = useState(false);
   const [recipeExpanded, setRecipeExpanded] = useState(true);
   const [recipeTab, setRecipeTab] = useState('typeset'); // 'typeset' | 'facsimile' | 'practical'
+  const [copyStatus, setCopyStatus] = useState('');
   const [confettiBurstKey, setConfettiBurstKey] = useState(1);
   const [lightbox, setLightbox] = useState(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [activeChapterId, setActiveChapterId] = useState(CHAPTER_NAV[0].id);
+  const [scrollProgress, setScrollProgress] = useState(0);
 
   const sound = useMusubiSound(MUSUBI_META.musicUrl);
+
+  const activeChapterIndex = useMemo(
+    () => Math.max(0, CHAPTER_NAV.findIndex((c) => c.id === activeChapterId)),
+    [activeChapterId],
+  );
+  const activeChapter = CHAPTER_NAV[activeChapterIndex] || CHAPTER_NAV[0];
 
   useEffect(() => {
     const prevTitle = document.title;
@@ -62,16 +91,88 @@ export default function MusubiPage() {
     };
   }, []);
 
+  // Reading progress bar + active chapter tracking
   useEffect(() => {
-    if (!lightbox) return undefined;
+    if (typeof window === 'undefined') return undefined;
+
+    const updateProgress = () => {
+      const doc = document.documentElement;
+      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const pct = Math.min(100, Math.max(0, Math.round((window.scrollY / maxScroll) * 100)));
+      setScrollProgress(pct);
+    };
+
+    updateProgress();
+    window.addEventListener('scroll', updateProgress, { passive: true });
+
+    let observer = null;
+    if (typeof window.IntersectionObserver === 'function') {
+      observer = new window.IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((e) => e.isIntersecting && e.intersectionRatio > 0)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+          if (visible[0]?.target?.id) {
+            setActiveChapterId(visible[0].target.id);
+          }
+        },
+        { rootMargin: '-22% 0px -58% 0px', threshold: [0.05, 0.25, 0.5] },
+      );
+      CHAPTER_NAV.forEach(({ id }) => {
+        const el = document.getElementById(id);
+        if (el) observer.observe(el);
+      });
+    }
+
+    return () => {
+      window.removeEventListener('scroll', updateProgress);
+      if (observer) observer.disconnect();
+    };
+  }, []);
+
+  // Escape key & scroll lock for modals (Lightbox + Chapter Drawer)
+  useEffect(() => {
+    if (!lightbox && !drawerOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
-        setLightbox(null);
+        if (lightbox) setLightbox(null);
+        else if (drawerOpen) setDrawerOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lightbox]);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [drawerOpen, lightbox]);
+
+  const jumpToElement = useCallback((id) => {
+    setDrawerOpen(false);
+    setActiveChapterId(id);
+    if (typeof document === 'undefined') return;
+    const el = document.getElementById(id);
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
+
+  const handlePrevChapter = useCallback(() => {
+    if (activeChapterIndex <= 0) {
+      if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+    jumpToElement(CHAPTER_NAV[activeChapterIndex - 1].id);
+  }, [activeChapterIndex, jumpToElement]);
+
+  const handleNextChapter = useCallback(() => {
+    const nextIdx = Math.min(CHAPTER_NAV.length - 1, activeChapterIndex + 1);
+    jumpToElement(CHAPTER_NAV[nextIdx].id);
+  }, [activeChapterIndex, jumpToElement]);
 
   const handleSendKiss = useCallback(() => {
     setKissCount((c) => c + 1);
@@ -83,6 +184,19 @@ export default function MusubiPage() {
   const handleSkipKiss = useCallback(() => {
     setRecipeUnlocked(true);
     setRecipeExpanded(true);
+  }, []);
+
+  const handleCopyRecipe = useCallback(async () => {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(ORIGINAL_RECIPE.facsimileText);
+        setCopyStatus('Copied recipe!');
+      } else {
+        setCopyStatus('Use Original Message Facsimile tab to select & copy.');
+      }
+    } catch {
+      setCopyStatus('Could not copy automatically; open Facsimile tab.');
+    }
   }, []);
 
   const handleCelebrate = useCallback(() => {
@@ -105,15 +219,33 @@ export default function MusubiPage() {
         {/* Sticky Header & Controls */}
         <header className="ms-topbar">
           <div className="ms-topbar-inner">
-            <BackLink to={libraryHref('/musubi')} label="Regalos" />
+            <div className="ms-topbar-left">
+              <BackLink to={libraryHref('/musubi')} label="Regalos" />
+              <button
+                type="button"
+                className="ms-pill-btn ms-chapters-trigger"
+                onClick={() => setDrawerOpen(true)}
+                aria-expanded={drawerOpen}
+                aria-controls="ms-chapter-drawer"
+              >
+                Ch. {activeChapter.num}/08 ▾
+              </button>
+            </div>
+
             <nav className="ms-chapter-nav" aria-label="Story chapters">
               {CHAPTER_NAV.map((item) => (
-                <a key={item.id} href={`#${item.id}`} className="ms-nav-pill">
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={() => setActiveChapterId(item.id)}
+                  className={`ms-nav-pill ${activeChapterId === item.id ? 'is-current' : ''}`}
+                >
                   <span className="ms-nav-num">{item.num}</span>
                   <span>{item.label}</span>
                 </a>
               ))}
             </nav>
+
             <div className="ms-audio-controls">
               <button
                 type="button"
@@ -128,11 +260,17 @@ export default function MusubiPage() {
                 className={`ms-pill-btn ${!sound.fxMuted ? 'is-active' : ''}`}
                 onClick={sound.toggleFxMuted}
                 aria-pressed={!sound.fxMuted}
+                aria-label={sound.fxMuted ? 'Sound effects off' : 'Sound effects on'}
               >
                 {sound.fxMuted ? 'FX Off' : 'FX On'}
               </button>
             </div>
           </div>
+
+          <div className="ms-read-progress" aria-hidden="true">
+            <span className="ms-read-progress-fill" style={{ width: `${scrollProgress}%` }} />
+          </div>
+
           {sound.musicError && (
             <p className="ms-audio-error" role="status">
               {sound.musicError}
@@ -145,9 +283,9 @@ export default function MusubiPage() {
           <section className="ms-hero" aria-labelledby="ms-hero-title">
             <motion.div
               className="ms-hero-card"
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55 }}
+              transition={{ duration: 0.45 }}
             >
               <p className="ms-date-stamp">{MUSUBI_META.dateStamp}</p>
               <HeroMusubiEmblem className="ms-hero-emblem" />
@@ -174,6 +312,15 @@ export default function MusubiPage() {
                 <a href="#chapter-6" className="ms-btn ms-btn-outline">
                   Build Our Musubi
                 </a>
+              </div>
+
+              <div className="ms-quick-shortcuts" aria-label="Quick section shortcuts">
+                {HERO_SHORTCUTS.map((sc) => (
+                  <a key={sc.href} href={sc.href} className="ms-shortcut-card">
+                    <span className="ms-shortcut-label">{sc.label}</span>
+                    <span className="ms-shortcut-hint">{sc.hint}</span>
+                  </a>
+                ))}
               </div>
             </motion.div>
           </section>
@@ -241,6 +388,7 @@ export default function MusubiPage() {
                     aria-label={`View larger photo: ${photo.caption}`}
                   >
                     <img src={photo.src} alt={photo.alt} loading="lazy" />
+                    <span className="ms-zoom-pill" aria-hidden="true">Zoom</span>
                   </button>
                   <figcaption>{photo.caption}</figcaption>
                 </figure>
@@ -366,7 +514,12 @@ export default function MusubiPage() {
 
               {recipeUnlocked && (
                 <div className="ms-unlock-banner" role="status" aria-live="polite">
-                  <strong>{CHAPTER_THREE.unlockBanner}</strong>
+                  <div className="ms-unlock-top">
+                    <strong>{CHAPTER_THREE.unlockBanner}</strong>
+                    <a href="#chapter-4" className="ms-btn ms-btn-outline ms-btn-sm">
+                      Jump to Her Recipe ↓
+                    </a>
+                  </div>
                   <div className="ms-quote-stack">
                     {CHAPTER_THREE.replySequence.map((q) => (
                       <div
@@ -409,15 +562,30 @@ export default function MusubiPage() {
                   </p>
                   <h3 className="ms-recipe-doc-title">{ORIGINAL_RECIPE.cardTitle}</h3>
                 </div>
-                <button
-                  type="button"
-                  className="ms-btn ms-btn-outline"
-                  onClick={() => setRecipeExpanded((v) => !v)}
-                  aria-expanded={recipeExpanded}
-                >
-                  {recipeExpanded ? 'Collapse Recipe Card' : 'Expand Recipe Card'}
-                </button>
+                <div className="ms-recipe-actions">
+                  <button
+                    type="button"
+                    className="ms-btn ms-btn-ghost ms-btn-sm"
+                    onClick={handleCopyRecipe}
+                  >
+                    Copy Recipe
+                  </button>
+                  <button
+                    type="button"
+                    className="ms-btn ms-btn-outline ms-btn-sm"
+                    onClick={() => setRecipeExpanded((v) => !v)}
+                    aria-expanded={recipeExpanded}
+                  >
+                    {recipeExpanded ? 'Collapse Recipe Card' : 'Expand Recipe Card'}
+                  </button>
+                </div>
               </div>
+
+              {copyStatus && (
+                <p className="ms-copy-status" role="status" aria-live="polite">
+                  {copyStatus}
+                </p>
+              )}
 
               {!recipeUnlocked && (
                 <div className="ms-recipe-softlock">
@@ -529,9 +697,25 @@ export default function MusubiPage() {
               <p className="ms-section-lead">{COOKING_DIARY.lead}</p>
             </div>
 
+            <div className="ms-diary-jump-rail" aria-label="Jump to cooking moment">
+              {DIARY_SHORTCUTS.map((item) => (
+                <a
+                  key={item.id}
+                  href={`#diary-${item.id}`}
+                  className="ms-diary-jump-pill"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </div>
+
             <ol className="ms-diary-timeline">
               {COOKING_DIARY.entries.map((entry) => (
-                <li key={entry.id} className="ms-diary-entry">
+                <li
+                  key={entry.id}
+                  id={`diary-${entry.id}`}
+                  className="ms-diary-entry"
+                >
                   <div className="ms-diary-meta">
                     <span className="ms-diary-time">{entry.time}</span>
                     <span className="ms-diary-tag">{entry.tag}</span>
@@ -559,6 +743,7 @@ export default function MusubiPage() {
                           aria-label={`View larger photo: ${entry.title}`}
                         >
                           <img src={entry.mediaSrc} alt={entry.alt} loading="lazy" />
+                          <span className="ms-zoom-pill" aria-hidden="true">Zoom</span>
                         </button>
                       )}
 
@@ -658,20 +843,29 @@ export default function MusubiPage() {
             </div>
 
             <div className="ms-photo-trio">
-              {CELEBRATION_DATA.photos.map((photo) => (
-                <figure key={photo.src} className="ms-polaroid ms-celebrate-card">
-                  <span className="ms-polaroid-stamp">{photo.stamp}</span>
-                  <button
-                    type="button"
-                    className="ms-photo-trigger"
-                    onClick={() => setLightbox(photo)}
-                    aria-label={`View larger photo: ${photo.caption}`}
-                  >
-                    <img src={photo.src} alt={photo.alt} loading="lazy" />
-                  </button>
-                  <figcaption>{photo.caption}</figcaption>
-                </figure>
-              ))}
+              {CELEBRATION_DATA.photos.map((photo) => {
+                const isSelfie = photo.src.includes('thumbs-up-selfie');
+                return (
+                  <figure key={photo.src} className="ms-polaroid ms-celebrate-card">
+                    <span className="ms-polaroid-stamp">{photo.stamp}</span>
+                    <button
+                      type="button"
+                      className="ms-photo-trigger"
+                      onClick={() => setLightbox(photo)}
+                      aria-label={`View larger photo: ${photo.caption}`}
+                    >
+                      <img
+                        src={photo.src}
+                        alt={photo.alt}
+                        loading="lazy"
+                        className={isSelfie ? 'is-portrait-top' : ''}
+                      />
+                      <span className="ms-zoom-pill" aria-hidden="true">Zoom</span>
+                    </button>
+                    <figcaption>{photo.caption}</figcaption>
+                  </figure>
+                );
+              })}
             </div>
 
             <div className="ms-card ms-celebration-quotes">
@@ -750,6 +944,83 @@ export default function MusubiPage() {
           </section>
         </main>
 
+        {/* Mobile Floating Bottom Navigation Bar */}
+        <nav className="ms-mobile-dock" aria-label="Quick chapter navigation">
+          <button
+            type="button"
+            className="ms-dock-btn"
+            onClick={handlePrevChapter}
+            aria-label="Previous chapter"
+          >
+            ← Prev
+          </button>
+          <button
+            type="button"
+            className="ms-dock-center"
+            onClick={() => setDrawerOpen(true)}
+            aria-expanded={drawerOpen}
+            aria-controls="ms-chapter-drawer"
+          >
+            <span className="ms-dock-step">Ch. {activeChapter.num} / 08</span>
+            <span className="ms-dock-title">{activeChapter.label} ▾</span>
+          </button>
+          <button
+            type="button"
+            className="ms-dock-btn"
+            onClick={handleNextChapter}
+            disabled={activeChapterIndex >= CHAPTER_NAV.length - 1}
+            aria-label="Next chapter"
+          >
+            Next →
+          </button>
+        </nav>
+
+        {/* Accessible Chapter Jump Bottom Sheet / Drawer */}
+        {drawerOpen && (
+          <div
+            className="ms-drawer-backdrop"
+            role="presentation"
+            onClick={() => setDrawerOpen(false)}
+          >
+            <div
+              id="ms-chapter-drawer"
+              className="ms-drawer-sheet"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Jump to any chapter"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="ms-drawer-head">
+                <div>
+                  <p className="ms-eyebrow">TABLE OF CONTENTS</p>
+                  <h3>Jump to Chapter</h3>
+                </div>
+                <button
+                  type="button"
+                  className="ms-btn ms-btn-ghost ms-btn-sm"
+                  onClick={() => setDrawerOpen(false)}
+                >
+                  Close
+                </button>
+              </div>
+              <div className="ms-drawer-list">
+                {CHAPTER_NAV.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`ms-drawer-item ${activeChapterId === item.id ? 'is-current' : ''}`}
+                    onClick={() => jumpToElement(item.id)}
+                  >
+                    <span className="ms-drawer-num">{item.num}</span>
+                    <span className="ms-drawer-label">{item.label}</span>
+                    <span className="ms-drawer-arrow" aria-hidden="true">→</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Photo Lightbox */}
         {lightbox && (
           <div
@@ -760,13 +1031,16 @@ export default function MusubiPage() {
             onClick={() => setLightbox(null)}
           >
             <div className="ms-lightbox-inner" onClick={(e) => e.stopPropagation()}>
-              <button
-                type="button"
-                className="ms-btn ms-btn-primary ms-lightbox-close"
-                onClick={() => setLightbox(null)}
-              >
-                Close
-              </button>
+              <div className="ms-lightbox-top">
+                <span className="ms-lightbox-hint">Tap outside or press Esc to close</span>
+                <button
+                  type="button"
+                  className="ms-btn ms-btn-primary ms-btn-sm"
+                  onClick={() => setLightbox(null)}
+                >
+                  × Close
+                </button>
+              </div>
               <img src={lightbox.src} alt={lightbox.alt} />
               {lightbox.caption && <p className="ms-lightbox-caption">{lightbox.caption}</p>}
             </div>

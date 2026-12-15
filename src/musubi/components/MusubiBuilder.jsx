@@ -18,7 +18,7 @@ import {
 export function MusubiBuilder({ onPlayStep, onPlayHint, onCelebrate }) {
   const [placedCount, setPlacedCount] = useState(0);
   const [feedback, setFeedback] = useState(
-    'Tap or drag each layer from bottom to top — starting with the crisp nori strip.',
+    'Tap “Add Next Layer” or choose any layer below — from bottom to top.',
   );
   const [hintActive, setHintActive] = useState(false);
   const [dragOver, setDragOver] = useState(false);
@@ -26,6 +26,7 @@ export function MusubiBuilder({ onPlayStep, onPlayHint, onCelebrate }) {
 
   const isComplete = placedCount >= ASSEMBLY_STEPS.length;
   const nextStep = ASSEMBLY_STEPS[placedCount] || null;
+  const progressPercent = Math.round((placedCount / ASSEMBLY_STEPS.length) * 100);
   const hasNori = placedCount >= 1;
   const hasEgg = placedCount >= 2;
   const hasSauce = placedCount >= 3;
@@ -105,16 +106,19 @@ export function MusubiBuilder({ onPlayStep, onPlayHint, onCelebrate }) {
   return (
     <div className="ms-builder" data-testid="musubi-builder">
       <div className="ms-builder-header">
-        <div>
+        <div className="ms-builder-status-col">
           <p className="ms-builder-progress" aria-live="polite">
             Step {Math.min(placedCount, ASSEMBLY_STEPS.length)} of {ASSEMBLY_STEPS.length}
             {isComplete ? ' · Completed!' : nextStep ? ` · Next: ${nextStep.shortLabel}` : ''}
           </p>
+          <div className="ms-builder-meter" aria-hidden="true">
+            <span className="ms-builder-meter-fill" style={{ width: `${progressPercent}%` }} />
+          </div>
         </div>
         <div className="ms-builder-controls">
           <button
             type="button"
-            className="ms-btn ms-btn-ghost"
+            className="ms-btn ms-btn-ghost ms-btn-sm"
             onClick={handleBack}
             disabled={placedCount === 0}
           >
@@ -122,7 +126,7 @@ export function MusubiBuilder({ onPlayStep, onPlayHint, onCelebrate }) {
           </button>
           <button
             type="button"
-            className="ms-btn ms-btn-ghost"
+            className="ms-btn ms-btn-ghost ms-btn-sm"
             onClick={handleReset}
             disabled={placedCount === 0}
           >
@@ -131,7 +135,7 @@ export function MusubiBuilder({ onPlayStep, onPlayHint, onCelebrate }) {
           {!isComplete && (
             <button
               type="button"
-              className="ms-btn ms-btn-ghost"
+              className="ms-btn ms-btn-ghost ms-btn-sm"
               onClick={handleSkip}
             >
               Skip to Finished Photo
@@ -219,7 +223,12 @@ export function MusubiBuilder({ onPlayStep, onPlayHint, onCelebrate }) {
 
                 {/* 1. Bottom Nori Strip */}
                 {hasNori && (
-                  <g data-layer="nori">
+                  <motion.g
+                    data-layer="nori"
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+                  >
                     <rect
                       x={isWrapped ? 96 : 56}
                       y="200"
@@ -233,30 +242,45 @@ export function MusubiBuilder({ onPlayStep, onPlayHint, onCelebrate }) {
                         CRISP NORI STRIP
                       </text>
                     )}
-                  </g>
+                  </motion.g>
                 )}
 
                 {/* 2. Rectangular Steamed Egg (sits directly on nori) */}
                 {hasEgg && (
-                  <g data-layer="egg">
+                  <motion.g
+                    data-layer="egg"
+                    initial={{ opacity: 0, y: -14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+                  >
                     <rect x="96" y="158" width="248" height="44" rx="12" fill="url(#eggRect)" stroke="#C69335" strokeWidth="1.4" />
                     <path d="M114 170 H326" stroke="#FFF4D2" strokeOpacity="0.55" strokeWidth="2.5" strokeLinecap="round" />
-                  </g>
+                  </motion.g>
                 )}
 
                 {/* 3. Thin Glossy Teriyaki-Style Sauce between egg and rice */}
                 {hasSauce && (
-                  <g data-layer="sauce">
+                  <motion.g
+                    data-layer="sauce"
+                    initial={{ opacity: 0, scaleX: 0.88 }}
+                    animate={{ opacity: 1, scaleX: 1 }}
+                    transition={{ duration: 0.28 }}
+                  >
                     <rect x="102" y="152" width="236" height="7" rx="3.5" fill="url(#glossyGlaze)" />
                     <path d="M122 155 H254 M278 155 H316" stroke="#FCE2C2" strokeOpacity="0.72" strokeWidth="1.6" strokeLinecap="round" />
                     <ellipse cx="148" cy="159" rx="4" ry="2.2" fill="#9A4523" />
                     <ellipse cx="294" cy="159" rx="3.5" ry="2" fill="#9A4523" />
-                  </g>
+                  </motion.g>
                 )}
 
                 {/* 4. Molded Japanese Rice (above egg + sauce) */}
                 {hasRice && (
-                  <g data-layer="rice">
+                  <motion.g
+                    data-layer="rice"
+                    initial={{ opacity: 0, y: -16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ type: 'spring', stiffness: 270, damping: 24 }}
+                  >
                     <rect x="92" y="96" width="256" height="58" rx="14" fill="#FFFDF8" stroke="#DDD1BA" strokeWidth="1.5" />
                     <g fill="#293B2B" opacity="0.62">
                       <circle cx="128" cy="116" r="2.2" />
@@ -266,28 +290,45 @@ export function MusubiBuilder({ onPlayStep, onPlayHint, onCelebrate }) {
                       <circle cx="144" cy="142" r="1.7" />
                       <circle cx="276" cy="132" r="2.1" />
                     </g>
-                  </g>
+                    {!isWrapped && (
+                      <g stroke="#CBBFA8" strokeWidth="1.6" strokeLinecap="round" fill="none" opacity="0.65">
+                        <path d="M170 86 Q164 74 172 64" />
+                        <path d="M220 84 Q226 72 218 62" />
+                        <path d="M268 86 Q262 74 270 64" />
+                      </g>
+                    )}
+                  </motion.g>
                 )}
 
                 {/* 5. Glazed Chicken Spam (top) */}
                 {hasSpam && (
-                  <g data-layer="spam">
+                  <motion.g
+                    data-layer="spam"
+                    initial={{ opacity: 0, y: -16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ type: 'spring', stiffness: 270, damping: 23 }}
+                  >
                     <rect x="98" y="58" width="244" height="40" rx="12" fill="url(#spamTop)" stroke="#6C3318" strokeWidth="1.5" />
                     <path d="M122 69 H252" stroke="#F8CFA9" strokeOpacity="0.48" strokeWidth="3.5" strokeLinecap="round" />
-                  </g>
+                  </motion.g>
                 )}
 
                 {/* 6. Wrapped Nori Band (leaves ends visible!) */}
                 {isWrapped && (
-                  <g data-layer="wrap">
+                  <motion.g
+                    data-layer="wrap"
+                    initial={{ opacity: 0, scaleY: 0.72 }}
+                    animate={{ opacity: 1, scaleY: 1 }}
+                    transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+                  >
                     <rect x="172" y="52" width="96" height="162" rx="7" fill="url(#noriLeaf)" stroke="#142015" strokeWidth="1.5" />
                     <path d="M188 68 V198 M206 64 V202 M252 68 V198" stroke="#4F6E52" strokeOpacity="0.34" strokeWidth="1.8" strokeLinecap="round" />
-                  </g>
+                  </motion.g>
                 )}
 
                 {placedCount === 0 && (
                   <text x="220" y="142" textAnchor="middle" fill="#6F5948" fontSize="14" fontFamily="Georgia, serif" fontStyle="italic">
-                    Tap “1. Nori Strip” to begin building...
+                    Tap “Add Next Layer” or “1. Nori Strip” below...
                   </text>
                 )}
               </svg>
@@ -310,13 +351,24 @@ export function MusubiBuilder({ onPlayStep, onPlayHint, onCelebrate }) {
               {isComplete && !showPhotoView && (
                 <button
                   type="button"
-                  className="ms-btn ms-btn-primary"
+                  className="ms-btn ms-btn-primary ms-builder-photo-btn"
                   onClick={() => setShowPhotoView(true)}
                 >
                   Show Finished Musubi Photo
                 </button>
               )}
             </div>
+          )}
+
+          {/* One-thumb Quick Add CTA */}
+          {!isComplete && nextStep && (
+            <button
+              type="button"
+              className="ms-btn ms-btn-primary ms-quick-add-btn"
+              onClick={() => attemptPlaceStep(nextStep.id)}
+            >
+              Add Next Layer: {nextStep.stepNum}. {nextStep.shortLabel} →
+            </button>
           )}
 
           <p
@@ -330,9 +382,16 @@ export function MusubiBuilder({ onPlayStep, onPlayHint, onCelebrate }) {
 
         {/* Ingredient Tray */}
         <div className="ms-tray" role="group" aria-label="Musubi ingredients in assembly order">
-          <p className="ms-tray-title">
-            Tap or drag in Chef Chico’s exact bottom-to-top order:
-          </p>
+          <div className="ms-tray-head">
+            <p className="ms-tray-title">
+              Tap or drag in Chef Chico’s exact bottom-to-top order:
+            </p>
+            {nextStep && (
+              <p className="ms-tray-current-desc">
+                <strong>Next ({nextStep.shortLabel}):</strong> {nextStep.detail}
+              </p>
+            )}
+          </div>
           <div className="ms-tray-list">
             {ASSEMBLY_STEPS.map((step, index) => {
               const isPlaced = index < placedCount;
@@ -355,7 +414,7 @@ export function MusubiBuilder({ onPlayStep, onPlayHint, onCelebrate }) {
                     <span className="ms-tray-hint">{step.trayHint}</span>
                   </span>
                   <span className="ms-tray-state" aria-hidden="true">
-                    {isPlaced ? '✓' : isNext ? 'Next' : '+'}
+                    {isPlaced ? '✓' : isNext ? 'Tap' : '+'}
                   </span>
                 </button>
               );
