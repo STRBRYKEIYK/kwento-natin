@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-label="11:11 PM — Dito Lang Ako">
+  <defs>
+    <linearGradient id="dla-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1c211c" />
+      <stop offset="55%" stop-color="#252a25" />
+      <stop offset="100%" stop-color="#191c18" />
+    </linearGradient>
+    <radialGradient id="dla-glow" cx="50%" cy="48%" r="46%">
+      <stop offset="0%" stop-color="#d6ac73" stop-opacity="0.34" />
+      <stop offset="52%" stop-color="#8f9a80" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#252a25" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="dla-rule" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d6ac73" stop-opacity="0" />
+      <stop offset="50%" stop-color="#d6ac73" stop-opacity="0.82" />
+      <stop offset="100%" stop-color="#d6ac73" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="900" fill="url(#dla-bg)" />
+  <circle cx="600" cy="420" r="420" fill="url(#dla-glow)" />
+
+  <!-- Outer editorial border -->
+  <rect x="44" y="44" width="1112" height="812" fill="none" stroke="#d6ac73" stroke-opacity="0.26" stroke-width="1.4" rx="12" />
+  <rect x="58" y="58" width="1084" height="784" fill="none" stroke="#8f9a80" stroke-opacity="0.16" stroke-width="1" rx="8" />
+
+  <!-- Top stamp -->
+  <text x="600" y="132" text-anchor="middle" fill="#d6ac73" font-family="'DM Sans', sans-serif" font-size="18" letter-spacing="8">
+    CHICO &amp; CHICA · SPECIAL 11:11 PM
+  </text>
+
+  <!-- Quiet room motif: framed promise, window, two-seat olive sofa, warm lamp -->
+  <g transform="translate(300, 196)">
+    <!-- Night window -->
+    <rect x="372" y="14" width="166" height="206" rx="6" fill="#1b2421" stroke="#594737" stroke-width="8" />
+    <line x1="455" y1="14" x2="455" y2="220" stroke="#594737" stroke-width="5" />
+    <line x1="372" y1="117" x2="538" y2="117" stroke="#594737" stroke-width="5" />
+    <circle cx="496" cy="58" r="14" fill="#ede4d3" fill-opacity="0.85" />
+    <!-- Cream curtains -->
+    <path d="M366 10 Q398 115 376 226 L354 226 L354 10 Z" fill="#ede4d3" fill-opacity="0.72" />
+    <path d="M544 10 Q512 115 534 226 L556 226 L556 10 Z" fill="#ede4d3" fill-opacity="0.72" />
+
+    <!-- Framed promise on wall -->
+    <rect x="134" y="34" width="136" height="106" rx="4" fill="#ede4d3" stroke="#594737" stroke-width="9" />
+    <line x1="162" y1="68" x2="242" y2="68" stroke="#594737" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round" />
+    <line x1="158" y1="86" x2="246" y2="86" stroke="#594737" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round" />
+    <line x1="172" y1="104" x2="232" y2="104" stroke="#b78378" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round" />
+
+    <!-- Two-seat olive linen sofa -->
+    <rect x="78" y="210" width="254" height="104" rx="22" fill="#8f9a80" stroke="#454d3d" stroke-width="3" />
+    <rect x="64" y="246" width="282" height="72" rx="16" fill="#7c876f" stroke="#454d3d" stroke-width="3" />
+    <line x1="205" y1="214" x2="205" y2="312" stroke="#454d3d" stroke-opacity="0.4" stroke-width="2" />
+    <!-- Sleepy plush silhouette on right cushion -->
+    <ellipse cx="268" cy="236" rx="26" ry="20" fill="#e5cfa9" stroke="#594737" stroke-width="2" />
+    <ellipse cx="268" cy="240" rx="14" ry="9" fill="#462a19" />
+
+    <!-- Side table & warm amber lamp -->
+    <rect x="14" y="268" width="52" height="54" rx="4" fill="#594737" />
+    <rect x="36" y="216" width="8" height="52" fill="#b88d56" />
+    <path d="M16 218 L64 218 L54 184 L26 184 Z" fill="#d6ac73" />
+    <circle cx="40" cy="204" r="46" fill="#d6ac73" fill-opacity="0.22" />
+  </g>
+
+  <!-- Title & subtitle -->
+  <text x="600" y="638" text-anchor="middle" fill="#ede4d3" font-family="'Cormorant Garamond', Georgia, serif" font-size="72" font-weight="600" letter-spacing="5">
+    Dito Lang Ako.
+  </text>
+  <rect x="340" y="672" width="520" height="1.5" fill="url(#dla-rule)" />
+  <text x="600" y="724" text-anchor="middle" fill="#d6ac73" font-family="'Cormorant Garamond', Georgia, serif" font-style="italic" font-size="32" letter-spacing="1.5">
+    May lugar ka palagi sa tabi ko.
+  </text>
+  <text x="600" y="794" text-anchor="middle" fill="#8f9a80" font-family="'DM Sans', sans-serif" font-size="16" letter-spacing="6">
+    12.16.2026 · 11:11 PM · PARA SA AKING CHICA
+  </text>
+</svg>

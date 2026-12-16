@@ -63,6 +63,7 @@ export const LIB = [
     { title: 'THE FLOWERS THAT NEVER WILT', time: '11:11', blurb: 'YUNG CROCHET FLOWERS NA GALING SA’YO. LIMANG MUNTING PASASALAMAT AT ISANG LIHAM PARA SA BABAENG NAGMAMAHAL SA AKIN.', href: '/gantsilyo', made: '2026-12-05', stamp: 'DEC 5', img: '/menu/img/gantsilyo.svg', iw: 1200, ih: 900 },
     { title: 'Alagang Chicooo', time: '11:11', blurb: 'LITTLE PACKAGES, ENDLESS LOVE. WALONG MUNTING PADALA AT ALAALA NG PAG-AALAGA — AT ISANG SARADONG PARCEL NA SABAY NATING BUBUKSAN SA TAMANG ORAS.', href: '/care-package', made: '2026-12-14', stamp: 'DEC 14', img: '/menu/img/care-package.svg', iw: 1200, ih: 900 },
     { title: 'Musubi — I Miss Youuu Bibi!!!', time: '11:11', blurb: 'FROM YOUR HANDS, TO MINE, TO OUR FUTURE KITCHEN. MULA SA MUSUBI NA GINAWA MO NOONG DECEMBER 11, HANGGANG SA RECIPE MO, AT SA UNANG MUSUBI NA NAGAWA NG CHICOOO MO.', href: '/musubi', made: '2026-12-15', stamp: 'DEC 15', img: '/menu/img/musubi.svg', iw: 1200, ih: 900 },
+    { title: 'Dito Lang Ako', time: '11:11', blurb: 'MAY LUGAR KA PALAGI SA TABI KO. ISANG TAHIMIK NA ROOM, LABING-ISANG SULAT, PANALANGIN, AT ISANG PANGAKONG PATULOY NA MATUTUTONG MAKINIG SA’YO.', href: '/dito-lang-ako', made: '2026-12-16', stamp: 'DEC 16', img: '/menu/img/dito-lang-ako.svg', iw: 1200, ih: 900 },
   ] },
 ];
 

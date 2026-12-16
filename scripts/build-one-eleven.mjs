@@ -4,6 +4,12 @@ import { mediaUrl } from '../functions/src/shared/media.js';
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const invitations = [
   {
+    path: 'dito-lang-ako',
+    title: '11:11 PM · DITO LANG AKO — MAY LUGAR KA PALAGI SA TABI KO',
+    description: 'ISANG TAHIMIK NA ROOM NA PWEDE MONG BALIKAN KAHIT KAILAN. LABING-ISANG SULAT, PANALANGIN, YAKAP, AT ANG PANGAKO NG CHICOOO MO. 11:11 PM SPECIAL · DECEMBER 16, 2026.',
+    image: 'https://chica.keicodes.dev/menu/img/dito-lang-ako.svg',
+  },
+  {
     path: 'musubi',
     title: '11:11 PM · MUSUBI — I MISS YOUUU BIBI!!!',
     description: 'FROM YOUR HANDS, TO MINE, TO OUR FUTURE KITCHEN. MADE BY CHICO. TAUGHT BY CHICA. MADE WITH LOVE. 11:11 PM SPECIAL · DECEMBER 15, 2026.',
@@ -186,7 +192,7 @@ for (const { path, title, description, image } of invitations) {
   .replace(/(<meta property="og:title" content=")[^"]*/, `$1${title}`)
   .replace(/(<meta property="og:description" content=")[^"]*/, `$1${description}`)
   .replace(/(<meta property="og:image" content=")[^"]*/, `$1${mediaUrl(image).replaceAll('&','&amp;')}`);
-  if (['angkutob', 'four-months', 'tahanan', 'plaka', 'family-bible', 'unfinished-list', 'sa-wakas', 'lutong-pagmamahal', 'kabisado', 'may-ilaw', 'care-package', 'musubi'].includes(path)) page = page.replace('</head>', '    <meta name="robots" content="noindex,nofollow,noarchive" />\n    <meta name="referrer" content="no-referrer" />\n  </head>');
+  if (['angkutob', 'four-months', 'tahanan', 'plaka', 'family-bible', 'unfinished-list', 'sa-wakas', 'lutong-pagmamahal', 'kabisado', 'may-ilaw', 'care-package', 'musubi', 'dito-lang-ako'].includes(path)) page = page.replace('</head>', '    <meta name="robots" content="noindex,nofollow,noarchive" />\n    <meta name="referrer" content="no-referrer" />\n  </head>');
   const directory = new URL(`../dist/${path}/`, import.meta.url);
   await mkdir(directory, { recursive: true });
   await writeFile(new URL('index.html', directory), page);
