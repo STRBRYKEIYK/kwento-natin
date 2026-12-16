@@ -41,7 +41,6 @@ export function HugCompanion({ audio, onClose }) {
   const [embraced, setEmbraced] = useState(false);
   const [showAlternate, setShowAlternate] = useState(false);
   const [holding, setHolding] = useState(false);
-  const [showMissYou, setShowMissYou] = useState(false);
   const [photoFailed, setPhotoFailed] = useState(false);
   const [use3D, setUse3D] = useState(false);
   const [modelFailed, setModelFailed] = useState(false);
@@ -159,20 +158,9 @@ export function HugCompanion({ audio, onClose }) {
       <AudioBar recording={VOICE_RECORDINGS.hug} audio={audio} />
 
       <div className="dla-miss-you-card">
-        <button
-          type="button"
-          className="dla-text-link"
-          onClick={() => setShowMissYou((prev) => !prev)}
-          aria-expanded={showMissYou}
-        >
-          {showMissYou ? 'Itago muna' : HUG_COMPANION.missYouLabel}
-        </button>
-        {showMissYou && (
-          <div className="dla-miss-you-body">
-            <p>{HUG_COMPANION.missYouCopy}</p>
-            <AudioBar recording={VOICE_RECORDINGS.missYou} audio={audio} />
-          </div>
-        )}
+        <p className="dla-miss-you-title">{HUG_COMPANION.missYouLabel}</p>
+        <p className="dla-miss-you-copy">{HUG_COMPANION.missYouCopy}</p>
+        <AudioBar recording={VOICE_RECORDINGS.missYou} audio={audio} />
       </div>
 
       <div className="dla-panel-footer">

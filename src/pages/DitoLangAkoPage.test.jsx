@@ -1,10 +1,14 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import DitoLangAkoPage from './DitoLangAkoPage.jsx';
+import { VOICE_RECORDINGS } from '../dito-lang-ako/content/manifest.js';
 
 describe('DitoLangAkoPage 11:11 special', () => {
+  let audioInstances;
+
   beforeEach(() => {
+    audioInstances = [];
     vi.stubGlobal(
       'matchMedia',
       vi.fn(() => ({
@@ -12,6 +16,30 @@ describe('DitoLangAkoPage 11:11 special', () => {
         addEventListener: vi.fn(),
         removeEventListener: vi.fn(),
       })),
+    );
+    vi.stubGlobal(
+      'Audio',
+      vi.fn(function MockAudio(src) {
+        const instance = {
+          src,
+          preload: 'metadata',
+          duration: 30,
+          currentTime: 0,
+          paused: true,
+          onended: null,
+          onerror: null,
+          ontimeupdate: null,
+          onloadedmetadata: null,
+          play: vi.fn(async () => {
+            instance.paused = false;
+          }),
+          pause: vi.fn(() => {
+            instance.paused = true;
+          }),
+        };
+        audioInstances.push(instance);
+        return instance;
+      }),
     );
   });
 
@@ -27,7 +55,7 @@ describe('DitoLangAkoPage 11:11 special', () => {
     fireEvent.click(screen.getByRole('button', { name: 'HALIKA, ASAWAAAA.' }));
   }
 
-  it('renders opening door with Regalos link, sound OFF by default, skip, and door revisit', () => {
+  it('renders opening door with Regalos link, sound OFF by default, skip, and door revisit', async () => {
     renderPage();
 
     expect(document.title).toBe('11:11 PM · Dito Lang Ako — May lugar ka palagi sa tabi ko');
@@ -41,8 +69,24 @@ describe('DitoLangAkoPage 11:11 special', () => {
     const soundToggle = screen.getByRole('button', { name: /Buksan ang ambient na tunog/i });
     expect(soundToggle).toHaveAttribute('aria-pressed', 'false');
 
-    // No broken voice audio controls when authentic recordings are not yet attached
-    expect(screen.queryByRole('button', { name: /Boses ni Chico/i })).not.toBeInTheDocument();
+    // Never autoplays on load
+    expect(audioInstances).toHaveLength(0);
+
+    // 01 — Welcome, Asawaaaa voice recording is ready and playable on click
+    const welcomePlay = screen.getByRole('button', { name: /Pakinggan: 01 — Welcome, Asawaaaa/i });
+    expect(welcomePlay).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(welcomePlay);
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /I-pause: 01 — Welcome, Asawaaaa/i })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+    });
+    expect(audioInstances[0].src).toContain('firebasestorage.googleapis.com');
+
+    // Toggle script visibility
+    fireEvent.click(screen.getByRole('button', { name: /Basahin ang script habang nakikinig/i }));
+    expect(screen.getByText(/PARANG MUNTING TAHANAN LANG NATING DALAWA/i)).toBeInTheDocument();
 
     // Skip directly into the room
     fireEvent.click(screen.getByRole('button', { name: 'Diretso sa room' }));
@@ -51,6 +95,15 @@ describe('DitoLangAkoPage 11:11 special', () => {
     // Revisit door from top bar
     fireEvent.click(screen.getByRole('button', { name: 'Pintuan' }));
     expect(screen.getByRole('button', { name: 'HALIKA, ASAWAAAA.' })).toBeInTheDocument();
+  });
+
+  it('wires all seven authentic MP3 recordings to verified Firebase Storage URLs', () => {
+    const entries = Object.values(VOICE_RECORDINGS);
+    expect(entries).toHaveLength(7);
+    for (const item of entries) {
+      expect(item.audioSrc).toMatch(/^https:\/\/firebasestorage\.googleapis\.com\//);
+      expect(item.paragraphs.length).toBeGreaterThanOrEqual(4);
+    }
   });
 
   it('opens all six objects immediately via keyboard/touch and restores focus on Escape', () => {
@@ -218,5 +271,47 @@ describe('DitoLangAkoPage 11:11 special', () => {
       'aria-pressed',
       'true',
     );
+    expect(within(dialog).getByText('Main emotional centerpiece')).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole('button', { name: /Pakinggan: 07 — My promise to listen/i }),
+    ).toBeInTheDocument();
+  });
+
+  it('plays only one voice recording at a time and renders voice cards in Listening, Hug (03 & 05), Window (04), and Prayer (06)', async () => {
+    renderPage();
+    enterRoom();
+
+    // Hug panel has both 03 and 05 visible immediately
+    fireEvent.click(screen.getByRole('button', { name: /Chicobara — Pahingi ng yakap/i }));
+    let dialog = screen.getByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: /Pakinggan: 03 — A little virtual hug/i }));
+    await waitFor(() => expect(audioInstances).toHaveLength(1));
+    expect(audioInstances[0].paused).toBe(false);
+
+    fireEvent.click(within(dialog).getByRole('button', { name: /Pakinggan: 05 — When you miss Chico/i }));
+    await waitFor(() => expect(audioInstances).toHaveLength(2));
+    expect(audioInstances[0].paused).toBe(true);
+    expect(audioInstances[1].paused).toBe(false);
+
+    // Closing panel stops active voice
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(audioInstances[1].paused).toBe(true);
+
+    // Check 02 in Sofa, 04 in Window, 06 in Bible
+    fireEvent.click(screen.getByRole('button', { name: /Sofa — Makinig ka lang muna sa akin/i }));
+    dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByRole('button', { name: /Pakinggan: 02 — Kwento ka lang/i })).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Escape' });
+
+    fireEvent.click(screen.getByRole('button', { name: /Bintana — Tahimik lang muna tayo/i }));
+    dialog = screen.getByRole('dialog');
+    expect(
+      within(dialog).getByRole('button', { name: /Pakinggan: 04 — When everything feels overwhelming/i }),
+    ).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Escape' });
+
+    fireEvent.click(screen.getByRole('button', { name: /Bibliya — Samahan mo akong manalangin/i }));
+    dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByRole('button', { name: /Pakinggan: 06 — A personal prayer/i })).toBeInTheDocument();
   });
 });

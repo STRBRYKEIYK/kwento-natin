@@ -1,5 +1,6 @@
 // Data-driven content manifest for /dito-lang-ako/ (December 16, 2026 · 11:11 PM).
 // Extensible without altering the original dated promise.
+import { mediaUrl } from '../../media.js';
 
 export const DITO_META = {
   documentTitle: '11:11 PM · Dito Lang Ako — May lugar ka palagi sa tabi ko',
@@ -342,63 +343,134 @@ export const FRAMED_PROMISE = {
   fallbackGreeting: 'ASAWAAAA, NANDITO LANG AKO. PWEDENG MAKINIG KA MUNA PO SA AKIN O MAGKWENTO TAYO?',
 };
 
-// Extensible manifest for authentic owner voice recordings.
-// Play buttons render only when audioSrc is populated with an actual verified recording.
+// Authentic owner voice recordings hosted in Firebase Storage via media-catalog.json.
+const makeVoice = ({ id, number, title, label, badge = null, filename, approxLength, paragraphs }) => ({
+  id,
+  number,
+  title,
+  label,
+  badge,
+  filename,
+  approxLength,
+  audioSrc: mediaUrl(`/assets/dito-lang-ako/${filename}`),
+  paragraphs,
+  transcript: paragraphs.join('\n\n'),
+});
+
 export const VOICE_RECORDINGS = {
-  welcome: {
+  welcome: makeVoice({
     id: 'welcome-chica',
-    label: 'Boses ni Chico — Pagbati sa Pintuan',
-    suggestedFilename: 'welcome-chica.m4a',
+    number: '01',
+    title: 'Welcome, Asawaaaa',
+    label: '01 — Welcome, Asawaaaa',
+    filename: 'welcome.mp3',
     approxLength: '20–30 s',
-    audioSrc: null,
-    transcript: WELCOME_COPY,
-  },
-  listening: {
+    paragraphs: [
+      'HELLOOOOO, ASAWAAAA KOOOO!',
+      "MAY MUNTI AKONG GINAWANG LUGAR PARA SA'YO. KUNG SAAN PWEDENG-PWEDE KANG MAGKWENTO, MAGPAHINGA, MAGPALAMBING, O MANAHIMIK LANG MUNA.",
+      'PARANG MUNTING TAHANAN LANG NATING DALAWA HABANG HINDI PA TAYO MAGKASAMA.',
+      'HALIKA POOOO, TABI KA SA CHICOOO MOOOO! I LOVE YOU SO MUCH, ASAWA KO!',
+    ],
+  }),
+  listening: makeVoice({
     id: 'kwento-ka-lang',
-    label: 'Boses ni Chico — Kwento Ka Lang',
-    suggestedFilename: 'kwento-ka-lang.m4a',
-    approxLength: '25–40 s',
-    audioSrc: null,
-    transcript: LISTENING_NOOK.openingCopy,
-  },
-  hug: {
+    number: '02',
+    title: 'Kwento ka lang',
+    label: '02 — Kwento ka lang',
+    filename: 'listen.mp3',
+    approxLength: '30–45 s',
+    paragraphs: [
+      'ASAWAAAA KOOOO, ANONG GUSTO MONG IKWENTO SA CHICOOO MO?',
+      "ALAM MO, KAGAYA KANINA NUNG SHINARE MO SAAKIN YUNG MGA FRUSTRATIONS MO, GUSTO KO TALAGANG MARAMDAMAN MO NA MAY NAKIKINIG SA'YO.",
+      'HINDI NAMAN PALAGING KAILANGAN MAY MAIBIGAY AKONG SOLUTION. MINSAN, ANG KAILANGAN MO LANG PALA AY MAY MAPAGKWEKWENTUHAN KA NG MGA NASA ISIP AT PUSO MO.',
+      "AT GUSTO KONG MAGING GANUN AKO PARA SA'YO, ASAWA KO. MAHALAGA SAAKIN YUNG MGA SINASABI MO, DAHIL MAHALAGA KA SAAKIN.",
+      'KWENTO KA LANG POOOO, MAHAL KO.',
+    ],
+  }),
+  hug: makeVoice({
     id: 'yakap-muna',
-    label: 'Boses ni Chico — Yakap Muna',
-    suggestedFilename: 'yakap-muna.m4a',
-    approxLength: '15–25 s',
-    audioSrc: null,
-    transcript: HUG_COMPANION.primaryCopy,
-  },
-  quiet: {
+    number: '03',
+    title: 'A little virtual hug',
+    label: '03 — A little virtual hug',
+    filename: 'hug.mp3',
+    approxLength: '20 s',
+    paragraphs: [
+      'HALIKA NGA RITO, ASAWAAAA KOOOO!',
+      'YAKAPIN NGA MUNA NANG MAHIGPIT YUNG MAGANDANG ASAWA KOOOO!',
+      'ISANG HALIK SA NOO, SA MAGKABILANG PISNGI, SA ILONG, AT SYEMPRE SA LABIIII! HSHSHSHHSSH!',
+      'KUNG NANDYAN LANG AKO, YAKAP-YAKAP NA KITAAAA!',
+      'I LOVEEEE YOUUUU SOOOO MUCHHHH, MAHAL KOOOO! MWUAAAAAAAA!',
+    ],
+  }),
+  quiet: makeVoice({
     id: 'quiet-companion',
-    label: 'Boses ni Chico — Tahimik Lang Muna',
-    suggestedFilename: 'quiet-companion.m4a',
-    approxLength: '15–20 s',
-    audioSrc: null,
-    transcript: QUIET_WINDOW.companionNote,
-  },
-  missYou: {
+    number: '04',
+    title: 'When everything feels overwhelming',
+    label: '04 — When everything feels overwhelming',
+    filename: 'overwhelmed.mp3',
+    approxLength: '40–45 s',
+    paragraphs: [
+      "ASAWA KO, KUNG MARAMI MAN YUNG MGA INIISIP MO NGAYON, GUSTO KO LANG IPALALA SA'YO NA HINDI MO KAILANGANG HARAPIN LAHAT YAN NANG SABAY-SABAY.",
+      'ISA-ISA LANG NATIN, MAHAL KO.',
+      'KUNG MAY GUSTO KANG IKWENTO, MAKIKINIG AKO. KUNG MAY MAITUTULONG AKO, GUSTO KONG MATULUNGAN KITA. AT KUNG GUSTO MO NAMANG MAGPAHINGA MUNA, SASAMAHAN KITA.',
+      'PATULOY DIN NATING ILAPIT SA PANGINOON YUNG MGA BAGAY NA HINDI NATIN KAYANG KONTROLIN.',
+      'MAHAL NA MAHAL KITA, ASAWA KO. GUSTO KONG MAGING MAGKATUWANG TAYO SA MGA BAGAY NA KINAKAHARAP NATIN SA BUHAY.',
+    ],
+  }),
+  missYou: makeVoice({
     id: 'miss-na-kita',
-    label: 'Boses ni Chico — Namimiss Kita',
-    suggestedFilename: 'miss-na-kita.m4a',
-    approxLength: '20–30 s',
-    audioSrc: null,
-    transcript: HUG_COMPANION.missYouCopy,
-  },
-  prayer: {
+    number: '05',
+    title: 'When you miss Chico',
+    label: '05 — When you miss Chico',
+    filename: 'miss-me.mp3',
+    approxLength: '30 s',
+    paragraphs: [
+      'NAMIMISS NA NAMAN BA NG MAGANDANG CHICAAAA KO YUNG CHICOOO NIYAAAA? HSHSHSHHSSH!',
+      'NAMIMISS DIN POOO KITAAAA!',
+      'EXCITED NA AKO SA PANAHON NA HINDI NA NATIN KAILANGANG MAGHINTAY NG SUSUNOD NATING PAGKIKITA PARA LANG MAGYAKAPAN.',
+      "YUNG LALAPIT LANG AKO SA'YO, YAYAKAPIN KITA MULA SA LIKOD, TAPOS SASABIHIN KO, ASAWAAAA, PAHINGI PO NG HALIK!",
+      'FOR NOW, ETO MUNA ANG BOSES NG CHICOOO MOOOO!',
+      'I LOVE YOU, I MISS YOU, AND I CANNOT WAIT TO SEE YOU AGAIN, MAHAL KO!',
+    ],
+  }),
+  prayer: makeVoice({
     id: 'prayer-for-chica',
-    label: 'Boses ni Chico — Panalangin para kay Chica',
-    suggestedFilename: 'prayer-for-chica.m4a',
-    approxLength: '40–60 s',
-    audioSrc: null,
-    transcript: PRAYER_CORNER.prayerText,
-  },
-  promise: {
+    number: '06',
+    title: 'A personal prayer',
+    label: '06 — A personal prayer',
+    filename: 'prayer.mp3',
+    approxLength: '60 s',
+    paragraphs: [
+      'ASAWA KO, SAMAHAN MO AKONG MANALANGIN.',
+      'HEAVENLY FATHER, MARAMING SALAMAT PO SA PANIBAGONG ARAW NA IPINAGKALOOB NINYO SA AMIN. MARAMING SALAMAT DIN PO SA BUHAY NI JERSEY ANNE AT SA PAGKAKATAONG MAGKASAMA KAMING MATUTO AT LUMAGO SA PAGMAMAHAL.',
+      'PANGINOON, KAYO PO ANG NAKAKAALAM NG MGA BAGAY NA NASA KANYANG ISIP AT PUSO. DALANGIN KO PO NA BIGYAN NINYO SIYA NG KALAKASAN, KARUNUNGAN, KAPAYAPAAN, AT KALUSUGAN.',
+      "TURUAN NINYO RIN PO KAMING MAGMAHALAN AYON SA INYONG SALITA. BIGYAN NINYO PO KAMI NG PASENSYA PARA MAKINIG, KARUNUNGAN PARA UMUNAWA, AT KABABAANG-LOOB PARA PATULOY NA MATUTO SA ISA'T ISA.",
+      'PATULOY NINYO PO KAMING GABAYAN SA MGA DESISYON, RESPONSIBILIDAD, AT MGA PANGARAP NAMIN. NA SA LAHAT NG ITO, ANG INYONG KALOOBAN ANG MANGIBABAW.',
+      "IN JESUS' NAME, AMEN.",
+      'I LOVE YOU SO MUCH, ASAWA KO.',
+    ],
+  }),
+  promise: makeVoice({
     id: 'promise-to-listen',
-    label: 'Boses ni Chico — Ang Pangako',
-    suggestedFilename: 'promise-to-listen.m4a',
-    approxLength: '60–120 s',
-    audioSrc: null,
-    transcript: [FRAMED_PROMISE.salutation, ...FRAMED_PROMISE.paragraphs, FRAMED_PROMISE.signOff, FRAMED_PROMISE.signature].join(' '),
-  },
+    number: '07',
+    title: 'My promise to listen',
+    label: '07 — My promise to listen',
+    badge: 'Main emotional centerpiece',
+    filename: 'promise.mp3',
+    approxLength: '60–90 s',
+    paragraphs: [
+      'ASAWAAAA KO,',
+      "YUNG ISA SA MGA GUSTO KONG MAIPARAMDAM SA'YO SA GINAWA KONG SPECIAL NA ITO AY KUNG GAANO KAHALAGA SAAKIN YUNG PAGKAKAROON NATIN NG TAONG MAKIKINIG SA ATIN.",
+      'GUSTO KONG MARINIG YUNG MGA RANDOM THOUGHTS MO, YUNG MGA BAGAY NA IKINATUTUWA MO, YUNG MGA EXCITED KANG IKWENTO SAAKIN, PATI YUNG MGA FRUSTRATIONS AT MGA BAGAY NA NAGPAPABIGAT SA PUSO MO.',
+      'GUSTO KO NA KAPAG SINABI MO SAAKIN NA, ASAWAAAA, MAY IKUKWENTO AKO, ALAM MONG INTERESADO AKONG MARINIG KUNG ANO YUN.',
+      "HINDI KO MAN PALAGING MALAMAN KUNG ANO ANG TAMANG SASABIHIN, IPINAPANGAKO KO NA PATULOY AKONG MAGSISIKAP NA MAKINIG AT UMUNAWA SA'YO.",
+      'SABI NGA SA JAMES 1:19, EVERYONE MUST BE QUICK TO HEAR, SLOW TO SPEAK, AND SLOW TO ANGER.',
+      "ANG GANDA PONG MAISABUHAY NATIN YAN SA RELATIONSHIP NATIN, ASAWA KO. NA PAREHO TAYONG MAY KALAYAANG MAGKWENTO, MAY PASENSYANG MAKINIG, AT MAY PAGMAMAHAL NA UMUNAWA SA ISA'T ISA.",
+      "AT BALANG ARAW, BY GOD'S GRACE, HINDI NA ITONG WEBSITE ANG BABALIKAN MO KAPAG GUSTO MO NG MAKAKASAMA.",
+      'NASA TABI NA KITA MISMO. HAHAWAKAN KO YUNG KAMAY MO, TATABIHAN KITA HABANG NAGKEKWENTO KA, AT YAYAKAPIN KITA.',
+      'MAHALAGA SAAKIN ANG MGA KWENTO MO, ASAWA KO, DAHIL MAHALAGA KA SAAKIN.',
+      'I LOVE YOU SO MUCH, JERSEY ANNE.',
+      'DITO LANG AKO, MAHAL KO.',
+    ],
+  }),
 };

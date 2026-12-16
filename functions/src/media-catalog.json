@@ -10135,6 +10135,69 @@
       "md5": "rcumYOonxno8Ivkvnjov3g==",
       "generation": "1797344229508396",
       "verified": true
+    },
+    "c24e8f8b0466a2cac29b0527a1b9f76bef7928eccfdbdc908075cc22d3321b5c": {
+      "object": "library/sha256/c24e8f8b0466a2cac29b0527a1b9f76bef7928eccfdbdc908075cc22d3321b5c.mp3",
+      "token": "4a42fb48-c697-430e-bd6b-318dba4d718e",
+      "bytes": 366528,
+      "contentType": "audio/mpeg",
+      "md5": "ArTJX79fPG/9aXaEV6dGUQ==",
+      "generation": "1797433392401192",
+      "verified": true
+    },
+    "4581fc9a4f7db8625c47a88b5c0a7a577987f6f189aa97533da874aacff50af7": {
+      "object": "library/sha256/4581fc9a4f7db8625c47a88b5c0a7a577987f6f189aa97533da874aacff50af7.mp3",
+      "token": "fb1bf6cc-61f4-48f0-99e5-4513f5e6fd5d",
+      "bytes": 657552,
+      "contentType": "audio/mpeg",
+      "md5": "dBZJoFaXzTYX5JjG/fOhVA==",
+      "generation": "1797433392995358",
+      "verified": true
+    },
+    "6217014bbff8ba56fd5090ab6d3fdf05fc4153d99362c21555295aab6627e754": {
+      "object": "library/sha256/6217014bbff8ba56fd5090ab6d3fdf05fc4153d99362c21555295aab6627e754.mp3",
+      "token": "94df8510-f97b-4d2c-bb4e-98678e6a7432",
+      "bytes": 386976,
+      "contentType": "audio/mpeg",
+      "md5": "vaOusHbOOoMbkWw/iF0n/w==",
+      "generation": "1797433393496635",
+      "verified": true
+    },
+    "bf61a4d139efe09975db206513188868966bbeaef1fd70cfcfbb77826c5a5b5f": {
+      "object": "library/sha256/bf61a4d139efe09975db206513188868966bbeaef1fd70cfcfbb77826c5a5b5f.mp3",
+      "token": "5ba94fe3-5c04-458b-9b92-5619ef7f6a66",
+      "bytes": 569640,
+      "contentType": "audio/mpeg",
+      "md5": "FGpDAqP6sRCCxrg8HwKjJg==",
+      "generation": "1797433394041717",
+      "verified": true
+    },
+    "be06394402a73a80af6e95844054615eedbebb856873ab551295f61bd2f879ee": {
+      "object": "library/sha256/be06394402a73a80af6e95844054615eedbebb856873ab551295f61bd2f879ee.mp3",
+      "token": "fd6fad6d-ac07-4d7a-8545-11490b21529c",
+      "bytes": 583968,
+      "contentType": "audio/mpeg",
+      "md5": "RKVmGhNiFFm1S0Eo/sYGiw==",
+      "generation": "1797433394517604",
+      "verified": true
+    },
+    "61dc0304d51a01d5f54b2219087e1198a48f52d857570813f46c01a61736efc2": {
+      "object": "library/sha256/61dc0304d51a01d5f54b2219087e1198a48f52d857570813f46c01a61736efc2.mp3",
+      "token": "97298328-0bec-483e-9831-31e9850332c2",
+      "bytes": 1033872,
+      "contentType": "audio/mpeg",
+      "md5": "MJN1VZqkbENwkmLhnldWsg==",
+      "generation": "1797433395205453",
+      "verified": true
+    },
+    "b0ce13d01d1f2aa60de5af3cf6a1f5194c2d6e4cb85fba1811aa77df42085a14": {
+      "object": "library/sha256/b0ce13d01d1f2aa60de5af3cf6a1f5194c2d6e4cb85fba1811aa77df42085a14.mp3",
+      "token": "f49ac13a-1174-4bf3-9147-8c420dc82e18",
+      "bytes": 1648968,
+      "contentType": "audio/mpeg",
+      "md5": "C5znq+juCJpjVVcT15B/wA==",
+      "generation": "1797433395975575",
+      "verified": true
     }
   },
   "paths": {
@@ -11363,7 +11426,14 @@
     "/assets/musubi/rice-prep.mp4": "248480cad10195788f499479ff467cfa81600ef6b11e4e1d950e1d3f14d46a79",
     "/assets/musubi/steamer-pot.jpg": "363172f59fb868b29594eb05029636ad5f3e400ba1df6c9f9baaa175ac47a143",
     "/assets/musubi/thumbs-up-selfie.jpg": "83e793cefbcf5d7cf817517031a9010c1cca0be5b92204fec760a779c7bed132",
-    "/assets/musubi/two-musubi-plate.jpg": "65e097c57fc023fd8e59b695767bd060d97e219c16a53bc884b845909565376d"
+    "/assets/musubi/two-musubi-plate.jpg": "65e097c57fc023fd8e59b695767bd060d97e219c16a53bc884b845909565376d",
+    "/assets/dito-lang-ako/welcome.mp3": "c24e8f8b0466a2cac29b0527a1b9f76bef7928eccfdbdc908075cc22d3321b5c",
+    "/assets/dito-lang-ako/listen.mp3": "4581fc9a4f7db8625c47a88b5c0a7a577987f6f189aa97533da874aacff50af7",
+    "/assets/dito-lang-ako/hug.mp3": "6217014bbff8ba56fd5090ab6d3fdf05fc4153d99362c21555295aab6627e754",
+    "/assets/dito-lang-ako/overwhelmed.mp3": "bf61a4d139efe09975db206513188868966bbeaef1fd70cfcfbb77826c5a5b5f",
+    "/assets/dito-lang-ako/miss-me.mp3": "be06394402a73a80af6e95844054615eedbebb856873ab551295f61bd2f879ee",
+    "/assets/dito-lang-ako/prayer.mp3": "61dc0304d51a01d5f54b2219087e1198a48f52d857570813f46c01a61736efc2",
+    "/assets/dito-lang-ako/promise.mp3": "b0ce13d01d1f2aa60de5af3cf6a1f5194c2d6e4cb85fba1811aa77df42085a14"
   },
   "sources": {
     "apps/date-scheduler/public/five/img/b1.jpg": "bc38ecbcf22ee471a7d158eb5898e0fd88383d6b0477528b37c485a442d03e96",
@@ -12591,6 +12661,13 @@
     "public/assets/musubi/rice-prep.mp4": "248480cad10195788f499479ff467cfa81600ef6b11e4e1d950e1d3f14d46a79",
     "public/assets/musubi/steamer-pot.jpg": "363172f59fb868b29594eb05029636ad5f3e400ba1df6c9f9baaa175ac47a143",
     "public/assets/musubi/thumbs-up-selfie.jpg": "83e793cefbcf5d7cf817517031a9010c1cca0be5b92204fec760a779c7bed132",
-    "public/assets/musubi/two-musubi-plate.jpg": "65e097c57fc023fd8e59b695767bd060d97e219c16a53bc884b845909565376d"
+    "public/assets/musubi/two-musubi-plate.jpg": "65e097c57fc023fd8e59b695767bd060d97e219c16a53bc884b845909565376d",
+    "public/assets/dito-lang-ako/welcome.mp3": "c24e8f8b0466a2cac29b0527a1b9f76bef7928eccfdbdc908075cc22d3321b5c",
+    "public/assets/dito-lang-ako/listen.mp3": "4581fc9a4f7db8625c47a88b5c0a7a577987f6f189aa97533da874aacff50af7",
+    "public/assets/dito-lang-ako/hug.mp3": "6217014bbff8ba56fd5090ab6d3fdf05fc4153d99362c21555295aab6627e754",
+    "public/assets/dito-lang-ako/overwhelmed.mp3": "bf61a4d139efe09975db206513188868966bbeaef1fd70cfcfbb77826c5a5b5f",
+    "public/assets/dito-lang-ako/miss-me.mp3": "be06394402a73a80af6e95844054615eedbebb856873ab551295f61bd2f879ee",
+    "public/assets/dito-lang-ako/prayer.mp3": "61dc0304d51a01d5f54b2219087e1198a48f52d857570813f46c01a61736efc2",
+    "public/assets/dito-lang-ako/promise.mp3": "b0ce13d01d1f2aa60de5af3cf6a1f5194c2d6e4cb85fba1811aa77df42085a14"
   }
 }

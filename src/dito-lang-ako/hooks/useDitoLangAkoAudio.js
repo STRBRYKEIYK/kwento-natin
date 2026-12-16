@@ -2,13 +2,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
  * Manages optional gentle WebAudio night ambience (default OFF, user-initiated)
- * and single-channel voice playback with automatic ambient ducking.
+ * and single-channel voice playback with progress tracking and ambient ducking.
  */
 export function useDitoLangAkoAudio() {
   const [ambientEnabled, setAmbientEnabled] = useState(false);
   const [volume, setVolumeState] = useState(0.35);
   const [activeVoiceId, setActiveVoiceId] = useState(null);
   const [voicePlaying, setVoicePlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
   const [failedVoiceIds, setFailedVoiceIds] = useState(() => new Set());
 
   const ctxRef = useRef(null);
@@ -39,7 +41,6 @@ export function useDitoLangAkoAudio() {
     if (!AudioCtx) return null;
 
     const ctx = new AudioCtx();
-    // Create soft pink-filtered rain ambience buffer (2.5s loop, zero network fetch)
     const length = Math.floor(ctx.sampleRate * 2.5);
     const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
     const data = buffer.getChannelData(0);
@@ -124,57 +125,108 @@ export function useDitoLangAkoAudio() {
   const stopVoice = useCallback(() => {
     const track = voiceAudioRef.current;
     if (track) {
-      track.pause();
-      track.currentTime = 0;
+      track.pause?.();
+      try {
+        track.currentTime = 0;
+      } catch {
+        // Ignore uninitialized audio element
+      }
     }
     duckedRef.current = false;
     setVoicePlaying(false);
     setActiveVoiceId(null);
+    setCurrentTime(0);
+    setDuration(0);
     applyGain(volumeRef.current, false);
   }, [applyGain]);
+
+  const seekVoice = useCallback((seconds) => {
+    const track = voiceAudioRef.current;
+    if (!track) return;
+    const next = Math.max(0, Number(seconds) || 0);
+    try {
+      track.currentTime = next;
+      setCurrentTime(next);
+    } catch {
+      // Ignore seek failures before metadata loads
+    }
+  }, []);
 
   const toggleVoice = useCallback(
     async (id, src) => {
       if (!src) return false;
 
-      if (activeVoiceId === id && voicePlaying && voiceAudioRef.current) {
-        voiceAudioRef.current.pause();
-        duckedRef.current = false;
-        setVoicePlaying(false);
-        applyGain(volumeRef.current, false);
-        return false;
+      if (activeVoiceId === id && voiceAudioRef.current) {
+        if (voicePlaying) {
+          voiceAudioRef.current.pause?.();
+          duckedRef.current = false;
+          setVoicePlaying(false);
+          applyGain(volumeRef.current, false);
+          return false;
+        }
+        try {
+          duckedRef.current = true;
+          applyGain(volumeRef.current, true);
+          await voiceAudioRef.current.play?.();
+          setVoicePlaying(true);
+          return true;
+        } catch {
+          duckedRef.current = false;
+          setVoicePlaying(false);
+          setFailedVoiceIds((prev) => new Set(prev).add(id));
+          applyGain(volumeRef.current, false);
+          return false;
+        }
       }
 
       // Single-channel guarantee: stop any existing recording before starting another
       if (voiceAudioRef.current) {
         voiceAudioRef.current.onended = null;
         voiceAudioRef.current.onerror = null;
-        voiceAudioRef.current.pause();
+        voiceAudioRef.current.ontimeupdate = null;
+        voiceAudioRef.current.onloadedmetadata = null;
+        voiceAudioRef.current.pause?.();
       }
 
       const track = new Audio(src);
       track.preload = 'metadata';
       voiceAudioRef.current = track;
       duckedRef.current = true;
+      setCurrentTime(0);
+      setDuration(0);
       applyGain(volumeRef.current, true);
 
+      track.onloadedmetadata = () => {
+        if (Number.isFinite(track.duration)) {
+          setDuration(track.duration);
+        }
+      };
+      track.ontimeupdate = () => {
+        setCurrentTime(track.currentTime || 0);
+        if (Number.isFinite(track.duration) && track.duration > 0) {
+          setDuration(track.duration);
+        }
+      };
       track.onended = () => {
         duckedRef.current = false;
         setVoicePlaying(false);
         setActiveVoiceId(null);
+        setCurrentTime(0);
         applyGain(volumeRef.current, false);
       };
       track.onerror = () => {
         duckedRef.current = false;
         setVoicePlaying(false);
         setActiveVoiceId(null);
+        setCurrentTime(0);
+        setDuration(0);
         setFailedVoiceIds((prev) => new Set(prev).add(id));
         applyGain(volumeRef.current, false);
       };
 
       try {
         setActiveVoiceId(id);
-        await track.play();
+        await track.play?.();
         setVoicePlaying(true);
         return true;
       } catch {
@@ -189,23 +241,19 @@ export function useDitoLangAkoAudio() {
     [activeVoiceId, applyGain, voicePlaying],
   );
 
-  // Pause audio cleanly when page becomes hidden
-  const handleVisibilityPause = useCallback(
-    (hidden) => {
-      if (hidden) {
-        if (ctxRef.current && ctxRef.current.state === 'running') {
-          void ctxRef.current.suspend().catch(() => {});
-        }
-        if (voiceAudioRef.current && !voiceAudioRef.current.paused) {
-          voiceAudioRef.current.pause();
-          setVoicePlaying(false);
-        }
-      } else if (ambientEnabledRef.current && ctxRef.current?.state === 'suspended') {
-        void ctxRef.current.resume().catch(() => {});
+  const handleVisibilityPause = useCallback((hidden) => {
+    if (hidden) {
+      if (ctxRef.current && ctxRef.current.state === 'running') {
+        void ctxRef.current.suspend().catch(() => {});
       }
-    },
-    [],
-  );
+      if (voiceAudioRef.current && !voiceAudioRef.current.paused) {
+        voiceAudioRef.current.pause?.();
+        setVoicePlaying(false);
+      }
+    } else if (ambientEnabledRef.current && ctxRef.current?.state === 'suspended') {
+      void ctxRef.current.resume().catch(() => {});
+    }
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -213,7 +261,9 @@ export function useDitoLangAkoAudio() {
       if (voiceAudioRef.current) {
         voiceAudioRef.current.onended = null;
         voiceAudioRef.current.onerror = null;
-        voiceAudioRef.current.pause();
+        voiceAudioRef.current.ontimeupdate = null;
+        voiceAudioRef.current.onloadedmetadata = null;
+        voiceAudioRef.current.pause?.();
         voiceAudioRef.current = null;
       }
       if (noiseSourceRef.current) {
@@ -236,12 +286,15 @@ export function useDitoLangAkoAudio() {
     volume,
     activeVoiceId,
     voicePlaying,
+    currentTime,
+    duration,
     failedVoiceIds,
     startAmbient,
     stopAmbient,
     toggleAmbient,
     setVolume,
     toggleVoice,
+    seekVoice,
     stopVoice,
     handleVisibilityPause,
   };
