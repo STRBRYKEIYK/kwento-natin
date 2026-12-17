@@ -65,7 +65,7 @@ export const LIB = [
     { title: 'Musubi — I Miss Youuu Bibi!!!', time: '11:11', blurb: 'FROM YOUR HANDS, TO MINE, TO OUR FUTURE KITCHEN. MULA SA MUSUBI NA GINAWA MO NOONG DECEMBER 11, HANGGANG SA RECIPE MO, AT SA UNANG MUSUBI NA NAGAWA NG CHICOOO MO.', href: '/musubi', made: '2026-12-15', stamp: 'DEC 15', img: '/menu/img/musubi.svg', iw: 1200, ih: 900 },
     { title: 'Dito Lang Ako', time: '11:11', blurb: 'MAY LUGAR KA PALAGI SA TABI KO. ISANG TAHIMIK NA ROOM, LABING-ISANG SULAT, PANALANGIN, AT ISANG PANGAKONG PATULOY NA MATUTUTONG MAKINIG SA’YO.', href: '/dito-lang-ako', made: '2026-12-16', stamp: 'DEC 16', img: '/menu/img/dito-lang-ako.svg', iw: 1200, ih: 900 },
     { title: 'Avengers: Doomsday — Movie Date Natin', time: '12:12', blurb: 'ISANG MOVIE DATE INVITATION PARA SA AVENGERS: DOOMSDAY SA SM CINEMA. IKAW ANG PIPILI NG BRANCH, PETSA, ORAS, AT MAGKATABING UPUAN NATIN, ASAWAAAA KO.', href: '/doomsday-date', made: '2026-12-17', stamp: 'DEC 17', img: '/menu/img/doomsday-date.svg', iw: 1200, ih: 900 },
-    { title: 'Pahinga Muna', time: '11:11', blurb: 'ISANG TAHIMIK NA LUGAR PARA SA’YO NGAYONG GABI. ISANG LIHAM, MGA TALATA NG KAPAYAPAAN, AT MAIKLING PANALANGIN — WALANG KAILANGANG TAPUSIN, PAHINGA KA MUNA.', href: '/pahinga-muna', made: '2026-12-17', stamp: 'DEC 17', img: '/menu/img/pahinga-muna.svg', iw: 1200, ih: 900 },
+    { title: 'Pahinga Muna', time: '11:11', blurb: 'ISANG MUNTING PAHINGA PARA SA’YO. ISANG TAHIMIK NA SULAT AT PANALANGIN — WALANG KAILANGANG TAPUSIN NGAYONG GABI.', href: '/pahinga-muna', made: '2026-12-17', stamp: 'DEC 17', img: '/menu/img/pahinga-muna.svg', iw: 1200, ih: 900 },
   ] },
 ];
 

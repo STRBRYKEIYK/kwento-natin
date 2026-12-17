@@ -1,10 +1,9 @@
 export const PAHINGA_META = {
-  documentTitle: '11:11 PM · Pahinga Muna — Para sa Aking Chica',
-  themeColor: '#171311',
-  editionLabel: '11:11 PM · DISYEMBRE 17, 2026',
-  title: 'PAHINGA MUNA.',
-  subtitle:
-    'Isang tahimik na lugar para sa’yo ngayong gabi. Walang kailangang gawin, walang kailangang sagutin, at hindi mo kailangang tapusin ito ngayon.',
+  documentTitle: 'Pahinga Muna',
+  themeColor: '#211D1B',
+  editionLabel: '11:11 PM',
+  title: 'PAHINGA MUNA, MAHAL KO.',
+  subtitle: 'Hindi mo kailangang maging okay agad.',
 };
 
 export const HANDWRITTEN_LETTER = {
@@ -21,7 +20,7 @@ export const HANDWRITTEN_LETTER = {
   ],
   closing:
     'I loveeee youuuu soooo muchhhh, Chicaaaa koooo. May the Lord comfort us both. ❤️',
-  signature: '— Ang iyong Chicooo',
+  signature: '— Ang Chicooo mo',
 };
 
 export const SCRIPTURE_PASSAGES = [
@@ -29,8 +28,7 @@ export const SCRIPTURE_PASSAGES = [
     id: 'psalm-34-18',
     reference: 'Psalm 34:18',
     text: 'The LORD is near to the brokenhearted and saves those who are crushed in spirit.',
-    reflection:
-      'Malapit ang Panginoon sa pusong nasasaktan at napapagod. Kahit tahimik ka lang ngayong gabi, naririnig at niyayakap ka Niya.',
+    reflection: 'Ang Panginoon ay malapit sa mga pusong nasasaktan.',
     featured: true,
   },
   {
@@ -51,11 +49,10 @@ export const SCRIPTURE_PASSAGES = [
   },
 ];
 
-export const SCRIPTURE_ATTRIBUTION =
-  'NASB 2020 · Mga salitang puwede mong sandalan ngayong gabi.';
+export const SCRIPTURE_ATTRIBUTION = 'NASB 2020';
 
 export const NIGHT_PRAYER = {
-  heading: 'Isang Maikling Panalangin',
+  heading: 'Isang Panalangin Para Sa’yo',
   subheading: 'Para sa paggaling mo, kay Papa, at sa kapayapaan ng pamilya mo',
   paragraphs: [
     'Panginoon, maraming salamat po dahil malapit Ka sa amin lalo na sa mga sandaling mahina at mabigat ang aming kalooban.',
@@ -67,7 +64,9 @@ export const NIGHT_PRAYER = {
 };
 
 export const GENTLE_CLOSING = {
+  heading: 'Sa gabing ito, pahinga muna pooo.',
   quote: '“Hindi mo kailangang maging okay agad, mahal ko.”',
   whisper:
-    'Puwede kang pumikit na ngayon. Walang kailangang tapusin ngayong gabi — babalikan mo lang ito kung kailan mo gusto.',
+    'Hindi mo kailangang sagutin ito ngayon. Gusto ko lang iwan sa’yo ang munting paalalang mahal na mahal kita.',
+  signature: '— Ang Chicooo mo',
 };

@@ -1,13 +1,14 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import PahingaMunaPage from './PahingaMunaPage.jsx';
+import { PAHINGA_MUSIC } from '../pahinga-muna/usePahingaAudio.js';
 
 describe('PahingaMunaPage 11:11 sanctuary', () => {
-  let audioCtxConstructed;
+  let audioInstances;
 
   beforeEach(() => {
-    audioCtxConstructed = 0;
+    audioInstances = [];
     vi.stubGlobal(
       'matchMedia',
       vi.fn(() => ({
@@ -17,41 +18,30 @@ describe('PahingaMunaPage 11:11 sanctuary', () => {
       })),
     );
     vi.stubGlobal(
-      'AudioContext',
-      vi.fn(function MockAudioContext() {
-        audioCtxConstructed += 1;
-        this.state = 'suspended';
-        this.sampleRate = 44100;
-        this.currentTime = 0;
-        this.destination = {};
-        this.createBuffer = vi.fn(() => ({
-          getChannelData: () => new Float32Array(44100),
-        }));
-        this.createBufferSource = vi.fn(() => ({
-          buffer: null,
+      'Audio',
+      vi.fn(function MockAudio(src) {
+        const instance = {
+          src,
           loop: false,
-          connect: vi.fn(),
-          start: vi.fn(),
-          stop: vi.fn(),
-        }));
-        this.createBiquadFilter = vi.fn(() => ({
-          type: 'lowpass',
-          frequency: { value: 540 },
-          connect: vi.fn(),
-        }));
-        this.createGain = vi.fn(() => ({
-          gain: { value: 0, setTargetAtTime: vi.fn() },
-          connect: vi.fn(),
-        }));
-        this.resume = vi.fn(async () => {
-          this.state = 'running';
-        });
-        this.suspend = vi.fn(async () => {
-          this.state = 'suspended';
-        });
-        this.close = vi.fn(async () => {
-          this.state = 'closed';
-        });
+          preload: 'none',
+          volume: 1,
+          paused: true,
+          onplaying: null,
+          onpause: null,
+          onerror: null,
+          play: vi.fn(async () => {
+            instance.paused = false;
+            instance.onplaying?.();
+          }),
+          pause: vi.fn(() => {
+            instance.paused = true;
+            instance.onpause?.();
+          }),
+          removeAttribute: vi.fn(),
+          load: vi.fn(),
+        };
+        audioInstances.push(instance);
+        return instance;
       }),
     );
   });
@@ -64,28 +54,39 @@ describe('PahingaMunaPage 11:11 sanctuary', () => {
     );
   }
 
-  it('renders the peaceful sanctuary with back link and ambient sound OFF by default', async () => {
+  it('renders editorial sanctuary, back link, and Rainbow cover music OFF by default', async () => {
     renderPage();
 
-    expect(document.title).toBe('11:11 PM · Pahinga Muna — Para sa Aking Chica');
-    expect(screen.getByRole('heading', { name: 'PAHINGA MUNA.' })).toBeInTheDocument();
+    expect(document.title).toBe('Pahinga Muna');
+    expect(screen.getByRole('heading', { name: 'PAHINGA MUNA, MAHAL KO.' })).toBeInTheDocument();
+    expect(screen.getByText('Hindi mo kailangang maging okay agad.')).toBeInTheDocument();
 
     const backLinks = screen.getAllByRole('link', { name: /Library/i });
     expect(backLinks[0]).toHaveAttribute('href', '/?book=regalo&p=11');
 
-    const soundBtn = screen.getByRole('button', {
-      name: /Buksan ang marahang tunog ng ulan/i,
+    const musicBtn = screen.getByRole('button', {
+      name: /Patugtugin ang Rainbow \(cover ni Chico\)/i,
     });
-    expect(soundBtn).toHaveAttribute('aria-pressed', 'false');
-    expect(audioCtxConstructed).toBe(0);
+    expect(musicBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(audioInstances).toHaveLength(0);
 
-    fireEvent.click(soundBtn);
-    await vi.waitFor(() => {
+    fireEvent.click(musicBtn);
+    await waitFor(() => {
       expect(
-        screen.getByRole('button', { name: /Patayin ang marahang tunog ng ulan/i }),
+        screen.getByRole('button', { name: /I-pause ang Rainbow \(cover ni Chico\)/i }),
       ).toHaveAttribute('aria-pressed', 'true');
     });
-    expect(audioCtxConstructed).toBe(1);
+    expect(audioInstances[0].src).toBe(PAHINGA_MUSIC.src);
+    expect(audioInstances[0].loop).toBe(true);
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /I-pause ang Rainbow \(cover ni Chico\)/i }),
+    );
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: /Patugtugin ang Rainbow \(cover ni Chico\)/i }),
+      ).toHaveAttribute('aria-pressed', 'false');
+    });
   });
 
   it('renders the handwritten letter with exact 11:11 message and comforting closure', () => {
@@ -97,11 +98,19 @@ describe('PahingaMunaPage 11:11 sanctuary', () => {
     expect(screen.getByText('Asawa ko,')).toBeInTheDocument();
     expect(screen.getByText(/mananatili siyang bahagi ng kwento natin/i)).toBeInTheDocument();
     expect(screen.getByText(/May the Lord comfort us both/i)).toBeInTheDocument();
-    expect(screen.getByText(/Ang iyong Chicooo/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/— Ang Chicooo mo/i).length).toBeGreaterThanOrEqual(1);
   });
 
-  it('renders Psalm 34:18, Matthew 11:28, Psalm 46:1, prayer, and gentle closing', () => {
+  it('renders prayer disclosure, Psalm 34:18, Matthew 11:28, Psalm 46:1, and gentle closing', () => {
     renderPage();
+
+    expect(screen.getByText('Isang Panalangin Para Sa’yo')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Itinataas ko po sa Iyo ang mahal kong si Jersey Anne/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Idinadalangin ko rin po si Papa/i)).toBeInTheDocument();
+    expect(screen.getByText(/Mama at ang buong pamilya nila/i)).toBeInTheDocument();
+    expect(screen.getByText('Sa pangalan ni Hesus, Amen.')).toBeInTheDocument();
 
     expect(screen.getByText('Psalm 34:18')).toBeInTheDocument();
     expect(
@@ -111,13 +120,6 @@ describe('PahingaMunaPage 11:11 sanctuary', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Matthew 11:28')).toBeInTheDocument();
     expect(screen.getByText('Psalm 46:1')).toBeInTheDocument();
-
-    expect(
-      screen.getByText(/Itinataas ko po sa Iyo ang mahal kong si Jersey Anne/i),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/Idinadalangin ko rin po si Papa/i)).toBeInTheDocument();
-    expect(screen.getByText(/Mama at ang buong pamilya nila/i)).toBeInTheDocument();
-    expect(screen.getByText('Sa pangalan ni Hesus, Amen.')).toBeInTheDocument();
 
     expect(
       screen.getByText('“Hindi mo kailangang maging okay agad, mahal ko.”'),

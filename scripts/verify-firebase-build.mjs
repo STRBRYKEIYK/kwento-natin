@@ -78,7 +78,7 @@ assert.ok(doomsdayDate.includes('<title>12:12 PM · AVENGERS: DOOMSDAY — MOVIE
 assert.ok(doomsdayDate.includes('noindex,nofollow,noarchive'));
 assert.ok(!doomsdayDate.includes('content="undefined"'));
 const pahingaMuna = await readFile(resolve(root, 'main/pahinga-muna/index.html'), 'utf8');
-assert.ok(pahingaMuna.includes('<title>11:11 PM · PAHINGA MUNA — PARA SA AKING CHICA</title>'));
+assert.ok(pahingaMuna.includes('<title>Pahinga Muna</title>'));
 assert.ok(pahingaMuna.includes('noindex,nofollow,noarchive'));
 assert.ok(!pahingaMuna.includes('content="undefined"'));
 const fourth = await readFile(resolve(root, 'main/four-months/index.html'), 'utf8');

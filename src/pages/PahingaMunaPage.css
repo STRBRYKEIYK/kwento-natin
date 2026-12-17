@@ -1,19 +1,14 @@
 .pm-page {
-  --pm-bg-top: #171311;
-  --pm-bg-mid: #1d1815;
-  --pm-bg-low: #14110f;
-  --pm-card: #221c18;
-  --pm-card-featured: #27201b;
-  --pm-parchment: #ebe1d1;
-  --pm-parchment-edge: #dfd2be;
-  --pm-sepia: #2c241e;
-  --pm-sepia-soft: #5f4e41;
-  --pm-linen: #f2e9db;
-  --pm-linen-muted: #c8bcab;
-  --pm-amber: #d8ae78;
-  --pm-amber-soft: rgba(216, 174, 120, 0.2);
-  --pm-olive: #969e8a;
-  --pm-rose: #c28e83;
+  --pm-bg: #211d1b;
+  --pm-bg-deep: #181412;
+  --pm-surface: #f5ede0;
+  --pm-ink: #332a26;
+  --pm-accent: #9a624c;
+  --pm-light: #d9b47f;
+  --pm-secondary: #68594f;
+  --pm-border: #d9cabb;
+  --pm-linen: #f5ede0;
+  --pm-linen-muted: #d2c5b6;
 
   position: relative;
   min-height: 100vh;
@@ -26,9 +21,10 @@
   color: var(--pm-linen);
   font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
   background:
-    radial-gradient(circle at 50% 10%, rgba(216, 174, 120, 0.14), transparent 52%),
-    linear-gradient(180deg, var(--pm-bg-top) 0%, var(--pm-bg-mid) 52%, var(--pm-bg-low) 100%);
+    radial-gradient(circle at 50% 6%, rgba(217, 180, 127, 0.14), transparent 52%),
+    linear-gradient(180deg, var(--pm-bg) 0%, var(--pm-bg-deep) 100%);
   padding-bottom: max(48px, env(safe-area-inset-bottom));
+  animation: pm-fade-in 420ms ease-out both;
 }
 
 .pm-page *,
@@ -37,7 +33,26 @@
   box-sizing: border-box;
 }
 
-/* Soft ambient layer */
+@keyframes pm-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.pm-page[data-reduced-motion='true'] {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-page {
+    animation: none;
+  }
+}
+
+/* Subtle ambient lamp vignette & paper grain */
 .pm-ambient {
   pointer-events: none;
   position: fixed;
@@ -46,99 +61,37 @@
   overflow: hidden;
 }
 
-.pm-lamp-halo {
+.pm-lamp-vignette {
   position: absolute;
-  top: -120px;
+  top: -110px;
   left: 50%;
-  width: min(92vw, 760px);
-  height: 520px;
+  width: min(94vw, 720px);
+  height: 460px;
   transform: translateX(-50%);
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(216, 174, 120, 0.18) 0%,
-    rgba(216, 174, 120, 0.06) 46%,
+    rgba(217, 180, 127, 0.16) 0%,
+    rgba(217, 180, 127, 0.05) 48%,
     transparent 74%
   );
-  animation: pm-breathe 9s ease-in-out infinite;
 }
 
 .pm-paper-grain {
   position: absolute;
   inset: 0;
-  opacity: 0.032;
-  background-image: radial-gradient(rgba(235, 225, 209, 0.75) 0.6px, transparent 0.6px);
+  opacity: 0.03;
+  background-image: radial-gradient(rgba(245, 237, 224, 0.75) 0.6px, transparent 0.6px);
   background-size: 4px 4px;
 }
 
-.pm-mote {
-  position: absolute;
-  border-radius: 999px;
-  background: radial-gradient(circle, rgba(245, 213, 164, 0.55) 0%, rgba(216, 174, 120, 0) 72%);
-  opacity: 0.36;
-  animation: pm-drift 16s ease-in-out infinite;
-}
-
-@keyframes pm-breathe {
-  0%,
-  100% {
-    opacity: 0.84;
-    transform: translateX(-50%) scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: translateX(-50%) scale(1.04);
-  }
-}
-
-@keyframes pm-drift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-    opacity: 0.22;
-  }
-  50% {
-    transform: translate3d(8px, -16px, 0);
-    opacity: 0.45;
-  }
-}
-
-@keyframes pm-flame-sway {
-  0%,
-  100% {
-    transform: rotate(-1.4deg) scaleY(1);
-  }
-  50% {
-    transform: rotate(1.4deg) scaleY(1.03);
-  }
-}
-
-.pm-candle-flame {
-  transform-box: fill-box;
-  transform-origin: 50% 90%;
-  animation: pm-flame-sway 5.4s ease-in-out infinite;
-}
-
-.pm-page[data-page-hidden='true'] *,
-.pm-page[data-reduced-motion='true'] * {
-  animation-play-state: paused !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pm-lamp-halo,
-  .pm-mote,
-  .pm-candle-flame {
-    animation: none !important;
-  }
-}
-
-/* Quiet top bar */
+/* Top bar */
 .pm-topbar {
   position: relative;
   z-index: 2;
-  width: min(100%, 820px);
+  width: min(100%, 720px);
   margin: 0 auto;
-  padding: max(14px, env(safe-area-inset-top)) 18px 8px;
+  padding: max(14px, env(safe-area-inset-top)) 20px 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -153,8 +106,8 @@
   min-height: 44px;
   padding: 8px 14px;
   border-radius: 999px;
-  border: 1px solid rgba(216, 174, 120, 0.22);
-  background: rgba(26, 21, 18, 0.72);
+  border: 1px solid rgba(217, 180, 127, 0.28);
+  background: rgba(24, 20, 18, 0.74);
   color: var(--pm-linen-muted);
   text-decoration: none;
   font-size: 13px;
@@ -166,305 +119,214 @@
 
 .pm-topbar-link:hover,
 .pm-topbar-btn:hover {
-  border-color: rgba(216, 174, 120, 0.55);
+  border-color: var(--pm-light);
   color: var(--pm-linen);
-  background: rgba(42, 33, 27, 0.85);
+  background: rgba(51, 42, 38, 0.86);
 }
 
 .pm-topbar-btn.is-active {
-  border-color: var(--pm-amber);
-  background: rgba(216, 174, 120, 0.16);
+  border-color: var(--pm-light);
+  background: rgba(217, 180, 127, 0.18);
   color: var(--pm-linen);
 }
 
 .pm-topbar-link:focus-visible,
 .pm-topbar-btn:focus-visible,
+.pm-prayer-summary:focus-visible,
 .pm-closing-link:focus-visible {
-  outline: 2px solid var(--pm-amber);
+  outline: 2px solid var(--pm-light);
   outline-offset: 2px;
 }
 
 .pm-topbar-stamp {
   font-size: 11px;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--pm-amber);
-  opacity: 0.85;
-  text-align: center;
+  color: var(--pm-light);
+  opacity: 0.88;
 }
 
-/* Main single-flow sanctuary */
+/* Main single column (max 620px per design spec) */
 .pm-shell {
   position: relative;
   z-index: 2;
-  width: min(100%, 680px);
+  width: min(100%, 620px);
   margin: 0 auto;
-  padding: 20px 18px 36px;
+  padding: 18px 20px 32px;
   display: flex;
   flex-direction: column;
-  gap: 44px;
+  gap: 36px;
 }
 
-/* Opening hero */
+/* Hero / Arrival */
 .pm-hero {
   text-align: center;
-  padding: 18px 6px 4px;
+  padding: 10px 4px 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
-.pm-candle-emblem {
-  width: 96px;
-  height: 90px;
+.pm-lamp-emblem {
+  width: 80px;
+  height: 74px;
 }
 
 .pm-edition {
   margin: 0;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--pm-amber);
+  color: var(--pm-light);
 }
 
 .pm-title {
   margin: 0;
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(2.15rem, 6.8vw, 3.35rem);
+  font-size: clamp(1.95rem, 6vw, 2.95rem);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  line-height: 1.08;
+  letter-spacing: 0.04em;
+  line-height: 1.12;
   color: var(--pm-linen);
 }
 
 .pm-subtitle {
-  margin: 4px 0 0;
-  max-width: 34rem;
+  margin: 2px 0 0;
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(1.12rem, 3vw, 1.3rem);
+  font-size: clamp(1.15rem, 3.2vw, 1.35rem);
   font-style: italic;
-  line-height: 1.65;
+  line-height: 1.5;
   color: var(--pm-linen-muted);
 }
 
-/* Handwritten letter on dimmed low-glare parchment */
+.pm-music-credit {
+  margin: 4px 0 0;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  color: var(--pm-light);
+  opacity: 0.85;
+}
+
+/* Tactile editorial stationery letter */
 .pm-letter {
-  position: relative;
-  padding: clamp(26px, 5vw, 44px) clamp(22px, 5.2vw, 46px);
-  border-radius: 18px;
-  background:
-    radial-gradient(circle at 82% 14%, rgba(216, 174, 120, 0.14), transparent 48%),
-    linear-gradient(175deg, var(--pm-parchment) 0%, var(--pm-parchment-edge) 100%);
-  color: var(--pm-sepia);
-  border: 1px solid rgba(216, 174, 120, 0.38);
-  box-shadow:
-    0 24px 54px rgba(8, 6, 4, 0.45),
-    inset 0 1px 0 rgba(255, 250, 240, 0.45);
+  padding: clamp(26px, 5vw, 42px) clamp(22px, 5vw, 42px);
+  border-radius: 8px;
+  background: var(--pm-surface);
+  color: var(--pm-ink);
+  border: 1px solid var(--pm-border);
+  box-shadow: 0 22px 48px rgba(10, 7, 5, 0.42);
 }
 
 .pm-letter-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid rgba(95, 78, 65, 0.18);
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--pm-border);
   margin-bottom: 20px;
 }
 
 .pm-letter-date {
-  font-family: 'Caveat', cursive;
-  font-size: clamp(1.25rem, 3.3vw, 1.45rem);
-  font-weight: 500;
-  color: var(--pm-sepia-soft);
-}
-
-.pm-letter-tag {
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  color: var(--pm-sepia-soft);
-  opacity: 0.72;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pm-secondary);
 }
 
 .pm-letter-title {
   margin: 0 0 14px;
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(1.38rem, 3.8vw, 1.75rem);
+  font-size: clamp(1.45rem, 4vw, 1.85rem);
   font-style: italic;
   font-weight: 600;
   line-height: 1.28;
-  color: var(--pm-sepia);
+  color: var(--pm-accent);
 }
 
 .pm-letter-salutation {
-  margin: 0 0 18px;
-  font-family: 'Caveat', cursive;
-  font-size: clamp(1.85rem, 4.8vw, 2.3rem);
+  margin: 0 0 20px;
+  font-size: 1.05rem;
   font-weight: 600;
-  line-height: 1.2;
-  color: var(--pm-sepia);
+  color: var(--pm-ink);
 }
 
 .pm-letter-body {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 22px;
 }
 
 .pm-letter-body p {
   margin: 0;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(1.16rem, 2.9vw, 1.28rem);
-  font-weight: 500;
-  line-height: 1.82;
-  color: var(--pm-sepia);
+  font-size: clamp(1rem, 2.5vw, 1.0625rem);
+  line-height: 1.75;
+  color: var(--pm-ink);
 }
 
 .pm-letter-signoff {
   margin-top: 28px;
   padding-top: 18px;
-  border-top: 1px solid rgba(95, 78, 65, 0.16);
+  border-top: 1px solid var(--pm-border);
 }
 
 .pm-letter-closing {
-  margin: 0;
-  font-family: 'Caveat', cursive;
-  font-size: clamp(1.4rem, 3.6vw, 1.65rem);
-  color: var(--pm-sepia-soft);
+  margin: 0 0 8px;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--pm-secondary);
 }
 
 .pm-letter-signature {
-  margin: 2px 0 0;
+  margin: 0;
   font-family: 'Caveat', cursive;
-  font-size: clamp(1.95rem, 4.8vw, 2.35rem);
+  font-size: clamp(1.75rem, 4.4vw, 2.1rem);
   font-weight: 600;
-  color: var(--pm-sepia);
+  color: var(--pm-accent);
 }
 
-/* Section headers */
-.pm-section-head {
-  text-align: center;
-  margin-bottom: 20px;
+/* Optional Prayer Disclosure */
+.pm-prayer-details {
+  border-radius: 8px;
+  background: rgba(39, 32, 29, 0.92);
+  border: 1px solid rgba(217, 202, 187, 0.22);
+  overflow: hidden;
 }
 
-.pm-section-eyebrow {
-  margin: 0 0 6px;
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--pm-olive);
-}
-
-.pm-section-title {
-  margin: 0;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(1.55rem, 4.2vw, 2.05rem);
-  font-weight: 600;
-  color: var(--pm-linen);
-}
-
-/* Scripture sanctuary cards */
-.pm-scripture-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.pm-scripture-card {
-  padding: 22px 22px 20px;
-  border-radius: 16px;
-  background: rgba(34, 28, 24, 0.9);
-  border: 1px solid rgba(216, 174, 120, 0.2);
-  box-shadow: 0 12px 32px rgba(10, 8, 6, 0.28);
-}
-
-.pm-scripture-card.is-featured {
-  background:
-    radial-gradient(circle at 20% 0%, rgba(216, 174, 120, 0.1), transparent 62%),
-    var(--pm-card-featured);
-  border-color: rgba(216, 174, 120, 0.42);
-}
-
-.pm-scripture-ref {
-  margin: 0 0 8px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--pm-amber);
-}
-
-.pm-scripture-quote {
-  margin: 0 0 12px;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(1.25rem, 3.2vw, 1.45rem);
-  font-style: italic;
-  font-weight: 500;
-  line-height: 1.55;
-  color: var(--pm-linen);
-}
-
-.pm-scripture-reflection {
-  margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.68;
-  color: var(--pm-linen-muted);
-}
-
-.pm-scripture-attribution {
-  margin: 14px 0 0;
-  text-align: center;
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  color: var(--pm-olive);
-}
-
-/* Prayer card */
-.pm-prayer-card {
-  padding: clamp(26px, 5vw, 38px) clamp(22px, 5vw, 40px);
-  border-radius: 18px;
-  text-align: center;
-  background:
-    radial-gradient(circle at 50% 0%, rgba(216, 174, 120, 0.11), transparent 64%),
-    rgba(31, 25, 21, 0.94);
-  border: 1px solid rgba(150, 158, 138, 0.28);
-  box-shadow: 0 18px 42px rgba(9, 7, 5, 0.36);
-}
-
-.pm-divider {
+.pm-prayer-summary {
+  list-style: none;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 14px;
-  margin-bottom: 18px;
-  color: var(--pm-amber);
-}
-
-.pm-divider-line {
-  width: 56px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(216, 174, 120, 0.55), transparent);
-}
-
-.pm-divider-icon {
-  width: 22px;
-  height: 22px;
-  opacity: 0.85;
-}
-
-.pm-prayer-title {
-  margin: 0;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 14px 20px;
+  cursor: pointer;
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(1.6rem, 4.4vw, 2.1rem);
+  font-size: clamp(1.3rem, 3.6vw, 1.55rem);
   font-weight: 600;
-  color: var(--pm-linen);
+  color: var(--pm-light);
+}
+
+.pm-prayer-summary::-webkit-details-marker {
+  display: none;
+}
+
+.pm-prayer-details[open] .pm-prayer-chevron {
+  transform: rotate(180deg);
+}
+
+.pm-prayer-chevron {
+  font-size: 0.9rem;
+  transition: transform 0.2s ease;
+}
+
+.pm-prayer-content {
+  padding: 4px 20px 24px;
+  border-top: 1px solid rgba(217, 202, 187, 0.14);
 }
 
 .pm-prayer-subtitle {
-  margin: 6px 0 22px;
+  margin: 14px 0 18px;
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.08rem;
+  font-size: 1.05rem;
   font-style: italic;
   color: var(--pm-linen-muted);
 }
@@ -472,95 +334,159 @@
 .pm-prayer-body {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  text-align: left;
+  gap: 18px;
 }
 
 .pm-prayer-body p {
   margin: 0;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(1.14rem, 2.9vw, 1.24rem);
-  line-height: 1.78;
+  font-size: 1rem;
+  line-height: 1.72;
   color: var(--pm-linen);
 }
 
 .pm-prayer-amen {
-  margin: 24px 0 0;
+  margin: 20px 0 0;
   font-family: 'Caveat', cursive;
-  font-size: clamp(1.5rem, 3.8vw, 1.78rem);
-  color: var(--pm-amber);
+  font-size: 1.5rem;
+  color: var(--pm-light);
 }
 
-/* Gentle closing */
-.pm-closing {
-  position: relative;
-  text-align: center;
-  padding: 26px 12px 12px;
+/* Restrained Scripture footer */
+.pm-scripture-section {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 14px;
 }
 
-.pm-closing-glow {
-  pointer-events: none;
-  position: absolute;
-  top: 6px;
-  left: 50%;
-  width: min(86vw, 460px);
-  height: 170px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(216, 174, 120, 0.14), transparent 70%);
-}
-
-.pm-closing-quote {
-  position: relative;
+.pm-scripture-heading {
   margin: 0;
-  max-width: 28rem;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(1.5rem, 4.4vw, 2.05rem);
-  font-style: italic;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
   font-weight: 500;
-  line-height: 1.45;
-  color: var(--pm-amber);
+  color: var(--pm-light);
+  opacity: 0.88;
 }
 
-.pm-closing-whisper {
-  position: relative;
+.pm-scripture-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pm-scripture-card {
+  padding: 18px 20px;
+  border-radius: 8px;
+  background: rgba(34, 29, 26, 0.88);
+  border: 1px solid rgba(217, 202, 187, 0.16);
+}
+
+.pm-scripture-card.is-featured {
+  border-color: rgba(217, 180, 127, 0.36);
+}
+
+.pm-scripture-ref {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pm-light);
+}
+
+.pm-scripture-quote {
+  margin: 0 0 8px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.18rem, 3vw, 1.35rem);
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--pm-linen);
+}
+
+.pm-scripture-reflection {
   margin: 0;
-  max-width: 28rem;
-  font-size: 0.92rem;
-  line-height: 1.7;
+  font-size: 0.94rem;
+  line-height: 1.62;
   color: var(--pm-linen-muted);
 }
 
+.pm-scripture-attribution {
+  margin: 2px 0 0;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--pm-linen-muted);
+  opacity: 0.72;
+}
+
+/* Closing */
+.pm-closing {
+  text-align: center;
+  padding: 18px 8px 8px;
+  border-top: 1px solid rgba(217, 202, 187, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.pm-closing-heading {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--pm-light);
+}
+
+.pm-closing-quote {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.42rem, 4vw, 1.85rem);
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--pm-linen);
+}
+
+.pm-closing-whisper {
+  margin: 0;
+  max-width: 28rem;
+  font-size: 0.95rem;
+  line-height: 1.68;
+  color: var(--pm-linen-muted);
+}
+
+.pm-closing-signature {
+  margin: 2px 0 0;
+  font-family: 'Caveat', cursive;
+  font-size: 1.65rem;
+  color: var(--pm-light);
+}
+
 .pm-closing-link {
-  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  margin-top: 8px;
+  margin-top: 6px;
   padding: 10px 20px;
   border-radius: 999px;
-  border: 1px solid rgba(216, 174, 120, 0.24);
+  border: 1px solid rgba(217, 180, 127, 0.28);
   color: var(--pm-linen-muted);
   text-decoration: none;
   font-size: 13px;
-  letter-spacing: 0.04em;
   transition: border-color 0.2s ease, color 0.2s ease;
 }
 
 .pm-closing-link:hover {
-  border-color: var(--pm-amber);
+  border-color: var(--pm-light);
   color: var(--pm-linen);
 }
 
 @media (max-width: 390px) {
   .pm-topbar {
-    padding-left: 12px;
-    padding-right: 12px;
+    padding-left: 14px;
+    padding-right: 14px;
   }
 
   .pm-topbar-stamp {
@@ -568,12 +494,8 @@
   }
 
   .pm-shell {
-    padding-left: 14px;
-    padding-right: 14px;
-    gap: 34px;
-  }
-
-  .pm-scripture-card {
-    padding: 18px 16px;
+    padding-left: 16px;
+    padding-right: 16px;
+    gap: 30px;
   }
 }

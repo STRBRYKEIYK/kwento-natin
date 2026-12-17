@@ -5,8 +5,8 @@ const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf
 const invitations = [
   {
     path: 'pahinga-muna',
-    title: '11:11 PM · PAHINGA MUNA — PARA SA AKING CHICA',
-    description: 'ISANG TAHIMIK NA LUGAR PARA SA’YO NGAYONG GABI. ISANG LIHAM, MGA TALATA NG KAPAYAPAAN, AT MAIKLING PANALANGIN. HINDI MO KAILANGANG MAGING OKAY AGAD, MAHAL KO.',
+    title: 'Pahinga Muna',
+    description: 'Isang munting pahinga para sa’yo.',
     image: 'https://chica.keicodes.dev/menu/img/pahinga-muna.svg',
   },
   {
