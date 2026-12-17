@@ -73,7 +73,7 @@ assert.ok(ditoLangAko.includes('<title>11:11 PM · DITO LANG AKO — MAY LUGAR K
 assert.ok(ditoLangAko.includes('noindex,nofollow,noarchive'));
 assert.ok(!ditoLangAko.includes('content="undefined"'));
 const doomsdayDate = await readFile(resolve(root, 'main/doomsday-date/index.html'), 'utf8');
-assert.ok(doomsdayDate.includes('<title>11:11 PM · AVENGERS: DOOMSDAY — MOVIE DATE NATIN</title>'));
+assert.ok(doomsdayDate.includes('<title>12:12 PM · AVENGERS: DOOMSDAY — MOVIE DATE NATIN</title>'));
 assert.ok(doomsdayDate.includes('noindex,nofollow,noarchive'));
 assert.ok(!doomsdayDate.includes('content="undefined"'));
 const fourth = await readFile(resolve(root, 'main/four-months/index.html'), 'utf8');

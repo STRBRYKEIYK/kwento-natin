@@ -13,8 +13,8 @@ export const DOOMSDAY_MEDIA = {
 export const MOVIE_META = {
   title: 'Avengers: Doomsday',
   subtitle: 'Ikaw ang pipili ng petsa, oras, lugar, at upuan natin.',
-  edition: '11:11 PM · DECEMBER 17, 2026',
-  documentTitle: '11:11 PM · AVENGERS: DOOMSDAY — MOVIE DATE NATIN',
+  edition: '12:12 PM · DECEMBER 17, 2026',
+  documentTitle: '12:12 PM · AVENGERS: DOOMSDAY — MOVIE DATE NATIN',
   themeColor: '#0a110d',
   premiereNote: 'Showing in SM Cinemas starting December 16, 2026',
 };
@@ -301,7 +301,7 @@ export function formatBookingSummary(booking) {
   if (!booking) return '';
   const where = booking.area ? `${booking.branchName} (${booking.area})` : booking.branchName;
   const lines = [
-    '11:11 PM · AVENGERS: DOOMSDAY DATE NATIN! 🎟️❤️',
+    '12:12 PM · AVENGERS: DOOMSDAY DATE NATIN! 🎟️❤️',
     `Location: ${where}`,
     `Format: ${booking.format || "Director's Club"}`,
     ...(booking.cinemaScreen ? [`Cinema / Screen: ${booking.cinemaScreen}`] : []),

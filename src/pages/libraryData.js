@@ -64,7 +64,7 @@ export const LIB = [
     { title: 'Alagang Chicooo', time: '11:11', blurb: 'LITTLE PACKAGES, ENDLESS LOVE. WALONG MUNTING PADALA AT ALAALA NG PAG-AALAGA — AT ISANG SARADONG PARCEL NA SABAY NATING BUBUKSAN SA TAMANG ORAS.', href: '/care-package', made: '2026-12-14', stamp: 'DEC 14', img: '/menu/img/care-package.svg', iw: 1200, ih: 900 },
     { title: 'Musubi — I Miss Youuu Bibi!!!', time: '11:11', blurb: 'FROM YOUR HANDS, TO MINE, TO OUR FUTURE KITCHEN. MULA SA MUSUBI NA GINAWA MO NOONG DECEMBER 11, HANGGANG SA RECIPE MO, AT SA UNANG MUSUBI NA NAGAWA NG CHICOOO MO.', href: '/musubi', made: '2026-12-15', stamp: 'DEC 15', img: '/menu/img/musubi.svg', iw: 1200, ih: 900 },
     { title: 'Dito Lang Ako', time: '11:11', blurb: 'MAY LUGAR KA PALAGI SA TABI KO. ISANG TAHIMIK NA ROOM, LABING-ISANG SULAT, PANALANGIN, AT ISANG PANGAKONG PATULOY NA MATUTUTONG MAKINIG SA’YO.', href: '/dito-lang-ako', made: '2026-12-16', stamp: 'DEC 16', img: '/menu/img/dito-lang-ako.svg', iw: 1200, ih: 900 },
-    { title: 'Avengers: Doomsday — Movie Date Natin', time: '11:11', blurb: 'ISANG MOVIE DATE INVITATION PARA SA AVENGERS: DOOMSDAY SA SM CINEMA. IKAW ANG PIPILI NG BRANCH, PETSA, ORAS, AT MAGKATABING UPUAN NATIN, ASAWAAAA KO.', href: '/doomsday-date', made: '2026-12-17', stamp: 'DEC 17', img: '/menu/img/doomsday-date.svg', iw: 1200, ih: 900 },
+    { title: 'Avengers: Doomsday — Movie Date Natin', time: '12:12', blurb: 'ISANG MOVIE DATE INVITATION PARA SA AVENGERS: DOOMSDAY SA SM CINEMA. IKAW ANG PIPILI NG BRANCH, PETSA, ORAS, AT MAGKATABING UPUAN NATIN, ASAWAAAA KO.', href: '/doomsday-date', made: '2026-12-17', stamp: 'DEC 17', img: '/menu/img/doomsday-date.svg', iw: 1200, ih: 900 },
   ] },
 ];
 

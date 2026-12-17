@@ -5,8 +5,8 @@ const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf
 const invitations = [
   {
     path: 'doomsday-date',
-    title: '11:11 PM · AVENGERS: DOOMSDAY — MOVIE DATE NATIN',
-    description: 'MOVIE DATE INVITATION PARA KAY CHICAAAA. PILIIN ANG SM CINEMA BRANCH, PETSA, ORAS, AT MAGKATABING UPUAN NATIN PARA SA AVENGERS: DOOMSDAY. 11:11 PM SPECIAL · DECEMBER 17, 2026.',
+    title: '12:12 PM · AVENGERS: DOOMSDAY — MOVIE DATE NATIN',
+    description: 'MOVIE DATE INVITATION PARA KAY CHICAAAA. PILIIN ANG SM CINEMA BRANCH, PETSA, ORAS, AT MAGKATABING UPUAN NATIN PARA SA AVENGERS: DOOMSDAY. 12:12 PM SPECIAL · DECEMBER 17, 2026.',
     image: 'https://chica.keicodes.dev/menu/img/doomsday-date.svg',
   },
   {
