@@ -29,7 +29,7 @@ required.push('may-ilaw/index.html', 'menu/img/may-ilaw.svg', 'scenes/may-ilaw-a
 required.push('care-package/index.html', 'menu/img/care-package.svg');
 required.push('musubi/index.html', 'menu/img/musubi.svg');
 required.push('dito-lang-ako/index.html', 'menu/img/dito-lang-ako.svg', 'scenes/dito-lang-ako-door.jpg', 'scenes/dito-lang-ako-room.jpg', 'scenes/dito-lang-ako-window.jpg');
-required.push('doomsday-date/index.html', 'menu/img/doomsday-date.svg');
+required.push('doomsday-date/index.html', 'menu/img/doomsday-date.svg', 'scenes/doomsday-official-poster.jpg', 'scenes/doomsday-backdrop.jpg', 'scenes/doomsday-marquee.jpg');
 required.push('models/tahanan/capybara.glb', 'models/tahanan/flowers.glb', 'models/tahanan/avocadoria.glb', 'models/tahanan/manifest.json');
 for (const file of required) await access(resolve(root, 'main', file));
 const tahanan = await readFile(resolve(root, 'main/tahanan/index.html'), 'utf8');
@@ -126,7 +126,7 @@ async function walk(directory) {
       assert.ok(!/^chat(?: \(\d+\))?\.txt$/i.test(entry.name), 'Raw chat export was included');
       assert.ok(!entry.name.startsWith('.env'), 'Environment file was included');
       const relPath = relative(root, path).replaceAll('\\', '/');
-      const generatedScenery = ['main/scenes/biyahe-ride-realistic.png', 'main/scenes/biyahe-stop-realistic.png'].includes(relPath) || /^main\/scenes\/(?:sa-wakas|may-ilaw|dito-lang-ako)-[a-z0-9-]+\.jpg$/.test(relPath);
+      const generatedScenery = ['main/scenes/biyahe-ride-realistic.png', 'main/scenes/biyahe-stop-realistic.png'].includes(relPath) || /^main\/scenes\/(?:sa-wakas|may-ilaw|dito-lang-ako|doomsday)-[a-z0-9-]+\.jpg$/.test(relPath);
       assert.ok(generatedScenery || !/\.(?:jpe?g|png|webp|gif|avif|heic|mp4|mov|webm|mp3|m4a|ogg|wav)$/i.test(entry.name), 'Personal media must be external to Hosting: '+relPath);
       const info = await stat(path);
       if (generatedScenery) assert.ok(info.size < 3 * 1024**2, 'Generated scenery exceeds 3 MB');
@@ -184,5 +184,11 @@ for (const name of ['door', 'room', 'window']) {
   assert.ok(img.size < 2 * 1024**2, `Dito Lang Ako ${name} scenery exceeds 2 MB`);
   ditoLangAkoSceneryBytes += img.size;
 }
-assert.ok(total - ditoLangAkoSceneryBytes - mayIlawSceneryBytes - plakaModelBytes - tahananModelBytes - coupleModel.size - ringModel.size - scooterModel.size - necklaceModel.size - avocadoriaModel.size - capybaraModel.size - bouquetModel.size - rideScenery.size - stopScenery.size < 25 * 1024**2,'The six hosting bundles excluding the supplied models and generated scenery unexpectedly exceed 25 MB');
+let doomsdaySceneryBytes = 0;
+for (const name of ['official-poster', 'backdrop', 'marquee']) {
+  const img = await stat(resolve(root, `main/scenes/doomsday-${name}.jpg`));
+  assert.ok(img.size < 2 * 1024**2, `Doomsday ${name} scenery exceeds 2 MB`);
+  doomsdaySceneryBytes += img.size;
+}
+assert.ok(total - doomsdaySceneryBytes - ditoLangAkoSceneryBytes - mayIlawSceneryBytes - plakaModelBytes - tahananModelBytes - coupleModel.size - ringModel.size - scooterModel.size - necklaceModel.size - avocadoriaModel.size - capybaraModel.size - bouquetModel.size - rideScenery.size - stopScenery.size < 25 * 1024**2,'The six hosting bundles excluding the supplied models and generated scenery unexpectedly exceed 25 MB');
 console.log(`Verified six sites, API routing, recordings, albums, and shared messages (${count} files, ${Math.round(total / 1024 ** 2)} MB).`);

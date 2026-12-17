@@ -4,6 +4,12 @@ export const SM_CINEMA_URL = 'https://www.smcinema.com/';
 export const DOOMSDAY_API_PATH = '/date/api/doomsday';
 export const DOOMSDAY_CALENDAR_ID = 'avengers-doomsday-2026';
 
+export const DOOMSDAY_MEDIA = {
+  officialPoster: '/scenes/doomsday-official-poster.jpg',
+  backdrop: '/scenes/doomsday-backdrop.jpg',
+  marquee: '/scenes/doomsday-marquee.jpg',
+};
+
 export const MOVIE_META = {
   title: 'Avengers: Doomsday',
   subtitle: 'Ikaw ang pipili ng petsa, oras, lugar, at upuan natin.',

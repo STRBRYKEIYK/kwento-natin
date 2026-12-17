@@ -59,6 +59,8 @@ describe('DoomsdayDatePage 11:11 movie invite & 4-step wizard', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: /Will you have this movie date with me\?/i }),
     ).toBeInTheDocument();
+    const gatePoster = screen.getByAltText('Avengers: Doomsday official theatrical poster');
+    expect(gatePoster).toHaveAttribute('src', '/scenes/doomsday-official-poster.jpg');
     expect(screen.getByText(/S Maison/i)).toBeInTheDocument();
     expect(screen.getAllByText(/E-8 & E-7/i).length).toBeGreaterThanOrEqual(1);
 
@@ -91,6 +93,7 @@ describe('DoomsdayDatePage 11:11 movie invite & 4-step wizard', () => {
 
     expect(screen.getByText(/STEP 1 OF 4/i)).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: /Saan tayo manonood\?/i })).toBeInTheDocument();
+    expect(screen.getAllByAltText('Avengers: Doomsday official theatrical poster').length).toBeGreaterThanOrEqual(1);
 
     fireEvent.click(screen.getByRole('tab', { name: 'Metro Manila' }));
     expect(screen.getByRole('button', { name: /S Maison at Conrad Manila/i })).toBeInTheDocument();
@@ -180,6 +183,10 @@ describe('DoomsdayDatePage 11:11 movie invite & 4-step wizard', () => {
     expect(sent.note).toBe('Cheese popcorn!');
 
     expect(await screen.findByText(/LOCKED IN NA ANG MOVIE DATE NATIN!/i)).toBeInTheDocument();
+    expect(screen.getByAltText('Avengers: Doomsday official theatrical poster')).toHaveAttribute(
+      'src',
+      '/scenes/doomsday-official-poster.jpg',
+    );
     expect(screen.getByRole('link', { name: /Add to Google Calendar/i })).toHaveAttribute(
       'href',
       '/date/api/cal?id=avengers-doomsday-2026&f=google',
@@ -216,6 +223,10 @@ describe('DoomsdayDatePage 11:11 movie invite & 4-step wizard', () => {
     renderPage();
 
     expect(await screen.findByText(/LOCKED IN NA ANG MOVIE DATE NATIN!/i)).toBeInTheDocument();
+    expect(screen.getByAltText('Avengers: Doomsday official theatrical poster')).toHaveAttribute(
+      'src',
+      '/scenes/doomsday-official-poster.jpg',
+    );
 
     fireEvent.click(screen.getByRole('button', { name: /Balikan ang Invitation/i }));
     expect(

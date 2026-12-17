@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MOVIE_META } from '../branches.js';
+import { DOOMSDAY_MEDIA, MOVIE_META } from '../branches.js';
 
 const DODGE_TEASES = [
   'Wehhh, sure ka ba pooo? HSHSHSHHSSH!',
@@ -127,6 +127,11 @@ export function InviteGate({ backHref, onAccept, hasSavedBooking = false, onView
 
   return (
     <div className="dm-gate-page">
+      <div
+        className="dm-backdrop-layer"
+        aria-hidden="true"
+        style={{ backgroundImage: `url(${DOOMSDAY_MEDIA.backdrop})` }}
+      />
       <div className="dm-spotlight" aria-hidden="true" />
 
       <header className="dm-topbar">
@@ -141,89 +146,72 @@ export function InviteGate({ backHref, onAccept, hasSavedBooking = false, onView
 
       <main className="dm-gate-shell">
         <article className="dm-gate-card">
-          <div className="dm-gate-crest" aria-hidden="true">
-            <svg viewBox="0 0 96 44" fill="none">
-              <rect
-                x="6"
-                y="8"
-                width="44"
-                height="28"
-                rx="5"
-                fill="#f6eedb"
-                stroke="#dfb668"
-                strokeWidth="1.5"
-                transform="rotate(-6 28 22)"
-              />
-              <rect
-                x="46"
-                y="8"
-                width="44"
-                height="28"
-                rx="5"
-                fill="#f6eedb"
-                stroke="#dfb668"
-                strokeWidth="1.5"
-                transform="rotate(6 68 22)"
-              />
-              <circle cx="48" cy="22" r="11" fill="#183b2b" stroke="#f4dca2" strokeWidth="1.5" />
-              <path
-                d="M48 27.5S42.5 24 42.5 20.5C42.5 18 45.8 17.2 48 19.6C50.2 17.2 53.5 18 53.5 20.5C53.5 24 48 27.5 48 27.5Z"
-                fill="#f4dca2"
-              />
-            </svg>
+          <div className="dm-gate-grid">
+            <div className="dm-gate-poster-col">
+              <div className="dm-poster-frame">
+                <img
+                  src={DOOMSDAY_MEDIA.officialPoster}
+                  alt="Avengers: Doomsday official theatrical poster"
+                  className="dm-poster-img"
+                />
+                <span className="dm-poster-ribbon">NOW SHOWING · SM CINEMA</span>
+              </div>
+            </div>
+
+            <div className="dm-gate-body-col">
+              <p className="dm-kicker">AVENGERS: DOOMSDAY · PARA KAY JERSEY ANNE</p>
+              <h1 className="dm-gate-title">Will you have this movie date with me?</h1>
+
+              <p className="dm-gate-copy">
+                Noong August 6, ako ang namili ng <strong>S Maison</strong> at ng{' '}
+                <strong>E-8 &amp; E-7</strong> natin. Ngayon, ikaw naman ang pipili ng{' '}
+                <strong>branch</strong>, <strong>petsa</strong>, <strong>oras</strong>, at{' '}
+                <strong>upuan natin</strong> sa live SM Cinema — ako na agad ang bibili ng tickets.
+              </p>
+
+              <div className="dm-arena" ref={arenaRef}>
+                <button
+                  ref={yesRef}
+                  type="button"
+                  className="dm-btn dm-btn-gold dm-yes-btn"
+                  style={{ transform: `scale(${yesScale})` }}
+                  onClick={onAccept}
+                >
+                  YES, LET&apos;S GO! ❤️
+                </button>
+
+                <button
+                  ref={noRef}
+                  type="button"
+                  className={`dm-no-btn${noPos ? ' is-dodging' : ''}`}
+                  style={noPos ? { left: `${noPos.x}px`, top: `${noPos.y}px` } : undefined}
+                  aria-label="No (hindi mahuhuli)"
+                  onMouseEnter={dodge}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType !== 'touch') dodge(e);
+                  }}
+                  onTouchStart={dodge}
+                  onPointerDown={(e) => {
+                    if (e.pointerType === 'touch') dodge(e);
+                  }}
+                  onFocus={dodge}
+                  onClick={dodge}
+                >
+                  No
+                </button>
+              </div>
+
+              <p className="dm-tease-line" aria-live="polite">
+                {teaseText}
+              </p>
+
+              {hasSavedBooking && onViewSaved && (
+                <button type="button" className="dm-gate-saved-link" onClick={onViewSaved}>
+                  May naka-lock na tayong schedule — tingnan ang tickets →
+                </button>
+              )}
+            </div>
           </div>
-
-          <p className="dm-kicker">AVENGERS: DOOMSDAY · PARA KAY JERSEY ANNE</p>
-          <h1 className="dm-gate-title">Will you have this movie date with me?</h1>
-
-          <p className="dm-gate-copy">
-            Noong August 6, ako ang namili ng <strong>S Maison</strong> at ng{' '}
-            <strong>E-8 &amp; E-7</strong> natin. Ngayon, ikaw naman ang pipili ng{' '}
-            <strong>branch</strong>, <strong>petsa</strong>, <strong>oras</strong>, at{' '}
-            <strong>upuan natin</strong> sa live SM Cinema — ako na agad ang bibili ng tickets.
-          </p>
-
-          <div className="dm-arena" ref={arenaRef}>
-            <button
-              ref={yesRef}
-              type="button"
-              className="dm-btn dm-btn-gold dm-yes-btn"
-              style={{ transform: `scale(${yesScale})` }}
-              onClick={onAccept}
-            >
-              YES, LET&apos;S GO! ❤️
-            </button>
-
-            <button
-              ref={noRef}
-              type="button"
-              className={`dm-no-btn${noPos ? ' is-dodging' : ''}`}
-              style={noPos ? { left: `${noPos.x}px`, top: `${noPos.y}px` } : undefined}
-              aria-label="No (hindi mahuhuli)"
-              onMouseEnter={dodge}
-              onPointerEnter={(e) => {
-                if (e.pointerType !== 'touch') dodge(e);
-              }}
-              onTouchStart={dodge}
-              onPointerDown={(e) => {
-                if (e.pointerType === 'touch') dodge(e);
-              }}
-              onFocus={dodge}
-              onClick={dodge}
-            >
-              No
-            </button>
-          </div>
-
-          <p className="dm-tease-line" aria-live="polite">
-            {teaseText}
-          </p>
-
-          {hasSavedBooking && onViewSaved && (
-            <button type="button" className="dm-gate-saved-link" onClick={onViewSaved}>
-              May naka-lock na tayong schedule — tingnan ang tickets →
-            </button>
-          )}
         </article>
       </main>
     </div>

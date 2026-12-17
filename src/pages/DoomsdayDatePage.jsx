@@ -6,6 +6,7 @@ import {
   CINEMA_FORMATS,
   DOOMSDAY_API_PATH,
   DOOMSDAY_CALENDAR_ID,
+  DOOMSDAY_MEDIA,
   formatBookingSummary,
   formatIsoLong,
   formatIsoShort,
@@ -334,6 +335,11 @@ export default function DoomsdayDatePage() {
 
   return (
     <div className="dm-page">
+      <div
+        className="dm-backdrop-layer"
+        aria-hidden="true"
+        style={{ backgroundImage: `url(${DOOMSDAY_MEDIA.backdrop})` }}
+      />
       <div className="dm-spotlight" aria-hidden="true" />
 
       <header className="dm-topbar">
@@ -357,23 +363,32 @@ export default function DoomsdayDatePage() {
       {stage === 'locked' && savedBooking ? (
         <main className="dm-locked-shell">
           <section className="dm-locked-section" aria-live="polite">
-            <div className="dm-locked-header">
-              <div>
-                <span className="dm-locked-badge">
-                  {lastSubmitMeta?.updated
-                    ? 'NA-UPDATE NA ANG MOVIE DATE NATIN!'
-                    : 'LOCKED IN NA ANG MOVIE DATE NATIN!'}
-                </span>
-                <h1 className="dm-locked-title">AVENGERS: DOOMSDAY</h1>
-                <p className="dm-locked-when">
-                  {savedBooking.branchName} · {formatIsoLong(savedBooking.date)} · {savedBooking.time} ·{' '}
-                  {savedBooking.format}
-                  {savedBooking.cinemaScreen ? ` (${savedBooking.cinemaScreen})` : ''}
-                </p>
+            <div className="dm-locked-hero">
+              <div className="dm-locked-poster">
+                <img
+                  src={DOOMSDAY_MEDIA.officialPoster}
+                  alt="Avengers: Doomsday official theatrical poster"
+                  className="dm-poster-img"
+                />
               </div>
-              {countdownLabel(savedBooking.date) && (
-                <span className="dm-countdown-chip">{countdownLabel(savedBooking.date)}</span>
-              )}
+              <div className="dm-locked-header">
+                <div>
+                  <span className="dm-locked-badge">
+                    {lastSubmitMeta?.updated
+                      ? 'NA-UPDATE NA ANG MOVIE DATE NATIN!'
+                      : 'LOCKED IN NA ANG MOVIE DATE NATIN!'}
+                  </span>
+                  <h1 className="dm-locked-title">AVENGERS: DOOMSDAY</h1>
+                  <p className="dm-locked-when">
+                    {savedBooking.branchName} · {formatIsoLong(savedBooking.date)} · {savedBooking.time} ·{' '}
+                    {savedBooking.format}
+                    {savedBooking.cinemaScreen ? ` (${savedBooking.cinemaScreen})` : ''}
+                  </p>
+                </div>
+                {countdownLabel(savedBooking.date) && (
+                  <span className="dm-countdown-chip">{countdownLabel(savedBooking.date)}</span>
+                )}
+              </div>
             </div>
 
             <TicketPreview
@@ -427,10 +442,28 @@ export default function DoomsdayDatePage() {
                 I-edit / Palitan ang Napili
               </button>
             </div>
+
+            <div className="dm-locked-marquee" aria-hidden="true">
+              <img src={DOOMSDAY_MEDIA.marquee} alt="" />
+              <span>Sa tabi ko palagi, Asawaaaa. See you sa sinehan! ❤️</span>
+            </div>
           </section>
         </main>
       ) : (
         <main className="dm-scheduler-shell">
+          <div className="dm-mobile-poster-bar">
+            <img
+              src={DOOMSDAY_MEDIA.officialPoster}
+              alt="Avengers: Doomsday official theatrical poster"
+              className="dm-mobile-poster-thumb"
+            />
+            <div className="dm-mobile-poster-meta">
+              <span className="dm-mobile-poster-tag">NOW SHOWING · SM CINEMA</span>
+              <strong>Avengers: Doomsday</strong>
+              <span>PG · Dec 16, 2026 · Director&apos;s Club &amp; IMAX</span>
+            </div>
+          </div>
+
           <div className="dm-scheduler-head">
             <p className="dm-kicker">
               AVENGERS: DOOMSDAY · STEP {step} OF {WIZARD_STEPS.length}
@@ -1030,6 +1063,20 @@ export default function DoomsdayDatePage() {
 
             <aside className="dm-sticky-col" aria-label="Live preview ng tickets natin">
               <div className="dm-sticky-panel">
+                <div className="dm-sticky-movie-card">
+                  <img
+                    src={DOOMSDAY_MEDIA.officialPoster}
+                    alt="Avengers: Doomsday official theatrical poster"
+                    className="dm-sticky-poster"
+                  />
+                  <div className="dm-sticky-movie-info">
+                    <span className="dm-sticky-kicker">NOW SHOWING · SM CINEMA</span>
+                    <strong>Avengers: Doomsday</strong>
+                    <span>PG · Dec 16, 2026 Release</span>
+                    <span>Director&apos;s Club · IMAX · 2D</span>
+                  </div>
+                </div>
+
                 <p className="dm-sticky-kicker">LIVE TICKET PREVIEW</p>
                 <TicketPreview
                   branchName={activeBranchName}
@@ -1048,6 +1095,11 @@ export default function DoomsdayDatePage() {
                 >
                   Silipin ang live seats sa SM Cinema ↗
                 </a>
+
+                <div className="dm-sticky-marquee" aria-hidden="true">
+                  <img src={DOOMSDAY_MEDIA.marquee} alt="" />
+                  <span>Dalawang upuan sa dulo, magkatabi ❤️</span>
+                </div>
               </div>
             </aside>
           </div>
