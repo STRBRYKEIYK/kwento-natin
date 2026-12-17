@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-label="11:11 PM — Pahinga Muna">
+  <defs>
+    <linearGradient id="pm-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1a1512" />
+      <stop offset="55%" stop-color="#221c18" />
+      <stop offset="100%" stop-color="#14110f" />
+    </linearGradient>
+    <radialGradient id="pm-glow" cx="50%" cy="44%" r="44%">
+      <stop offset="0%" stop-color="#d8ae78" stop-opacity="0.34" />
+      <stop offset="50%" stop-color="#969e8a" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#1a1512" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="pm-flame-halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f5d5a4" stop-opacity="0.72" />
+      <stop offset="45%" stop-color="#d8ae78" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#d8ae78" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="pm-rule" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d8ae78" stop-opacity="0" />
+      <stop offset="50%" stop-color="#d8ae78" stop-opacity="0.82" />
+      <stop offset="100%" stop-color="#d8ae78" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="900" fill="url(#pm-bg)" />
+  <circle cx="600" cy="390" r="420" fill="url(#pm-glow)" />
+
+  <!-- Outer editorial border -->
+  <rect x="44" y="44" width="1112" height="812" fill="none" stroke="#d8ae78" stroke-opacity="0.26" stroke-width="1.4" rx="12" />
+  <rect x="58" y="58" width="1084" height="784" fill="none" stroke="#969e8a" stroke-opacity="0.16" stroke-width="1" rx="8" />
+
+  <!-- Top stamp -->
+  <text x="600" y="132" text-anchor="middle" fill="#d8ae78" font-family="'DM Sans', sans-serif" font-size="18" letter-spacing="8">
+    CHICO &amp; CHICA · SPECIAL 11:11 PM
+  </text>
+
+  <!-- Quiet bedside candle & gentle olive sprig motif -->
+  <g transform="translate(600, 358)">
+    <circle cx="0" cy="-42" r="94" fill="url(#pm-flame-halo)" />
+
+    <!-- Subtle olive branch beneath -->
+    <path d="M-128 84 Q-48 106 0 92 Q48 106 128 84" fill="none" stroke="#969e8a" stroke-opacity="0.65" stroke-width="2.4" stroke-linecap="round" />
+    <ellipse cx="-82" cy="78" rx="18" ry="8" transform="rotate(-18 -82 78)" fill="#969e8a" fill-opacity="0.45" />
+    <ellipse cx="-42" cy="86" rx="16" ry="7" transform="rotate(-10 -42 86)" fill="#969e8a" fill-opacity="0.4" />
+    <ellipse cx="42" cy="86" rx="16" ry="7" transform="rotate(10 42 86)" fill="#969e8a" fill-opacity="0.4" />
+    <ellipse cx="82" cy="78" rx="18" ry="8" transform="rotate(18 82 78)" fill="#969e8a" fill-opacity="0.45" />
+
+    <!-- Saucer -->
+    <ellipse cx="0" cy="74" rx="68" ry="12" fill="#3a2e26" stroke="#d8ae78" stroke-opacity="0.38" stroke-width="1.5" />
+
+    <!-- Candle body -->
+    <rect x="-26" y="-8" width="52" height="80" rx="10" fill="#ebe1d1" />
+    <path d="M-26 6 Q0 14 26 6 L26 72 L-26 72 Z" fill="#dfd2be" fill-opacity="0.55" />
+    <ellipse cx="0" cy="-8" rx="26" ry="6" fill="#f7efe2" />
+
+    <!-- Wick & warm flame -->
+    <line x1="0" y1="-10" x2="0" y2="-22" stroke="#594737" stroke-width="2.4" stroke-linecap="round" />
+    <path d="M0 -62 C13 -44 14 -26 0 -20 C-14 -26 -13 -44 0 -62 Z" fill="#d8ae78" />
+    <path d="M0 -50 C6 -39 7 -28 0 -24 C-7 -28 -6 -39 0 -50 Z" fill="#fff2d6" />
+  </g>
+
+  <!-- Title & subtitle -->
+  <text x="600" y="608" text-anchor="middle" fill="#ebe1d1" font-family="'Cormorant Garamond', Georgia, serif" font-size="76" font-weight="600" letter-spacing="5">
+    Pahinga Muna.
+  </text>
+  <rect x="310" y="646" width="580" height="1.5" fill="url(#pm-rule)" />
+  <text x="600" y="702" text-anchor="middle" fill="#d8ae78" font-family="'Cormorant Garamond', Georgia, serif" font-style="italic" font-size="31" letter-spacing="1.2">
+    Hindi mo kailangang maging okay agad, mahal ko.
+  </text>
+  <text x="600" y="786" text-anchor="middle" fill="#969e8a" font-family="'DM Sans', sans-serif" font-size="16" letter-spacing="6">
+    12.17.2026 · 11:11 PM · PARA SA AKING CHICA
+  </text>
+</svg>

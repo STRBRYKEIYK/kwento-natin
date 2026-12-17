@@ -30,6 +30,7 @@ required.push('care-package/index.html', 'menu/img/care-package.svg');
 required.push('musubi/index.html', 'menu/img/musubi.svg');
 required.push('dito-lang-ako/index.html', 'menu/img/dito-lang-ako.svg', 'scenes/dito-lang-ako-door.jpg', 'scenes/dito-lang-ako-room.jpg', 'scenes/dito-lang-ako-window.jpg');
 required.push('doomsday-date/index.html', 'menu/img/doomsday-date.svg', 'scenes/doomsday-official-poster.jpg', 'scenes/doomsday-backdrop.jpg', 'scenes/doomsday-marquee.jpg');
+required.push('pahinga-muna/index.html', 'menu/img/pahinga-muna.svg');
 required.push('models/tahanan/capybara.glb', 'models/tahanan/flowers.glb', 'models/tahanan/avocadoria.glb', 'models/tahanan/manifest.json');
 for (const file of required) await access(resolve(root, 'main', file));
 const tahanan = await readFile(resolve(root, 'main/tahanan/index.html'), 'utf8');
@@ -76,6 +77,10 @@ const doomsdayDate = await readFile(resolve(root, 'main/doomsday-date/index.html
 assert.ok(doomsdayDate.includes('<title>12:12 PM · AVENGERS: DOOMSDAY — MOVIE DATE NATIN</title>'));
 assert.ok(doomsdayDate.includes('noindex,nofollow,noarchive'));
 assert.ok(!doomsdayDate.includes('content="undefined"'));
+const pahingaMuna = await readFile(resolve(root, 'main/pahinga-muna/index.html'), 'utf8');
+assert.ok(pahingaMuna.includes('<title>11:11 PM · PAHINGA MUNA — PARA SA AKING CHICA</title>'));
+assert.ok(pahingaMuna.includes('noindex,nofollow,noarchive'));
+assert.ok(!pahingaMuna.includes('content="undefined"'));
 const fourth = await readFile(resolve(root, 'main/four-months/index.html'), 'utf8');
 assert.ok(fourth.includes('<title>12:12 AM · FOUR MONTHS, A THOUSAND LITTLE THINGS</title>'));
 assert.ok(fourth.includes('APAT NA BUWAN. MGA MUNTING ALAALA.'));
