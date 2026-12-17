@@ -29,6 +29,7 @@ required.push('may-ilaw/index.html', 'menu/img/may-ilaw.svg', 'scenes/may-ilaw-a
 required.push('care-package/index.html', 'menu/img/care-package.svg');
 required.push('musubi/index.html', 'menu/img/musubi.svg');
 required.push('dito-lang-ako/index.html', 'menu/img/dito-lang-ako.svg', 'scenes/dito-lang-ako-door.jpg', 'scenes/dito-lang-ako-room.jpg', 'scenes/dito-lang-ako-window.jpg');
+required.push('doomsday-date/index.html', 'menu/img/doomsday-date.svg');
 required.push('models/tahanan/capybara.glb', 'models/tahanan/flowers.glb', 'models/tahanan/avocadoria.glb', 'models/tahanan/manifest.json');
 for (const file of required) await access(resolve(root, 'main', file));
 const tahanan = await readFile(resolve(root, 'main/tahanan/index.html'), 'utf8');
@@ -71,6 +72,10 @@ const ditoLangAko = await readFile(resolve(root, 'main/dito-lang-ako/index.html'
 assert.ok(ditoLangAko.includes('<title>11:11 PM · DITO LANG AKO — MAY LUGAR KA PALAGI SA TABI KO</title>'));
 assert.ok(ditoLangAko.includes('noindex,nofollow,noarchive'));
 assert.ok(!ditoLangAko.includes('content="undefined"'));
+const doomsdayDate = await readFile(resolve(root, 'main/doomsday-date/index.html'), 'utf8');
+assert.ok(doomsdayDate.includes('<title>11:11 PM · AVENGERS: DOOMSDAY — MOVIE DATE NATIN</title>'));
+assert.ok(doomsdayDate.includes('noindex,nofollow,noarchive'));
+assert.ok(!doomsdayDate.includes('content="undefined"'));
 const fourth = await readFile(resolve(root, 'main/four-months/index.html'), 'utf8');
 assert.ok(fourth.includes('<title>12:12 AM · FOUR MONTHS, A THOUSAND LITTLE THINGS</title>'));
 assert.ok(fourth.includes('APAT NA BUWAN. MGA MUNTING ALAALA.'));

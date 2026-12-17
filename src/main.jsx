@@ -48,6 +48,7 @@ const MayIlawPage = lazy(() => import('./pages/MayIlawPage.jsx'));
 const CarePackagePage = lazy(() => import('./pages/CarePackagePage.jsx'));
 const MusubiPage = lazy(() => import('./pages/MusubiPage.jsx'));
 const DitoLangAkoPage = lazy(() => import('./pages/DitoLangAkoPage.jsx'));
+const DoomsdayDatePage = lazy(() => import('./pages/DoomsdayDatePage.jsx'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage.jsx'));
 
 createRoot(document.getElementById('root')).render(
@@ -93,6 +94,8 @@ createRoot(document.getElementById('root')).render(
           <Route path="/musubi/" element={<MusubiPage />} />
           <Route path="/dito-lang-ako" element={<DitoLangAkoPage />} />
           <Route path="/dito-lang-ako/" element={<DitoLangAkoPage />} />
+          <Route path="/doomsday-date" element={<DoomsdayDatePage />} />
+          <Route path="/doomsday-date/" element={<DoomsdayDatePage />} />
           <Route path="/avocadoria" element={<AvocadoriaPage modelStage={({ opened, onOpen }) => <AvocadoriaModel opened={opened} onOpen={onOpen} />} />} />
           <Route path="/angkutob" element={<AngKutobRoute />} />
           <Route path="/four-months" element={<FourthMonthsaryPage />} />

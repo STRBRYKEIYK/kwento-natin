@@ -11,6 +11,8 @@ import { createKeepsakeApi, KEEPSAKE_PATH } from './auth/keepsake.js';
 import { createKeepsakeStore } from './private-keepsake-store.js';
 import { createCarePackageApi, CARE_PACKAGE_PATH } from './care-package.js';
 import { createCarePackageStore } from './care-package-store.js';
+import { createDoomsdayApi, DOOMSDAY_PATH } from './doomsday.js';
+import { createDoomsdayStore } from './doomsday-store.js';
 
 initializeApp({ storageBucket: 'chica-keicodes-dev.firebasestorage.app' });
 const db = getFirestore();
@@ -19,12 +21,25 @@ const store = createStore(db, bucket);
 const notificationConfig = defineJsonSecret('CHICA_NOTIFICATIONS');
 const keepsakeApi = createKeepsakeApi({ store: createKeepsakeStore(db, bucket), reportError: error => console.error('Private keepsake unavailable:', error.name) });
 const carePackageApi = createCarePackageApi({ store: createCarePackageStore(db, bucket), reportError: error => console.error('Care package mystery API unavailable:', error.name) });
+const doomsdayStore = createDoomsdayStore(db);
 let api;
+let doomsdayApi;
 
 export const chicaApi = onRequest({ region: 'asia-southeast1', memory: '256MiB', minInstances: 0, maxInstances: 1, concurrency: 20, timeoutSeconds: 60, secrets: [notificationConfig], invoker: 'public' }, (req, res) => {
   const path = (req.originalUrl || req.url || '').split('?')[0];
   if (path === KEEPSAKE_PATH || path.startsWith(`${KEEPSAKE_PATH}/`)) return keepsakeApi(req, res);
   if (path === CARE_PACKAGE_PATH || path.startsWith(`${CARE_PACKAGE_PATH}/`)) return carePackageApi(req, res);
+  if (path === DOOMSDAY_PATH || path.startsWith(`${DOOMSDAY_PATH}/`)) {
+    if (!doomsdayApi) {
+      const config = notificationConfig.value();
+      doomsdayApi = createDoomsdayApi({
+        doomsdayStore,
+        dateStore: store,
+        notifyDate: message => notifyDate(message, config.scheduler || {}),
+      });
+    }
+    return doomsdayApi(req, res);
+  }
   if (!api) {
     const config = notificationConfig.value();
     api = createApi({ store, notifyDate: message => notifyDate(message, config.scheduler || {}), notifyVoucher: (text, subject) => notifyVoucher(text, subject, config.vouchers || {}), channels: () => channels(config.scheduler || {}) });
