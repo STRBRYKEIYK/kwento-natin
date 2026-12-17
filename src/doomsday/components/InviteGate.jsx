@@ -1,14 +1,14 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DOOMSDAY_MEDIA, MOVIE_META } from '../branches.js';
 
 const DODGE_TEASES = [
-  'Wehhh, sure ka ba pooo? HSHSHSHHSSH!',
-  'Ayaw niya magpa-click, gusto ka niya makasama!',
-  'Bawal tumanggi sa Chicooo mo, Asawaaaa! 🤭',
-  'Dulo seats ulit gaya ng E-8 & E-7 natin? Pleaseee? 🥺',
-  'Libre popcorn at extra yakap! YES na tayo ❤️',
-  'Haha hindi mo mahahabol yan — pindutin mo na yung YES! 🎟️',
+  '⚡ DOOM’S MAGIC! Hindi pwedeng pindutin ang No, Asawaaaa! HSHSHSHHSSH!',
+  '💚 Pinigilan ni Doctor Doom! Sa timeline na ’to, movie date natin ’to!',
+  '⚡ Bawal tumanggi sa Chicooo mo — pati multiverse sang-ayon! 🤭',
+  '💚 Dulo seats ulit gaya ng E-8 & E-7 natin? Kahit si Doom aprubado! 🥺',
+  '⚡ Kahit ilang portal pa buksan niyan, YES lang ang kapalaran natin! ❤️',
+  '💚 Haha na-teleport na naman! Pindutin mo na yung YES, Asawaaaa! 🎟️',
 ];
 
 const FALLBACK_POSITIONS = [
@@ -20,6 +20,8 @@ const FALLBACK_POSITIONS = [
   { x: 140, y: 116 },
 ];
 
+const SPARK_ANGLES = [0, 60, 120, 180, 240, 300];
+
 function overlaps(ax, ay, aw, ah, bx, by, bw, bh, pad = 12) {
   return !(
     ax + aw + pad <= bx ||
@@ -29,15 +31,44 @@ function overlaps(ax, ay, aw, ah, bx, by, bw, bh, pad = 12) {
   );
 }
 
+function buildLightningPath(x1, y1, x2, y2, seed) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len;
+  const ny = dx / len;
+  const segments = 5;
+  const points = [`M ${Math.round(x1)} ${Math.round(y1)}`];
+
+  for (let i = 1; i < segments; i++) {
+    const t = i / segments;
+    const wave = (((seed * 17 + i * 31) % 2 === 0 ? 1 : -1) * (12 + ((seed + i * 7) % 14)));
+    const px = x1 + dx * t + nx * wave;
+    const py = y1 + dy * t + ny * wave;
+    points.push(`L ${Math.round(px)} ${Math.round(py)}`);
+  }
+
+  points.push(`L ${Math.round(x2)} ${Math.round(y2)}`);
+  return points.join(' ');
+}
+
 export function InviteGate({ backHref, onAccept, hasSavedBooking = false, onViewSaved }) {
   const arenaRef = useRef(null);
   const yesRef = useRef(null);
   const noRef = useRef(null);
   const dodgeCountRef = useRef(0);
   const noPosRef = useRef(null);
+  const fxTimerRef = useRef(null);
 
   const [dodgeCount, setDodgeCount] = useState(0);
   const [noPos, setNoPos] = useState(null);
+  const [warpFx, setWarpFx] = useState(null);
+
+  useEffect(() => {
+    return () => {
+      if (fxTimerRef.current) clearTimeout(fxTimerRef.current);
+    };
+  }, []);
 
   const dodge = useCallback((event) => {
     if (event?.type === 'touchstart' || event?.type === 'click') {
@@ -52,6 +83,11 @@ export function InviteGate({ backHref, onAccept, hasSavedBooking = false, onView
     const noBtn = noRef.current;
     const yesBtn = yesRef.current;
 
+    const prevPos = noPosRef.current;
+    let halfW = 46;
+    let halfH = 23;
+    let fromX = prevPos ? prevPos.x + halfW : 280;
+    let fromY = prevPos ? prevPos.y + halfH : 92;
     let chosen = FALLBACK_POSITIONS[(nextCount - 1) % FALLBACK_POSITIONS.length];
 
     if (arena && noBtn) {
@@ -66,12 +102,15 @@ export function InviteGate({ backHref, onAccept, hasSavedBooking = false, onView
         !(yesRect && yesRect.width >= arenaRect.width && yesRect.height >= arenaRect.height);
 
       if (validLayout) {
+        halfW = noRect.width / 2;
+        halfH = noRect.height / 2;
         const maxX = Math.max(pad, arenaRect.width - noRect.width - pad);
         const maxY = Math.max(pad, arenaRect.height - noRect.height - pad);
 
-        const prevPos = noPosRef.current;
         const curX = prevPos ? prevPos.x : noRect.left - arenaRect.left;
         const curY = prevPos ? prevPos.y : noRect.top - arenaRect.top;
+        fromX = curX + halfW;
+        fromY = curY + halfH;
 
         const yesRel = yesRect
           ? {
@@ -114,9 +153,18 @@ export function InviteGate({ backHref, onAccept, hasSavedBooking = false, onView
       }
     }
 
+    const toX = chosen.x + halfW;
+    const toY = chosen.y + halfH;
+
     noPosRef.current = chosen;
     setNoPos(chosen);
     setDodgeCount(nextCount);
+
+    if (fxTimerRef.current) clearTimeout(fxTimerRef.current);
+    setWarpFx({ id: nextCount, fromX, fromY, toX, toY });
+    fxTimerRef.current = setTimeout(() => {
+      setWarpFx(null);
+    }, 650);
   }, []);
 
   const yesScale = Math.min(1.14, 1 + dodgeCount * 0.025);
@@ -124,6 +172,10 @@ export function InviteGate({ backHref, onAccept, hasSavedBooking = false, onView
     dodgeCount > 0
       ? DODGE_TEASES[(dodgeCount - 1) % DODGE_TEASES.length]
       : 'Isa lang ang tamang sagot dito, Asawaaaa. 🤭';
+
+  const lightningPath = warpFx
+    ? buildLightningPath(warpFx.fromX, warpFx.fromY, warpFx.toX, warpFx.toY, warpFx.id)
+    : '';
 
   return (
     <div className="dm-gate-page">
@@ -169,7 +221,43 @@ export function InviteGate({ backHref, onAccept, hasSavedBooking = false, onView
                 <strong>upuan natin</strong> sa live SM Cinema — ako na agad ang bibili ng tickets.
               </p>
 
-              <div className="dm-arena" ref={arenaRef}>
+              <div className={`dm-arena${warpFx ? ' is-doomed' : ''}`} ref={arenaRef}>
+                {warpFx && (
+                  <div key={warpFx.id} className="dm-doom-fx-layer" aria-hidden="true">
+                    <svg className="dm-doom-bolt-svg">
+                      <path className="dm-doom-bolt-glow" d={lightningPath} />
+                      <path className="dm-doom-bolt-core" d={lightningPath} />
+                    </svg>
+
+                    <div
+                      className="dm-doom-portal"
+                      style={{ left: `${warpFx.fromX}px`, top: `${warpFx.fromY}px` }}
+                    >
+                      <svg viewBox="0 0 100 100" fill="none">
+                        <circle cx="50" cy="50" r="42" stroke="#2cff88" strokeWidth="2" strokeDasharray="7 5" />
+                        <circle cx="50" cy="50" r="30" stroke="#a6ffcb" strokeWidth="1.5" strokeDasharray="4 4" />
+                        <polygon points="50,12 83,69 17,69" stroke="#2cff88" strokeWidth="1.4" />
+                        <polygon points="50,88 17,31 83,31" stroke="#dfb668" strokeWidth="1.2" />
+                        <circle cx="50" cy="50" r="10" fill="#2cff88" fillOpacity="0.4" />
+                      </svg>
+                    </div>
+
+                    <div
+                      className="dm-doom-arrival"
+                      style={{ left: `${warpFx.toX}px`, top: `${warpFx.toY}px` }}
+                    >
+                      <span className="dm-doom-arrival-ring" />
+                      {SPARK_ANGLES.map((deg) => (
+                        <span
+                          key={deg}
+                          className="dm-doom-spark"
+                          style={{ '--dm-spark-rot': `${deg}deg` }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 <button
                   ref={yesRef}
                   type="button"
@@ -183,7 +271,8 @@ export function InviteGate({ backHref, onAccept, hasSavedBooking = false, onView
                 <button
                   ref={noRef}
                   type="button"
-                  className={`dm-no-btn${noPos ? ' is-dodging' : ''}`}
+                  data-doom-active={dodgeCount > 0 ? 'true' : 'false'}
+                  className={`dm-no-btn${noPos ? ' is-dodging' : ''}${dodgeCount > 0 ? ' is-doomed' : ''}${warpFx ? ' is-warping' : ''}`}
                   style={noPos ? { left: `${noPos.x}px`, top: `${noPos.y}px` } : undefined}
                   aria-label="No (hindi mahuhuli)"
                   onMouseEnter={dodge}

@@ -66,20 +66,27 @@ describe('DoomsdayDatePage 11:11 movie invite & 4-step wizard', () => {
 
     const noBtn = screen.getByRole('button', { name: /No/i });
     expect(noBtn).not.toHaveClass('is-dodging');
+    expect(noBtn).toHaveAttribute('data-doom-active', 'false');
 
     fireEvent.mouseEnter(noBtn);
     expect(noBtn).toHaveClass('is-dodging');
+    expect(noBtn).toHaveClass('is-doomed');
+    expect(noBtn).toHaveAttribute('data-doom-active', 'true');
+    expect(document.querySelector('.dm-doom-fx-layer')).toBeInTheDocument();
+    expect(document.querySelector('.dm-doom-portal')).toBeInTheDocument();
+    expect(document.querySelector('.dm-doom-bolt-svg')).toBeInTheDocument();
+
     const firstLeft = noBtn.style.left;
     const firstTop = noBtn.style.top;
     expect(firstLeft).toBeTruthy();
-    expect(screen.getByText(/Wehhh, sure ka ba pooo/i)).toBeInTheDocument();
+    expect(screen.getByText(/DOOM’S MAGIC!/i)).toBeInTheDocument();
 
     fireEvent.click(noBtn);
     expect({ left: noBtn.style.left, top: noBtn.style.top }).not.toEqual({
       left: firstLeft,
       top: firstTop,
     });
-    expect(screen.getByText(/Ayaw niya magpa-click/i)).toBeInTheDocument();
+    expect(screen.getByText(/Pinigilan ni Doctor Doom/i)).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { level: 1, name: /Will you have this movie date with me\?/i }),
     ).toBeInTheDocument();

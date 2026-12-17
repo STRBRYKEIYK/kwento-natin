@@ -239,6 +239,162 @@
   gap: 18px;
   padding: 16px;
   box-sizing: border-box;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dm-arena.is-doomed {
+  border-color: rgba(44, 255, 136, 0.72);
+  box-shadow:
+    inset 0 0 32px rgba(44, 255, 136, 0.2),
+    0 0 28px rgba(44, 255, 136, 0.22);
+}
+
+.dm-doom-fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+}
+
+.dm-doom-bolt-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.dm-doom-bolt-glow {
+  fill: none;
+  stroke: #2cff88;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 9px #2cff88);
+  animation: dmDoomBolt 0.44s ease-out forwards;
+}
+
+.dm-doom-bolt-core {
+  fill: none;
+  stroke: #e4fff0;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: dmDoomBolt 0.44s ease-out forwards;
+}
+
+.dm-doom-portal {
+  position: absolute;
+  width: 92px;
+  height: 92px;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0 12px rgba(44, 255, 136, 0.9));
+  animation: dmDoomPortalSpin 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.dm-doom-portal svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.dm-doom-arrival {
+  position: absolute;
+  width: 84px;
+  height: 84px;
+  transform: translate(-50%, -50%);
+}
+
+.dm-doom-arrival-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 2px solid #39ff96;
+  box-shadow: 0 0 18px rgba(44, 255, 136, 0.85), inset 0 0 12px rgba(44, 255, 136, 0.45);
+  animation: dmDoomBurst 0.56s ease-out forwards;
+}
+
+.dm-doom-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 16px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e4fff0, #2cff88);
+  box-shadow: 0 0 8px #2cff88;
+  transform-origin: left center;
+  transform: rotate(var(--dm-spark-rot)) translateX(10px);
+  animation: dmDoomSpark 0.48s ease-out forwards;
+}
+
+@keyframes dmDoomBolt {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.45;
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes dmDoomPortalSpin {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.55) rotate(0deg);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(1.12) rotate(130deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.25) rotate(240deg);
+  }
+}
+
+@keyframes dmDoomBurst {
+  0% {
+    opacity: 1;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+@keyframes dmDoomSpark {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--dm-spark-rot)) translateX(6px) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--dm-spark-rot)) translateX(38px) scaleX(0.3);
+  }
+}
+
+@keyframes dmDoomMaterialize {
+  0% {
+    transform: scale(0.72);
+    box-shadow: 0 0 28px rgba(44, 255, 136, 0.95), inset 0 0 18px rgba(228, 255, 240, 0.7);
+  }
+  65% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 @media (min-width: 640px) {
@@ -249,7 +405,7 @@
 
 .dm-yes-btn {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   min-width: 170px;
   font-size: 1rem;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -269,13 +425,26 @@
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;
-  z-index: 3;
-  transition: left 0.18s cubic-bezier(0.22, 1, 0.36, 1), top 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.15s ease;
+  z-index: 4;
+  transition: left 0.14s cubic-bezier(0.22, 1, 0.36, 1), top 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.15s ease, box-shadow 0.2s ease;
 }
 
 .dm-no-btn.is-dodging {
   position: absolute;
+}
+
+.dm-no-btn.is-doomed {
+  border-color: #39ff96;
+  color: #dcffec;
+  background: radial-gradient(circle at 50% 35%, rgba(28, 92, 58, 0.96), rgba(9, 24, 16, 0.98));
+  box-shadow:
+    0 0 18px rgba(44, 255, 136, 0.45),
+    inset 0 0 10px rgba(44, 255, 136, 0.24);
+}
+
+.dm-no-btn.is-warping {
+  animation: dmDoomMaterialize 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dm-tease-line {
@@ -1518,7 +1687,13 @@
     transition: none;
   }
 
-  .dm-wizard-pane {
+  .dm-wizard-pane,
+  .dm-doom-bolt-glow,
+  .dm-doom-bolt-core,
+  .dm-doom-portal,
+  .dm-doom-arrival-ring,
+  .dm-doom-spark,
+  .dm-no-btn.is-warping {
     animation: none;
   }
 }
