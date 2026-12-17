@@ -8,7 +8,6 @@ function isHighlightedSeat(rowId, seatNum, zone) {
   if (zone === 'front') return rowId === 'front' && (seatNum === 3 || seatNum === 4);
   if (zone === 'middle') return rowId === 'middle' && (seatNum === 3 || seatNum === 4);
   if (zone === 'aisle') return rowId === 'middle' && (seatNum === 1 || seatNum === 2);
-  // 'back' and 'any' highlight our signature cozy back-row pair
   return rowId === 'back' && (seatNum === 5 || seatNum === 6);
 }
 
@@ -16,9 +15,9 @@ export function SeatZonePreview({ seatZone = 'back', seatsText = '' }) {
   return (
     <div className="dm-seat-preview" aria-label="Preference preview ng pwesto sa sinehan">
       <div className="dm-seat-preview-head">
-        <span className="dm-seat-preview-kicker">Pwesto Preview (Hindi Live SM Seat Map)</span>
+        <span className="dm-seat-preview-kicker">Pwesto Preview</span>
         <span className="dm-seat-preview-note">
-          Tingnan sa SM Cinema website ang totoong bakanteng upuan
+          Tingnan sa SM Cinema ang totoong bakanteng upuan
         </span>
       </div>
 

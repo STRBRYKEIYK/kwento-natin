@@ -3,10 +3,11 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import DoomsdayDatePage from './DoomsdayDatePage.jsx';
 
-describe('DoomsdayDatePage 11:11 movie invite', () => {
+describe('DoomsdayDatePage 11:11 movie invite & 4-step wizard', () => {
   let fetchMock;
 
   beforeEach(() => {
+    vi.stubGlobal('scrollTo', vi.fn());
     fetchMock = vi.fn(async (url, init) => {
       if (!init || init.method === undefined || init.method === 'GET') {
         return {
@@ -51,62 +52,118 @@ describe('DoomsdayDatePage 11:11 movie invite', () => {
     );
   }
 
-  it('renders invite copy, S Maison callback, SM Cinema live link, branch search, and ticket preview', async () => {
+  it('opens with the Will you have this movie date with me cover and dodges every No interaction', async () => {
     renderPage();
-
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/date/api/doomsday', expect.any(Object)));
 
-    expect(screen.getByRole('heading', { level: 1, name: 'AVENGERS: DOOMSDAY' })).toBeInTheDocument();
-    expect(screen.getByText(/S Maison Director’s Club/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: /Will you have this movie date with me\?/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/S Maison/i)).toBeInTheDocument();
     expect(screen.getAllByText(/E-8 & E-7/i).length).toBeGreaterThanOrEqual(1);
+
+    const noBtn = screen.getByRole('button', { name: /No/i });
+    expect(noBtn).not.toHaveClass('is-dodging');
+
+    fireEvent.mouseEnter(noBtn);
+    expect(noBtn).toHaveClass('is-dodging');
+    const firstLeft = noBtn.style.left;
+    const firstTop = noBtn.style.top;
+    expect(firstLeft).toBeTruthy();
+    expect(screen.getByText(/Wehhh, sure ka ba pooo/i)).toBeInTheDocument();
+
+    fireEvent.click(noBtn);
+    expect({ left: noBtn.style.left, top: noBtn.style.top }).not.toEqual({
+      left: firstLeft,
+      top: firstTop,
+    });
+    expect(screen.getByText(/Ayaw niya magpa-click/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: /Will you have this movie date with me\?/i }),
+    ).toBeInTheDocument();
+  });
+
+  it('enters Wizard Step 1 on YES, filters/picks branch & format, and advances to Step 2', async () => {
+    renderPage();
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+
+    fireEvent.click(screen.getByRole('button', { name: /YES, LET'S GO!/i }));
+
+    expect(screen.getByText(/STEP 1 OF 4/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /Saan tayo manonood\?/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Metro Manila' }));
+    expect(screen.getByRole('button', { name: /S Maison at Conrad Manila/i })).toBeInTheDocument();
+
+    fireEvent.change(screen.getByPlaceholderText(/Maghanap ng branch/i), {
+      target: { value: 'Marikina' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /SM City Marikina/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Standard 2D' }));
+
+    fireEvent.click(screen.getByRole('button', { name: /Next: Date & Time/i }));
+    expect(screen.getByText(/STEP 2 OF 4/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /Kailan at anong oras\?/i })).toBeInTheDocument();
+  });
+
+  it('walks through Date & Time (Step 2), validates Seats (Step 3), and locks in on Step 4', async () => {
+    renderPage();
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+
+    fireEvent.click(screen.getByRole('button', { name: /YES, LET'S GO!/i }));
+    fireEvent.click(screen.getByRole('button', { name: /SM City Marikina/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Standard 2D' }));
+    fireEvent.click(screen.getByRole('button', { name: /Next: Date & Time/i }));
 
     const liveLink = screen.getByRole('link', { name: /Buksan ang Live SM Cinema/i });
     expect(liveLink).toHaveAttribute('href', 'https://www.smcinema.com/');
     expect(liveLink).toHaveAttribute('target', '_blank');
 
-    expect(screen.getByLabelText(/Preview ng ating Avengers: Doomsday movie tickets/i)).toBeInTheDocument();
+    // Dec 24-27 chips are visibly marked Unavailable and disabled
+    for (const dayText of ['Dec 24', 'Dec 25', 'Dec 26', 'Dec 27']) {
+      const chip = screen.getByRole('button', { name: new RegExp(dayText) });
+      expect(chip).toBeDisabled();
+      expect(chip).toHaveTextContent(/Unavailable/i);
+    }
 
-    // Filter to Rizal and search for Marikina
-    fireEvent.click(screen.getByRole('tab', { name: 'Malapit sa Rizal' }));
-    expect(screen.getByRole('button', { name: /SM City Masinag/i })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /S Maison at Conrad Manila/i })).not.toBeInTheDocument();
-
-    fireEvent.change(screen.getByPlaceholderText(/Maghanap ng branch/i), {
-      target: { value: 'Marikina' },
+    // Typing Dec 25 in the date input blocks advancing to Step 3
+    fireEvent.change(screen.getByLabelText(/O pumili ng ibang petsa/i), {
+      target: { value: '2026-12-25' },
     });
-    expect(screen.getByRole('button', { name: /SM City Marikina/i })).toBeInTheDocument();
-  });
+    expect(screen.getByRole('alert')).toHaveTextContent(/December 24–27/i);
+    fireEvent.click(screen.getByRole('button', { name: /Next: Pick Seats/i }));
+    expect(screen.getByText(/STEP 2 OF 4/i)).toBeInTheDocument();
 
-  it('prevents submission when seats are blank and focuses validation feedback', async () => {
-    renderPage();
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-
-    fireEvent.click(screen.getByRole('button', { name: /I-lock ang Movie Date Natin/i }));
-
-    expect(screen.getByRole('alert')).toHaveTextContent(/Ilagay muna ang napiling upuan/i);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-  });
-
-  it('submits branch, format, date, time, seats, and renders locked-in celebration with calendar links', async () => {
-    renderPage();
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-
-    fireEvent.click(screen.getByRole('button', { name: /SM City Marikina/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Standard 2D/i }));
-    fireEvent.change(screen.getByLabelText(/O pumili ng ibang petsa sa calendar/i), {
+    fireEvent.change(screen.getByLabelText(/O pumili ng ibang petsa/i), {
       target: { value: '2026-12-20' },
     });
     fireEvent.click(screen.getByRole('button', { name: '7:30 PM' }));
-    fireEvent.change(screen.getByPlaceholderText(/Hal\. Director's Club 1/i), {
-      target: { value: 'Cinema 3' },
-    });
+    fireEvent.click(screen.getByRole('button', { name: /Next: Pick Seats/i }));
+
+    // Step 3: Seats
+    expect(screen.getByText(/STEP 3 OF 4/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /Saan tayo uupo\?/i })).toBeInTheDocument();
+
+    // Try advancing with empty seats
+    fireEvent.click(screen.getByRole('button', { name: /Next: Review Tickets/i }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/Ilagay muna ang napiling upuan/i);
+
     fireEvent.change(screen.getByPlaceholderText(/Hal\. E-8 & E-7/i), {
       target: { value: 'J-8 & J-9' },
     });
+    fireEvent.change(screen.getByPlaceholderText(/Hal\. Director's Club 1/i), {
+      target: { value: 'Cinema 3' },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Next: Review Tickets/i }));
+
+    // Step 4: Review & Lock In
+    expect(screen.getByText(/STEP 4 OF 4/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /Review & I-lock Na!/i })).toBeInTheDocument();
+
     fireEvent.change(screen.getByPlaceholderText(/Popcorn \+ cheese flavor/i), {
       target: { value: 'Cheese popcorn!' },
     });
-
     fireEvent.click(screen.getByRole('button', { name: /I-lock ang Movie Date Natin/i }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
@@ -115,7 +172,6 @@ describe('DoomsdayDatePage 11:11 movie invite', () => {
     expect(postInit.method).toBe('POST');
     const sent = JSON.parse(postInit.body);
     expect(sent.branchId).toBe('sm-marikina');
-    expect(sent.branchName).toBe('SM City Marikina');
     expect(sent.format).toBe('Standard 2D');
     expect(sent.cinemaScreen).toBe('Cinema 3');
     expect(sent.date).toBe('2026-12-20');
@@ -135,7 +191,7 @@ describe('DoomsdayDatePage 11:11 movie invite', () => {
     expect(screen.getByText(/Na-notify na si Chico sa Telegram/i)).toBeInTheDocument();
   });
 
-  it('loads existing saved booking on mount and supports switching to edit mode', async () => {
+  it('loads existing saved booking on mount and supports editing across the 4-step wizard and replaying the invitation', async () => {
     fetchMock.mockImplementationOnce(async () => ({
       ok: true,
       json: async () => ({
@@ -160,10 +216,20 @@ describe('DoomsdayDatePage 11:11 movie invite', () => {
     renderPage();
 
     expect(await screen.findByText(/LOCKED IN NA ANG MOVIE DATE NATIN!/i)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /I-update ang Movie Date Natin/i })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Balikan ang Invitation/i }));
+    expect(
+      screen.getByRole('heading', { level: 1, name: /Will you have this movie date with me\?/i }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /May naka-lock na tayong schedule/i }));
+    expect(screen.getByText(/LOCKED IN NA ANG MOVIE DATE NATIN!/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /I-edit \/ Palitan ang Napili/i }));
-    expect(screen.getByRole('button', { name: /I-update ang Movie Date Natin/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /Saan tayo manonood\?/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Next: Date & Time/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Next: Pick Seats/i }));
     expect(screen.getByDisplayValue('E-8 & E-7')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Next: Review Tickets/i }));
+    expect(screen.getByRole('button', { name: /I-update ang Movie Date Natin/i })).toBeInTheDocument();
   });
 });

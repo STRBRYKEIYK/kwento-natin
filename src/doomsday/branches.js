@@ -253,7 +253,18 @@ export function formatIsoLong(iso) {
   });
 }
 
-export function upcomingDates(startIso = manilaToday(), count = 10) {
+export const UNAVAILABLE_DATES = new Set([
+  '2026-12-24',
+  '2026-12-25',
+  '2026-12-26',
+  '2026-12-27',
+]);
+
+export function isUnavailableDate(iso) {
+  return UNAVAILABLE_DATES.has(String(iso || '').trim());
+}
+
+export function upcomingDates(startIso = manilaToday(), count = 14) {
   const base = Date.parse(`${startIso}T00:00:00Z`);
   if (!Number.isFinite(base)) return [];
   const out = [];
@@ -264,6 +275,7 @@ export function upcomingDates(startIso = manilaToday(), count = 10) {
       iso,
       tag: i === 0 ? 'Ngayon' : i === 1 ? 'Bukas' : SHORT_DAYS[dt.getUTCDay()],
       short: `${SHORT_MONTHS[dt.getUTCMonth()]} ${dt.getUTCDate()}`,
+      unavailable: isUnavailableDate(iso),
     });
   }
   return out;

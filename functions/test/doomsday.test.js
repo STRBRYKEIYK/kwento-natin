@@ -106,6 +106,34 @@ test('POST rejects invalid payloads and unsupported HTTP methods', async () => {
   assert.equal(missingSeats.statusCode, 400);
 });
 
+test('POST rejects unavailable dates Dec 24-27, 2026 while allowing Dec 23 and Dec 28', async () => {
+  const f = createFixture();
+  for (const blockedDate of ['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27']) {
+    const res = await f.request('POST', {
+      branchId: 'sm-marikina',
+      branchName: 'SM City Marikina',
+      date: blockedDate,
+      time: '6:30 PM',
+      seats: 'E-8 & E-7',
+    });
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.ok, false);
+    assert.equal(res.body.why, 'date_unavailable');
+  }
+
+  for (const openDate of ['2026-12-23', '2026-12-28']) {
+    const res = await f.request('POST', {
+      branchId: 'sm-marikina',
+      branchName: 'SM City Marikina',
+      date: openDate,
+      time: '6:30 PM',
+      seats: 'E-8 & E-7',
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.ok, true);
+  }
+});
+
 test('POST saves booking, syncs to Shared Date Calendar, and notifies Keith', async () => {
   const f = createFixture();
   const res = await f.request('POST', {

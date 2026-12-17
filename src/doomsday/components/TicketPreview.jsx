@@ -17,12 +17,15 @@ export function TicketPreview({
   const displaySeats = seats?.trim() || 'UPUAN NATIN';
 
   return (
-    <div className={`dm-ticket-pair${locked ? ' is-locked' : ''}`} aria-label="Preview ng ating Avengers: Doomsday movie tickets">
-      <div className="dm-ticket-card dm-ticket-main">
+    <div
+      className={`dm-ticket-pair${locked ? ' is-locked' : ''}`}
+      aria-label="Preview ng ating Avengers: Doomsday movie tickets"
+    >
+      <div className="dm-ticket-card">
         <div className="dm-ticket-inner">
           <div className="dm-ticket-top">
             <span className="dm-ticket-kicker">
-              {locked ? 'LOCKED IN · ADMIT TWO' : 'PREMIERE INVITE · ADMIT TWO'}
+              {locked ? 'LOCKED IN · ADMIT TWO' : 'PREMIERE PASS · ADMIT TWO'}
             </span>
             <span className="dm-ticket-brand">SM CINEMA</span>
           </div>
@@ -31,9 +34,7 @@ export function TicketPreview({
 
           <div className="dm-ticket-venue">
             <strong>{displayBranch}</strong>
-            <span>
-              {[displayFormat, cinemaScreen, area].filter(Boolean).join(' · ')}
-            </span>
+            <span>{[displayFormat, cinemaScreen, area].filter(Boolean).join(' · ')}</span>
           </div>
 
           <div className="dm-ticket-meta-grid">
@@ -42,7 +43,7 @@ export function TicketPreview({
               <span className="dm-ticket-val">{displayDate}</span>
             </div>
             <div>
-              <span className="dm-ticket-label">SHOWTIME</span>
+              <span className="dm-ticket-label">TIME</span>
               <span className="dm-ticket-val">{displayTime}</span>
             </div>
             <div>
@@ -53,10 +54,11 @@ export function TicketPreview({
         </div>
 
         <div className="dm-ticket-stub" aria-hidden="true">
+          <span className="dm-stub-seal">♡</span>
           <span className="dm-stub-tag">STUB 01 · 02</span>
           <span className="dm-stub-couple">CHICA &amp; CHICO</span>
           <span className="dm-stub-seat">{displaySeats}</span>
-          <span className="dm-stub-note">magkatabi sa dulo ♡</span>
+          <span className="dm-stub-note">magkatabi sa tabi mo</span>
         </div>
       </div>
     </div>

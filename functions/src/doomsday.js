@@ -5,6 +5,16 @@ import { googleCalendarUrl } from './shared/calendar.js';
 export const DOOMSDAY_PATH = '/date/api/doomsday';
 export const DOOMSDAY_CALENDAR_ID = 'avengers-doomsday-2026';
 export const SM_CINEMA_URL = 'https://www.smcinema.com/';
+export const UNAVAILABLE_DOOMSDAY_DATES = new Set([
+  '2026-12-24',
+  '2026-12-25',
+  '2026-12-26',
+  '2026-12-27',
+]);
+
+export function isUnavailableDoomsdayDate(iso) {
+  return UNAVAILABLE_DOOMSDAY_DATES.has(String(iso || '').trim());
+}
 
 const BRANCH_ID = /^[a-z0-9-]{2,48}$/;
 const SEAT_ZONES = new Set(['back', 'middle', 'front', 'aisle', 'any']);
@@ -24,7 +34,7 @@ export function sanitizeDoomsdayBooking(body, existing = null, now = Date.now())
   const time = normalizeShowtime(body.time);
   const seats = clean(body.seats, 80);
 
-  if (branchName.length < 2 || !validDate(date) || !time || !seats) {
+  if (branchName.length < 2 || !validDate(date) || isUnavailableDoomsdayDate(date) || !time || !seats) {
     return null;
   }
 
@@ -180,6 +190,9 @@ export function createDoomsdayApi({
       }
 
       const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
+      if (isUnavailableDoomsdayDate(clean(body.date, 10))) {
+        return res.status(400).json({ ok: false, why: 'date_unavailable' });
+      }
       const existing = await doomsdayStore.readBooking();
       const timestamp = now();
       const booking = sanitizeDoomsdayBooking(body, existing, timestamp);
