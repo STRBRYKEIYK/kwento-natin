@@ -12,6 +12,8 @@ export function useMalingCaptionAudio() {
   const requestRef = useRef(0);
   const [enabled, setEnabled] = useState(false);
   const [volume, setVolumeState] = useState(0.55);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
   const [error, setError] = useState(false);
 
   const ensureTrack = useCallback(() => {
@@ -28,6 +30,14 @@ export function useMalingCaptionAudio() {
       track.onerror = () => {
         setEnabled(false);
         setError(true);
+      };
+      track.ontimeupdate = () => {
+        const nextTime = Number(track.currentTime);
+        if (Number.isFinite(nextTime)) setCurrentTime(nextTime);
+      };
+      track.onloadedmetadata = () => {
+        const nextDuration = Number(track.duration);
+        if (Number.isFinite(nextDuration) && nextDuration > 0) setDuration(nextDuration);
       };
       trackRef.current = track;
     }
@@ -83,6 +93,8 @@ export function useMalingCaptionAudio() {
         track.onplaying = null;
         track.onpause = null;
         track.onerror = null;
+        track.ontimeupdate = null;
+        track.onloadedmetadata = null;
         track.pause();
         track.removeAttribute('src');
         track.load?.();
@@ -96,6 +108,8 @@ export function useMalingCaptionAudio() {
     enabled,
     error,
     volume,
+    currentTime,
+    duration,
     start,
     stop,
     toggle,

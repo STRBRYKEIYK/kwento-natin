@@ -22,45 +22,151 @@ const ChocoStage = lazy(() => import('../maling-caption/ChocoStage.jsx'));
 
 const STAGE_ORDER = ['intro', 'puzzle', 'portrait', 'memories', 'letter'];
 
+const CHAPTER_STEPS = [
+  { id: 'intro', num: '01', label: 'Simula' },
+  { id: 'puzzle', num: '02', label: 'Captions' },
+  { id: 'portrait', num: '03', label: 'Crush' },
+  { id: 'memories', num: '04', label: 'Ngiti' },
+  { id: 'letter', num: '05', label: '11:11' },
+];
+
 function hasReached(currentStage, targetStage) {
   return STAGE_ORDER.indexOf(currentStage) >= STAGE_ORDER.indexOf(targetStage);
 }
 
+function formatClock(seconds) {
+  if (!Number.isFinite(seconds) || seconds <= 0) return null;
+  const total = Math.floor(seconds);
+  const mins = Math.floor(total / 60);
+  const secs = String(total % 60).padStart(2, '0');
+  return `${mins}:${secs}`;
+}
+
+function MiniAppleStamp() {
+  return (
+    <svg className="mc-fruit-ornament" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <path
+        d="M18 9C12 9 8.5 13.5 9.2 20C9.8 26 13.8 29.5 18 28.3C22.2 29.5 26.2 26 26.8 20C27.5 13.5 24 9 18 9Z"
+        fill="#C43B4C"
+      />
+      <path d="M18 9.2C18.4 6.4 19.8 4.4 22 3.5" stroke="#694436" strokeWidth="2" strokeLinecap="round" />
+      <path d="M19 6.8C22 5.2 24.8 6.5 23.8 9.2C21.5 9.5 19.8 8.4 19 6.8Z" fill="#5D8753" />
+    </svg>
+  );
+}
+
+function MiniBananaStamp() {
+  return (
+    <svg className="mc-fruit-ornament" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <path
+        d="M8 23C14.5 26.5 23.5 22.5 26.8 11.5C27.4 9.5 26.4 7.5 25 7.5C24 7.5 23.2 9.8 22 12.6C19.6 18.2 14 20.6 8.4 20C6.8 19.8 6.4 22.1 8 23Z"
+        fill="#ECC03E"
+        stroke="#B08114"
+        strokeWidth="1.3"
+      />
+    </svg>
+  );
+}
+
+function WaxSealEmblem() {
+  return (
+    <svg className="mc-wax-seal" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <circle cx="32" cy="32" r="28" fill="#A93243" />
+      <circle cx="32" cy="32" r="23" stroke="#F4B9A2" strokeOpacity="0.6" strokeWidth="1.3" strokeDasharray="3 2" />
+      <text
+        x="32"
+        y="36"
+        textAnchor="middle"
+        fill="#FFF7EB"
+        fontFamily="'Courier Prime', monospace"
+        fontSize="13"
+        fontWeight="700"
+        letterSpacing="1"
+      >
+        11:11
+      </text>
+    </svg>
+  );
+}
+
+function HeartFlourish() {
+  return (
+    <svg className="mc-heart-flourish" viewBox="0 0 24 22" fill="none" aria-hidden="true">
+      <path
+        d="M12 19.6C12 19.6 3.5 14 3.5 7.8C3.5 5 5.7 3 8.3 3C10 3 11.4 3.9 12 5.2C12.6 3.9 14 3 15.7 3C18.3 3 20.5 5 20.5 7.8C20.5 14 12 19.6 12 19.6Z"
+        fill="#A93243"
+      />
+    </svg>
+  );
+}
+
+function EqualizerBars({ active }) {
+  return (
+    <span className={`mc-eq-bars${active ? ' is-active' : ''}`} aria-hidden="true">
+      <i />
+      <i />
+      <i />
+    </span>
+  );
+}
+
 function AudioControls({ audio, variant = 'card' }) {
+  const timeText = formatClock(audio.currentTime);
+  const durText = formatClock(audio.duration);
+  const progressPct =
+    audio.duration > 0 ? Math.min(100, Math.round((audio.currentTime / audio.duration) * 100)) : 0;
+
   return (
     <div className={`mc-audio-bar mc-audio-bar--${variant}`}>
-      <button
-        type="button"
-        className={`mc-audio-toggle${audio.enabled ? ' is-playing' : ''}`}
-        onClick={() => void audio.toggle()}
-        aria-pressed={audio.enabled}
-        aria-label={
-          audio.enabled
-            ? `I-pause ang ${MALING_CAPTION_MUSIC.title} (cover ni ${MALING_CAPTION_MUSIC.coverArtist})`
-            : `Patugtugin ang ${MALING_CAPTION_MUSIC.title} (cover ni ${MALING_CAPTION_MUSIC.coverArtist})`
-        }
-      >
-        <span aria-hidden="true">{audio.enabled ? '❚❚' : '▶'}</span>
-        <span>
-          {audio.enabled ? 'Pause' : 'Play'} · {MALING_CAPTION_MUSIC.title}
-        </span>
-      </button>
+      <div className="mc-audio-row">
+        <button
+          type="button"
+          className={`mc-audio-toggle${audio.enabled ? ' is-playing' : ''}`}
+          onClick={() => void audio.toggle()}
+          aria-pressed={audio.enabled}
+          aria-label={
+            audio.enabled
+              ? `I-pause ang ${MALING_CAPTION_MUSIC.title} (cover ni ${MALING_CAPTION_MUSIC.coverArtist})`
+              : `Patugtugin ang ${MALING_CAPTION_MUSIC.title} (cover ni ${MALING_CAPTION_MUSIC.coverArtist})`
+          }
+        >
+          <span aria-hidden="true">{audio.enabled ? '❚❚' : '▶'}</span>
+          <span>
+            {audio.enabled ? 'Pause' : 'Play'} · {MALING_CAPTION_MUSIC.title}
+          </span>
+          <EqualizerBars active={audio.enabled} />
+        </button>
 
-      <label className="mc-audio-volume">
-        <span className="mc-sr-only">Volume ng kanta</span>
-        <span className="mc-volume-label" aria-hidden="true">
-          Vol
-        </span>
-        <input
-          type="range"
-          min="0"
-          max="1"
-          step="0.05"
-          value={audio.volume}
-          onChange={(event) => audio.setVolume(event.target.value)}
-          aria-label="Volume ng The Woman I Love"
-        />
-      </label>
+        <label className="mc-audio-volume">
+          <span className="mc-sr-only">Volume ng kanta</span>
+          <span className="mc-volume-label" aria-hidden="true">
+            Vol
+          </span>
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.05"
+            value={audio.volume}
+            onChange={(event) => audio.setVolume(event.target.value)}
+            aria-label="Volume ng The Woman I Love"
+          />
+        </label>
+      </div>
+
+      {(audio.enabled || timeText) && (
+        <div className="mc-audio-progress-wrap" aria-hidden="true">
+          <div className="mc-audio-track">
+            <div className="mc-audio-fill" style={{ width: `${progressPct}%` }} />
+          </div>
+          {timeText && (
+            <span className="mc-audio-time">
+              {timeText}
+              {durText ? ` / ${durText}` : ''}
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -76,11 +182,13 @@ export default function MalingCaptionPage() {
   const [stage, setStage] = useState('intro');
   const [fruitAnswers, setFruitAnswers] = useState({ apple: null, banana: null });
   const [fruitNudges, setFruitNudges] = useState({ apple: '', banana: '' });
+  const [wiggleId, setWiggleId] = useState(null);
   const [puzzleSkipped, setPuzzleSkipped] = useState(false);
   const [portraitChoice, setPortraitChoice] = useState(null);
   const [postscriptOpened, setPostscriptOpened] = useState(false);
   const [chocoRevealed, setChocoRevealed] = useState(false);
 
+  const wiggleTimerRef = useRef(null);
   const puzzleRef = useRef(null);
   const portraitRef = useRef(null);
   const memoriesRef = useRef(null);
@@ -91,6 +199,7 @@ export default function MalingCaptionPage() {
 
   const appleSolved = fruitAnswers.apple === 'MANSANAS';
   const bananaSolved = fruitAnswers.banana === 'SAGING';
+  const solvedCount = Number(appleSolved) + Number(bananaSolved);
   const puzzleComplete = (appleSolved && bananaSolved) || puzzleSkipped;
   const portraitChosen = portraitChoice !== null;
 
@@ -113,6 +222,9 @@ export default function MalingCaptionPage() {
         themeMeta.setAttribute('content', prevTheme);
       }
       mediaQuery?.removeEventListener?.('change', onMotionChange);
+      if (wiggleTimerRef.current) {
+        window.clearTimeout(wiggleTimerRef.current);
+      }
     };
   }, []);
 
@@ -133,8 +245,12 @@ export default function MalingCaptionPage() {
     if (choice === item.correctChoice) {
       setFruitAnswers((prev) => ({ ...prev, [item.id]: choice }));
       setFruitNudges((prev) => ({ ...prev, [item.id]: '' }));
+      setWiggleId(null);
     } else {
       setFruitNudges((prev) => ({ ...prev, [item.id]: item.nudge }));
+      setWiggleId(item.id);
+      if (wiggleTimerRef.current) window.clearTimeout(wiggleTimerRef.current);
+      wiggleTimerRef.current = window.setTimeout(() => setWiggleId(null), 380);
     }
   }
 
@@ -167,12 +283,15 @@ export default function MalingCaptionPage() {
     setStage('intro');
     setFruitAnswers({ apple: null, banana: null });
     setFruitNudges({ apple: '', banana: '' });
+    setWiggleId(null);
     setPuzzleSkipped(false);
     setPortraitChoice(null);
     setPostscriptOpened(false);
     setChocoRevealed(false);
     window.requestAnimationFrame(() => scrollToElement(topRef.current));
   }
+
+  const activeStepIndex = STAGE_ORDER.indexOf(stage);
 
   return (
     <div
@@ -202,16 +321,53 @@ export default function MalingCaptionPage() {
           }
         >
           <span aria-hidden="true">♪</span>
-          {audio.enabled ? 'Playing' : 'Song'}
+          <span>{audio.enabled ? 'Playing' : 'Song'}</span>
+          <EqualizerBars active={audio.enabled} />
         </button>
       </header>
 
+      {/* Subtle Editorial Progress Rail — zero spoiler before postscript */}
+      <nav className="mc-progress-rail" aria-label="Daloy ng kwento">
+        <ol className="mc-progress-list">
+          {CHAPTER_STEPS.map((step, idx) => {
+            const reached = idx <= activeStepIndex;
+            const current = idx === activeStepIndex && !postscriptOpened;
+            return (
+              <li
+                key={step.id}
+                className={`mc-progress-item${reached ? ' is-reached' : ''}${current ? ' is-current' : ''}`}
+              >
+                <span className="mc-progress-dot">{step.num}</span>
+                <span className="mc-progress-label">{step.label}</span>
+              </li>
+            );
+          })}
+          {postscriptOpened && (
+            <li className="mc-progress-item is-reached is-current is-bonus">
+              <span className="mc-progress-dot">★</span>
+              <span className="mc-progress-label">P.S.</span>
+            </li>
+          )}
+        </ol>
+      </nav>
+
       <main className="mc-shell">
         {/* Scene A — Opener */}
-        <section className="mc-section mc-hero" aria-labelledby="mc-hero-title">
+        <section className="mc-section mc-hero mc-scene-enter" aria-labelledby="mc-hero-title">
+          <span className="mc-corner-mark mc-corner-mark--tl" aria-hidden="true" />
+          <span className="mc-corner-mark mc-corner-mark--tr" aria-hidden="true" />
+          <span className="mc-corner-mark mc-corner-mark--bl" aria-hidden="true" />
+          <span className="mc-corner-mark mc-corner-mark--br" aria-hidden="true" />
+
+          <div className="mc-hero-ornaments" aria-hidden="true">
+            <MiniAppleStamp />
+            <span className="mc-case-stamp">CASE № 12·18 · 6:13 PM</span>
+            <MiniBananaStamp />
+          </div>
+
           <p className="mc-kicker">{INTRO_COPY.kicker}</p>
           <h1 id="mc-hero-title" className="mc-hero-title">
-            {INTRO_COPY.heading}
+            MALING CAPTION, <em>TAMANG TAO.</em>
           </h1>
           <div className="mc-hero-copy">
             {INTRO_COPY.lines.map((line, index) => (
@@ -233,7 +389,7 @@ export default function MalingCaptionPage() {
         {hasReached(stage, 'puzzle') && (
           <section
             ref={puzzleRef}
-            className="mc-section mc-puzzle"
+            className="mc-section mc-puzzle mc-scene-enter"
             aria-labelledby="mc-puzzle-heading"
           >
             <div className="mc-section-head">
@@ -241,25 +397,33 @@ export default function MalingCaptionPage() {
               <h2 id="mc-puzzle-heading" className="mc-section-title">
                 AYUSIN NATIN ANG CAPTION NI CHICOOO
               </h2>
+              <div className={`mc-solve-pill${puzzleComplete ? ' is-done' : ''}`} role="status">
+                <span>
+                  {solvedCount} / 2 NAAYOS {puzzleComplete ? '✓' : ''}
+                </span>
+              </div>
             </div>
 
             <div className="mc-puzzle-grid">
-              {PUZZLE_ITEMS.map((item) => {
+              {PUZZLE_ITEMS.map((item, idx) => {
                 const asset = MALING_CAPTION_ASSETS[item.assetKey];
                 const solved = fruitAnswers[item.id] === item.correctChoice;
                 const nudge = fruitNudges[item.id];
+                const nudged = wiggleId === item.id;
                 const activeSticker = solved ? item.correctChoice : item.wrongCaption;
 
                 return (
                   <article
                     key={item.id}
-                    className={`mc-polaroid${solved ? ' is-solved' : ''}`}
+                    className={`mc-polaroid mc-polaroid--${idx === 0 ? 'left' : 'right'}${solved ? ' is-solved' : ''}${nudged ? ' is-nudged' : ''}`}
                     aria-label={`${item.number}: ${solved ? item.correctChoice : item.wrongCaption}`}
                   >
                     <div className="mc-tape" aria-hidden="true" />
                     <div className="mc-polaroid-head">
                       <span>{item.number}</span>
-                      <span>{item.sentTime}</span>
+                      <span className="mc-polaroid-badge">
+                        {solved ? '✓ FIXED' : item.sentTime}
+                      </span>
                     </div>
 
                     <div className="mc-photo-frame mc-photo-frame--tall">
@@ -287,7 +451,11 @@ export default function MalingCaptionPage() {
                     </div>
 
                     {!solved ? (
-                      <div className="mc-choice-group" role="group" aria-label={`Piliin ang tamang label para sa ${item.number}`}>
+                      <div
+                        className="mc-choice-group"
+                        role="group"
+                        aria-label={`Piliin ang tamang label para sa ${item.number}`}
+                      >
                         {['MANSANAS', 'SAGING'].map((choice) => (
                           <button
                             key={choice}
@@ -328,7 +496,9 @@ export default function MalingCaptionPage() {
             )}
 
             {puzzleComplete && (
-              <div className="mc-resolution-card" role="region" aria-label="Sagot ni Chica">
+              <div className="mc-resolution-card mc-scene-enter" role="region" aria-label="Sagot ni Chica">
+                <div className="mc-tape mc-tape--cherry" aria-hidden="true" />
+                <p className="mc-resolution-eyebrow">EVIDENCE FROM 6:14 PM</p>
                 <div className="mc-chat-proof">
                   <img
                     src={MALING_CAPTION_ASSETS.fruitChatReply.src}
@@ -362,7 +532,7 @@ export default function MalingCaptionPage() {
         {hasReached(stage, 'portrait') && (
           <section
             ref={portraitRef}
-            className="mc-section mc-portrait-scene"
+            className="mc-section mc-portrait-scene mc-scene-enter"
             aria-labelledby="mc-portrait-heading"
           >
             <div className="mc-section-head">
@@ -374,14 +544,16 @@ export default function MalingCaptionPage() {
 
             <article className={`mc-portrait-card${portraitChosen ? ' is-flipped' : ''}`}>
               <div className="mc-tape mc-tape--cherry" aria-hidden="true" />
-              <div className="mc-photo-frame mc-photo-frame--portrait">
-                <img
-                  src={MALING_CAPTION_ASSETS.chicaPortrait.src}
-                  alt={MALING_CAPTION_ASSETS.chicaPortrait.alt}
-                  width={MALING_CAPTION_ASSETS.chicaPortrait.width}
-                  height={MALING_CAPTION_ASSETS.chicaPortrait.height}
-                  loading="lazy"
-                />
+              <div className="mc-gallery-mat">
+                <div className="mc-photo-frame mc-photo-frame--portrait">
+                  <img
+                    src={MALING_CAPTION_ASSETS.chicaPortrait.src}
+                    alt={MALING_CAPTION_ASSETS.chicaPortrait.alt}
+                    width={MALING_CAPTION_ASSETS.chicaPortrait.width}
+                    height={MALING_CAPTION_ASSETS.chicaPortrait.height}
+                    loading="lazy"
+                  />
+                </div>
               </div>
 
               <div className="mc-portrait-caption-wrap" aria-live="polite">
@@ -389,6 +561,7 @@ export default function MalingCaptionPage() {
                   {portraitChosen
                     ? PORTRAIT_SCENE.flippedCaption
                     : PORTRAIT_SCENE.initialCaption}
+                  {portraitChosen && <HeartFlourish />}
                 </span>
               </div>
 
@@ -410,7 +583,7 @@ export default function MalingCaptionPage() {
                   </button>
                 </div>
               ) : (
-                <div className="mc-portrait-confirmation">
+                <div className="mc-portrait-confirmation mc-scene-enter">
                   {portraitChoice === 'doubleCheck' && (
                     <p className="mc-doublecheck-note">{PORTRAIT_SCENE.doubleCheckNote}</p>
                   )}
@@ -434,7 +607,7 @@ export default function MalingCaptionPage() {
         {hasReached(stage, 'memories') && (
           <section
             ref={memoriesRef}
-            className="mc-section mc-memories"
+            className="mc-section mc-memories mc-scene-enter"
             aria-labelledby="mc-memories-heading"
           >
             <div className="mc-section-head">
@@ -445,9 +618,15 @@ export default function MalingCaptionPage() {
             </div>
 
             <div className="mc-memories-list">
-              {MEMORIES_SCENE.cards.map((card) => (
-                <article key={card.id} className="mc-memory-card">
-                  <span className="mc-memory-stamp">{card.stamp}</span>
+              {MEMORIES_SCENE.cards.map((card, idx) => (
+                <article
+                  key={card.id}
+                  className={`mc-memory-card mc-memory-card--${card.id}`}
+                >
+                  <div className="mc-memory-top">
+                    <span className="mc-memory-stamp">{card.stamp}</span>
+                    <span className="mc-memory-index">0{idx + 1}</span>
+                  </div>
                   <h3 className="mc-memory-title">{card.title}</h3>
                   {card.hasImage && (
                     <div className="mc-memory-shot">
@@ -488,11 +667,12 @@ export default function MalingCaptionPage() {
         {hasReached(stage, 'letter') && (
           <section
             ref={letterRef}
-            className="mc-section mc-letter-section"
+            className="mc-section mc-letter-section mc-scene-enter"
             aria-labelledby="mc-letter-heading"
           >
             <article className="mc-letter-paper">
               <header className="mc-letter-top">
+                <WaxSealEmblem />
                 <p className="mc-kicker">{LETTER_SCENE.kicker}</p>
                 <h2 id="mc-letter-heading" className="mc-letter-title">
                   {LETTER_SCENE.heading}
@@ -527,15 +707,18 @@ export default function MalingCaptionPage() {
             {/* Unexpected Postscript */}
             <aside className="mc-postscript" aria-label="Postscript">
               <div className="mc-postscript-rule" aria-hidden="true" />
-              <p className="mc-postscript-text">{LETTER_SCENE.postscriptText}</p>
-              <button
-                type="button"
-                className="mc-postscript-btn"
-                onClick={openPostscript}
-                aria-expanded={postscriptOpened}
-              >
-                {LETTER_SCENE.postscriptButton}
-              </button>
+              <div className="mc-postscript-slip">
+                <span className="mc-postscript-badge">P.S. NOTE</span>
+                <p className="mc-postscript-text">{LETTER_SCENE.postscriptText}</p>
+                <button
+                  type="button"
+                  className="mc-postscript-btn"
+                  onClick={openPostscript}
+                  aria-expanded={postscriptOpened}
+                >
+                  {LETTER_SCENE.postscriptButton}
+                </button>
+              </div>
             </aside>
           </section>
         )}
@@ -544,7 +727,7 @@ export default function MalingCaptionPage() {
         {postscriptOpened && (
           <section
             ref={chocoSectionRef}
-            className="mc-section mc-finale"
+            className="mc-section mc-finale mc-scene-enter"
             aria-labelledby="mc-finale-heading"
           >
             <div className="mc-finale-card">
@@ -572,6 +755,7 @@ export default function MalingCaptionPage() {
                   onClick={revealChocoRegistration}
                   aria-pressed={chocoRevealed}
                 >
+                  {!chocoRevealed && <span className="mc-wait-dot" aria-hidden="true" />}
                   <span className="mc-choco-old-label">
                     {CHOCO_FINALE.beforeCaption}
                   </span>
@@ -579,13 +763,23 @@ export default function MalingCaptionPage() {
                     <span className="mc-choco-new-stamp">{CHOCO_FINALE.afterStamp}</span>
                   )}
                 </button>
+                {chocoRevealed && (
+                  <div className="mc-sparkle-ring" aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                )}
                 {!chocoRevealed && (
                   <p className="mc-choco-tap-hint">{CHOCO_FINALE.tapHint}</p>
                 )}
               </div>
 
               {chocoRevealed && (
-                <div ref={chocoRevealRef} className="mc-choco-reveal-content">
+                <div ref={chocoRevealRef} className="mc-choco-reveal-content mc-scene-enter">
                   <div className="mc-reveal-headlines">
                     {CHOCO_FINALE.revealLines.map((line, index) => (
                       <p key={index} className={index === 2 ? 'is-emphasis' : undefined}>
@@ -596,7 +790,13 @@ export default function MalingCaptionPage() {
 
                   <div className="mc-milestone-card" aria-label="CHOCOOO Registration Milestone">
                     <div className="mc-milestone-head">
-                      <strong>{CHOCO_FINALE.milestoneCard.title}</strong>
+                      <div className="mc-milestone-title-row">
+                        <strong>{CHOCO_FINALE.milestoneCard.title}</strong>
+                        <span className="mc-active-pill">
+                          <i aria-hidden="true" />
+                          ACTIVE
+                        </span>
+                      </div>
                       <span>{CHOCO_FINALE.milestoneCard.subtitle}</span>
                     </div>
                     <dl className="mc-milestone-rows">
