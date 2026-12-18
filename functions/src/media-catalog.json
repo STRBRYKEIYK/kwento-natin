@@ -10207,6 +10207,60 @@
       "md5": "K1ndO3ji5seiidu4kkROkg==",
       "generation": "1797520162370350",
       "verified": true
+    },
+    "29223cf35c0db5b3bc3923b7bf531c3ee8fa779a5675945a8ece9375df456612": {
+      "object": "library/sha256/29223cf35c0db5b3bc3923b7bf531c3ee8fa779a5675945a8ece9375df456612.jpg",
+      "token": "80eff2a4-d06d-455e-9801-0d5b5de9cd56",
+      "bytes": 157322,
+      "contentType": "image/jpeg",
+      "md5": "1zr9knbO8+53S+NlPvvO6w==",
+      "generation": "1797604040824342",
+      "verified": true
+    },
+    "e006a5934825f0d49bda827691efb828fc97639c4e8f30c9d52aa20a6553714e": {
+      "object": "library/sha256/e006a5934825f0d49bda827691efb828fc97639c4e8f30c9d52aa20a6553714e.jpg",
+      "token": "ca79843c-f4d8-4bc2-89d2-a4f65ffbf809",
+      "bytes": 116543,
+      "contentType": "image/jpeg",
+      "md5": "1qfa6tFxWEbIzBtaML3sVA==",
+      "generation": "1797604041140519",
+      "verified": true
+    },
+    "30d624da3cb1d82dfb08b2de3e1e152791aa5cd9801ec9b98efa718432b7a7b6": {
+      "object": "library/sha256/30d624da3cb1d82dfb08b2de3e1e152791aa5cd9801ec9b98efa718432b7a7b6.jpg",
+      "token": "27527a13-a58a-4f48-b3a7-12b9ca1adddc",
+      "bytes": 96440,
+      "contentType": "image/jpeg",
+      "md5": "r0rT0ZiNVMyWkj+UJ8WCpg==",
+      "generation": "1797604041431303",
+      "verified": true
+    },
+    "2d440e131ea7087f70a46dd72251bbc2a4eb3102bfb144501cc0660d3c708806": {
+      "object": "library/sha256/2d440e131ea7087f70a46dd72251bbc2a4eb3102bfb144501cc0660d3c708806.jpg",
+      "token": "1e2bdaf5-ae4b-4a9e-be86-86ad174ae165",
+      "bytes": 14212,
+      "contentType": "image/jpeg",
+      "md5": "ZcG8yZZyekilGRHSby6Q8A==",
+      "generation": "1797604041672404",
+      "verified": true
+    },
+    "7d5ff8029d13c02d5cb5fc0214cc0232902ace0c1906a1e12ae8d71b2ef33d52": {
+      "object": "library/sha256/7d5ff8029d13c02d5cb5fc0214cc0232902ace0c1906a1e12ae8d71b2ef33d52.jpg",
+      "token": "bce7190f-8f66-40dd-bc18-8aff55222b69",
+      "bytes": 160561,
+      "contentType": "image/jpeg",
+      "md5": "jqLTj3tn2pLoCPEWxewxVg==",
+      "generation": "1797604042048988",
+      "verified": true
+    },
+    "af7b9ae6647b0ead215db49a919261ece3aa77a9b9420050e8bcf662d4155d93": {
+      "object": "library/sha256/af7b9ae6647b0ead215db49a919261ece3aa77a9b9420050e8bcf662d4155d93.mp3",
+      "token": "80b8bcfb-886d-4795-b0c6-92a5675eef79",
+      "bytes": 4487826,
+      "contentType": "audio/mpeg",
+      "md5": "zirbXYYP/UvEbaUHH9LJXg==",
+      "generation": "1797604042725301",
+      "verified": true
     }
   },
   "paths": {
@@ -11443,7 +11497,13 @@
     "/assets/dito-lang-ako/miss-me.mp3": "be06394402a73a80af6e95844054615eedbebb856873ab551295f61bd2f879ee",
     "/assets/dito-lang-ako/prayer.mp3": "61dc0304d51a01d5f54b2219087e1198a48f52d857570813f46c01a61736efc2",
     "/assets/dito-lang-ako/promise.mp3": "b0ce13d01d1f2aa60de5af3cf6a1f5194c2d6e4cb85fba1811aa77df42085a14",
-    "/assets/pahinga-muna/rainbow.mp3": "d51f00210c52128104a70fedba17fd2f438eebe58ba60cda8520d15e9f913704"
+    "/assets/pahinga-muna/rainbow.mp3": "d51f00210c52128104a70fedba17fd2f438eebe58ba60cda8520d15e9f913704",
+    "/assets/maling-caption/apple-selfie.jpg": "29223cf35c0db5b3bc3923b7bf531c3ee8fa779a5675945a8ece9375df456612",
+    "/assets/maling-caption/bananas.jpg": "e006a5934825f0d49bda827691efb828fc97639c4e8f30c9d52aa20a6553714e",
+    "/assets/maling-caption/fruit-chat-send.jpg": "30d624da3cb1d82dfb08b2de3e1e152791aa5cd9801ec9b98efa718432b7a7b6",
+    "/assets/maling-caption/fruit-chat-reply.jpg": "2d440e131ea7087f70a46dd72251bbc2a4eb3102bfb144501cc0660d3c708806",
+    "/assets/maling-caption/chica-portrait.jpg": "7d5ff8029d13c02d5cb5fc0214cc0232902ace0c1906a1e12ae8d71b2ef33d52",
+    "/assets/maling-caption/the-woman-i-love.mp3": "af7b9ae6647b0ead215db49a919261ece3aa77a9b9420050e8bcf662d4155d93"
   },
   "sources": {
     "apps/date-scheduler/public/five/img/b1.jpg": "bc38ecbcf22ee471a7d158eb5898e0fd88383d6b0477528b37c485a442d03e96",
@@ -12679,6 +12739,12 @@
     "public/assets/dito-lang-ako/miss-me.mp3": "be06394402a73a80af6e95844054615eedbebb856873ab551295f61bd2f879ee",
     "public/assets/dito-lang-ako/prayer.mp3": "61dc0304d51a01d5f54b2219087e1198a48f52d857570813f46c01a61736efc2",
     "public/assets/dito-lang-ako/promise.mp3": "b0ce13d01d1f2aa60de5af3cf6a1f5194c2d6e4cb85fba1811aa77df42085a14",
-    "public/assets/pahinga-muna/rainbow.mp3": "d51f00210c52128104a70fedba17fd2f438eebe58ba60cda8520d15e9f913704"
+    "public/assets/pahinga-muna/rainbow.mp3": "d51f00210c52128104a70fedba17fd2f438eebe58ba60cda8520d15e9f913704",
+    "public/assets/maling-caption/apple-selfie.jpg": "29223cf35c0db5b3bc3923b7bf531c3ee8fa779a5675945a8ece9375df456612",
+    "public/assets/maling-caption/bananas.jpg": "e006a5934825f0d49bda827691efb828fc97639c4e8f30c9d52aa20a6553714e",
+    "public/assets/maling-caption/fruit-chat-send.jpg": "30d624da3cb1d82dfb08b2de3e1e152791aa5cd9801ec9b98efa718432b7a7b6",
+    "public/assets/maling-caption/fruit-chat-reply.jpg": "2d440e131ea7087f70a46dd72251bbc2a4eb3102bfb144501cc0660d3c708806",
+    "public/assets/maling-caption/chica-portrait.jpg": "7d5ff8029d13c02d5cb5fc0214cc0232902ace0c1906a1e12ae8d71b2ef33d52",
+    "public/assets/maling-caption/the-woman-i-love.mp3": "af7b9ae6647b0ead215db49a919261ece3aa77a9b9420050e8bcf662d4155d93"
   }
 }
