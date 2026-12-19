@@ -32,6 +32,7 @@ required.push('dito-lang-ako/index.html', 'menu/img/dito-lang-ako.svg', 'scenes/
 required.push('doomsday-date/index.html', 'menu/img/doomsday-date.svg', 'scenes/doomsday-official-poster.jpg', 'scenes/doomsday-backdrop.jpg', 'scenes/doomsday-marquee.jpg');
 required.push('pahinga-muna/index.html', 'menu/img/pahinga-muna.svg');
 required.push('maling-caption/index.html', 'menu/img/maling-caption.svg');
+required.push('naka-reserve-sayo/index.html', 'menu/img/naka-reserve-sayo.svg');
 required.push('models/tahanan/capybara.glb', 'models/tahanan/flowers.glb', 'models/tahanan/avocadoria.glb', 'models/tahanan/manifest.json');
 for (const file of required) await access(resolve(root, 'main', file));
 const tahanan = await readFile(resolve(root, 'main/tahanan/index.html'), 'utf8');
@@ -87,6 +88,11 @@ assert.ok(malingCaption.includes('<title>11:11 PM · MALING CAPTION, TAMANG TAO<
 assert.ok(malingCaption.includes('noindex,nofollow,noarchive'));
 assert.ok(!malingCaption.includes('content="undefined"'));
 assert.ok(!/CHOCOOO|REGISTERED/i.test(malingCaption), 'maling-caption static preview metadata must not spoil the CHOCOOO finale');
+const nakaReserve = await readFile(resolve(root, 'main/naka-reserve-sayo/index.html'), 'utf8');
+assert.ok(nakaReserve.includes("<title>Naka-Reserve Sa'yo.</title>"));
+assert.ok(nakaReserve.includes('noindex,nofollow,noarchive'));
+assert.ok(nakaReserve.includes('no-referrer'));
+assert.ok(!/G1|G2|Marikina|2:45|content="undefined"/.test(nakaReserve), 'Reservation preview must remain generic');
 const fourth = await readFile(resolve(root, 'main/four-months/index.html'), 'utf8');
 assert.ok(fourth.includes('<title>12:12 AM · FOUR MONTHS, A THOUSAND LITTLE THINGS</title>'));
 assert.ok(fourth.includes('APAT NA BUWAN. MGA MUNTING ALAALA.'));

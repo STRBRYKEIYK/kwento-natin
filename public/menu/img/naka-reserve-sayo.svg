@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-label="Naka-Reserve Sa'yo — two adjacent cinema seats">
+  <defs>
+    <radialGradient id="nr-bg" cx="50%" cy="26%" r="76%">
+      <stop offset="0%" stop-color="#381823" />
+      <stop offset="56%" stop-color="#1e0e14" />
+      <stop offset="100%" stop-color="#0d070a" />
+    </radialGradient>
+    <linearGradient id="nr-beam" x1="600" y1="70" x2="600" y2="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f8e8cc" stop-opacity="0.3" />
+      <stop offset="55%" stop-color="#d8b687" stop-opacity="0.09" />
+      <stop offset="100%" stop-color="#d8b687" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id="nr-spot-l" cx="465" cy="400" r="190" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f4d8a6" stop-opacity="0.28" />
+      <stop offset="65%" stop-color="#b85c73" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#1e0e14" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="nr-spot-r" cx="735" cy="400" r="190" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f4d8a6" stop-opacity="0.28" />
+      <stop offset="65%" stop-color="#b85c73" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#1e0e14" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="nr-velvet" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#a84862" />
+      <stop offset="45%" stop-color="#76233a" />
+      <stop offset="100%" stop-color="#3a101d" />
+    </linearGradient>
+    <linearGradient id="nr-velvet-cushion" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4e1627" />
+      <stop offset="52%" stop-color="#8d2f4a" />
+      <stop offset="100%" stop-color="#431220" />
+    </linearGradient>
+    <linearGradient id="nr-brass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f4d9a8" />
+      <stop offset="50%" stop-color="#cfa265" />
+      <stop offset="100%" stop-color="#8d6636" />
+    </linearGradient>
+    <linearGradient id="nr-rule" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d8b687" stop-opacity="0" />
+      <stop offset="50%" stop-color="#d8b687" stop-opacity="0.82" />
+      <stop offset="100%" stop-color="#d8b687" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="nr-screen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f8eedf" stop-opacity="0.62" />
+      <stop offset="100%" stop-color="#d8b687" stop-opacity="0.2" />
+    </linearGradient>
+  </defs>
+
+  <!-- Auditorium backdrop -->
+  <rect width="1200" height="900" fill="url(#nr-bg)" />
+
+  <!-- Editorial double brass frame -->
+  <rect x="46" y="42" width="1108" height="816" rx="18" fill="none" stroke="#d8b687" stroke-opacity="0.28" stroke-width="1.6" />
+  <rect x="60" y="56" width="1080" height="788" rx="12" fill="none" stroke="#d8b687" stroke-opacity="0.12" stroke-width="1" />
+
+  <!-- Projection screen & soft beam -->
+  <rect x="330" y="138" width="540" height="96" rx="4" fill="url(#nr-screen)" stroke="#d8b687" stroke-opacity="0.32" stroke-width="1.5" />
+  <polygon points="332,234 868,234 1030,610 170,610" fill="url(#nr-beam)" />
+
+  <!-- Wall sconces -->
+  <circle cx="176" cy="340" r="56" fill="#d8b687" fill-opacity="0.09" />
+  <rect x="172" y="318" width="8" height="44" rx="4" fill="url(#nr-brass)" fill-opacity="0.72" />
+  <circle cx="1024" cy="340" r="56" fill="#d8b687" fill-opacity="0.09" />
+  <rect x="1020" y="318" width="8" height="44" rx="4" fill="url(#nr-brass)" fill-opacity="0.72" />
+
+  <!-- Twin equal light pools -->
+  <circle cx="465" cy="400" r="190" fill="url(#nr-spot-l)" />
+  <circle cx="735" cy="400" r="190" fill="url(#nr-spot-r)" />
+
+  <!-- Background seat silhouettes -->
+  <g fill="#220e15" opacity="0.65">
+    <rect x="210" y="328" width="96" height="42" rx="14" />
+    <rect x="326" y="328" width="96" height="42" rx="14" />
+    <rect x="442" y="328" width="96" height="42" rx="14" />
+    <rect x="662" y="328" width="96" height="42" rx="14" />
+    <rect x="778" y="328" width="96" height="42" rx="14" />
+    <rect x="894" y="328" width="96" height="42" rx="14" />
+  </g>
+
+  <!-- Floor riser & recessed brass aisle strip -->
+  <rect x="110" y="576" width="980" height="44" fill="#11070b" fill-opacity="0.88" />
+  <line x1="210" y1="600" x2="990" y2="600" stroke="url(#nr-rule)" stroke-width="2.5" />
+
+  <!-- Paired Adjacent Velvet Cinema Seats -->
+  <g>
+    <!-- Outer left armrest -->
+    <rect x="320" y="458" width="32" height="108" rx="10" fill="#2b121a" stroke="#d8b687" stroke-opacity="0.28" stroke-width="1.2" />
+    <rect x="316" y="452" width="40" height="16" rx="7" fill="#5b3d35" />
+
+    <!-- Left Seat -->
+    <g transform="translate(348, 286)">
+      <rect x="24" y="0" width="186" height="58" rx="26" fill="url(#nr-velvet)" />
+      <line x1="60" y1="6" x2="174" y2="6" stroke="#f8e8cc" stroke-opacity="0.45" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="8" y="46" width="218" height="148" rx="22" fill="url(#nr-velvet)" />
+      <rect x="8" y="50" width="42" height="140" rx="18" fill="#4f1728" fill-opacity="0.46" />
+      <rect x="184" y="50" width="42" height="140" rx="18" fill="#4f1728" fill-opacity="0.46" />
+      <rect x="0" y="182" width="234" height="54" rx="16" fill="url(#nr-velvet-cushion)" />
+      <rect x="38" y="236" width="158" height="22" rx="4" fill="#12070b" />
+    </g>
+
+    <!-- Shared center armrest -->
+    <rect x="580" y="454" width="40" height="114" rx="10" fill="#2b121a" stroke="#d8b687" stroke-opacity="0.34" stroke-width="1.2" />
+    <rect x="574" y="448" width="52" height="18" rx="8" fill="#68453b" />
+    <ellipse cx="600" cy="457" rx="12" ry="4" fill="#0d0609" stroke="#d8b687" stroke-opacity="0.45" stroke-width="1" />
+
+    <!-- Right Seat -->
+    <g transform="translate(618, 286)">
+      <rect x="24" y="0" width="186" height="58" rx="26" fill="url(#nr-velvet)" />
+      <line x1="60" y1="6" x2="174" y2="6" stroke="#f8e8cc" stroke-opacity="0.45" stroke-width="2.5" stroke-linecap="round" />
+      <rect x="8" y="46" width="218" height="148" rx="22" fill="url(#nr-velvet)" />
+      <rect x="8" y="50" width="42" height="140" rx="18" fill="#4f1728" fill-opacity="0.46" />
+      <rect x="184" y="50" width="42" height="140" rx="18" fill="#4f1728" fill-opacity="0.46" />
+      <rect x="0" y="182" width="234" height="54" rx="16" fill="url(#nr-velvet-cushion)" />
+      <rect x="38" y="236" width="158" height="22" rx="4" fill="#12070b" />
+    </g>
+
+    <!-- Outer right armrest -->
+    <rect x="848" y="458" width="32" height="108" rx="10" fill="#2b121a" stroke="#d8b687" stroke-opacity="0.28" stroke-width="1.2" />
+    <rect x="844" y="452" width="40" height="16" rx="7" fill="#5b3d35" />
+  </g>
+
+  <!-- Editorial Typography -->
+  <text x="600" y="106" text-anchor="middle" fill="#d8b687" font-family="'DM Sans', sans-serif" font-size="17" letter-spacing="7">
+    11:11 PM · A PRIVATE LITTLE SCREENING
+  </text>
+
+  <text x="600" y="688" text-anchor="middle" fill="#f8eedf" font-family="'Cormorant Garamond', Georgia, serif" font-size="72" font-weight="600" letter-spacing="2">
+    Naka-Reserve Sa’yo.
+  </text>
+  <rect x="340" y="716" width="520" height="1.5" fill="url(#nr-rule)" />
+  <text x="600" y="764" text-anchor="middle" fill="#d8b687" font-family="'Cormorant Garamond', Georgia, serif" font-style="italic" font-size="33" letter-spacing="1.2">
+    Hindi lang sa sinehan.
+  </text>
+  <text x="600" y="814" text-anchor="middle" fill="#cab7bd" font-family="'DM Sans', sans-serif" font-size="15" letter-spacing="5">
+    DECEMBER 19, 2026 · TWO SEATS WAITING
+  </text>
+</svg>

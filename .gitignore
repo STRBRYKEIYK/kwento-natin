@@ -6,6 +6,7 @@
 .local-care-package/
 /artifacts/plaka/
 /artifacts/recipe-book/
+/artifacts/naka-reserve/
 node_modules/
 dist/
 coverage/

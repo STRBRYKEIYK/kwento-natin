@@ -46,7 +46,7 @@ describe('Chico Records with the final recording still pending', () => {
   it('supports arrow and Home/End navigation between sleeve inserts', () => {
     render(<MemoryRouter><PlakaPage /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'Buksan ang Sleeve' }));
-    const dedication = screen.getByRole('tab', { name: /Written Insert/ });
+    const dedication = screen.getByRole('tab', { name: 'Para kay Chica' });
     dedication.focus();
     fireEvent.keyDown(dedication, { key: 'ArrowRight' });
     const lyrics = screen.getByRole('tab', { name: 'Lyric Sheet' });

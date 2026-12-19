@@ -17,7 +17,7 @@ describe('library shelf', () => {
   });
 
   it('keeps every keepsake exactly once, with no repeated title', () => {
-    expect(ALL).toHaveLength(53);
+    expect(ALL).toHaveLength(54);
     expect(new Set(ALL.map(page => page.href)).size).toBe(ALL.length);
     expect(new Set(ALL.map(page => page.title.toLowerCase())).size).toBe(ALL.length);
   });
@@ -61,7 +61,7 @@ describe('library shelf', () => {
 
 describe('book contents', () => {
   it('LIHAM holds the letters and the song', () => {
-    expect(hrefsOf('liham')).toEqual(['/second', '/third', '/ilychicaaa', '/letters', '/plaka']);
+    expect(hrefsOf('liham')).toEqual(['/second', '/third', '/ilychicaaa', '/letters', '/plaka', '/naka-reserve-sayo']);
   });
   it('ALAALA holds the memories we lived', () => {
     expect(hrefsOf('alaala')).toEqual(['/kwintas', '/tickets', '/photobooth', '/four-months', '/lutong-pagmamahal', '/kabisado']);
@@ -85,6 +85,7 @@ describe('links back into the library', () => {
     expect(libraryHref('/kwintas')).toBe('/?book=alaala&p=1');
     expect(libraryHref('/photobooth')).toBe('/?book=alaala&p=3');
     expect(libraryHref('/letters')).toBe('/?book=liham&p=4');
+    expect(libraryHref('/naka-reserve-sayo')).toBe('/?book=liham&p=6');
     expect(libraryHref('/nowhere')).toBe('/');
   });
 

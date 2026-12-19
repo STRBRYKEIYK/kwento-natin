@@ -1,0 +1,137 @@
+Naka-Reserve Sa'yo. — Design / UI / UX Delivery Result
+=====================================================
+
+Owned files created (no other files modified):
+- src/pages/NakaReserveScene.jsx
+- src/pages/NakaReservePage.jsx
+- src/pages/NakaReservePage.css
+- public/menu/img/naka-reserve-sayo.svg
+- docs/naka-reserve-design-result.txt
+
+Concurrent edits preserved:
+- Did not modify content.js, useReservationStory.js, routes, libraryData, metadata, scripts, tests, or dependencies.
+- No git staging, commits, pushes, or deployments performed.
+
+Art direction & visual system:
+- Private screening room aesthetic distinct from /tickets and /doomsday-date:
+  chocolate-black shadows (#120c10 / #0b070a), warm dark burgundy (#28131b),
+  layered plush velvet reds (#3a101d → #681e33 → #8e2e49 → #b85c73),
+  projected ivory (#f8eedf), muted rose-taupe secondary copy (#cab7bd),
+  antique brass highlights (#d8b687), and high-contrast gold focus ring (#f4daa9).
+- Typography uses existing loaded fonts from index.html:
+  Cormorant Garamond for serif headings/italic finale subtitle,
+  Cinzel for engraved brass seat plates and finale title,
+  DM Sans for >= 16px body text, transcripts, narration, and UI controls.
+- Restrained analog film grain and per-scene projector/screen/sconce lighting
+  choreography across all six scenes via data-scene attributes.
+
+Physical paired cinema seats (src/pages/NakaReserveScene.jsx):
+- Layered CSS architectural auditorium shell: curved ceiling arch, ribbed acoustic
+  walls, warm brass wall sconces, glowing projection screen with soft scanline sheen
+  and volumetric light cone, distant background seat silhouettes, carpet riser, and
+  recessed brass aisle-step LED strip.
+- Two empty adjacent plush velvet seats united by outer armrests and a shared center
+  armrest with subtle cupholder trim; contoured headrests, wing bolsters, lumbar
+  seams, beveled cushions, pedestals, and grounded contact shadows.
+- G1 / G2 brass seat plates are ONLY rendered when showPlates is true (reserved and
+  letter scenes). Neither seat is assigned an owner label.
+- On reserved, both seats are interactive buttons named:
+  "G1 — Basahin ang sulat" and "G2 — Basahin ang sulat", paired with a visible
+  editorial hint ("Pindutin ang G1 o G2 para basahin ang sulat") and the primary
+  "BASAHIN ANG SULAT" button.
+- On letter (finale), both seats receive identical, balanced warm golden-ivory
+  illumination.
+
+All six scenes & contract compliance (src/pages/NakaReservePage.jsx):
+- Imports SCENES, BOOKING, LETTER_PARAGRAPHS from ../naka-reserve/content.js and
+  useReservationStory from ../naka-reserve/useReservationStory.js.
+- Renders exactly ONE <audio ref={story.audio.audioRef} src={story.audio.src}
+  preload="none" onPlay onPause onEnded onError /> mounted outside the changing
+  scene so music persists across scenes and replay. Starts OFF; graceful error
+  banner renders when story.audio.error is set without blocking the story.
+- Persistent topbar with Library Link (story.backHref), 11:11 Private Screening
+  stamp, and Music toggle button (aria-pressed driven by story.audio.playing).
+- Renders ONLY the active scene with an actual <h1> carrying ref={story.headingRef}
+  and tabIndex={-1}, polite live progress status (role="status" aria-live="polite"),
+  and a 6-scene accessible chapter navigation rail (>= 44px touch targets).
+- Exact verbatim copy preserved from content.js across all scenes:
+  1. intro ("PUMASOK TAYO")
+  2. september-10 (exact messages, speaker attribution, timestamps, narration)
+  3. september-25 (tender reassurance only; no apologies, guilt, or stamps)
+  4. november-6 (exact messages, speaker attribution, timestamps, narration)
+  5. reserved (original editorial Screening Programme with movie/date/time/venue/
+     cinema/G1 & G2/details, subtle countdown using story.countdown.label with no
+     seconds, interactive G1/G2 seats, and "BASAHIN ANG SULAT" button; no ticket
+     stub replica, QR, barcodes, logos, prices, emails, or confirmation IDs)
+  6. letter (title "NAKA-RESERVE SA'YO.", subtitle "Hindi lang sa sinehan.",
+     exact 6 paragraphs from LETTER_PARAGRAPHS, "BALIKAN NATIN" replay button,
+     previous button, and Link back to story.backHref)
+
+Original SVG menu thumbnail:
+- public/menu/img/naka-reserve-sayo.svg (1200x900) matching the burgundy velvet,
+  chocolate-black, projected ivory, and brass art direction with two generic,
+  unlabeled adjacent cinema seats (G1/G2 brass plates removed for social/library
+  privacy; labeled G1/G2 seats remain intact in the actual reserved and letter UI).
+
+Responsive, accessibility & motion quality:
+- Route-scoped html:has(.nr-page) / body:has(.nr-page) reset removes default 8px
+  body margin and sets dark chocolate-black canvas (#0b070a), eliminating the
+  white border and bottom canvas strip.
+- Scoped border-box reset (.nr-page, .nr-page *, .nr-page *::before,
+  .nr-page *::after) ensures width: 100% plus padding/border stays strictly
+  within the viewport without content-box expansion.
+- Removed overflow-x: clip from .nr-page so real horizontal overflow is never
+  masked; fixed radial ambient glow is clipped strictly inside .nr-ambient.
+- Added min-width: 0 and overflow-wrap: break-word across grid/flex children,
+  headings, status lines, chat cards, Screening Programme facts/details,
+  narration, letter paragraphs, and buttons (safe wrapping).
+- Mobile polish: hid dangling middot separator in topbar below 768px, stacked
+  eyebrow/date meta lines cleanly below 520px without dangling dots, tightened
+  <= 374px topbar padding while preserving >= 44px touch targets, softened
+  .nr-title:focus-visible outline, and tuned seat/armrest clamps so both seats,
+  outer armrests, and sconces sit framed with breathing room across 320px,
+  390px, 768px, and 1024px+ split columns.
+- Mobile-first 320px-430px with normal vertical scroll, safe-area insets, >= 16px
+  body text, constrained reading measure, and >= 44px touch controls.
+- Separately composed tablet (768px+) and desktop (1024px+) layouts: centered
+  widescreen intro, asymmetric sticky-stage narrative chapters, premiere spread on
+  reserved, and balanced two-column sanctuary on letter.
+- High-contrast :focus-visible outlines on all interactive controls, no hover-only
+  functionality, and @media (prefers-reduced-motion: reduce) disabling animations
+  and transitions cleanly.
+
+Verification performed:
+- Ran `npx vitest run src/naka-reserve`:
+  src/naka-reserve/useReservationStory.test.jsx passed (all tests).
+- Real bounding-box check (scratch/verify-bounds.mjs against Vite dev server)
+  passed 24/24 checks across 320x568, 390x844, 1024x768, and 1440x900 on all
+  6 scenes: scrollWidth === innerWidth (without overflow-x: clip masking),
+  body margin 0px, body background rgb(11, 7, 10), 0 out-of-bounds readable
+  elements, and 0 seats/armrests overflowing .nr-stage-frame.
+- Ran scripts/verify-naka-reserve-browser.mjs against Vite dev server:
+  PASSED all 8 viewports (320x568, 360x800, 390x844, 430x932, 768x1024,
+  1024x768, 1440x900, 1920x1080) — all 6 scenes, 44px controls, no overflow,
+  zero clipped readable content, body margin 0px, G1 + G2 seat buttons,
+  alternate letter button, replay, Back, and refresh.
+  (The final remote MP3 playback assertion timed out in the offline sandbox
+  because external audio network access is unavailable inside the sandbox.)
+- Visually inspected regenerated screenshots at 320px (september-10, reserved,
+  letter), 390px (intro, reserved), and 1440px (intro, september-10, reserved,
+  letter): confirmed zero right-edge clipping, zero white margins/borders,
+  crisp dual seats with both outer armrests visible, clean topbar and meta
+  lines without dangling separators, and balanced desktop/mobile compositions.
+  Note: offline sandbox screenshots used system serif/sans fallbacks for
+  Google Fonts; live browser will render Cormorant Garamond / Cinzel / DM Sans.
+- Checked `git status --short`: only owned design files touched; concurrent
+  Codex edits to hooks, content, scripts, routes, and metadata preserved.
+
+Codex QA confirmation (received after CSS fix):
+- All 8 viewport layouts PASS (decorative seat shadow scrollWidth false positive
+  fixed in test to check actual seat bounds and apply scrollWidth only to text).
+- Real audio plays, pauses, and resumes; initial keyboard focus passes; cleanup
+  test confirms old audio pauses after .nr-page detaches.
+- Final design adjustment complete: removed G1/G2 plates from
+  public/menu/img/naka-reserve-sayo.svg so the social/library thumbnail is generic.
+
+Handed off to Codex (design complete):
+- Final privacy check, production build, and release/deployment.

@@ -1,0 +1,24 @@
+Antigravity owns ALL design/UI/UX for /naka-reserve-sayo/. Implement the complete polished experience now, not a proposal. User approved this plan. You are not alone in the codebase: preserve Codex edits. No commits, staging, push, deployment, backend changes, or new dependencies.
+
+OWN ONLY src/pages/NakaReservePage.jsx, src/pages/NakaReservePage.css, optional src/pages/NakaReserveScene.jsx, public/menu/img/naka-reserve-sayo.svg, docs/naka-reserve-design-result.txt. Codex owns content, hooks, route, library, metadata and tests. Do not modify other files. Read docs/naka-reserve-design-brief.txt and the provided data once available. No questions; work autonomously.
+
+Create a premium cinematic love letter centered on TWO EMPTY ADJACENT CINEMA SEATS. Visually distinct from /tickets and /doomsday-date. Warm burgundy velvet, chocolate-black shadows, projected ivory serif headings, brass light, restrained film grain. No dashboard, ticket replica, Marvel art, QR, barcodes, branded logos, floating hearts, neon, stock couple faces or unrelated photos. All art direction is yours. Original cinema ambience, rich realistic layered CSS seat geometry and lighting are acceptable and should look physical, not schematic. No external asset required. Keep the same paired seats visually present across six scenes, varying illumination and composition; show G1/G2 only on reserved/letter. Both seats light equally in finale. Original SVG thumbnail is okay, not the primary scene.
+
+Mobile-first 320-430px, separately composed desktop. Normal vertical scroll, 16px minimum body, readable chat, constrained letter measure, safe area, >=44px touch controls. Do not crop either seat, clip text, trap scrolling, force landscape/fullscreen, or require timed waits. Respect prefers-reduced-motion and keyboard. Keep long scenes readable in short viewports; no fixed-height overflow trap. No auto-advance.
+
+CONTRACT (Codex creates these files):
+import { SCENES, BOOKING, LETTER_PARAGRAPHS } from '../naka-reserve/content.js';
+import { useReservationStory } from '../naka-reserve/useReservationStory.js';
+export default function NakaReservePage() { const story=useReservationStory(); ... }
+story = { scene: SCENES[sceneIndex], sceneIndex, headingRef, next(), previous(), go(id), replay(), backHref, countdown: {arrived,days,hours,minutes,label}, audio: {audioRef,src,playing,error,toggle(),onPlay(),onPause(),onEnded(),onError()} }.
+SCENES = array {id, date, eyebrow, title, messages:[{speaker,time,text}], narration:string[], action}. IDs: intro,september-10,september-25,november-6,reserved,letter. All strings are final; preserve exact quote spelling, attribution, and supplied final letter. BOOKING={movie,date,time,venue,cinema,seats:['G1','G2'],details:string[]}. LETTER_PARAGRAPHS string[].
+
+Render one audio element <audio ref={story.audio.audioRef} src={story.audio.src} preload="none" onPlay={story.audio.onPlay} onPause={story.audio.onPause} onEnded={story.audio.onEnded} onError={story.audio.onError}/>; optional music toggle calls audio.toggle; state driven by actual media events. Starts OFF. Error text graceful and story always usable. Do not create another Audio or autoplay. Music stays across scenes/replay.
+
+Render current scene (not all hidden scenes), actual heading with ref={story.headingRef} tabIndex={-1}, polite status for progress. Buttons call next/previous. Intro PUMASOK TAYO. Reserved BOTH seat controls named 'G1 — Basahin ang sulat' / 'G2 — Basahin ang sulat' call story.go('letter'); also visible BASAHIN ANG SULAT button. No assigned owner for either seat. Countdown is subtle, no seconds, use story.countdown.label. Finale exact short letter, title NAKA-RESERVE SA'YO., subtitle Hindi lang sa sinehan. replay story.replay and Link to story.backHref. Scene navigation buttons have meaningful names, no hover-only functions. Keep music controller mounted outside changing scene.
+
+The September 25 scene is tender reassurance, no apologies, guilt, cancellation stamps, anger or sensitive family/medical circumstances. New reservation reveal is December 19; FUTURE planned screening is December 23 2026 2:45 PM PHT, Cinema 4 SM City Marikina G1/G2. User explicitly approved these story facts. No additional private gate. No raw source documents, IDs, emails or payment data in your files.
+
+Antigravity may inspect master document C:/Users/keith/Downloads/Naka_Reserve_Sayo_1111_Master_Implementation.md as reference only, but THIS contract and user approved plan take precedence: short final letter from content.js, no unsolicited gate, no extra written content needed. Do not copy the master document or booking PDF/screenshots into repo.
+
+Finish with docs/naka-reserve-design-result.txt describing assets, files and completed design; Codex handles testing, integration and release. Implement ALL six scenes and seat interactions now.
