@@ -2,6 +2,8 @@
 
 Route: https://chica.keicodes.dev/naka-reserve-sayo/
 
+Released December 19, 2026 from commit `9d2608b` to main Firebase Hosting. Live asset hashes, generic metadata, complete narrative, library entry, thumbnail, and audio endpoint match on both the custom domain and `chica-keicodes-dev.web.app`. All eight viewport browser checks also pass against the deployed custom domain, including real audio and failed-audio fallback. The page and first chapter transition were additionally inspected in native Brave.
+
 Six scenes connect the September 10 booking, September 25 reassurance, November 6 conversation, December 19 reservation, and the supplied final letter. Antigravity created the cinema, CSS seats, responsive layouts, and generic SVG cover. Codex integrated story data, fragment navigation, focus, music, countdown, library, metadata, and verification. Existing ticket and booking experiences are preserved.
 
 Selected quotations were checked against the local WhatsApp archive. Screening facts were checked against the supplied PDF. Raw source files and booking credentials were not copied into the repository or release. Exact screening details are approved story content under the user's explicit request; the route is publicly accessible. Social metadata and the cover omit event details. The final letter uses the user's six supplied paragraphs verbatim.

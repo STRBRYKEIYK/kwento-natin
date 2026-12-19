@@ -5,7 +5,7 @@ import { SCENES, LETTER_PARAGRAPHS } from '../src/naka-reserve/content.js';
 
 const root = '.firebase-hosting/main';
 const files = await readdir(`${root}/assets`);
-const names = [/^NakaReservePage-.*\.js$/, /^NakaReservePage-.*\.css$/, /^LibraryPage-.*\.js$/]
+const names = [/^NakaReservePage-.*\.js$/, /^NakaReservePage-.*\.css$/, /^LibraryPage-.*\.js$/, /^libraryData-.*\.js$/]
   .map(pattern => files.find(file => pattern.test(file)));
 assert.ok(names.every(Boolean), 'Missing story, stylesheet or library build');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -41,7 +41,7 @@ for (const host of hosts) {
     assert.ok(story.includes(message.text), `Missing authentic message in ${scene.id}`);
   }
   for (const fact of ['G1', 'G2', 'SM City Marikina', 'Cinema 4', '2:45 PM']) assert.ok(story.includes(fact));
-  assert.ok(downloaded[2].includes('/naka-reserve-sayo'));
+  assert.ok(downloaded.slice(2).join('\n').includes('/naka-reserve-sayo'));
   const cover = await fetchBytes(`${host}/menu/img/naka-reserve-sayo.svg`);
   assert.match(cover.type, /image\/svg\+xml/);
   assert.equal(sha(cover.bytes), sha(await readFile(`${root}/menu/img/naka-reserve-sayo.svg`)));
