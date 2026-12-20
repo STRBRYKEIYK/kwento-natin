@@ -37,6 +37,32 @@ function CardPhoto({ item, className }) {
   );
 }
 
+function MiniColumn({ label, items }) {
+  const countClass =
+    items.length === 1 ? 'is-one' : items.length === 2 ? 'is-two' : 'is-three';
+
+  return (
+    <div className={`uk-couple-card-col ${countClass}`}>
+      <span className="uk-couple-card-label">{label}</span>
+      <div className="uk-couple-card-grid">
+        {items.map((item, idx) => (
+          <CardPhoto
+            key={item.id}
+            item={item}
+            className={
+              idx === 0
+                ? 'uk-card-photo--top'
+                : idx === 1
+                  ? 'uk-card-photo--bottom'
+                  : 'uk-card-photo--shoe'
+            }
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function KeepsakeCard({
   resolved,
   exportState,
@@ -45,7 +71,8 @@ export default function KeepsakeCard({
   tagOpen,
   onToggleTag,
 }) {
-  const { top, bottom, finalTouch, palette } = resolved;
+  const { top, bottom, finalTouch, palette, chica } = resolved;
+  const isCouple = Boolean(chica?.active);
   const [shareSupported, setShareSupported] = useState(false);
   const [shareNote, setShareNote] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -73,26 +100,46 @@ export default function KeepsakeCard({
 
   useEffect(() => {
     setShareNote('');
-  }, [top?.id, bottom?.id, finalTouch?.id, palette?.id]);
+  }, [
+    top?.id,
+    bottom?.id,
+    finalTouch?.id,
+    palette?.id,
+    chica?.top?.id,
+    chica?.bottom?.id,
+    chica?.finalTouch?.id,
+  ]);
 
-  const itemNames = useMemo(() => {
-    const list = [];
-    if (top) list.push(top.name);
-    if (bottom) list.push(bottom.name);
-    if (finalTouch) list.push(finalTouch.name);
-    return list;
-  }, [top, bottom, finalTouch]);
+  const chicoItems = useMemo(
+    () => [top, bottom, finalTouch].filter(Boolean),
+    [top, bottom, finalTouch],
+  );
+
+  const chicaItems = useMemo(
+    () =>
+      isCouple ? [chica.top, chica.bottom, chica.finalTouch].filter(Boolean) : [],
+    [isCouple, chica?.top, chica?.bottom, chica?.finalTouch],
+  );
+
+  const allNamesText = useMemo(() => {
+    const base = `Chico: ${chicoItems.map(i => i.name).join(', ')}`;
+    return isCouple ? `${base} | Chica: ${chicaItems.map(i => i.name).join(', ')}` : base;
+  }, [chicoItems, chicaItems, isCouple]);
 
   const handleSave = async () => {
     setShareNote('');
     if (exportState.status === 'ready' && exportState.url) {
       triggerBlobDownload(exportState.url, KEEPSAKE_FILENAME);
-      setShareNote('Sinubukan naming i-save ang PNG. Kung hindi automatic, pindutin ang “Tingnan / I-save ang PNG”.');
+      setShareNote(
+        'Sinubukan naming i-save ang PNG. Kung hindi automatic, pindutin ang “Tingnan / I-save ang PNG”.',
+      );
       return;
     }
     const result = await onGenerate({ autoDownload: true });
     if (result?.ok) {
-      setShareNote('Handa na ang PNG file. Kung hindi nag-save nang kusa sa phone mo, pindutin ang “Tingnan / I-save ang PNG”.');
+      setShareNote(
+        'Handa na ang PNG file. Kung hindi nag-save nang kusa sa phone mo, pindutin ang “Tingnan / I-save ang PNG”.',
+      );
     }
   };
 
@@ -129,22 +176,45 @@ export default function KeepsakeCard({
     <div className="uk-keepsake-layout">
       <div className="uk-keepsake-frame-wrap">
         <article
-          className={`uk-keepsake-card${!finalTouch ? ' is-two-piece' : ''}`}
-          aria-label="Chica's Choice keepsake lookbook card"
+          className={`uk-keepsake-card${!finalTouch && !isCouple ? ' is-two-piece' : ''}${isCouple ? ' is-couple' : ''}`}
+          aria-label={isCouple ? 'Chico and Chica couple keepsake lookbook card' : "Chica's Choice keepsake lookbook card"}
         >
           <div className="uk-keepsake-inner">
             <div className="uk-keepsake-stamp">20 DEC 2026 · 11:11</div>
-            <h3 className="uk-keepsake-title">CHICA&rsquo;S CHOICE</h3>
-            <p className="uk-keepsake-sub">Styled by CHICAAAA</p>
+            <h3 className="uk-keepsake-title">
+              {isCouple ? 'CHICO & CHICA' : <>CHICA&rsquo;S CHOICE</>}
+            </h3>
+            <p className="uk-keepsake-sub">
+              {isCouple ? "Chica's Choice · Couple Lookbook" : 'Styled by CHICAAAA'}
+            </p>
             <div className="uk-keepsake-rule" aria-hidden="true" />
 
-            <div className="uk-keepsake-collage">
-              <CardPhoto item={top} className="uk-card-photo--top" />
-              <CardPhoto item={bottom} className="uk-card-photo--bottom" />
-              {finalTouch ? <CardPhoto item={finalTouch} className="uk-card-photo--shoe" /> : null}
-            </div>
+            {isCouple ? (
+              <div className="uk-couple-card-collage">
+                <MiniColumn label="Chico" items={chicoItems} />
+                <div className="uk-couple-card-divider" aria-hidden="true" />
+                <MiniColumn label="Chica" items={chicaItems} />
+              </div>
+            ) : (
+              <div className="uk-keepsake-collage">
+                <CardPhoto item={top} className="uk-card-photo--top" />
+                <CardPhoto item={bottom} className="uk-card-photo--bottom" />
+                {finalTouch ? <CardPhoto item={finalTouch} className="uk-card-photo--shoe" /> : null}
+              </div>
+            )}
 
-            <p className="uk-keepsake-items">{itemNames.join(' · ')}</p>
+            {isCouple ? (
+              <div className="uk-keepsake-items-couple">
+                <p>
+                  <strong>Chico:</strong> {chicoItems.map(i => i.name).join(' · ')}
+                </p>
+                <p>
+                  <strong>Chica:</strong> {chicaItems.map(i => i.name).join(' · ')}
+                </p>
+              </div>
+            ) : (
+              <p className="uk-keepsake-items">{chicoItems.map(i => i.name).join(' · ')}</p>
+            )}
 
             {palette ? (
               <div className="uk-keepsake-palette">
@@ -193,7 +263,7 @@ export default function KeepsakeCard({
       <div className="uk-keepsake-actions-col">
         <p className="uk-section-eyebrow">Keepsake card</p>
         <h2 className="uk-section-title" id="keepsakeTitle" tabIndex={-1}>
-          Chica&rsquo;s Choice
+          {isCouple ? 'Our Couple Lookbook' : <>Chica&rsquo;s Choice</>}
         </h2>
         <p className="uk-section-copy">
           I-save itong munting editorial print kung gusto mo ng souvenir ng napili mong look —
@@ -246,7 +316,7 @@ export default function KeepsakeCard({
 
         {!top ? (
           <p className="uk-export-status">
-            Pili ka muna ng top sa fitting room para makagawa ng personalized lookbook card.
+            Pili ka muna ng top ni Chico sa Step 2 para makagawa ng personalized lookbook card.
           </p>
         ) : null}
 
@@ -275,7 +345,9 @@ export default function KeepsakeCard({
             aria-labelledby="uk-modal-title"
           >
             <div className="uk-modal-head">
-              <h3 id="uk-modal-title">Chica&rsquo;s Choice PNG</h3>
+              <h3 id="uk-modal-title">
+                {isCouple ? 'Chico & Chica Lookbook PNG' : <>Chica&rsquo;s Choice PNG</>}
+              </h3>
               <button
                 ref={closeBtnRef}
                 type="button"
@@ -296,7 +368,7 @@ export default function KeepsakeCard({
             <div className="uk-modal-image-wrap">
               <img
                 src={exportState.url}
-                alt={`Chica's Choice lookbook card: ${itemNames.join(', ')}`}
+                alt={`Lookbook card: ${allNamesText}`}
                 className="uk-modal-image"
               />
             </div>

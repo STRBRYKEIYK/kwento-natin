@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="1024" viewBox="0 0 512 1024" role="img" aria-label="Buttercream ribbed knit cardigan">
+  <defs>
+    <linearGradient id="cbc-wall" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c98e6d" />
+      <stop offset="52%" stop-color="#b97f5f" />
+      <stop offset="100%" stop-color="#a2684c" />
+    </linearGradient>
+    <radialGradient id="cbc-glow" cx="18%" cy="14%" r="72%">
+      <stop offset="0%" stop-color="#f5d1a6" stop-opacity="0.42" />
+      <stop offset="55%" stop-color="#d89d76" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#9e6448" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="cbc-sunbeam" x1="0%" y1="0%" x2="100%" y2="65%">
+      <stop offset="0%" stop-color="#ffe6c4" stop-opacity="0.28" />
+      <stop offset="60%" stop-color="#f0c495" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#f0c495" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id="cbc-vignette" cx="50%" cy="48%" r="76%">
+      <stop offset="62%" stop-color="#302322" stop-opacity="0" />
+      <stop offset="100%" stop-color="#302322" stop-opacity="0.24" />
+    </radialGradient>
+    <linearGradient id="cbc-wood" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a66f42" />
+      <stop offset="50%" stop-color="#7d4e2a" />
+      <stop offset="100%" stop-color="#5a361b" />
+    </linearGradient>
+    <linearGradient id="cbc-brass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ebd0a5" />
+      <stop offset="55%" stop-color="#b88b55" />
+      <stop offset="100%" stop-color="#75532f" />
+    </linearGradient>
+    <filter id="cbc-shadow" x="-18%" y="-12%" width="144%" height="132%">
+      <feDropShadow dx="10" dy="18" stdDeviation="14" flood-color="#3e2017" flood-opacity="0.34" />
+    </filter>
+    <filter id="cbc-plaster" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" seed="5" result="noise" />
+      <feColorMatrix type="matrix" values="0 0 0 0 0.25  0 0 0 0 0.14  0 0 0 0 0.10  0 0 0 0.065 0" in="noise" result="grain" />
+      <feBlend mode="multiply" in="SourceGraphic" in2="grain" />
+    </filter>
+    <linearGradient id="cbc-surface" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#c38767" />
+      <stop offset="100%" stop-color="#9f6548" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="1024" fill="url(#cbc-wall)" />
+  <rect width="512" height="1024" fill="url(#cbc-glow)" />
+  <!-- Dappled golden-hour sunlight bands -->
+  <g opacity="0.58">
+    <polygon points="-61.44,51.2 266.24,-51.2 348.16,143.36 -30.72,286.72" fill="url(#cbc-sunbeam)" />
+    <polygon points="-61.44,307.2 215.04,184.32 276.48,337.92 -40.96,491.52" fill="url(#cbc-sunbeam)" />
+    <polygon points="40.96,552.96 266.24,450.56 307.2,552.96 30.72,675.84" fill="url(#cbc-sunbeam)" />
+  </g>
+  <rect width="512" height="1024" fill="url(#cbc-vignette)" />
+  <g>
+    <!-- Tiny brass wall pin -->
+    <circle cx="256" cy="178" r="8" fill="url(#cbc-brass)" />
+    <circle cx="254" cy="176" r="2.5" fill="#fff0d4" opacity="0.65" />
+    <!-- Brass hook -->
+    <path d="M 256 180 C 244 182, 244 202, 256 208 C 258 210, 256 220, 256 228" fill="none" stroke="url(#cbc-brass)" stroke-width="5" stroke-linecap="round" />
+    <!-- Wooden shoulders -->
+    <path d="M 256 226 L 144 292 C 136 298, 142 310, 154 310 L 358 310 C 370 310, 376 298, 368 292 Z" fill="url(#cbc-wood)" stroke="#4c2c16" stroke-width="1.5" stroke-opacity="0.45" />
+    <path d="M 166 300 L 346 300" stroke="#442511" stroke-width="3" stroke-opacity="0.35" stroke-linecap="round" />
+  </g>
+  <g filter="url(#cbc-shadow)">
+    <!-- Back neckline -->
+    <path d="M 196 278 Q 256 300 316 278 Q 288 260 256 260 Q 224 260 196 278 Z" fill="#cbba9b" />
+    <!-- Sleeves -->
+    <path d="M 192 278 L 108 338 L 62 664 L 122 674 L 158 456 L 160 356 Z" fill="#efe3c9" stroke="#b9a585" stroke-width="1.5" />
+    <path d="M 320 278 L 404 338 L 450 664 L 390 674 L 354 456 L 352 356 Z" fill="#e6d8bc" stroke="#b9a585" stroke-width="1.5" />
+    <!-- Torso -->
+    <path d="M 192 278 L 256 404 L 320 278 L 358 358 L 368 682 Q 256 696 144 682 L 154 358 Z" fill="#f3e8cf" stroke="#b9a585" stroke-width="1.5" />
+    <!-- Ribbed texture lines -->
+    <g stroke="#d4c2a2" stroke-width="2" opacity="0.45">
+      <line x1="168" y1="360" x2="168" y2="660" /><line x1="186" y1="360" x2="186" y2="660" /><line x1="204" y1="360" x2="204" y2="660" /><line x1="222" y1="360" x2="222" y2="660" /><line x1="240" y1="360" x2="240" y2="660" /><line x1="272" y1="360" x2="272" y2="660" /><line x1="290" y1="360" x2="290" y2="660" /><line x1="308" y1="360" x2="308" y2="660" /><line x1="326" y1="360" x2="326" y2="660" /><line x1="344" y1="360" x2="344" y2="660" />
+    </g>
+    <!-- Front button placket -->
+    <rect x="242" y="394" width="28" height="292" fill="#efe1c6" stroke="#c3b08f" stroke-width="1.2" />
+    <!-- V-neck rib trim -->
+    <path d="M 192 278 L 256 404 L 320 278" fill="none" stroke="#e4d4b5" stroke-width="18" stroke-linejoin="round" />
+    <!-- Ribbed hem & cuffs -->
+    <path d="M 144 646 Q 256 658 368 646 L 368 684 Q 256 696 144 684 Z" fill="#e5d6b8" stroke="#bfa986" stroke-width="1.2" />
+    <path d="M 62 636 L 122 646 L 118 678 L 58 668 Z" fill="#e2d2b4" />
+    <path d="M 390 646 L 450 636 L 454 668 L 394 678 Z" fill="#dccba9" />
+    <!-- Matte tortoiseshell buttons -->
+    <circle cx="256" cy="424" r="8" fill="#7c5234" stroke="#f0e4cd" stroke-width="1.2"/><circle cx="254" cy="422" r="2" fill="#c79e79" opacity="0.7"/>
+    <circle cx="256" cy="482" r="8" fill="#7c5234" stroke="#f0e4cd" stroke-width="1.2"/><circle cx="254" cy="480" r="2" fill="#c79e79" opacity="0.7"/>
+    <circle cx="256" cy="540" r="8" fill="#7c5234" stroke="#f0e4cd" stroke-width="1.2"/><circle cx="254" cy="538" r="2" fill="#c79e79" opacity="0.7"/>
+    <circle cx="256" cy="598" r="8" fill="#7c5234" stroke="#f0e4cd" stroke-width="1.2"/><circle cx="254" cy="596" r="2" fill="#c79e79" opacity="0.7"/>
+    <circle cx="256" cy="650" r="8" fill="#7c5234" stroke="#f0e4cd" stroke-width="1.2"/><circle cx="254" cy="648" r="2" fill="#c79e79" opacity="0.7"/>
+  </g>
+</svg>

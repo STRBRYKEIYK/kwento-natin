@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BOTTOM_BY_ID,
+  CHICA_BOTTOM_BY_ID,
+  CHICA_FINAL_TOUCH_BY_ID,
+  CHICA_TOP_BY_ID,
+  COUPLE_MATCH_FOR_TOP,
   DEFAULT_SELECTION,
   FOOTWEAR_BY_ID,
   PALETTE_BY_ID,
+  PALETTE_PRESETS,
   SURPRISE_LOOKS,
   TOP_BY_ID,
   WARDROBE_STORAGE_KEY,
@@ -27,7 +32,33 @@ function sanitizeSelection(raw) {
         : DEFAULT_SELECTION.finalTouch;
   const palette =
     typeof raw.palette === 'string' && PALETTE_BY_ID[raw.palette] ? raw.palette : null;
-  return { top, bottom, finalTouch, palette };
+
+  const chicaTop =
+    typeof raw.chicaTop === 'string' && CHICA_TOP_BY_ID[raw.chicaTop] ? raw.chicaTop : null;
+  const chicaBottom =
+    typeof raw.chicaBottom === 'string' && CHICA_BOTTOM_BY_ID[raw.chicaBottom]
+      ? raw.chicaBottom
+      : DEFAULT_SELECTION.chicaBottom;
+  const chicaFinalTouch =
+    raw.chicaFinalTouch === null
+      ? null
+      : typeof raw.chicaFinalTouch === 'string' && CHICA_FINAL_TOUCH_BY_ID[raw.chicaFinalTouch]
+        ? raw.chicaFinalTouch
+        : DEFAULT_SELECTION.chicaFinalTouch;
+
+  return { top, bottom, finalTouch, palette, chicaTop, chicaBottom, chicaFinalTouch };
+}
+
+function isDefaultSelection(selection) {
+  return (
+    selection.top === DEFAULT_SELECTION.top &&
+    selection.bottom === DEFAULT_SELECTION.bottom &&
+    selection.finalTouch === DEFAULT_SELECTION.finalTouch &&
+    selection.palette === DEFAULT_SELECTION.palette &&
+    selection.chicaTop === DEFAULT_SELECTION.chicaTop &&
+    selection.chicaBottom === DEFAULT_SELECTION.chicaBottom &&
+    selection.chicaFinalTouch === DEFAULT_SELECTION.chicaFinalTouch
+  );
 }
 
 function readStoredSelection() {
@@ -38,15 +69,6 @@ function readStoredSelection() {
   } catch {
     return { ...DEFAULT_SELECTION };
   }
-}
-
-function isDefaultSelection(selection) {
-  return (
-    selection.top === DEFAULT_SELECTION.top &&
-    selection.bottom === DEFAULT_SELECTION.bottom &&
-    selection.finalTouch === DEFAULT_SELECTION.finalTouch &&
-    selection.palette === DEFAULT_SELECTION.palette
-  );
 }
 
 function persistSelection(selection) {
@@ -66,12 +88,14 @@ const IDLE_EXPORT = { status: 'idle', url: null, blob: null, error: null };
 export function useFittingRoom() {
   const [selection, setSelection] = useState(readStoredSelection);
   const [activeCategory, setActiveCategory] = useState('top');
+  const [chicaActiveCategory, setChicaActiveCategory] = useState('top');
   const [letterOpen, setLetterOpen] = useState(false);
   const [tagOpen, setTagOpen] = useState(false);
   const [exportState, setExportState] = useState(IDLE_EXPORT);
   const [announcement, setAnnouncement] = useState('');
 
   const surpriseCursorRef = useRef(0);
+  const chicaSurpriseCursorRef = useRef(0);
   const exportUrlRef = useRef(null);
   const renderGenerationRef = useRef(0);
 
@@ -147,6 +171,42 @@ export function useFittingRoom() {
     [updateSelection],
   );
 
+  const selectChicaTop = useCallback(
+    id => {
+      if (!CHICA_TOP_BY_ID[id]) return;
+      updateSelection(
+        { chicaTop: id },
+        next => `${CHICA_TOP_BY_ID[id].name} pinili para kay Chica. ${describeOutfit(next)}`,
+      );
+    },
+    [updateSelection],
+  );
+
+  const selectChicaBottom = useCallback(
+    id => {
+      if (!CHICA_BOTTOM_BY_ID[id]) return;
+      updateSelection(
+        { chicaBottom: id },
+        next => `${CHICA_BOTTOM_BY_ID[id].name} pinili para kay Chica. ${describeOutfit(next)}`,
+      );
+    },
+    [updateSelection],
+  );
+
+  const selectChicaFinalTouch = useCallback(
+    id => {
+      if (id !== null && !CHICA_FINAL_TOUCH_BY_ID[id]) return;
+      updateSelection(
+        { chicaFinalTouch: id },
+        next =>
+          id === null
+            ? `Keep it simple pinili para kay Chica. ${describeOutfit(next)}`
+            : `${CHICA_FINAL_TOUCH_BY_ID[id].name} pinili para kay Chica. ${describeOutfit(next)}`,
+      );
+    },
+    [updateSelection],
+  );
+
   const selectPalette = useCallback(
     id => {
       if (id !== null && !PALETTE_BY_ID[id]) return;
@@ -154,12 +214,45 @@ export function useFittingRoom() {
         { palette: id },
         next =>
           id === null
-            ? 'Chico lang muna — walang matching palette na pinili.'
+            ? 'Walang matching palette na pinili.'
             : `Matching palette: ${PALETTE_BY_ID[id].name}. ${describeOutfit(next)}`,
       );
     },
     [updateSelection],
   );
+
+  const matchChicaToChico = useCallback(() => {
+    invalidateExport();
+    setSelection(prev => {
+      const topKey = prev.top || 'navy';
+      const match = COUPLE_MATCH_FOR_TOP[topKey] || COUPLE_MATCH_FOR_TOP.navy;
+      const next = sanitizeSelection({
+        ...prev,
+        chicaTop: match.chicaTop,
+        chicaBottom: match.chicaBottom,
+        chicaFinalTouch: match.chicaFinalTouch,
+        palette: match.palette,
+      });
+      setAnnouncement(`Nag-match kay Chico! ${describeOutfit(next)}`);
+      return next;
+    });
+  }, [invalidateExport]);
+
+  const applyPalettePreset = useCallback(
+    paletteId => {
+      const preset = PALETTE_PRESETS[paletteId];
+      if (!preset) return;
+      updateSelection(preset, next => `Auto-matched para sa ${PALETTE_BY_ID[paletteId].name}! ${describeOutfit(next)}`);
+    },
+    [updateSelection],
+  );
+
+  const skipChicaLook = useCallback(() => {
+    updateSelection(
+      { chicaTop: null },
+      () => 'Chico lang muna — walang look ni Chica na pinili.',
+    );
+  }, [updateSelection]);
 
   const surpriseLook = useCallback(() => {
     invalidateExport();
@@ -175,8 +268,38 @@ export function useFittingRoom() {
         chosen = SURPRISE_LOOKS[surpriseCursorRef.current % SURPRISE_LOOKS.length];
       }
       surpriseCursorRef.current += 1;
-      const next = sanitizeSelection(chosen);
+      const next = sanitizeSelection({
+        ...prev,
+        top: chosen.top,
+        bottom: chosen.bottom,
+        finalTouch: chosen.finalTouch,
+        palette: chosen.palette,
+      });
       setAnnouncement(`Surprise look napili: ${describeOutfit(next)}`);
+      return next;
+    });
+  }, [invalidateExport]);
+
+  const surpriseChicaLook = useCallback(() => {
+    invalidateExport();
+    setSelection(prev => {
+      let chosen = SURPRISE_LOOKS[chicaSurpriseCursorRef.current % SURPRISE_LOOKS.length];
+      if (
+        chosen.chicaTop === prev.chicaTop &&
+        chosen.chicaBottom === prev.chicaBottom &&
+        chosen.chicaFinalTouch === prev.chicaFinalTouch
+      ) {
+        chicaSurpriseCursorRef.current += 1;
+        chosen = SURPRISE_LOOKS[chicaSurpriseCursorRef.current % SURPRISE_LOOKS.length];
+      }
+      chicaSurpriseCursorRef.current += 1;
+      const next = sanitizeSelection({
+        ...prev,
+        chicaTop: chosen.chicaTop,
+        chicaBottom: chosen.chicaBottom,
+        chicaFinalTouch: chosen.chicaFinalTouch,
+      });
+      setAnnouncement(`Surprise look para kay Chica! ${describeOutfit(next)}`);
       return next;
     });
   }, [invalidateExport]);
@@ -185,6 +308,7 @@ export function useFittingRoom() {
     invalidateExport();
     setSelection({ ...DEFAULT_SELECTION });
     setActiveCategory('top');
+    setChicaActiveCategory('top');
     setAnnouncement('Na-reset na ang look. Pwede ka ulit pumili ng top, ASAWAAAA.');
   }, [invalidateExport]);
 
@@ -202,6 +326,7 @@ export function useFittingRoom() {
     invalidateExport();
     setSelection({ ...DEFAULT_SELECTION });
     setActiveCategory('top');
+    setChicaActiveCategory('top');
     setLetterOpen(false);
     setTagOpen(false);
     try {
@@ -262,6 +387,8 @@ export function useFittingRoom() {
     summaryText,
     activeCategory,
     setActiveCategory,
+    chicaActiveCategory,
+    setChicaActiveCategory,
     letterOpen,
     tagOpen,
     exportState,
@@ -269,8 +396,15 @@ export function useFittingRoom() {
     selectTop,
     selectBottom,
     selectFinalTouch,
+    selectChicaTop,
+    selectChicaBottom,
+    selectChicaFinalTouch,
     selectPalette,
+    applyPalettePreset,
+    matchChicaToChico,
+    skipChicaLook,
     surpriseLook,
+    surpriseChicaLook,
     resetLook,
     openDirectLetter,
     openPocketLetter,

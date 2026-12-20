@@ -11,8 +11,23 @@ export default function PocketLetter({
 }) {
   const [pocketImgFailed, setPocketImgFailed] = useState(false);
 
-  const { top, palette } = resolved;
+  const { top, palette, chica } = resolved;
   const dynamicLine = top ? top.letterLine : NEUTRAL_LETTER_LINE;
+
+  let marginNote = null;
+  if (chica?.active && palette) {
+    marginNote =
+      palette.id === 'doomsday-green'
+        ? `Noted din po: ${chica.top.name} para sa magandang asawa ko · ${palette.name} para sa Wednesday cinema date natin!`
+        : `Noted din po: ${chica.top.name} para sa magandang asawa ko · ${palette.name} ang matching color natin!`;
+  } else if (chica?.active) {
+    marginNote = `Bagay na bagay yung ${chica.top.name} sa magandang asawa ko!`;
+  } else if (palette) {
+    marginNote =
+      palette.id === 'doomsday-green'
+        ? `Noted din po: ${palette.name} para sa Wednesday Avengers: Doomsday cinema date natin!`
+        : `Noted din po: ${palette.name} ang matching color natin!`;
+  }
 
   useEffect(() => {
     setPocketImgFailed(false);
@@ -93,11 +108,7 @@ export default function PocketLetter({
             ))}
           </div>
 
-          {palette ? (
-            <p className="uk-letter-margin-note">
-              Noted din po: {palette.name} ang matching color natin!
-            </p>
-          ) : null}
+          {marginNote ? <p className="uk-letter-margin-note">{marginNote}</p> : null}
 
           <p className="uk-letter-signature">
             {LETTER_COPY.signatureLead}

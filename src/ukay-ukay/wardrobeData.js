@@ -1,4 +1,4 @@
-export const WARDROBE_STORAGE_KEY = 'kwento:ukay-ukay:v1';
+export const WARDROBE_STORAGE_KEY = 'kwento:ukay-ukay:v2';
 
 export const HERO_IMAGE = {
   src: '/scenes/ukay-ukay-wardrobe.webp',
@@ -20,138 +20,24 @@ export const CATEGORIES = [
   { id: 'finalTouch', label: 'Final touch', hint: 'Sapatos o keep it simple lang po' },
 ];
 
-export const TOPS = [
-  {
-    id: 'navy',
-    category: 'top',
-    name: 'Navy quarter zip',
-    shortNote: 'Classic fitting-room look.',
-    image: '/scenes/ukay-ukay-top-navy.webp',
-    width: 512,
-    height: 1024,
-    alt: 'Navy blue vintage quarter-zip pullover hanging on a wooden hanger against a warm terracotta wall.',
-    reaction: 'APPROVED NA POO! Ganito yung look na pwede nating dalhin sa next coffee date natin.',
-    letterLine:
-      'Navy quarter zip ang pinili mo po! Noted po, stylist CHICAAAA — ikaw na ang mag-aayos ng collar ko sa susunod na magkita tayo.',
-    swatches: ['#252936', '#464C5E', '#D5B08B'],
-  },
-  {
-    id: 'cream',
-    category: 'top',
-    name: 'Oatmeal knit',
-    shortNote: 'Warm, cozy casual look.',
-    image: '/scenes/ukay-ukay-top-cream.webp',
-    width: 512,
-    height: 1024,
-    alt: 'Oatmeal cream ribbed knit sweater hanging on a wooden hanger against a warm terracotta wall.',
-    reaction: 'Ang cozy ng pinili mo, ASAWAAAA! Bagay sa lakad na mahaba-haba tapos magka-coffee tayo.',
-    letterLine:
-      'Cream knit ang pinili mo po! Naiimagine ko yung naka-cozy outfit tayong dalawa, habang nagkakape at nagkukwentuhan.',
-    swatches: ['#DEC7A5', '#C2A37E', '#8F7154'],
-  },
-  {
-    id: 'mocha',
-    category: 'top',
-    name: 'Mocha corduroy',
-    shortNote: 'Warm brown earth tones.',
-    image: '/scenes/ukay-ukay-top-mocha.webp',
-    width: 512,
-    height: 1024,
-    alt: 'Mocha brown vintage corduroy button jacket hanging on a wooden hanger against a warm terracotta wall.',
-    reaction: 'BROWN ERA NA POO ANG CHICOOO MOOOO! Pwede tayong mag-match ng earth tones!',
-    letterLine:
-      'Mocha jacket ang pinili mo po! May pang-match na pala ang CHICOOO MOOOO sa mga earth-tone outfit natin.',
-    swatches: ['#6B442A', '#8C5E3C', '#4A2E1C'],
-  },
-  {
-    id: 'olive',
-    category: 'top',
-    name: 'Muted olive overshirt',
-    shortNote: 'Relaxed vintage layer.',
-    image: '/scenes/ukay-ukay-top-olive.webp',
-    width: 512,
-    height: 1024,
-    alt: 'Muted olive green vintage cotton overshirt hanging on a wooden hanger against a warm terracotta wall.',
-    reaction: 'Mukhang ready na po ang CHICOOO mo para sa munting gala nating dalawa!',
-    letterLine:
-      'Olive overshirt ang pinili mo po! Bagay sa isang munting gala na tayong dalawa lang.',
-    swatches: ['#5B634B', '#798064', '#3D4232'],
-  },
-];
-
-export const BOTTOMS = [
-  {
-    id: 'taupe',
-    category: 'bottom',
-    name: 'Relaxed taupe trousers',
-    shortNote: 'Soft neutral pair.',
-    image: '/scenes/ukay-ukay-bottom-taupe.webp',
-    width: 640,
-    height: 800,
-    alt: 'Relaxed-fit soft taupe pleated chino trousers hanging against a warm terracotta wall.',
-    swatches: ['#A89885', '#C7B8A5', '#6E5F4E'],
-  },
-  {
-    id: 'denim',
-    category: 'bottom',
-    name: 'Straight-cut blue jeans',
-    shortNote: 'Easy casual contrast.',
-    image: '/scenes/ukay-ukay-bottom-denim.webp',
-    width: 640,
-    height: 800,
-    alt: 'Classic straight-cut medium-washed vintage blue denim jeans hanging against a warm terracotta wall.',
-    swatches: ['#4B688A', '#7390AE', '#2E4057'],
-  },
-  {
-    id: 'dark',
-    category: 'bottom',
-    name: 'Charcoal trousers',
-    shortNote: 'Clean, dressier finish.',
-    image: '/scenes/ukay-ukay-bottom-dark.webp',
-    width: 640,
-    height: 800,
-    alt: 'Clean relaxed-fit charcoal grey tailored trousers hanging against a warm terracotta wall.',
-    swatches: ['#3A3B3E', '#57585C', '#242528'],
-  },
-];
-
-export const FOOTWEAR = [
-  {
-    id: 'white-sneakers',
-    category: 'finalTouch',
-    name: 'Off-white sneakers',
-    shortNote: 'Everyday walk-around pair.',
-    image: '/scenes/ukay-ukay-shoe-white.webp',
-    width: 640,
-    height: 640,
-    alt: 'Minimalist vintage off-white low-top sneakers placed neatly on a warm terracotta surface.',
-    swatches: ['#F3EDE1', '#D9CBB8', '#A69580'],
-  },
-  {
-    id: 'brown-shoes',
-    category: 'finalTouch',
-    name: 'Warm brown shoes',
-    shortNote: 'Slightly dressier touch.',
-    image: '/scenes/ukay-ukay-shoe-brown.webp',
-    width: 640,
-    height: 640,
-    alt: 'Classic vintage warm chestnut-brown leather derby shoes placed on a warm terracotta surface.',
-    swatches: ['#724328', '#98603C', '#3E2314'],
-  },
-  {
-    id: 'black-sneakers',
-    category: 'finalTouch',
-    name: 'Dark sneakers',
-    shortNote: 'Easy monochrome finish.',
-    image: '/scenes/ukay-ukay-shoe-black.webp',
-    width: 640,
-    height: 640,
-    alt: 'Clean dark charcoal suede low-top sneakers placed on a warm terracotta surface.',
-    swatches: ['#292729', '#4A4648', '#171516'],
-  },
+export const CHICA_CATEGORIES = [
+  { id: 'top', label: 'Top / Dress', hint: 'Pili ka ng bagay sa magandang ASAWAAAA ko' },
+  { id: 'bottom', label: 'Bottom', hint: 'Paresan natin — o skip kapag naka-dress!' },
+  { id: 'finalTouch', label: 'Shoes & Bag', hint: 'Sapatos, bag, o keep it simple' },
 ];
 
 export const PALETTES = [
+  {
+    id: 'doomsday-green',
+    name: 'Doomsday Green',
+    badge: 'Wed · Avengers: Doomsday',
+    colors: [
+      { label: 'Forest green', hex: '#3D5A45' },
+      { label: 'Sage', hex: '#869B84' },
+      { label: 'Warm white', hex: '#F5EFE4' },
+    ],
+    note: 'GREEN NA GREEN PARA SA WEDNESDAY CINEMA DATE NATIN! Favorite color mo pa, ASAWAAAA! HSHSHSHHSSH!',
+  },
   {
     id: 'coffee-cream',
     name: 'Coffee & Cream',
@@ -184,11 +70,466 @@ export const PALETTES = [
   },
 ];
 
+export const TOPS = [
+  {
+    id: 'sage-polo',
+    category: 'top',
+    name: 'Sage knit polo',
+    shortNote: 'Doomsday soft green knit.',
+    image: '/scenes/ukay-ukay-top-sage-polo.webp',
+    width: 512,
+    height: 1024,
+    alt: 'Muted sage-green textured knit short-sleeve polo shirt hanging on a wooden hanger against a warm terracotta wall.',
+    reaction: 'GREEN NA GREEN PARA SA WEDNESDAY! Ready na po ang CHICOOO mo sa Avengers: Doomsday date natin!',
+    letterLine:
+      'Sage knit polo ang pinili mo po! Panalo na agad ang Wednesday Doomsday cinema date outfit natin, ASAWAAAA!',
+    swatches: ['#7D8C78', '#A3B09E', '#4F5C4B'],
+    palettes: ['doomsday-green', 'olive-stone'],
+  },
+  {
+    id: 'forest',
+    category: 'top',
+    name: 'Forest green long sleeves',
+    shortNote: 'Rich Doomsday green layer.',
+    image: '/scenes/ukay-ukay-top-forest.webp',
+    width: 512,
+    height: 1024,
+    alt: 'Deep forest-green vintage cotton long-sleeve overshirt hanging on a wooden hanger against a warm terracotta wall.',
+    reaction: 'FOREST GREEN LONG SLEEVES, APPROVED! Bagay sa white pants at sa Wednesday movie date natin!',
+    letterLine:
+      'Forest green long sleeves ang pinili mo po! Ready na akong tumabi sa’yo sa sinehan na naka-matching green tayo, ASAWAAAA!',
+    swatches: ['#36593F', '#53785B', '#243C2A'],
+    palettes: ['doomsday-green', 'olive-stone'],
+  },
+  {
+    id: 'olive',
+    category: 'top',
+    name: 'Muted olive overshirt',
+    shortNote: 'Relaxed vintage layer.',
+    image: '/scenes/ukay-ukay-top-olive.webp',
+    width: 512,
+    height: 1024,
+    alt: 'Muted olive green vintage cotton overshirt hanging on a wooden hanger against a warm terracotta wall.',
+    reaction: 'Mukhang ready na po ang CHICOOO mo para sa munting gala nating dalawa!',
+    letterLine:
+      'Olive overshirt ang pinili mo po! Bagay sa isang munting gala na tayong dalawa lang.',
+    swatches: ['#5B634B', '#798064', '#3D4232'],
+    palettes: ['doomsday-green', 'olive-stone'],
+  },
+  {
+    id: 'navy',
+    category: 'top',
+    name: 'Navy quarter zip',
+    shortNote: 'Classic fitting-room look.',
+    image: '/scenes/ukay-ukay-top-navy.webp',
+    width: 512,
+    height: 1024,
+    alt: 'Navy blue vintage quarter-zip pullover hanging on a wooden hanger against a warm terracotta wall.',
+    reaction: 'APPROVED NA POO! Ganito yung look na pwede nating dalhin sa next coffee date natin.',
+    letterLine:
+      'Navy quarter zip ang pinili mo po! Noted po, stylist CHICAAAA — ikaw na ang mag-aayos ng collar ko sa susunod na magkita tayo.',
+    swatches: ['#252936', '#464C5E', '#D5B08B'],
+    palettes: ['navy-oatmeal'],
+  },
+  {
+    id: 'cream',
+    category: 'top',
+    name: 'Oatmeal knit',
+    shortNote: 'Warm, cozy casual look.',
+    image: '/scenes/ukay-ukay-top-cream.webp',
+    width: 512,
+    height: 1024,
+    alt: 'Oatmeal cream ribbed knit sweater hanging on a wooden hanger against a warm terracotta wall.',
+    reaction: 'Ang cozy ng pinili mo, ASAWAAAA! Bagay sa lakad na mahaba-haba tapos magka-coffee tayo.',
+    letterLine:
+      'Cream knit ang pinili mo po! Naiimagine ko yung naka-cozy outfit tayong dalawa, habang nagkakape at nagkukwentuhan.',
+    swatches: ['#DEC7A5', '#C2A37E', '#8F7154'],
+    palettes: ['coffee-cream', 'navy-oatmeal'],
+  },
+  {
+    id: 'mocha',
+    category: 'top',
+    name: 'Mocha corduroy',
+    shortNote: 'Warm brown earth tones.',
+    image: '/scenes/ukay-ukay-top-mocha.webp',
+    width: 512,
+    height: 1024,
+    alt: 'Mocha brown vintage corduroy button jacket hanging on a wooden hanger against a warm terracotta wall.',
+    reaction: 'BROWN ERA NA POO ANG CHICOOO MOOOO! Pwede tayong mag-match ng earth tones!',
+    letterLine:
+      'Mocha jacket ang pinili mo po! May pang-match na pala ang CHICOOO MOOOO sa mga earth-tone outfit natin.',
+    swatches: ['#6B442A', '#8C5E3C', '#4A2E1C'],
+    palettes: ['coffee-cream', 'olive-stone'],
+  },
+];
+
+export const BOTTOMS = [
+  {
+    id: 'ivory',
+    category: 'bottom',
+    name: 'Warm ivory wide pants',
+    shortNote: 'White/ivory Doomsday pair.',
+    image: '/scenes/ukay-ukay-bottom-ivory.webp',
+    width: 640,
+    height: 800,
+    alt: 'Relaxed warm ivory pleated wide-leg cotton trousers hanging against a warm terracotta wall.',
+    swatches: ['#ECE3D3', '#D4C5AE', '#9C8D78'],
+    palettes: ['doomsday-green', 'coffee-cream', 'navy-oatmeal'],
+  },
+  {
+    id: 'taupe',
+    category: 'bottom',
+    name: 'Relaxed taupe trousers',
+    shortNote: 'Soft neutral pair.',
+    image: '/scenes/ukay-ukay-bottom-taupe.webp',
+    width: 640,
+    height: 800,
+    alt: 'Relaxed-fit soft taupe pleated chino trousers hanging against a warm terracotta wall.',
+    swatches: ['#A89885', '#C7B8A5', '#6E5F4E'],
+    palettes: ['coffee-cream', 'olive-stone', 'navy-oatmeal'],
+  },
+  {
+    id: 'denim',
+    category: 'bottom',
+    name: 'Straight-cut blue jeans',
+    shortNote: 'Easy casual contrast.',
+    image: '/scenes/ukay-ukay-bottom-denim.webp',
+    width: 640,
+    height: 800,
+    alt: 'Classic straight-cut medium-washed vintage blue denim jeans hanging against a warm terracotta wall.',
+    swatches: ['#4B688A', '#7390AE', '#2E4057'],
+    palettes: ['navy-oatmeal', 'doomsday-green'],
+  },
+  {
+    id: 'dark',
+    category: 'bottom',
+    name: 'Charcoal trousers',
+    shortNote: 'Clean, dressier finish.',
+    image: '/scenes/ukay-ukay-bottom-dark.webp',
+    width: 640,
+    height: 800,
+    alt: 'Clean relaxed-fit charcoal grey tailored trousers hanging against a warm terracotta wall.',
+    swatches: ['#3A3B3E', '#57585C', '#242528'],
+    palettes: ['olive-stone', 'coffee-cream'],
+  },
+];
+
+export const FOOTWEAR = [
+  {
+    id: 'white-sneakers',
+    category: 'finalTouch',
+    name: 'Off-white sneakers',
+    shortNote: 'Everyday walk-around pair.',
+    image: '/scenes/ukay-ukay-shoe-white.webp',
+    width: 640,
+    height: 640,
+    alt: 'Minimalist vintage off-white low-top sneakers placed neatly on a warm terracotta surface.',
+    swatches: ['#F3EDE1', '#D9CBB8', '#A69580'],
+    palettes: ['doomsday-green', 'navy-oatmeal', 'olive-stone'],
+  },
+  {
+    id: 'brown-shoes',
+    category: 'finalTouch',
+    name: 'Warm brown shoes',
+    shortNote: 'Slightly dressier touch.',
+    image: '/scenes/ukay-ukay-shoe-brown.webp',
+    width: 640,
+    height: 640,
+    alt: 'Classic vintage warm chestnut-brown leather derby shoes placed on a warm terracotta surface.',
+    swatches: ['#724328', '#98603C', '#3E2314'],
+    palettes: ['coffee-cream', 'olive-stone'],
+  },
+  {
+    id: 'black-sneakers',
+    category: 'finalTouch',
+    name: 'Dark sneakers',
+    shortNote: 'Easy monochrome finish.',
+    image: '/scenes/ukay-ukay-shoe-black.webp',
+    width: 640,
+    height: 640,
+    alt: 'Clean dark charcoal suede low-top sneakers placed on a warm terracotta surface.',
+    swatches: ['#292729', '#4A4648', '#171516'],
+    palettes: ['navy-oatmeal', 'olive-stone'],
+  },
+];
+
+// Chica's curated vintage wardrobe (bespoke golden-hour terracotta editorial plates + matching sneakers)
+export const CHICA_TOPS = [
+  {
+    id: 'chica-green-white',
+    category: 'top',
+    name: 'Green & white long sleeves',
+    shortNote: 'Matching Doomsday top.',
+    isOnePiece: false,
+    image: '/scenes/ukay-ukay-chica-green-white.svg',
+    width: 512,
+    height: 1024,
+    alt: 'Vintage green and cream raglan long-sleeve top hanging on a wooden hanger against a warm terracotta wall.',
+    reaction: 'HALLAAA! YAN NA YUNG GREEN & WHITE LONG SLEEVES MO PARA SA WEDNESDAY, ASAWAAAA! MATCHING NA MATCHING TAYO!',
+    swatches: ['#3B5A45', '#F3EBDC', '#4C6E56'],
+    palettes: ['doomsday-green'],
+  },
+  {
+    id: 'chica-green-tee',
+    category: 'top',
+    name: 'Sage green top shirt',
+    shortNote: 'Comfy Doomsday movie tee.',
+    isOnePiece: false,
+    image: '/scenes/ukay-ukay-chica-green-tee.svg',
+    width: 512,
+    height: 1024,
+    alt: 'Relaxed sage-green vintage cotton top shirt hanging on a wooden hanger against a warm terracotta wall.',
+    reaction: 'ANG PRESKO AT ANG CUTE! Ready na po tayong manood ng Avengers: Doomsday na magkatabi sa sinehan!',
+    swatches: ['#7C9278', '#90A68B', '#53664F'],
+    palettes: ['doomsday-green', 'olive-stone'],
+  },
+  {
+    id: 'chica-dress',
+    category: 'top',
+    name: 'Sage floral midi dress',
+    shortNote: 'Airy one-piece sundress.',
+    isOnePiece: true,
+    image: '/scenes/ukay-ukay-chica-dress.svg',
+    width: 512,
+    height: 1024,
+    alt: 'Airy muted sage-green vintage cotton-linen floral midi sundress hanging on a wooden hanger against a warm terracotta wall.',
+    reaction: 'STOP NA POOO ANG FASHION SHOW — PANALO NA ANG MAGANDANG CHICAAAAAAA KOOOO! Bagay na bagay!',
+    swatches: ['#8FA086', '#E9E2D2', '#5B6854'],
+    palettes: ['doomsday-green', 'olive-stone'],
+  },
+  {
+    id: 'chica-cardigan',
+    category: 'top',
+    name: 'Buttercream cardigan',
+    shortNote: 'Soft cozy knit layers.',
+    isOnePiece: false,
+    image: '/scenes/ukay-ukay-chica-cardigan.svg',
+    width: 512,
+    height: 1024,
+    alt: 'Soft buttercream vintage cropped ribbed-knit cardigan sweater hanging on a wooden hanger against a warm terracotta wall.',
+    reaction: 'ANG CUTE CUTE MOOO! Sobrang bagay sa magandang ASAWAAAA ko, parang gusto kitang yakapin agad!',
+    swatches: ['#F3E8CE', '#D9C8A6', '#8C6E52'],
+    palettes: ['coffee-cream', 'navy-oatmeal'],
+  },
+  {
+    id: 'chica-blouse',
+    category: 'top',
+    name: 'Terracotta linen blouse',
+    shortNote: 'Tie-front romantic puff sleeve.',
+    isOnePiece: false,
+    image: '/scenes/ukay-ukay-chica-blouse.svg',
+    width: 512,
+    height: 1024,
+    alt: 'Muted dusty-rose terracotta vintage linen tie-front puff-sleeve blouse hanging on a wooden hanger against a warm terracotta wall.',
+    reaction: 'NAPAKAGANDA NG ASAWAAAA KOOOO! Parang pang-golden hour coffee date nating dalawa!',
+    swatches: ['#C27D6D', '#A35E52', '#E5C6BC'],
+    palettes: ['coffee-cream'],
+  },
+];
+
+export const CHICA_BOTTOMS = [
+  {
+    id: 'chica-skirt-ivory',
+    category: 'bottom',
+    name: 'Ivory flowy midi skirt',
+    shortNote: 'Soft pleated cotton-linen.',
+    image: '/scenes/ukay-ukay-chica-skirt-ivory.svg',
+    width: 640,
+    height: 800,
+    alt: 'Flowy warm ivory pleated vintage cotton-linen midi skirt hanging against a warm terracotta wall.',
+    swatches: ['#F5EFE2', '#DFD3BE', '#A89780'],
+    palettes: ['doomsday-green', 'coffee-cream', 'navy-oatmeal'],
+  },
+  {
+    id: 'chica-pants-ivory',
+    category: 'bottom',
+    name: 'Cream wide trousers',
+    shortNote: 'Twin match with Chico’s pants.',
+    image: '/scenes/ukay-ukay-chica-pants-ivory.svg',
+    width: 640,
+    height: 800,
+    alt: 'High-waist warm ivory tailored wide-leg trousers hanging against a warm terracotta wall.',
+    swatches: ['#F3ECE0', '#D5C8B2', '#9C7E5D'],
+    palettes: ['doomsday-green', 'coffee-cream', 'navy-oatmeal', 'olive-stone'],
+  },
+  {
+    id: 'chica-jeans',
+    category: 'bottom',
+    name: 'Vintage wide-leg jeans',
+    shortNote: 'Relaxed light-wash denim.',
+    image: '/scenes/ukay-ukay-chica-jeans.svg',
+    width: 640,
+    height: 800,
+    alt: 'High-waisted light-wash vintage wide-leg blue denim jeans hanging against a warm terracotta wall.',
+    swatches: ['#7F9AB5', '#A4BDD4', '#4A637D'],
+    palettes: ['navy-oatmeal', 'doomsday-green'],
+  },
+  {
+    id: 'chica-skirt-mocha',
+    category: 'bottom',
+    name: 'Mocha corduroy skirt',
+    shortNote: 'Warm button-front A-line.',
+    image: '/scenes/ukay-ukay-chica-skirt-mocha.svg',
+    width: 640,
+    height: 800,
+    alt: 'Warm mocha-brown vintage corduroy button-front A-line midi skirt hanging against a warm terracotta wall.',
+    swatches: ['#704A34', '#94674C', '#4A2F20'],
+    palettes: ['coffee-cream', 'olive-stone'],
+  },
+];
+
+export const CHICA_FINAL_TOUCH = [
+  {
+    id: 'chica-sneakers',
+    category: 'finalTouch',
+    name: 'Matching off-white sneakers',
+    shortNote: 'Twin cinema-date pair.',
+    image: '/scenes/ukay-ukay-shoe-white.webp',
+    width: 640,
+    height: 640,
+    alt: 'Minimalist vintage off-white low-top sneakers placed neatly on a warm terracotta surface.',
+    swatches: ['#F3EDE1', '#D9CBB8', '#A69580'],
+    palettes: ['doomsday-green', 'navy-oatmeal', 'olive-stone'],
+  },
+  {
+    id: 'chica-ballet',
+    category: 'finalTouch',
+    name: 'Cream ballet flats',
+    shortNote: 'Delicate soft bow detail.',
+    image: '/scenes/ukay-ukay-chica-ballet.svg',
+    width: 640,
+    height: 640,
+    alt: 'Soft warm ivory vintage leather ballet flat shoes with delicate bows on a warm terracotta surface.',
+    swatches: ['#F2E8D8', '#D9CBB6', '#9C8872'],
+    palettes: ['doomsday-green', 'coffee-cream', 'navy-oatmeal'],
+  },
+  {
+    id: 'chica-maryjanes',
+    category: 'finalTouch',
+    name: 'Espresso Mary Janes',
+    shortNote: 'Sweet vintage leather flats.',
+    image: '/scenes/ukay-ukay-chica-maryjanes.svg',
+    width: 640,
+    height: 640,
+    alt: 'Classic dark espresso-brown vintage leather Mary Jane flat shoes on a warm terracotta surface.',
+    swatches: ['#462A20', '#6B4435', '#D6B185'],
+    palettes: ['coffee-cream', 'olive-stone'],
+  },
+  {
+    id: 'chica-tote',
+    category: 'finalTouch',
+    name: 'Woven vintage tote',
+    shortNote: 'Sweet café-date carryall.',
+    image: '/scenes/ukay-ukay-chica-tote.svg',
+    width: 640,
+    height: 640,
+    alt: 'Charming vintage woven straw and cognac-leather mini tote handbag on a warm terracotta surface.',
+    swatches: ['#CFA97E', '#8F5835', '#5C3822'],
+    palettes: ['doomsday-green', 'coffee-cream', 'olive-stone'],
+  },
+];
+
+export const PALETTE_PRESETS = {
+  'doomsday-green': {
+    top: 'sage-polo',
+    bottom: 'ivory',
+    finalTouch: 'white-sneakers',
+    chicaTop: 'chica-green-white',
+    chicaBottom: 'chica-skirt-ivory',
+    chicaFinalTouch: 'chica-sneakers',
+    palette: 'doomsday-green',
+  },
+  'coffee-cream': {
+    top: 'mocha',
+    bottom: 'taupe',
+    finalTouch: 'brown-shoes',
+    chicaTop: 'chica-blouse',
+    chicaBottom: 'chica-skirt-mocha',
+    chicaFinalTouch: 'chica-maryjanes',
+    palette: 'coffee-cream',
+  },
+  'navy-oatmeal': {
+    top: 'navy',
+    bottom: 'ivory',
+    finalTouch: 'white-sneakers',
+    chicaTop: 'chica-cardigan',
+    chicaBottom: 'chica-jeans',
+    chicaFinalTouch: 'chica-ballet',
+    palette: 'navy-oatmeal',
+  },
+  'olive-stone': {
+    top: 'olive',
+    bottom: 'dark',
+    finalTouch: 'black-sneakers',
+    chicaTop: 'chica-dress',
+    chicaBottom: 'chica-pants-ivory',
+    chicaFinalTouch: 'chica-tote',
+    palette: 'olive-stone',
+  },
+};
+
+export const COUPLE_MATCH_FOR_TOP = {
+  'sage-polo': {
+    chicaTop: 'chica-green-white',
+    chicaBottom: 'chica-pants-ivory',
+    chicaFinalTouch: 'chica-sneakers',
+    palette: 'doomsday-green',
+  },
+  forest: {
+    chicaTop: 'chica-green-tee',
+    chicaBottom: 'chica-skirt-ivory',
+    chicaFinalTouch: 'chica-sneakers',
+    palette: 'doomsday-green',
+  },
+  olive: {
+    chicaTop: 'chica-dress',
+    chicaBottom: 'chica-pants-ivory',
+    chicaFinalTouch: 'chica-tote',
+    palette: 'olive-stone',
+  },
+  navy: {
+    chicaTop: 'chica-cardigan',
+    chicaBottom: 'chica-jeans',
+    chicaFinalTouch: 'chica-ballet',
+    palette: 'navy-oatmeal',
+  },
+  cream: {
+    chicaTop: 'chica-blouse',
+    chicaBottom: 'chica-skirt-ivory',
+    chicaFinalTouch: 'chica-maryjanes',
+    palette: 'coffee-cream',
+  },
+  mocha: {
+    chicaTop: 'chica-blouse',
+    chicaBottom: 'chica-skirt-mocha',
+    chicaFinalTouch: 'chica-maryjanes',
+    palette: 'coffee-cream',
+  },
+};
+
 export const SURPRISE_LOOKS = [
-  { top: 'navy', bottom: 'taupe', finalTouch: 'white-sneakers', palette: 'navy-oatmeal' },
-  { top: 'mocha', bottom: 'dark', finalTouch: 'brown-shoes', palette: 'coffee-cream' },
-  { top: 'olive', bottom: 'denim', finalTouch: 'white-sneakers', palette: 'olive-stone' },
-  { top: 'cream', bottom: 'denim', finalTouch: 'black-sneakers', palette: 'coffee-cream' },
+  { ...PALETTE_PRESETS['doomsday-green'] },
+  {
+    top: 'forest',
+    bottom: 'ivory',
+    finalTouch: 'white-sneakers',
+    palette: 'doomsday-green',
+    chicaTop: 'chica-green-tee',
+    chicaBottom: 'chica-pants-ivory',
+    chicaFinalTouch: 'chica-sneakers',
+  },
+  { ...PALETTE_PRESETS['coffee-cream'] },
+  { ...PALETTE_PRESETS['navy-oatmeal'] },
+  { ...PALETTE_PRESETS['olive-stone'] },
+  {
+    top: 'cream',
+    bottom: 'denim',
+    finalTouch: 'brown-shoes',
+    palette: 'coffee-cream',
+    chicaTop: 'chica-cardigan',
+    chicaBottom: 'chica-skirt-mocha',
+    chicaFinalTouch: 'chica-tote',
+  },
 ];
 
 export const DEFAULT_SELECTION = {
@@ -196,11 +537,19 @@ export const DEFAULT_SELECTION = {
   bottom: 'taupe',
   finalTouch: 'white-sneakers',
   palette: null,
+  chicaTop: null,
+  chicaBottom: 'chica-skirt-ivory',
+  chicaFinalTouch: 'chica-sneakers',
 };
 
 export const TOP_BY_ID = Object.fromEntries(TOPS.map(item => [item.id, item]));
 export const BOTTOM_BY_ID = Object.fromEntries(BOTTOMS.map(item => [item.id, item]));
 export const FOOTWEAR_BY_ID = Object.fromEntries(FOOTWEAR.map(item => [item.id, item]));
+export const CHICA_TOP_BY_ID = Object.fromEntries(CHICA_TOPS.map(item => [item.id, item]));
+export const CHICA_BOTTOM_BY_ID = Object.fromEntries(CHICA_BOTTOMS.map(item => [item.id, item]));
+export const CHICA_FINAL_TOUCH_BY_ID = Object.fromEntries(
+  CHICA_FINAL_TOUCH.map(item => [item.id, item]),
+);
 export const PALETTE_BY_ID = Object.fromEntries(PALETTES.map(item => [item.id, item]));
 
 export const NEUTRAL_LETTER_LINE =
@@ -234,16 +583,51 @@ export function resolveSelection(selection) {
   const bottom = selection?.bottom ? BOTTOM_BY_ID[selection.bottom] || BOTTOMS[0] : BOTTOMS[0];
   const finalTouch = selection?.finalTouch ? FOOTWEAR_BY_ID[selection.finalTouch] || null : null;
   const palette = selection?.palette ? PALETTE_BY_ID[selection.palette] || null : null;
-  return { top, bottom, finalTouch, palette };
+
+  const chicaTop = selection?.chicaTop ? CHICA_TOP_BY_ID[selection.chicaTop] || null : null;
+  const isOnePiece = Boolean(chicaTop?.isOnePiece);
+  const chicaBottom = isOnePiece
+    ? null
+    : selection?.chicaBottom
+      ? CHICA_BOTTOM_BY_ID[selection.chicaBottom] || CHICA_BOTTOMS[0]
+      : CHICA_BOTTOMS[0];
+  const chicaFinalTouch = selection?.chicaFinalTouch
+    ? CHICA_FINAL_TOUCH_BY_ID[selection.chicaFinalTouch] || null
+    : null;
+
+  return {
+    top,
+    bottom,
+    finalTouch,
+    palette,
+    chica: {
+      top: chicaTop,
+      bottom: chicaBottom,
+      finalTouch: chicaFinalTouch,
+      isOnePiece,
+      active: Boolean(chicaTop),
+    },
+  };
 }
 
 export function describeOutfit(selection) {
-  const { top, bottom, finalTouch, palette } = resolveSelection(selection);
-  const parts = [];
-  if (top) parts.push(top.name);
-  if (bottom) parts.push(bottom.name);
-  if (finalTouch) parts.push(finalTouch.name);
-  if (parts.length === 0) return 'Wala pang napiling outfit.';
-  const base = parts.join(', ');
+  const { top, bottom, finalTouch, palette, chica } = resolveSelection(selection);
+  const chicoParts = [];
+  if (top) chicoParts.push(top.name);
+  if (bottom) chicoParts.push(bottom.name);
+  if (finalTouch) chicoParts.push(finalTouch.name);
+
+  const segments = [];
+  if (chicoParts.length) segments.push(`Chico: ${chicoParts.join(', ')}`);
+
+  if (chica.active) {
+    const chicaParts = [chica.top.name];
+    if (chica.bottom) chicaParts.push(chica.bottom.name);
+    if (chica.finalTouch) chicaParts.push(chica.finalTouch.name);
+    segments.push(`Chica: ${chicaParts.join(', ')}`);
+  }
+
+  if (segments.length === 0) return 'Wala pang napiling outfit.';
+  const base = segments.join(' | ');
   return palette ? `${base}. Matching palette: ${palette.name}.` : `${base}.`;
 }

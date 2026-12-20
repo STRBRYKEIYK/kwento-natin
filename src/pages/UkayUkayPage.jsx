@@ -4,6 +4,10 @@ import { libraryHref } from './libraryData.js';
 import {
   BOTTOMS,
   CATEGORIES,
+  CHICA_BOTTOMS,
+  CHICA_CATEGORIES,
+  CHICA_FINAL_TOUCH,
+  CHICA_TOPS,
   FOOTWEAR,
   HERO_IMAGE,
   PALETTES,
@@ -35,7 +39,7 @@ function SelectionCheck({ selected }) {
   );
 }
 
-function ProductCard({ item, selected, onSelect, aspectClass }) {
+function ProductCard({ item, selected, onSelect, aspectClass, paletteMatch }) {
   const [imgFailed, setImgFailed] = useState(false);
 
   return (
@@ -43,7 +47,7 @@ function ProductCard({ item, selected, onSelect, aspectClass }) {
       type="button"
       role="radio"
       aria-checked={selected}
-      className={`uk-item-card${selected ? ' is-selected' : ''}`}
+      className={`uk-item-card${selected ? ' is-selected' : ''}${paletteMatch ? ' is-palette-match' : ''}`}
       onClick={() => onSelect(item.id)}
     >
       <span className={`uk-item-media ${aspectClass}`}>
@@ -69,6 +73,7 @@ function ProductCard({ item, selected, onSelect, aspectClass }) {
         <SelectionCheck selected={selected} />
       </span>
       <span className="uk-item-meta">
+        {paletteMatch ? <span className="uk-palette-match-pill">Bagay sa palette</span> : null}
         <span className="uk-item-name">{item.name}</span>
         <span className="uk-item-note">{item.shortNote}</span>
         <span className="uk-item-state">{selected ? 'Selected' : 'Piliin'}</span>
@@ -79,16 +84,26 @@ function ProductCard({ item, selected, onSelect, aspectClass }) {
 
 export default function UkayUkayPage() {
   const room = useFittingRoom();
-  const { selection, resolved, activeCategory, setActiveCategory } = room;
+  const {
+    selection,
+    resolved,
+    activeCategory,
+    setActiveCategory,
+    chicaActiveCategory,
+    setChicaActiveCategory,
+  } = room;
 
-  const fittingHeadingRef = useRef(null);
   const paletteHeadingRef = useRef(null);
+  const fittingHeadingRef = useRef(null);
+  const chicaHeadingRef = useRef(null);
   const lookbookHeadingRef = useRef(null);
   const keepsakeHeadingRef = useRef(null);
   const letterHeadingRef = useRef(null);
   const fittingSectionRef = useRef(null);
+  const chicaSectionRef = useRef(null);
   const tabRefs = useRef({});
-  const [showMobileBar, setShowMobileBar] = useState(false);
+  const chicaTabRefs = useRef({});
+  const [mobileBarContext, setMobileBarContext] = useState(null);
 
   useEffect(() => {
     const prevTitle = document.title;
@@ -103,21 +118,59 @@ export default function UkayUkayPage() {
   }, []);
 
   useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined' || !fittingSectionRef.current) return;
+    if (typeof IntersectionObserver === 'undefined') return;
+    const states = { fitting: false, chica: false };
+    const sync = () => {
+      if (states.chica) setMobileBarContext('chica');
+      else if (states.fitting) setMobileBarContext('chico');
+      else setMobileBarContext(null);
+    };
     const observer = new IntersectionObserver(
       entries => {
-        const entry = entries[0];
-        setShowMobileBar(Boolean(entry?.isIntersecting));
+        for (const entry of entries) {
+          if (entry.target === fittingSectionRef.current) states.fitting = entry.isIntersecting;
+          if (entry.target === chicaSectionRef.current) states.chica = entry.isIntersecting;
+        }
+        sync();
       },
-      { threshold: 0.12 },
+      { threshold: 0.14 },
     );
-    observer.observe(fittingSectionRef.current);
+    if (fittingSectionRef.current) observer.observe(fittingSectionRef.current);
+    if (chicaSectionRef.current) observer.observe(chicaSectionRef.current);
     return () => observer.disconnect();
   }, []);
 
-  const handleEnterFitting = useCallback(() => {
+  const handleEnterPalette = useCallback(() => {
+    scrollAndFocus(paletteHeadingRef.current);
+  }, []);
+
+  const handleGoFitting = useCallback(() => {
     scrollAndFocus(fittingHeadingRef.current);
   }, []);
+
+  const handleAutoMatchFromPalette = useCallback(() => {
+    if (!selection.palette) return;
+    room.applyPalettePreset(selection.palette);
+    scrollAndFocus(fittingHeadingRef.current);
+  }, [room, selection.palette]);
+
+  const handleSkipPalette = useCallback(() => {
+    room.selectPalette(null);
+    scrollAndFocus(fittingHeadingRef.current);
+  }, [room]);
+
+  const handleGoChica = useCallback(() => {
+    scrollAndFocus(chicaHeadingRef.current);
+  }, []);
+
+  const handleConfirmLook = useCallback(() => {
+    scrollAndFocus(lookbookHeadingRef.current);
+  }, []);
+
+  const handleSkipChica = useCallback(() => {
+    room.skipChicaLook();
+    scrollAndFocus(lookbookHeadingRef.current);
+  }, [room]);
 
   const handleOpenDirectLetter = useCallback(() => {
     room.openDirectLetter();
@@ -133,20 +186,6 @@ export default function UkayUkayPage() {
     });
   }, [room]);
 
-  const handleGoPalette = useCallback(() => {
-    if (!selection.top) return;
-    scrollAndFocus(paletteHeadingRef.current);
-  }, [selection.top]);
-
-  const handleConfirmPalette = useCallback(() => {
-    scrollAndFocus(lookbookHeadingRef.current);
-  }, []);
-
-  const handleSkipPalette = useCallback(() => {
-    room.selectPalette(null);
-    scrollAndFocus(lookbookHeadingRef.current);
-  }, [room]);
-
   const handleGoKeepsake = useCallback(() => {
     scrollAndFocus(keepsakeHeadingRef.current || document.getElementById('keepsakeTitle'));
   }, []);
@@ -158,13 +197,13 @@ export default function UkayUkayPage() {
   const handleReplay = useCallback(() => {
     room.replayAll();
     requestAnimationFrame(() => {
-      scrollAndFocus(fittingHeadingRef.current);
+      scrollAndFocus(paletteHeadingRef.current);
     });
   }, [room]);
 
-  const handleTabKeyDown = useCallback(
-    (event, currentIndex) => {
-      const total = CATEGORIES.length;
+  const makeTabKeyHandler = useCallback((categories, setCategory, refsMap) => {
+    return (event, currentIndex) => {
+      const total = categories.length;
       let nextIndex = null;
       if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % total;
       else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + total) % total;
@@ -172,30 +211,59 @@ export default function UkayUkayPage() {
       else if (event.key === 'End') nextIndex = total - 1;
       if (nextIndex === null) return;
       event.preventDefault();
-      const nextId = CATEGORIES[nextIndex].id;
-      setActiveCategory(nextId);
-      tabRefs.current[nextId]?.focus();
-    },
-    [setActiveCategory],
+      const nextId = categories[nextIndex].id;
+      setCategory(nextId);
+      refsMap.current[nextId]?.focus();
+    };
+  }, []);
+
+  const handleTabKeyDown = useMemo(
+    () => makeTabKeyHandler(CATEGORIES, setActiveCategory, tabRefs),
+    [makeTabKeyHandler, setActiveCategory],
   );
 
-  const selectedLookList = useMemo(() => {
+  const handleChicaTabKeyDown = useMemo(
+    () => makeTabKeyHandler(CHICA_CATEGORIES, setChicaActiveCategory, chicaTabRefs),
+    [makeTabKeyHandler, setChicaActiveCategory],
+  );
+
+  const isCouple = resolved.chica.active;
+
+  const chicoLookList = useMemo(() => {
     const items = [];
     if (resolved.top) items.push(resolved.top.name);
     if (resolved.bottom) items.push(resolved.bottom.name);
     if (resolved.finalTouch) items.push(resolved.finalTouch.name);
-    if (resolved.palette) items.push(`Our palette: ${resolved.palette.name}`);
     return items;
-  }, [resolved]);
+  }, [resolved.top, resolved.bottom, resolved.finalTouch]);
+
+  const chicaLookList = useMemo(() => {
+    if (!resolved.chica.active) return [];
+    const items = [resolved.chica.top.name];
+    if (resolved.chica.bottom) items.push(resolved.chica.bottom.name);
+    if (resolved.chica.finalTouch) items.push(resolved.chica.finalTouch.name);
+    return items;
+  }, [resolved.chica]);
 
   const backHref = libraryHref('/ukay-ukay');
   const activeCatMeta = CATEGORIES.find(cat => cat.id === activeCategory) || CATEGORIES[0];
+  const activeChicaCatMeta =
+    CHICA_CATEGORIES.find(cat => cat.id === chicaActiveCategory) || CHICA_CATEGORIES[0];
 
   const categoryComplete = {
     top: Boolean(selection.top),
     bottom: Boolean(selection.bottom),
     finalTouch: true,
   };
+
+  const chicaCategoryComplete = {
+    top: Boolean(selection.chicaTop),
+    bottom: Boolean(resolved.chica.isOnePiece || selection.chicaBottom),
+    finalTouch: true,
+  };
+
+  const matchesPalette = item =>
+    Boolean(selection.palette && item.palettes?.includes(selection.palette));
 
   return (
     <div className="uk-page" lang="tl">
@@ -225,20 +293,20 @@ export default function UkayUkayPage() {
               </h1>
               <p className="uk-hero-lead">
                 ASAWAAAA KOOOO! MAY ISA PA POO AKONG FITTING SESSION PARA SA&rsquo;YOOO! PERO NGAYONG
-                GABI, IKAW NA POO ANG OFFICIAL STYLIST NG CHICOOO MOOOO!
+                GABI, IKAW NA POO ANG OFFICIAL STYLIST NATING DALAWAAAA!
               </p>
               <p className="uk-hero-sub">
-                Pili ka po ng isusuot natin sa isang imaginary date — tapos may munting surprise sa
-                pocket ko.
+                Pili muna po tayo ng color palette (lalo na sa Wednesday movie date natin!), tapos
+                i-style mo si Chico at ang sarili mo — may munting surprise din sa pocket ko.
               </p>
 
               <div className="uk-hero-actions">
                 <button
                   type="button"
                   className="uk-btn uk-btn--gold"
-                  onClick={handleEnterFitting}
+                  onClick={handleEnterPalette}
                 >
-                  Pili tayo ng damit
+                  Pili muna ng color palette
                 </button>
                 <button
                   type="button"
@@ -271,7 +339,100 @@ export default function UkayUkayPage() {
       </header>
 
       <main className="uk-main">
-        {/* Scene B — Interactive fitting room */}
+        {/* Scene B — STEP 1: Color Palette FIRST (Doomsday Green featured!) */}
+        <section
+          id="palette"
+          className="uk-section uk-section--cream"
+          aria-labelledby="paletteTitle"
+        >
+          <div className="uk-shell">
+            <div className="uk-section-head">
+              <p className="uk-section-eyebrow">Step 1 · Color palette</p>
+              <h2 id="paletteTitle" ref={paletteHeadingRef} tabIndex={-1} className="uk-section-title">
+                Anong color palette natin, ASAWAAAA?
+              </h2>
+              <p className="uk-section-copy">
+                Pili muna po tayo ng color motif — lalo na sa Wednesday, Avengers: Doomsday cinema
+                date natin at napag-usapan na nating green tayong dalawaaa! HSHSHSHHSSH!
+              </p>
+            </div>
+
+            <div
+              className="uk-palette-grid"
+              role="radiogroup"
+              aria-label="Pumili ng color palette natin"
+            >
+              {PALETTES.map(palette => {
+                const selected = selection.palette === palette.id;
+                const isDoomsday = palette.id === 'doomsday-green';
+                return (
+                  <button
+                    key={palette.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    className={`uk-palette-card${selected ? ' is-selected' : ''}${isDoomsday ? ' is-featured' : ''}`}
+                    onClick={() => room.selectPalette(palette.id)}
+                  >
+                    <span className="uk-palette-swatches" aria-hidden="true">
+                      {palette.colors.map(color => (
+                        <span
+                          key={color.label}
+                          className="uk-palette-band"
+                          style={{ backgroundColor: color.hex }}
+                        />
+                      ))}
+                    </span>
+                    <span className="uk-palette-body">
+                      {palette.badge ? <span className="uk-palette-badge">{palette.badge}</span> : null}
+                      <span className="uk-palette-head">
+                        <span className="uk-palette-name">{palette.name}</span>
+                        <SelectionCheck selected={selected} />
+                      </span>
+                      <span className="uk-palette-colors">
+                        {palette.colors.map(c => c.label).join(' · ')}
+                      </span>
+                      <span className="uk-palette-state">{selected ? 'Selected' : 'Piliin'}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {resolved.palette ? (
+              <p className="uk-palette-reaction" role="status">
+                &ldquo;{resolved.palette.note}&rdquo;
+              </p>
+            ) : null}
+
+            <div className="uk-stage-next uk-stage-next--centered">
+              <button
+                type="button"
+                className="uk-btn uk-btn--primary"
+                onClick={handleAutoMatchFromPalette}
+                disabled={!selection.palette}
+              >
+                Auto-match our outfits
+              </button>
+              <button
+                type="button"
+                className="uk-btn uk-btn--secondary"
+                onClick={handleGoFitting}
+              >
+                Pili tayo ng damit <span aria-hidden="true">→</span>
+              </button>
+              <button
+                type="button"
+                className="uk-text-action"
+                onClick={handleSkipPalette}
+              >
+                Skip palette muna
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Scene C — STEP 2: Chico's Fitting Room */}
         <section
           id="fitting"
           ref={fittingSectionRef}
@@ -280,18 +441,20 @@ export default function UkayUkayPage() {
         >
           <div className="uk-shell">
             <div className="uk-section-head">
-              <p className="uk-section-eyebrow">Fitting room</p>
+              <p className="uk-section-eyebrow">Step 2 · Para kay Chico</p>
               <h2 id="fittingTitle" ref={fittingHeadingRef} tabIndex={-1} className="uk-section-title">
                 Anong bagay kay Chico?
               </h2>
               <p className="uk-section-copy">
-                Pili ka po ng top, tapos kumpletuhin natin ang look!
+                {resolved.palette
+                  ? `May "${resolved.palette.name}" badge yung mga bagay sa napili mong palette!`
+                  : 'Pili ka po ng top, tapos kumpletuhin natin ang look ni Chico!'}
               </p>
             </div>
 
             <div className="uk-atelier">
               <div className="uk-atelier-controls">
-                <div className="uk-tablist" role="tablist" aria-label="Mga kategorya ng damit">
+                <div className="uk-tablist" role="tablist" aria-label="Mga kategorya ng damit ni Chico">
                   {CATEGORIES.map((category, index) => {
                     const isActive = activeCategory === category.id;
                     const done = categoryComplete[category.id];
@@ -331,7 +494,7 @@ export default function UkayUkayPage() {
                   aria-labelledby="uk-tab-top"
                   hidden={activeCategory !== 'top'}
                 >
-                  <div className="uk-card-grid uk-card-grid--tops" role="radiogroup" aria-label="Pumili ng top">
+                  <div className="uk-card-grid uk-card-grid--tops" role="radiogroup" aria-label="Pumili ng top ni Chico">
                     {TOPS.map(item => (
                       <ProductCard
                         key={item.id}
@@ -339,6 +502,7 @@ export default function UkayUkayPage() {
                         selected={selection.top === item.id}
                         onSelect={room.selectTop}
                         aspectClass="is-tall"
+                        paletteMatch={matchesPalette(item)}
                       />
                     ))}
                   </div>
@@ -351,7 +515,7 @@ export default function UkayUkayPage() {
                   aria-labelledby="uk-tab-bottom"
                   hidden={activeCategory !== 'bottom'}
                 >
-                  <div className="uk-card-grid uk-card-grid--three" role="radiogroup" aria-label="Pumili ng bottom">
+                  <div className="uk-card-grid uk-card-grid--two" role="radiogroup" aria-label="Pumili ng bottom ni Chico">
                     {BOTTOMS.map(item => (
                       <ProductCard
                         key={item.id}
@@ -359,6 +523,7 @@ export default function UkayUkayPage() {
                         selected={selection.bottom === item.id}
                         onSelect={room.selectBottom}
                         aspectClass="is-portrait"
+                        paletteMatch={matchesPalette(item)}
                       />
                     ))}
                   </div>
@@ -374,7 +539,7 @@ export default function UkayUkayPage() {
                   <div
                     className="uk-card-grid uk-card-grid--shoes"
                     role="radiogroup"
-                    aria-label="Pumili ng final touch"
+                    aria-label="Pumili ng final touch ni Chico"
                   >
                     {FOOTWEAR.map(item => (
                       <ProductCard
@@ -383,6 +548,7 @@ export default function UkayUkayPage() {
                         selected={selection.finalTouch === item.id}
                         onSelect={room.selectFinalTouch}
                         aspectClass="is-square"
+                        paletteMatch={matchesPalette(item)}
                       />
                     ))}
                     <button
@@ -418,7 +584,7 @@ export default function UkayUkayPage() {
                     <p>
                       {resolved.top
                         ? resolved.top.reaction
-                        : 'Walang maling choice po, ASAWAAAA. Pili ka muna ng top para mabuo ang look!'}
+                        : 'Walang maling choice po, ASAWAAAA. Pili ka muna ng top para mabuo ang look ni Chico!'}
                     </p>
                   </div>
 
@@ -436,10 +602,9 @@ export default function UkayUkayPage() {
                   <button
                     type="button"
                     className="uk-btn uk-btn--primary"
-                    onClick={handleGoPalette}
-                    disabled={!selection.top}
+                    onClick={handleGoChica}
                   >
-                    Match tayo? <span aria-hidden="true">→</span>
+                    Sunod: Para kay Chica naman <span aria-hidden="true">→</span>
                   </button>
                   <button
                     type="button"
@@ -452,130 +617,330 @@ export default function UkayUkayPage() {
               </div>
 
               <div className="uk-atelier-preview">
-                <LookboardPreview selection={selection} resolved={resolved} variant="studio" />
+                <LookboardPreview
+                  selection={selection}
+                  resolved={resolved}
+                  subject="chico"
+                  variant="studio"
+                />
               </div>
             </div>
           </div>
         </section>
 
-        {/* Scene C — Optional matching-look studio */}
+        {/* Scene D — STEP 3: Chica's Own Fitting Room */}
         <section
-          id="palette"
+          id="chica-fitting"
+          ref={chicaSectionRef}
           className="uk-section uk-section--cream"
-          aria-labelledby="paletteTitle"
+          aria-labelledby="chicaTitle"
         >
           <div className="uk-shell">
             <div className="uk-section-head">
-              <p className="uk-section-eyebrow">Optional step</p>
-              <h2 id="paletteTitle" ref={paletteHeadingRef} tabIndex={-1} className="uk-section-title">
-                Match tayo, ASAWAAAA?
+              <p className="uk-section-eyebrow">Step 3 · Para kay Chica</p>
+              <h2 id="chicaTitle" ref={chicaHeadingRef} tabIndex={-1} className="uk-section-title">
+                Ikaw naman, ASAWAAAA!
               </h2>
               <p className="uk-section-copy">
-                IKAW NA RIN POO ANG PIPILI KUNG ANONG PALETTE NATIN. HSHSHSHHSSH!
+                Piliin din natin ang look ng magandang stylist ko — para bagay na bagay tayong
+                dalawa!
               </p>
             </div>
 
-            <div className="uk-palette-grid" role="radiogroup" aria-label="Pumili ng matching color palette">
-              {PALETTES.map(palette => {
-                const selected = selection.palette === palette.id;
-                return (
-                  <button
-                    key={palette.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    className={`uk-palette-card${selected ? ' is-selected' : ''}`}
-                    onClick={() => room.selectPalette(palette.id)}
+            <div className="uk-atelier">
+              <div className="uk-atelier-controls">
+                <div className="uk-tablist" role="tablist" aria-label="Mga kategorya ng damit ni Chica">
+                  {CHICA_CATEGORIES.map((category, index) => {
+                    const isActive = chicaActiveCategory === category.id;
+                    const done = chicaCategoryComplete[category.id];
+                    return (
+                      <button
+                        key={category.id}
+                        ref={el => {
+                          chicaTabRefs.current[category.id] = el;
+                        }}
+                        id={`uk-chica-tab-${category.id}`}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        aria-controls={`uk-chica-panel-${category.id}`}
+                        tabIndex={isActive ? 0 : -1}
+                        className={`uk-tab${isActive ? ' is-active' : ''}`}
+                        onClick={() => setChicaActiveCategory(category.id)}
+                        onKeyDown={event => handleChicaTabKeyDown(event, index)}
+                      >
+                        <span>{category.label}</span>
+                        {done ? (
+                          <span className="uk-tab-dot" aria-hidden="true">
+                            ●
+                          </span>
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <p className="uk-category-hint">{activeChicaCatMeta.hint}</p>
+
+                {/* Chica Top / Dress panel */}
+                <div
+                  id="uk-chica-panel-top"
+                  role="tabpanel"
+                  aria-labelledby="uk-chica-tab-top"
+                  hidden={chicaActiveCategory !== 'top'}
+                >
+                  <div
+                    className="uk-card-grid uk-card-grid--tops"
+                    role="radiogroup"
+                    aria-label="Pumili ng top o dress ni Chica"
                   >
-                    <span className="uk-palette-swatches" aria-hidden="true">
-                      {palette.colors.map(color => (
-                        <span
-                          key={color.label}
-                          className="uk-palette-band"
-                          style={{ backgroundColor: color.hex }}
-                        />
-                      ))}
-                    </span>
-                    <span className="uk-palette-body">
-                      <span className="uk-palette-head">
-                        <span className="uk-palette-name">{palette.name}</span>
-                        <SelectionCheck selected={selected} />
+                    {CHICA_TOPS.map(item => (
+                      <ProductCard
+                        key={item.id}
+                        item={item}
+                        selected={selection.chicaTop === item.id}
+                        onSelect={room.selectChicaTop}
+                        aspectClass="is-tall"
+                        paletteMatch={matchesPalette(item)}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                {/* Chica Bottom panel */}
+                <div
+                  id="uk-chica-panel-bottom"
+                  role="tabpanel"
+                  aria-labelledby="uk-chica-tab-bottom"
+                  hidden={chicaActiveCategory !== 'bottom'}
+                >
+                  {resolved.chica.isOnePiece ? (
+                    <div className="uk-one-piece-banner" role="status">
+                      <strong>One-piece dress ang pinili mo!</strong>
+                      <p>
+                        Hindi na kailangan ng bottom para sa {resolved.chica.top?.name} — pwede ka
+                        nang dumiretso sa Shoes &amp; Bag!
+                      </p>
+                    </div>
+                  ) : null}
+                  <div
+                    className="uk-card-grid uk-card-grid--two"
+                    role="radiogroup"
+                    aria-label="Pumili ng bottom ni Chica"
+                  >
+                    {CHICA_BOTTOMS.map(item => (
+                      <ProductCard
+                        key={item.id}
+                        item={item}
+                        selected={!resolved.chica.isOnePiece && selection.chicaBottom === item.id}
+                        onSelect={id => {
+                          room.selectChicaBottom(id);
+                          if (resolved.chica.isOnePiece) {
+                            room.selectChicaTop('chica-green-white');
+                          }
+                        }}
+                        aspectClass="is-portrait"
+                        paletteMatch={matchesPalette(item)}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                {/* Chica Shoes & Bag panel */}
+                <div
+                  id="uk-chica-panel-finalTouch"
+                  role="tabpanel"
+                  aria-labelledby="uk-chica-tab-finalTouch"
+                  hidden={chicaActiveCategory !== 'finalTouch'}
+                >
+                  <div
+                    className="uk-card-grid uk-card-grid--tops"
+                    role="radiogroup"
+                    aria-label="Pumili ng sapatos o bag ni Chica"
+                  >
+                    {CHICA_FINAL_TOUCH.map(item => (
+                      <ProductCard
+                        key={item.id}
+                        item={item}
+                        selected={selection.chicaFinalTouch === item.id}
+                        onSelect={room.selectChicaFinalTouch}
+                        aspectClass="is-square"
+                        paletteMatch={matchesPalette(item)}
+                      />
+                    ))}
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={selection.chicaFinalTouch === null}
+                      className={`uk-item-card uk-item-card--simple${selection.chicaFinalTouch === null ? ' is-selected' : ''}`}
+                      onClick={() => room.selectChicaFinalTouch(null)}
+                    >
+                      <span className="uk-item-media is-square uk-simple-surface">
+                        <span className="uk-simple-symbol" aria-hidden="true">
+                          —
+                        </span>
+                        <span className="uk-simple-label">Effortless lang</span>
+                        <SelectionCheck selected={selection.chicaFinalTouch === null} />
                       </span>
-                      <span className="uk-palette-colors">
-                        {palette.colors.map(c => c.label).join(' · ')}
+                      <span className="uk-item-meta">
+                        <span className="uk-item-name">Keep it simple</span>
+                        <span className="uk-item-note">No extra shoes or bag.</span>
+                        <span className="uk-item-state">
+                          {selection.chicaFinalTouch === null ? 'Selected' : 'Piliin'}
+                        </span>
                       </span>
-                      <span className="uk-palette-state">{selected ? 'Selected' : 'Piliin'}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="uk-reaction-box">
+                  <div className="uk-reaction-copy">
+                    <span className="uk-reaction-label">
+                      {resolved.chica.active
+                        ? `${resolved.chica.top.name}, bagay na bagay!`
+                        : 'Sabi ni Chico'}
                     </span>
+                    <p>
+                      {resolved.chica.active
+                        ? resolved.chica.top.reaction
+                        : 'Optional lang po ito! Pili ka ng top o dress para mabuo ang couple lookbook natin, o pindutin ang “Match kay Chico”.'}
+                    </p>
+                  </div>
+
+                  <div className="uk-utility-actions">
+                    <button
+                      type="button"
+                      className="uk-btn uk-btn--secondary"
+                      onClick={room.matchChicaToChico}
+                    >
+                      Match kay Chico
+                    </button>
+                    <button
+                      type="button"
+                      className="uk-btn uk-btn--ghost-light"
+                      onClick={room.surpriseChicaLook}
+                    >
+                      Surprise look
+                    </button>
+                  </div>
+                </div>
+
+                <div className="uk-stage-next">
+                  <button
+                    type="button"
+                    className="uk-btn uk-btn--primary"
+                    onClick={handleConfirmLook}
+                    disabled={!selection.top}
+                  >
+                    Ito na ang look natin
                   </button>
-                );
-              })}
-            </div>
+                  <button
+                    type="button"
+                    className="uk-btn uk-btn--secondary"
+                    onClick={handleSkipChica}
+                    disabled={!selection.top}
+                  >
+                    Chico lang muna
+                  </button>
+                </div>
+              </div>
 
-            {resolved.palette ? (
-              <p className="uk-palette-reaction" role="status">
-                &ldquo;{resolved.palette.note}&rdquo;
-              </p>
-            ) : null}
-
-            <div className="uk-stage-next uk-stage-next--centered">
-              <button
-                type="button"
-                className="uk-btn uk-btn--primary"
-                onClick={handleConfirmPalette}
-                disabled={!selection.top}
-              >
-                Ito na ang look natin
-              </button>
-              <button
-                type="button"
-                className="uk-btn uk-btn--secondary"
-                onClick={handleSkipPalette}
-                disabled={!selection.top}
-              >
-                Chico lang muna
-              </button>
+              <div className="uk-atelier-preview">
+                <LookboardPreview
+                  selection={selection}
+                  resolved={resolved}
+                  subject="chica"
+                  variant="studio"
+                />
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Scene D — Mini fashion reveal */}
+        {/* Scene E — Couple (or Solo) Fashion Reveal */}
         <section
           id="lookbook"
           className="uk-section uk-section--parchment"
           aria-labelledby="lookbookTitle"
         >
           <div className="uk-shell">
-            <div className="uk-reveal-spread">
-              <div className="uk-reveal-board">
-                <LookboardPreview selection={selection} resolved={resolved} variant="reveal" />
-              </div>
+            {isCouple ? (
+              <div className="uk-couple-reveal">
+                <div className="uk-section-head uk-couple-reveal-head">
+                  <p className="uk-section-eyebrow">The couple reveal</p>
+                  <h2 id="lookbookTitle" ref={lookbookHeadingRef} tabIndex={-1} className="uk-section-title">
+                    Ready na po ang couple OOTD natin!
+                  </h2>
+                  <p className="uk-reveal-lead">
+                    ASAWAAAA KOOOO! ITO NA POO YUNG MATCHING LOOK NATING DALAWAAAA! YUNG SUSUNOD NA
+                    MAGKASAMA TAYO, IKAW NA POO ANG MAG-CHECK KUNG BAGAY BA SA&rsquo;KIN IN PERSON —
+                    PERO SIGURADO AKONG IKAW ANG PINAKAMAGANDA. HSHSHSHHSSH!
+                  </p>
+                </div>
 
-              <div className="uk-reveal-copy">
-                <p className="uk-section-eyebrow">The reveal</p>
-                <h2 id="lookbookTitle" ref={lookbookHeadingRef} tabIndex={-1} className="uk-section-title">
-                  Ready na po ang model mo!
-                </h2>
-                <p className="uk-reveal-lead">
-                  ASAWAAAA KOOOO! ITO NA POO YUNG PINILI MONG LOOK PARA SA CHICOOO MOOOO! YUNG SUSUNOD
-                  NA MAGKASAMA TAYO, IKAW NA POO ANG MAG-CHECK KUNG BAGAY BA SA&rsquo;KIN IN PERSON.
-                  HSHSHSHHSSH!
-                </p>
+                <div className="uk-couple-boards">
+                  <LookboardPreview
+                    selection={selection}
+                    resolved={resolved}
+                    subject="chico"
+                    variant="reveal"
+                  />
+                  <LookboardPreview
+                    selection={selection}
+                    resolved={resolved}
+                    subject="chica"
+                    variant="reveal"
+                  />
+                </div>
 
-                {selectedLookList.length > 0 ? (
-                  <ul className="uk-selected-list" aria-label="Mga napiling piraso">
-                    {selectedLookList.map(line => (
-                      <li key={line}>{line}</li>
-                    ))}
-                  </ul>
+                <div className="uk-couple-summary-lists">
+                  <div>
+                    <h3>Chico</h3>
+                    <ul className="uk-selected-list" aria-label="Mga napiling piraso ni Chico">
+                      {chicoLookList.map(line => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <h3>Chica</h3>
+                    <ul className="uk-selected-list" aria-label="Mga napiling piraso ni Chica">
+                      {chicaLookList.map(line => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                {resolved.palette ? (
+                  <p className="uk-reveal-palette-note">
+                    <span className="uk-swatch-row" aria-hidden="true">
+                      {resolved.palette.colors.map(color => (
+                        <span
+                          key={color.label}
+                          className="uk-swatch-dot"
+                          style={{ backgroundColor: color.hex }}
+                        />
+                      ))}
+                    </span>
+                    Our palette: <strong>{resolved.palette.name}</strong>
+                  </p>
                 ) : null}
 
-                <div className="uk-reveal-actions">
+                <div className="uk-reveal-actions uk-reveal-actions--centered">
                   <button
                     type="button"
                     className="uk-btn uk-btn--secondary"
-                    onClick={handleEnterFitting}
+                    onClick={handleGoFitting}
                   >
-                    Balikan ang fitting room
+                    Palitan ang kay Chico
+                  </button>
+                  <button
+                    type="button"
+                    className="uk-btn uk-btn--secondary"
+                    onClick={handleGoChica}
+                  >
+                    Palitan ang kay Chica
                   </button>
                   <button
                     type="button"
@@ -594,11 +959,75 @@ export default function UkayUkayPage() {
                   </button>
                 </div>
               </div>
-            </div>
+            ) : (
+              <div className="uk-reveal-spread">
+                <div className="uk-reveal-board">
+                  <LookboardPreview
+                    selection={selection}
+                    resolved={resolved}
+                    subject="chico"
+                    variant="reveal"
+                  />
+                </div>
+
+                <div className="uk-reveal-copy">
+                  <p className="uk-section-eyebrow">The reveal</p>
+                  <h2 id="lookbookTitle" ref={lookbookHeadingRef} tabIndex={-1} className="uk-section-title">
+                    Ready na po ang model mo!
+                  </h2>
+                  <p className="uk-reveal-lead">
+                    ASAWAAAA KOOOO! ITO NA POO YUNG PINILI MONG LOOK PARA SA CHICOOO MOOOO! YUNG
+                    SUSUNOD NA MAGKASAMA TAYO, IKAW NA POO ANG MAG-CHECK KUNG BAGAY BA SA&rsquo;KIN
+                    IN PERSON. HSHSHSHHSSH!
+                  </p>
+
+                  {chicoLookList.length > 0 ? (
+                    <ul className="uk-selected-list" aria-label="Mga napiling piraso">
+                      {chicoLookList.map(line => (
+                        <li key={line}>{line}</li>
+                      ))}
+                      {resolved.palette ? <li>Our palette: {resolved.palette.name}</li> : null}
+                    </ul>
+                  ) : null}
+
+                  <div className="uk-reveal-actions">
+                    <button
+                      type="button"
+                      className="uk-btn uk-btn--secondary"
+                      onClick={handleGoFitting}
+                    >
+                      Balikan ang fitting room
+                    </button>
+                    <button
+                      type="button"
+                      className="uk-btn uk-btn--secondary"
+                      onClick={handleGoChica}
+                    >
+                      I-style din si Chica
+                    </button>
+                    <button
+                      type="button"
+                      className="uk-btn uk-btn--primary"
+                      onClick={handleGoKeepsake}
+                      disabled={!selection.top}
+                    >
+                      Gumawa ng lookbook card
+                    </button>
+                    <button
+                      type="button"
+                      className="uk-text-action"
+                      onClick={handleOpenPocket}
+                    >
+                      Buksan ang pocket surprise <span aria-hidden="true">→</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </section>
 
-        {/* Scene E — Chica's Choice keepsake card */}
+        {/* Scene F — Chica's Choice / Couple Keepsake Card */}
         <section
           id="keepsake"
           className="uk-section uk-section--cream"
@@ -616,7 +1045,7 @@ export default function UkayUkayPage() {
           </div>
         </section>
 
-        {/* Scene F — Secret inside the pocket */}
+        {/* Scene G — Secret inside the pocket */}
         <section id="pocket" className="uk-section uk-section--pocket" aria-label="Secret pocket letter">
           <div className="uk-shell">
             <PocketLetter
@@ -638,14 +1067,32 @@ export default function UkayUkayPage() {
         </div>
       </footer>
 
-      {showMobileBar && selection.top ? (
+      {mobileBarContext === 'chico' && selection.top ? (
         <div className="uk-mobile-bar" role="region" aria-label="Current outfit summary">
           <div className="uk-mobile-bar-text">
-            <strong>{resolved.top?.name}</strong>
+            <strong>Chico: {resolved.top?.name}</strong>
             <span>{resolved.bottom?.name}</span>
           </div>
-          <button type="button" className="uk-btn uk-btn--primary uk-mobile-bar-btn" onClick={handleGoPalette}>
-            Ituloy →
+          <button
+            type="button"
+            className="uk-btn uk-btn--primary uk-mobile-bar-btn"
+            onClick={handleGoChica}
+          >
+            Si Chica →
+          </button>
+        </div>
+      ) : mobileBarContext === 'chica' && resolved.chica.active ? (
+        <div className="uk-mobile-bar" role="region" aria-label="Current Chica outfit summary">
+          <div className="uk-mobile-bar-text">
+            <strong>Chica: {resolved.chica.top?.name}</strong>
+            <span>{resolved.chica.bottom ? resolved.chica.bottom.name : 'One-piece dress'}</span>
+          </div>
+          <button
+            type="button"
+            className="uk-btn uk-btn--primary uk-mobile-bar-btn"
+            onClick={handleConfirmLook}
+          >
+            Reveal →
           </button>
         </div>
       ) : null}

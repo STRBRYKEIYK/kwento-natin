@@ -33,7 +33,12 @@ async function assertLayout(page, width, label) {
       .filter(el => {
         const style = getComputedStyle(el);
         const box = el.getBoundingClientRect();
-        return style.display !== 'none' && style.visibility !== 'hidden' && box.width > 0 && box.height > 0;
+        return (
+          style.display !== 'none' &&
+          style.visibility !== 'hidden' &&
+          box.width > 0 &&
+          box.height > 0
+        );
       })
       .map(el => {
         const box = el.getBoundingClientRect();
@@ -81,43 +86,67 @@ try {
     await page.getByRole('heading', { level: 1 }).waitFor();
     await assertLayout(page, width, 'hero');
 
+    // Step 1 — Color Palette FIRST (Doomsday Green)
+    await page.locator('#palette').scrollIntoViewIfNeeded();
+    await page.locator('#palette').getByRole('radio', { name: /Doomsday Green/i }).click();
+    await page.getByText(/GREEN NA GREEN PARA SA WEDNESDAY/i).waitFor();
+    await assertLayout(page, width, 'palette');
+
     if ([320, 390, 1440].includes(width)) {
-      await page.screenshot({ path: `${output}/${width}-hero.png`, fullPage: false });
+      await page.screenshot({ path: `${output}/${width}-palette.png`, fullPage: false });
     }
 
-    // Direct letter path check before selecting any clothes
+    // Direct letter path check before selecting clothes
     await page.locator('.uk-hero').getByRole('button', { name: 'Basahin muna ang sulat' }).click();
     await page.getByText('KAHIT ANONG DAMIT PA ANG MAPILI NATIN').waitFor();
     await assertLayout(page, width, 'direct-letter');
 
-    // Replay reset back to fitting room
+    // Replay reset back to Step 1 Palette
     await page.getByRole('button', { name: 'Ulit tayo' }).click();
-    await page.getByRole('heading', { name: 'Anong bagay kay Chico?' }).waitFor();
+    await page.getByRole('heading', { name: /Anong color palette natin/i }).waitFor();
 
-    // Select a top, bottom, and footwear
-    await page.getByRole('radio', { name: /Navy quarter zip/i }).click();
-    await page.getByRole('tab', { name: /Bottom/i }).click();
-    await page.getByRole('radio', { name: /Straight-cut blue jeans/i }).click();
-    await page.getByRole('tab', { name: /Final touch/i }).click();
-    await page.getByRole('radio', { name: /Warm brown shoes/i }).click();
-    await assertLayout(page, width, 'fitting');
+    // Auto-match via Doomsday Green preset
+    await page.locator('#palette').getByRole('radio', { name: /Doomsday Green/i }).click();
+    await page.getByRole('button', { name: 'Auto-match our outfits' }).click();
+
+    // Step 2 — Check Chico's expanded look
+    await page.locator('#fitting').scrollIntoViewIfNeeded();
+    await page.locator('#fitting').getByRole('radio', { name: /Forest green long sleeves/i }).click();
+    await assertLayout(page, width, 'chico-fitting');
+
+    // Step 3 — Style Chica (test one-piece dress notice + Green & white long sleeves + Ivory skirt + Cream ballet flats)
+    await page.locator('#chica-fitting').scrollIntoViewIfNeeded();
+    await page.locator('#chica-fitting').getByRole('radio', { name: /Sage floral midi dress/i }).click();
+    await page.locator('#uk-chica-tab-bottom').click();
+    await page.getByText(/One-piece dress ang pinili mo!/i).waitFor();
+    await page.locator('#uk-chica-tab-top').click();
+    await page.locator('#chica-fitting').getByRole('radio', { name: /Green & white long sleeves/i }).click();
+    await page.locator('#uk-chica-tab-finalTouch').click();
+    await page.locator('#chica-fitting').getByRole('radio', { name: /Cream ballet flats/i }).click();
+    await assertLayout(page, width, 'chica-fitting');
 
     if ([320, 390, 1440].includes(width)) {
-      await page.locator('#fitting').scrollIntoViewIfNeeded();
       await page.waitForTimeout(200);
-      await page.screenshot({ path: `${output}/${width}-fitting.png`, fullPage: false });
+      await page.screenshot({ path: `${output}/${width}-chica.png`, fullPage: false });
     }
 
-    // Palette pick & confirm
-    await page.getByRole('radio', { name: /Navy & Oatmeal/i }).click();
-    await page.getByRole('button', { name: 'Ito na ang look natin' }).click();
-    await assertLayout(page, width, 'lookbook');
+    // Step 4 — Couple Reveal
+    await page.locator('#lookbook').scrollIntoViewIfNeeded();
+    await page.getByRole('heading', { name: /Ready na po ang couple OOTD natin!/i }).waitFor();
+    await assertLayout(page, width, 'couple-reveal');
 
-    // Real PNG Canvas export verification (on 390 & 1440)
+    if ([320, 390, 1440].includes(width)) {
+      await page.waitForTimeout(200);
+      await page.screenshot({ path: `${output}/${width}-reveal.png`, fullPage: false });
+    }
+
+    // Step 5 — Real Couple PNG Canvas Export (on 390 & 1440)
+    await page.locator('#keepsake').scrollIntoViewIfNeeded();
+    await assertLayout(page, width, 'couple-keepsake');
+
     if (width === 390 || width === 1440) {
-      await page.locator('#keepsake').scrollIntoViewIfNeeded();
       await page.waitForTimeout(250);
-      await page.screenshot({ path: `${output}/${width}-keepsake.png`, fullPage: false });
+      await page.screenshot({ path: `${output}/${width}-keepsake-couple.png`, fullPage: false });
       const [download] = await Promise.all([
         page.waitForEvent('download'),
         page.getByRole('button', { name: 'Save lookbook' }).click(),
@@ -126,31 +155,32 @@ try {
       const chunks = [];
       for await (const chunk of stream) chunks.push(chunk);
       const buffer = Buffer.concat(chunks);
-      assert.ok(buffer.length > 50_000, `${width}px: exported PNG too small (${buffer.length} bytes)`);
+      assert.ok(buffer.length > 50_000, `${width}px: exported Couple PNG too small (${buffer.length} bytes)`);
       assert.equal(buffer[0], 0x89, 'Not a valid PNG header');
       assert.equal(buffer.subarray(1, 4).toString('ascii'), 'PNG', 'Not a valid PNG signature');
+      if (width === 1440) {
+        await writeFile(`${output}/exported-couple-card.png`, buffer);
+      }
     }
 
-    // Pocket reveal & live edit after reveal
+    // Step 6 — Pocket Letter with couple + Doomsday Green margin note
     await page.getByRole('button', { name: 'Buksan ang munting sulat' }).click();
-    await page.getByText('Navy quarter zip ang pinili mo po!').waitFor();
+    await page.getByText(/Forest green long sleeves ang pinili mo po!/i).waitFor();
+    await page.getByText(/Green & white long sleeves para sa magandang asawa ko/i).waitFor();
     await assertLayout(page, width, 'pocket-open');
 
-    if ([320, 390, 1440].includes(width)) {
-      await page.locator('#pocket').scrollIntoViewIfNeeded();
-      await page.waitForTimeout(250);
-      await page.screenshot({ path: `${output}/${width}-pocket.png`, fullPage: false });
-      await page.screenshot({ path: `${output}/${width}-full.png`, fullPage: true });
-    }
+    // Verify "Chico lang muna" cleanly switches back to solo reveal
+    await page.getByRole('button', { name: 'Chico lang muna' }).click();
+    await page.getByRole('heading', { name: /Ready na po ang model mo!/i }).waitFor();
 
-    report.push({ width, height, overflow: false, controls44: true, imagesOk: true });
+    report.push({ width, height, overflow: false, controls44: true, imagesOk: true, coupleFlow: true });
     console.log(`PASS ${width}x${height}`);
     await page.close();
   }
 
   // Test failed-image resilience (letter still opens and reads cleanly)
   const failPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await failPage.route('**/*.webp', route => route.abort());
+  await failPage.route(/\.(?:webp|svg)$/, route => route.abort());
   await failPage.goto(`${host}/ukay-ukay/`, { waitUntil: 'domcontentloaded' });
   await failPage.locator('.uk-hero').getByRole('button', { name: 'Basahin muna ang sulat' }).click();
   await failPage.getByText('May nakatago pala sa pocket ko, ASAWAAAA.').waitFor();

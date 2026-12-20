@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="1024" viewBox="0 0 512 1024" role="img" aria-label="Green and white vintage long sleeve top">
+  <defs>
+    <linearGradient id="cgw-wall" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c98e6d" />
+      <stop offset="52%" stop-color="#b97f5f" />
+      <stop offset="100%" stop-color="#a2684c" />
+    </linearGradient>
+    <radialGradient id="cgw-glow" cx="18%" cy="14%" r="72%">
+      <stop offset="0%" stop-color="#f5d1a6" stop-opacity="0.42" />
+      <stop offset="55%" stop-color="#d89d76" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#9e6448" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="cgw-sunbeam" x1="0%" y1="0%" x2="100%" y2="65%">
+      <stop offset="0%" stop-color="#ffe6c4" stop-opacity="0.28" />
+      <stop offset="60%" stop-color="#f0c495" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#f0c495" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id="cgw-vignette" cx="50%" cy="48%" r="76%">
+      <stop offset="62%" stop-color="#302322" stop-opacity="0" />
+      <stop offset="100%" stop-color="#302322" stop-opacity="0.24" />
+    </radialGradient>
+    <linearGradient id="cgw-wood" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a66f42" />
+      <stop offset="50%" stop-color="#7d4e2a" />
+      <stop offset="100%" stop-color="#5a361b" />
+    </linearGradient>
+    <linearGradient id="cgw-brass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ebd0a5" />
+      <stop offset="55%" stop-color="#b88b55" />
+      <stop offset="100%" stop-color="#75532f" />
+    </linearGradient>
+    <filter id="cgw-shadow" x="-18%" y="-12%" width="144%" height="132%">
+      <feDropShadow dx="10" dy="18" stdDeviation="14" flood-color="#3e2017" flood-opacity="0.34" />
+    </filter>
+    <filter id="cgw-plaster" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" seed="30" result="noise" />
+      <feColorMatrix type="matrix" values="0 0 0 0 0.25  0 0 0 0 0.14  0 0 0 0 0.10  0 0 0 0.065 0" in="noise" result="grain" />
+      <feBlend mode="multiply" in="SourceGraphic" in2="grain" />
+    </filter>
+    <linearGradient id="cgw-surface" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#c38767" />
+      <stop offset="100%" stop-color="#9f6548" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="1024" fill="url(#cgw-wall)" />
+  <rect width="512" height="1024" fill="url(#cgw-glow)" />
+  <!-- Dappled golden-hour sunlight bands -->
+  <g opacity="0.58">
+    <polygon points="-61.44,51.2 266.24,-51.2 348.16,143.36 -30.72,286.72" fill="url(#cgw-sunbeam)" />
+    <polygon points="-61.44,307.2 215.04,184.32 276.48,337.92 -40.96,491.52" fill="url(#cgw-sunbeam)" />
+    <polygon points="40.96,552.96 266.24,450.56 307.2,552.96 30.72,675.84" fill="url(#cgw-sunbeam)" />
+  </g>
+  <rect width="512" height="1024" fill="url(#cgw-vignette)" />
+  <g>
+    <!-- Tiny brass wall pin -->
+    <circle cx="256" cy="172" r="8" fill="url(#cgw-brass)" />
+    <circle cx="254" cy="170" r="2.5" fill="#fff0d4" opacity="0.65" />
+    <!-- Brass hook -->
+    <path d="M 256 174 C 244 176, 244 196, 256 202 C 258 204, 256 214, 256 222" fill="none" stroke="url(#cgw-brass)" stroke-width="5" stroke-linecap="round" />
+    <!-- Wooden shoulders -->
+    <path d="M 256 220 L 144 286 C 136 292, 142 304, 154 304 L 358 304 C 370 304, 376 292, 368 286 Z" fill="url(#cgw-wood)" stroke="#4c2c16" stroke-width="1.5" stroke-opacity="0.45" />
+    <path d="M 166 294 L 346 294" stroke="#442511" stroke-width="3" stroke-opacity="0.35" stroke-linecap="round" />
+  </g>
+  <g filter="url(#cgw-shadow)">
+    <!-- Back collar shadow -->
+    <path d="M 192 272 Q 256 306 320 272 Q 290 250 256 250 Q 222 250 192 272 Z" fill="#2c4433" />
+    <!-- Left forest-green raglan sleeve -->
+    <path d="M 194 272 L 106 332 L 58 672 L 116 680 L 154 452 L 158 340 Z" fill="#3b5a45" stroke="#283d2e" stroke-width="1.5" stroke-opacity="0.4" />
+    <!-- Right forest-green raglan sleeve -->
+    <path d="M 318 272 L 406 332 L 454 672 L 396 680 L 358 452 L 354 340 Z" fill="#35523f" stroke="#283d2e" stroke-width="1.5" stroke-opacity="0.4" />
+    <!-- Left & right cuffs -->
+    <path d="M 58 666 L 116 674 L 114 700 L 56 692 Z" fill="#2f4938" />
+    <path d="M 396 674 L 454 666 L 456 692 L 398 700 Z" fill="#2b4232" />
+    <!-- Cream cotton torso -->
+    <path d="M 194 272 Q 256 318 318 272 L 356 356 L 368 690 Q 256 712 144 690 L 156 356 Z" fill="#f3ebdc" stroke="#c8b99f" stroke-width="1.5" />
+    <!-- Soft green stripes accent across mid torso -->
+    <g fill="#4c6e56" opacity="0.88">
+      <path d="M 152 468 Q 256 480 360 468 L 362 496 Q 256 508 150 496 Z" />
+      <path d="M 149 536 Q 256 548 363 536 L 364 560 Q 256 572 148 560 Z" />
+      <path d="M 146 604 Q 256 616 366 604 L 367 624 Q 256 636 145 624 Z" />
+    </g>
+    <!-- Soft folds -->
+    <path d="M 188 336 Q 198 520 184 684" fill="none" stroke="#d5c6ae" stroke-width="5" stroke-linecap="round" opacity="0.45" />
+    <path d="M 324 342 Q 314 520 328 684" fill="none" stroke="#d5c6ae" stroke-width="4" stroke-linecap="round" opacity="0.38" />
+    <!-- Ribbed green collar trim -->
+    <path d="M 190 272 Q 256 322 322 272" fill="none" stroke="#3b5a45" stroke-width="14" stroke-linecap="round" />
+    <path d="M 190 272 Q 256 322 322 272" fill="none" stroke="#294030" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.55" />
+    <!-- Hem stitch -->
+    <path d="M 146 680 Q 256 702 366 680" fill="none" stroke="#b9a88c" stroke-width="1.5" stroke-dasharray="5 4" />
+  </g>
+</svg>

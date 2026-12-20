@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="1024" viewBox="0 0 512 1024" role="img" aria-label="Sage floral vintage midi dress">
+  <defs>
+    <linearGradient id="csd-wall" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c98e6d" />
+      <stop offset="52%" stop-color="#b97f5f" />
+      <stop offset="100%" stop-color="#a2684c" />
+    </linearGradient>
+    <radialGradient id="csd-glow" cx="18%" cy="14%" r="72%">
+      <stop offset="0%" stop-color="#f5d1a6" stop-opacity="0.42" />
+      <stop offset="55%" stop-color="#d89d76" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#9e6448" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="csd-sunbeam" x1="0%" y1="0%" x2="100%" y2="65%">
+      <stop offset="0%" stop-color="#ffe6c4" stop-opacity="0.28" />
+      <stop offset="60%" stop-color="#f0c495" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#f0c495" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id="csd-vignette" cx="50%" cy="48%" r="76%">
+      <stop offset="62%" stop-color="#302322" stop-opacity="0" />
+      <stop offset="100%" stop-color="#302322" stop-opacity="0.24" />
+    </radialGradient>
+    <linearGradient id="csd-wood" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a66f42" />
+      <stop offset="50%" stop-color="#7d4e2a" />
+      <stop offset="100%" stop-color="#5a361b" />
+    </linearGradient>
+    <linearGradient id="csd-brass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ebd0a5" />
+      <stop offset="55%" stop-color="#b88b55" />
+      <stop offset="100%" stop-color="#75532f" />
+    </linearGradient>
+    <filter id="csd-shadow" x="-18%" y="-12%" width="144%" height="132%">
+      <feDropShadow dx="10" dy="18" stdDeviation="14" flood-color="#3e2017" flood-opacity="0.34" />
+    </filter>
+    <filter id="csd-plaster" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" seed="23" result="noise" />
+      <feColorMatrix type="matrix" values="0 0 0 0 0.25  0 0 0 0 0.14  0 0 0 0 0.10  0 0 0 0.065 0" in="noise" result="grain" />
+      <feBlend mode="multiply" in="SourceGraphic" in2="grain" />
+    </filter>
+    <linearGradient id="csd-surface" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#c38767" />
+      <stop offset="100%" stop-color="#9f6548" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="1024" fill="url(#csd-wall)" />
+  <rect width="512" height="1024" fill="url(#csd-glow)" />
+  <!-- Dappled golden-hour sunlight bands -->
+  <g opacity="0.58">
+    <polygon points="-61.44,51.2 266.24,-51.2 348.16,143.36 -30.72,286.72" fill="url(#csd-sunbeam)" />
+    <polygon points="-61.44,307.2 215.04,184.32 276.48,337.92 -40.96,491.52" fill="url(#csd-sunbeam)" />
+    <polygon points="40.96,552.96 266.24,450.56 307.2,552.96 30.72,675.84" fill="url(#csd-sunbeam)" />
+  </g>
+  <rect width="512" height="1024" fill="url(#csd-vignette)" />
+  <g>
+    <!-- Tiny brass wall pin -->
+    <circle cx="256" cy="108" r="8" fill="url(#csd-brass)" />
+    <circle cx="254" cy="106" r="2.5" fill="#fff0d4" opacity="0.65" />
+    <!-- Brass hook -->
+    <path d="M 256 110 C 244 112, 244 132, 256 138 C 258 140, 256 150, 256 158" fill="none" stroke="url(#csd-brass)" stroke-width="5" stroke-linecap="round" />
+    <!-- Wooden shoulders -->
+    <path d="M 256 156 L 144 222 C 136 228, 142 240, 154 240 L 358 240 C 370 240, 376 228, 368 222 Z" fill="url(#csd-wood)" stroke="#4c2c16" stroke-width="1.5" stroke-opacity="0.45" />
+    <path d="M 166 230 L 346 230" stroke="#442511" stroke-width="3" stroke-opacity="0.35" stroke-linecap="round" />
+  </g>
+  <g filter="url(#csd-shadow)">
+    <!-- Back neck -->
+    <path d="M 206 226 Q 256 266 306 226 Q 280 212 256 212 Q 232 212 206 226 Z" fill="#52624c" />
+    <!-- Short puff sleeves -->
+    <path d="M 192 228 C 142 238, 124 294, 136 338 Q 168 348 186 330 L 194 282 Z" fill="#899c82" stroke="#53664d" stroke-width="1.4" stroke-opacity="0.45" />
+    <path d="M 320 228 C 370 238, 388 294, 376 338 Q 344 348 326 330 L 318 282 Z" fill="#7c8f75" stroke="#53664d" stroke-width="1.4" stroke-opacity="0.45" />
+    <!-- Bodice -->
+    <path d="M 192 228 Q 256 298 320 228 L 328 386 Q 256 400 184 386 Z" fill="#8ea187" stroke="#53664d" stroke-width="1.4" stroke-opacity="0.4" />
+    <!-- Gathered waist seam -->
+    <path d="M 184 384 Q 256 402 328 384" fill="none" stroke="#54664e" stroke-width="5" />
+    <!-- Flowy A-line midi skirt -->
+    <path d="M 184 388 Q 140 620 112 858 Q 256 894 400 858 Q 372 620 328 388 Q 256 406 184 388 Z" fill="#8ea187" stroke="#53664d" stroke-width="1.5" stroke-opacity="0.45" />
+    <!-- Skirt pleat folds -->
+    <path d="M 214 396 Q 194 630 166 868" fill="none" stroke="#5c6e55" stroke-width="7" opacity="0.28" />
+    <path d="M 256 402 Q 254 640 250 876" fill="none" stroke="#a6b99f" stroke-width="9" opacity="0.26" />
+    <path d="M 298 396 Q 318 630 344 868" fill="none" stroke="#5c6e55" stroke-width="7" opacity="0.28" />
+    <!-- Delicate botanical cream blossoms -->
+    <g transform="translate(215,290)" opacity="0.82"><circle cx="-4" cy="-3" r="4" fill="#f7efe0"/><circle cx="4" cy="-3" r="4" fill="#f7efe0"/><circle cx="0" cy="4" r="4" fill="#f7efe0"/><circle cx="-4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="0" cy="0" r="2.6" fill="#d9b26f"/></g>
+    <g transform="translate(295,308)" opacity="0.82"><circle cx="-4" cy="-3" r="4" fill="#f7efe0"/><circle cx="4" cy="-3" r="4" fill="#f7efe0"/><circle cx="0" cy="4" r="4" fill="#f7efe0"/><circle cx="-4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="0" cy="0" r="2.6" fill="#d9b26f"/></g>
+    <g transform="translate(248,344)" opacity="0.82"><circle cx="-4" cy="-3" r="4" fill="#f7efe0"/><circle cx="4" cy="-3" r="4" fill="#f7efe0"/><circle cx="0" cy="4" r="4" fill="#f7efe0"/><circle cx="-4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="0" cy="0" r="2.6" fill="#d9b26f"/></g>
+    <g transform="translate(202,392)" opacity="0.82"><circle cx="-4" cy="-3" r="4" fill="#f7efe0"/><circle cx="4" cy="-3" r="4" fill="#f7efe0"/><circle cx="0" cy="4" r="4" fill="#f7efe0"/><circle cx="-4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="0" cy="0" r="2.6" fill="#d9b26f"/></g>
+    <g transform="translate(308,404)" opacity="0.82"><circle cx="-4" cy="-3" r="4" fill="#f7efe0"/><circle cx="4" cy="-3" r="4" fill="#f7efe0"/><circle cx="0" cy="4" r="4" fill="#f7efe0"/><circle cx="-4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="0" cy="0" r="2.6" fill="#d9b26f"/></g>
+    <g transform="translate(262,434)" opacity="0.82"><circle cx="-4" cy="-3" r="4" fill="#f7efe0"/><circle cx="4" cy="-3" r="4" fill="#f7efe0"/><circle cx="0" cy="4" r="4" fill="#f7efe0"/><circle cx="-4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="0" cy="0" r="2.6" fill="#d9b26f"/></g>
+    <g transform="translate(208,486)" opacity="0.82"><circle cx="-4" cy="-3" r="4" fill="#f7efe0"/><circle cx="4" cy="-3" r="4" fill="#f7efe0"/><circle cx="0" cy="4" r="4" fill="#f7efe0"/><circle cx="-4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="0" cy="0" r="2.6" fill="#d9b26f"/></g>
+    <g transform="translate(292,496)" opacity="0.82"><circle cx="-4" cy="-3" r="4" fill="#f7efe0"/><circle cx="4" cy="-3" r="4" fill="#f7efe0"/><circle cx="0" cy="4" r="4" fill="#f7efe0"/><circle cx="-4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="0" cy="0" r="2.6" fill="#d9b26f"/></g>
+    <g transform="translate(242,540)" opacity="0.82"><circle cx="-4" cy="-3" r="4" fill="#f7efe0"/><circle cx="4" cy="-3" r="4" fill="#f7efe0"/><circle cx="0" cy="4" r="4" fill="#f7efe0"/><circle cx="-4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="0" cy="0" r="2.6" fill="#d9b26f"/></g>
+    <g transform="translate(186,566)" opacity="0.82"><circle cx="-4" cy="-3" r="4" fill="#f7efe0"/><circle cx="4" cy="-3" r="4" fill="#f7efe0"/><circle cx="0" cy="4" r="4" fill="#f7efe0"/><circle cx="-4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="0" cy="0" r="2.6" fill="#d9b26f"/></g>
+    <g transform="translate(326,568)" opacity="0.82"><circle cx="-4" cy="-3" r="4" fill="#f7efe0"/><circle cx="4" cy="-3" r="4" fill="#f7efe0"/><circle cx="0" cy="4" r="4" fill="#f7efe0"/><circle cx="-4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="0" cy="0" r="2.6" fill="#d9b26f"/></g>
+    <g transform="translate(264,594)" opacity="0.82"><circle cx="-4" cy="-3" r="4" fill="#f7efe0"/><circle cx="4" cy="-3" r="4" fill="#f7efe0"/><circle cx="0" cy="4" r="4" fill="#f7efe0"/><circle cx="-4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="0" cy="0" r="2.6" fill="#d9b26f"/></g>
+    <g transform="translate(210,636)" opacity="0.82"><circle cx="-4" cy="-3" r="4" fill="#f7efe0"/><circle cx="4" cy="-3" r="4" fill="#f7efe0"/><circle cx="0" cy="4" r="4" fill="#f7efe0"/><circle cx="-4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="0" cy="0" r="2.6" fill="#d9b26f"/></g>
+    <g transform="translate(312,646)" opacity="0.82"><circle cx="-4" cy="-3" r="4" fill="#f7efe0"/><circle cx="4" cy="-3" r="4" fill="#f7efe0"/><circle cx="0" cy="4" r="4" fill="#f7efe0"/><circle cx="-4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="0" cy="0" r="2.6" fill="#d9b26f"/></g>
+    <g transform="translate(168,694)" opacity="0.82"><circle cx="-4" cy="-3" r="4" fill="#f7efe0"/><circle cx="4" cy="-3" r="4" fill="#f7efe0"/><circle cx="0" cy="4" r="4" fill="#f7efe0"/><circle cx="-4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="0" cy="0" r="2.6" fill="#d9b26f"/></g>
+    <g transform="translate(250,706)" opacity="0.82"><circle cx="-4" cy="-3" r="4" fill="#f7efe0"/><circle cx="4" cy="-3" r="4" fill="#f7efe0"/><circle cx="0" cy="4" r="4" fill="#f7efe0"/><circle cx="-4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="0" cy="0" r="2.6" fill="#d9b26f"/></g>
+    <g transform="translate(344,702)" opacity="0.82"><circle cx="-4" cy="-3" r="4" fill="#f7efe0"/><circle cx="4" cy="-3" r="4" fill="#f7efe0"/><circle cx="0" cy="4" r="4" fill="#f7efe0"/><circle cx="-4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="0" cy="0" r="2.6" fill="#d9b26f"/></g>
+    <g transform="translate(200,756)" opacity="0.82"><circle cx="-4" cy="-3" r="4" fill="#f7efe0"/><circle cx="4" cy="-3" r="4" fill="#f7efe0"/><circle cx="0" cy="4" r="4" fill="#f7efe0"/><circle cx="-4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="0" cy="0" r="2.6" fill="#d9b26f"/></g>
+    <g transform="translate(292,764)" opacity="0.82"><circle cx="-4" cy="-3" r="4" fill="#f7efe0"/><circle cx="4" cy="-3" r="4" fill="#f7efe0"/><circle cx="0" cy="4" r="4" fill="#f7efe0"/><circle cx="-4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="0" cy="0" r="2.6" fill="#d9b26f"/></g>
+    <g transform="translate(358,774)" opacity="0.82"><circle cx="-4" cy="-3" r="4" fill="#f7efe0"/><circle cx="4" cy="-3" r="4" fill="#f7efe0"/><circle cx="0" cy="4" r="4" fill="#f7efe0"/><circle cx="-4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="0" cy="0" r="2.6" fill="#d9b26f"/></g>
+    <g transform="translate(150,780)" opacity="0.82"><circle cx="-4" cy="-3" r="4" fill="#f7efe0"/><circle cx="4" cy="-3" r="4" fill="#f7efe0"/><circle cx="0" cy="4" r="4" fill="#f7efe0"/><circle cx="-4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="0" cy="0" r="2.6" fill="#d9b26f"/></g>
+    <g transform="translate(234,818)" opacity="0.82"><circle cx="-4" cy="-3" r="4" fill="#f7efe0"/><circle cx="4" cy="-3" r="4" fill="#f7efe0"/><circle cx="0" cy="4" r="4" fill="#f7efe0"/><circle cx="-4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="0" cy="0" r="2.6" fill="#d9b26f"/></g>
+    <g transform="translate(324,814)" opacity="0.82"><circle cx="-4" cy="-3" r="4" fill="#f7efe0"/><circle cx="4" cy="-3" r="4" fill="#f7efe0"/><circle cx="0" cy="4" r="4" fill="#f7efe0"/><circle cx="-4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="0" cy="0" r="2.6" fill="#d9b26f"/></g>
+    <g transform="translate(184,846)" opacity="0.82"><circle cx="-4" cy="-3" r="4" fill="#f7efe0"/><circle cx="4" cy="-3" r="4" fill="#f7efe0"/><circle cx="0" cy="4" r="4" fill="#f7efe0"/><circle cx="-4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="4" cy="3" r="3.6" fill="#f7efe0"/><circle cx="0" cy="0" r="2.6" fill="#d9b26f"/></g>
+    <!-- Sweetheart bow detail -->
+    <path d="M 256 286 L 238 308 M 256 286 L 274 308" stroke="#f5ecdd" stroke-width="3" stroke-linecap="round" />
+    <circle cx="256" cy="285" r="4" fill="#f5ecdd" />
+    <!-- Hem stitch -->
+    <path d="M 116 848 Q 256 884 396 848" fill="none" stroke="#52644c" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.55" />
+  </g>
+</svg>

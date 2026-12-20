@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="1024" viewBox="0 0 512 1024" role="img" aria-label="Sage green vintage top shirt">
+  <defs>
+    <linearGradient id="cgt-wall" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c98e6d" />
+      <stop offset="52%" stop-color="#b97f5f" />
+      <stop offset="100%" stop-color="#a2684c" />
+    </linearGradient>
+    <radialGradient id="cgt-glow" cx="18%" cy="14%" r="72%">
+      <stop offset="0%" stop-color="#f5d1a6" stop-opacity="0.42" />
+      <stop offset="55%" stop-color="#d89d76" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#9e6448" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="cgt-sunbeam" x1="0%" y1="0%" x2="100%" y2="65%">
+      <stop offset="0%" stop-color="#ffe6c4" stop-opacity="0.28" />
+      <stop offset="60%" stop-color="#f0c495" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#f0c495" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id="cgt-vignette" cx="50%" cy="48%" r="76%">
+      <stop offset="62%" stop-color="#302322" stop-opacity="0" />
+      <stop offset="100%" stop-color="#302322" stop-opacity="0.24" />
+    </radialGradient>
+    <linearGradient id="cgt-wood" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a66f42" />
+      <stop offset="50%" stop-color="#7d4e2a" />
+      <stop offset="100%" stop-color="#5a361b" />
+    </linearGradient>
+    <linearGradient id="cgt-brass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ebd0a5" />
+      <stop offset="55%" stop-color="#b88b55" />
+      <stop offset="100%" stop-color="#75532f" />
+    </linearGradient>
+    <filter id="cgt-shadow" x="-18%" y="-12%" width="144%" height="132%">
+      <feDropShadow dx="10" dy="18" stdDeviation="14" flood-color="#3e2017" flood-opacity="0.34" />
+    </filter>
+    <filter id="cgt-plaster" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" seed="27" result="noise" />
+      <feColorMatrix type="matrix" values="0 0 0 0 0.25  0 0 0 0 0.14  0 0 0 0 0.10  0 0 0 0.065 0" in="noise" result="grain" />
+      <feBlend mode="multiply" in="SourceGraphic" in2="grain" />
+    </filter>
+    <linearGradient id="cgt-surface" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#c38767" />
+      <stop offset="100%" stop-color="#9f6548" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="1024" fill="url(#cgt-wall)" />
+  <rect width="512" height="1024" fill="url(#cgt-glow)" />
+  <!-- Dappled golden-hour sunlight bands -->
+  <g opacity="0.58">
+    <polygon points="-61.44,51.2 266.24,-51.2 348.16,143.36 -30.72,286.72" fill="url(#cgt-sunbeam)" />
+    <polygon points="-61.44,307.2 215.04,184.32 276.48,337.92 -40.96,491.52" fill="url(#cgt-sunbeam)" />
+    <polygon points="40.96,552.96 266.24,450.56 307.2,552.96 30.72,675.84" fill="url(#cgt-sunbeam)" />
+  </g>
+  <rect width="512" height="1024" fill="url(#cgt-vignette)" />
+  <g>
+    <!-- Tiny brass wall pin -->
+    <circle cx="256" cy="198" r="8" fill="url(#cgt-brass)" />
+    <circle cx="254" cy="196" r="2.5" fill="#fff0d4" opacity="0.65" />
+    <!-- Brass hook -->
+    <path d="M 256 200 C 244 202, 244 222, 256 228 C 258 230, 256 240, 256 248" fill="none" stroke="url(#cgt-brass)" stroke-width="5" stroke-linecap="round" />
+    <!-- Wooden shoulders -->
+    <path d="M 256 246 L 144 312 C 136 318, 142 330, 154 330 L 358 330 C 370 330, 376 318, 368 312 Z" fill="url(#cgt-wood)" stroke="#4c2c16" stroke-width="1.5" stroke-opacity="0.45" />
+    <path d="M 166 320 L 346 320" stroke="#442511" stroke-width="3" stroke-opacity="0.35" stroke-linecap="round" />
+  </g>
+  <g filter="url(#cgt-shadow)">
+    <path d="M 194 298 Q 256 330 318 298 Q 288 278 256 278 Q 224 278 194 298 Z" fill="#51624c" />
+    <!-- Body -->
+    <path d="M 194 298 L 112 342 L 64 468 L 128 498 L 154 434 L 148 708 Q 256 728 364 708 L 358 434 L 384 498 L 448 468 L 400 342 L 318 298 Q 256 346 194 298 Z" fill="#7c9278" stroke="#53664f" stroke-width="1.5" stroke-opacity="0.45" />
+    <!-- Highlight & gentle drape folds -->
+    <path d="M 194 298 L 112 342 L 154 434 L 194 420 Z" fill="#90a68b" opacity="0.28" />
+    <path d="M 194 378 Q 204 550 188 700" fill="none" stroke="#5c7157" stroke-width="6" stroke-linecap="round" opacity="0.35" />
+    <path d="M 318 378 Q 308 550 324 700" fill="none" stroke="#5c7157" stroke-width="6" stroke-linecap="round" opacity="0.35" />
+    <path d="M 254 388 Q 260 540 250 706" fill="none" stroke="#a2b79e" stroke-width="5" stroke-linecap="round" opacity="0.26" />
+    <!-- Soft crew neckline rib -->
+    <path d="M 192 298 Q 256 348 320 298" fill="none" stroke="#6c8268" stroke-width="16" stroke-linecap="round" />
+    <path d="M 196 298 Q 256 342 316 298" fill="none" stroke="#4d5f49" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.55" />
+    <!-- Cute small chest pocket -->
+    <path d="M 284 426 L 332 426 L 332 476 Q 308 488 284 476 Z" fill="#758b71" stroke="#53664f" stroke-width="1.4" stroke-opacity="0.6" />
+    <line x1="284" y1="436" x2="332" y2="436" stroke="#53664f" stroke-width="1" stroke-dasharray="3 3" opacity="0.5" />
+    <!-- Sleeve & bottom hem stitch -->
+    <path d="M 150 696 Q 256 716 362 696" fill="none" stroke="#4d5f49" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.6" />
+    <path d="M 70 460 L 128 486" fill="none" stroke="#4d5f49" stroke-width="1.4" stroke-dasharray="4 3" opacity="0.6" />
+    <path d="M 384 486 L 442 460" fill="none" stroke="#4d5f49" stroke-width="1.4" stroke-dasharray="4 3" opacity="0.6" />
+  </g>
+</svg>

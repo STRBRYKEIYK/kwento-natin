@@ -54,20 +54,44 @@ function GarmentSlot({ item, label, className, placeholderText }) {
   );
 }
 
-export default function LookboardPreview({ selection, resolved, variant = 'studio' }) {
-  const { top, bottom, finalTouch, palette } = resolved;
-  const twoPiece = !finalTouch;
+export default function LookboardPreview({
+  selection,
+  resolved,
+  subject = 'chico',
+  variant = 'studio',
+}) {
+  const isChica = subject === 'chica';
+  const top = isChica ? resolved.chica.top : resolved.top;
+  const bottom = isChica ? resolved.chica.bottom : resolved.bottom;
+  const finalTouch = isChica ? resolved.chica.finalTouch : resolved.finalTouch;
+  const isOnePiece = isChica && resolved.chica.isOnePiece;
+  const palette = resolved.palette;
+
+  const pieceCount = [top, bottom, finalTouch].filter(Boolean).length;
+  const layoutClass =
+    pieceCount === 1
+      ? 'is-one-piece'
+      : !bottom || !finalTouch
+        ? 'is-two-piece'
+        : '';
+
+  const eyebrow = isChica ? 'Para kay Chica' : 'Styled by Chica';
+  const topRole = isChica ? (isOnePiece ? 'Dress' : 'Top') : 'Top';
+  const finalRole = isChica ? 'Shoes & Bag' : 'Final touch';
+  const topPlaceholder = isChica
+    ? 'Pili ka ng top o dress mo, ASAWAAAA'
+    : 'Pili ka muna ng top, ASAWAAAA';
 
   return (
     <div
-      className={`uk-lookboard uk-lookboard--${variant}${twoPiece ? ' is-two-piece' : ''}`}
+      className={`uk-lookboard uk-lookboard--${variant} ${layoutClass}${isChica ? ' is-chica' : ''}`}
       role="region"
-      aria-label={`Outfit preview: ${describeOutfit(selection)}`}
+      aria-label={`${isChica ? "Chica's" : "Chico's"} outfit preview: ${describeOutfit(selection)}`}
     >
       <div className="uk-lookboard-head">
-        <span className="uk-lookboard-eyebrow">Styled by Chica</span>
+        <span className="uk-lookboard-eyebrow">{eyebrow}</span>
         <span className="uk-lookboard-meta">
-          {finalTouch ? '3 pieces' : '2 pieces'}
+          {pieceCount} {pieceCount === 1 ? 'piece' : 'pieces'}
           {palette ? ` · ${palette.name}` : ''}
         </span>
       </div>
@@ -75,22 +99,24 @@ export default function LookboardPreview({ selection, resolved, variant = 'studi
       <div className="uk-board-grid">
         <GarmentSlot
           item={top}
-          label="Top"
+          label={topRole}
           className="uk-board-slot--top"
-          placeholderText="Pili ka muna ng top, ASAWAAAA"
+          placeholderText={topPlaceholder}
         />
-        <GarmentSlot
-          item={bottom}
-          label="Bottom"
-          className="uk-board-slot--bottom"
-          placeholderText="Bottom"
-        />
+        {bottom ? (
+          <GarmentSlot
+            item={bottom}
+            label="Bottom"
+            className="uk-board-slot--bottom"
+            placeholderText="Bottom"
+          />
+        ) : null}
         {finalTouch ? (
           <GarmentSlot
             item={finalTouch}
-            label="Final touch"
+            label={finalRole}
             className="uk-board-slot--shoe"
-            placeholderText="Final touch"
+            placeholderText={finalRole}
           />
         ) : null}
       </div>

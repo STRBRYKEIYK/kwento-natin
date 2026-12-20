@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="800" viewBox="0 0 640 800" role="img" aria-label="Mocha corduroy button-front A-line midi skirt">
+  <defs>
+    <linearGradient id="csm-wall" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c98e6d" />
+      <stop offset="52%" stop-color="#b97f5f" />
+      <stop offset="100%" stop-color="#a2684c" />
+    </linearGradient>
+    <radialGradient id="csm-glow" cx="18%" cy="14%" r="72%">
+      <stop offset="0%" stop-color="#f5d1a6" stop-opacity="0.42" />
+      <stop offset="55%" stop-color="#d89d76" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#9e6448" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="csm-sunbeam" x1="0%" y1="0%" x2="100%" y2="65%">
+      <stop offset="0%" stop-color="#ffe6c4" stop-opacity="0.28" />
+      <stop offset="60%" stop-color="#f0c495" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#f0c495" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id="csm-vignette" cx="50%" cy="48%" r="76%">
+      <stop offset="62%" stop-color="#302322" stop-opacity="0" />
+      <stop offset="100%" stop-color="#302322" stop-opacity="0.24" />
+    </radialGradient>
+    <linearGradient id="csm-wood" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a66f42" />
+      <stop offset="50%" stop-color="#7d4e2a" />
+      <stop offset="100%" stop-color="#5a361b" />
+    </linearGradient>
+    <linearGradient id="csm-brass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ebd0a5" />
+      <stop offset="55%" stop-color="#b88b55" />
+      <stop offset="100%" stop-color="#75532f" />
+    </linearGradient>
+    <filter id="csm-shadow" x="-18%" y="-12%" width="144%" height="132%">
+      <feDropShadow dx="10" dy="18" stdDeviation="14" flood-color="#3e2017" flood-opacity="0.34" />
+    </filter>
+    <filter id="csm-plaster" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" seed="32" result="noise" />
+      <feColorMatrix type="matrix" values="0 0 0 0 0.25  0 0 0 0 0.14  0 0 0 0 0.10  0 0 0 0.065 0" in="noise" result="grain" />
+      <feBlend mode="multiply" in="SourceGraphic" in2="grain" />
+    </filter>
+    <linearGradient id="csm-surface" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#c38767" />
+      <stop offset="100%" stop-color="#9f6548" />
+    </linearGradient>
+  </defs>
+  <rect width="640" height="800" fill="url(#csm-wall)" />
+  <rect width="640" height="800" fill="url(#csm-glow)" />
+  <!-- Dappled golden-hour sunlight bands -->
+  <g opacity="0.58">
+    <polygon points="-76.8,40 332.8,-40 435.20000000000005,112.00000000000001 -38.4,224.00000000000003" fill="url(#csm-sunbeam)" />
+    <polygon points="-76.8,240 268.8,144 345.6,264 -51.2,384" fill="url(#csm-sunbeam)" />
+    <polygon points="51.2,432 332.8,352 384,432 38.4,528" fill="url(#csm-sunbeam)" />
+  </g>
+  <rect width="640" height="800" fill="url(#csm-vignette)" />
+  <g>
+    <circle cx="320" cy="74" r="9" fill="url(#csm-brass)" />
+    <circle cx="318" cy="72" r="2.8" fill="#fff0d4" opacity="0.7" />
+    <path d="M 320 78 C 306 80, 306 106, 320 114 L 320 140" fill="none" stroke="url(#csm-brass)" stroke-width="5.5" stroke-linecap="round" />
+    <rect x="182" y="136" width="276" height="24" rx="5" fill="url(#csm-wood)" stroke="#4c2c16" stroke-width="1.5" stroke-opacity="0.45" />
+    <!-- Two brass clips -->
+    <rect x="212" y="154" width="20" height="36" rx="4" fill="url(#csm-brass)" stroke="#5c3e1f" stroke-width="1.2" />
+    <rect x="408" y="154" width="20" height="36" rx="4" fill="url(#csm-brass)" stroke="#5c3e1f" stroke-width="1.2" />
+  </g>
+  <g filter="url(#csm-shadow)">
+    <rect x="200" y="182" width="240" height="32" rx="4" fill="#68432d" stroke="#3e2517" stroke-width="1.4" />
+    <path d="M 200 212 L 116 668 Q 320 712 524 668 L 440 212 Z" fill="#784f37" stroke="#422819" stroke-width="1.5" />
+    <!-- Fine corduroy wales -->
+    <g stroke="#5e3c28" stroke-width="2" opacity="0.32">
+      <line x1="208" y1="214" x2="128" y2="668" /><line x1="222" y1="214" x2="152" y2="668" /><line x1="236" y1="214" x2="176" y2="668" /><line x1="250" y1="214" x2="200" y2="668" /><line x1="264" y1="214" x2="224" y2="668" /><line x1="278" y1="214" x2="248" y2="668" /><line x1="292" y1="214" x2="272" y2="668" /><line x1="306" y1="214" x2="296" y2="668" /><line x1="320" y1="214" x2="320" y2="668" /><line x1="334" y1="214" x2="344" y2="668" /><line x1="348" y1="214" x2="368" y2="668" /><line x1="362" y1="214" x2="392" y2="668" /><line x1="376" y1="214" x2="416" y2="668" /><line x1="390" y1="214" x2="440" y2="668" /><line x1="404" y1="214" x2="464" y2="668" /><line x1="418" y1="214" x2="488" y2="668" /><line x1="432" y1="214" x2="512" y2="668" />
+    </g>
+    <!-- Center button placket -->
+    <rect x="304" y="212" width="32" height="474" fill="#6b452f" stroke="#492d1c" stroke-width="1.2" opacity="0.92" />
+    <circle cx="320" cy="242" r="7.5" fill="#472d1c" stroke="#9e7454" stroke-width="1.2"/>
+    <circle cx="320" cy="312" r="7.5" fill="#472d1c" stroke="#9e7454" stroke-width="1.2"/>
+    <circle cx="320" cy="384" r="7.5" fill="#472d1c" stroke="#9e7454" stroke-width="1.2"/>
+    <circle cx="320" cy="456" r="7.5" fill="#472d1c" stroke="#9e7454" stroke-width="1.2"/>
+    <circle cx="320" cy="528" r="7.5" fill="#472d1c" stroke="#9e7454" stroke-width="1.2"/>
+    <circle cx="320" cy="600" r="7.5" fill="#472d1c" stroke="#9e7454" stroke-width="1.2"/>
+    <!-- Side patch pockets -->
+    <path d="M 192 276 L 260 276 L 254 352 Q 220 368 184 352 Z" fill="#6f4932" stroke="#4a2e1d" stroke-width="1.3" opacity="0.88" />
+    <path d="M 380 276 L 448 276 L 456 352 Q 420 368 386 352 Z" fill="#6f4932" stroke="#4a2e1d" stroke-width="1.3" opacity="0.88" />
+    <path d="M 120 656 Q 320 698 520 656" fill="none" stroke="#442919" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.65" />
+  </g>
+</svg>

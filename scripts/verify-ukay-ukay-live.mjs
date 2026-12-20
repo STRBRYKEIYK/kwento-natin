@@ -18,13 +18,31 @@ const webpAssets = [
   'scenes/ukay-ukay-top-cream.webp',
   'scenes/ukay-ukay-top-mocha.webp',
   'scenes/ukay-ukay-top-olive.webp',
+  'scenes/ukay-ukay-top-sage-polo.webp',
+  'scenes/ukay-ukay-top-forest.webp',
   'scenes/ukay-ukay-bottom-taupe.webp',
   'scenes/ukay-ukay-bottom-denim.webp',
   'scenes/ukay-ukay-bottom-dark.webp',
+  'scenes/ukay-ukay-bottom-ivory.webp',
   'scenes/ukay-ukay-shoe-white.webp',
   'scenes/ukay-ukay-shoe-brown.webp',
   'scenes/ukay-ukay-shoe-black.webp',
   'scenes/ukay-ukay-pocket-letter.webp',
+];
+
+const chicaSvgAssets = [
+  'scenes/ukay-ukay-chica-green-white.svg',
+  'scenes/ukay-ukay-chica-green-tee.svg',
+  'scenes/ukay-ukay-chica-dress.svg',
+  'scenes/ukay-ukay-chica-cardigan.svg',
+  'scenes/ukay-ukay-chica-blouse.svg',
+  'scenes/ukay-ukay-chica-skirt-ivory.svg',
+  'scenes/ukay-ukay-chica-pants-ivory.svg',
+  'scenes/ukay-ukay-chica-jeans.svg',
+  'scenes/ukay-ukay-chica-skirt-mocha.svg',
+  'scenes/ukay-ukay-chica-ballet.svg',
+  'scenes/ukay-ukay-chica-maryjanes.svg',
+  'scenes/ukay-ukay-chica-tote.svg',
 ];
 
 const sha = buf => createHash('sha256').update(buf).digest('hex');
@@ -70,11 +88,17 @@ for (const host of hosts) {
     assert.equal(sha(img.bytes), sha(await readFile(`${root}/${rel}`)), `Hash mismatch: ${rel}`);
   }
 
+  for (const rel of chicaSvgAssets) {
+    const svg = await fetchBytes(`${host}/${rel}`);
+    assert.match(svg.type, /image\/svg\+xml/, `Unexpected content-type for ${rel}: ${svg.type}`);
+    assert.equal(sha(svg.bytes), sha(await readFile(`${root}/${rel}`)), `Hash mismatch: ${rel}`);
+  }
+
   // Earlier-route regression checks
   for (const prev of ['/', '/naka-reserve-sayo/', '/maling-caption/']) {
     const res = await fetch(`${host}${prev}`, { signal: AbortSignal.timeout(30000) });
     assert.equal(res.status, 200, `Regression check failed for ${host}${prev}: ${res.status}`);
   }
 
-  console.log(`PASS ${host}/ukay-ukay/ — metadata, chunks, SVG cover, 12 WebPs, and prior routes verified`);
+  console.log(`PASS ${host}/ukay-ukay/ — metadata, chunks, SVG cover, ${webpAssets.length} WebPs, ${chicaSvgAssets.length} Chica SVGs, and prior routes verified`);
 }

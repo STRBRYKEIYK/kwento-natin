@@ -66,12 +66,11 @@ function drawImageCover(ctx, img, x, y, w, h, radius = 14) {
   }
 
   ctx.save();
-  // Soft physical paper mat shadow
   ctx.shadowColor = 'rgba(48, 35, 34, 0.14)';
-  ctx.shadowBlur = 22;
-  ctx.shadowOffsetY = 10;
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 8;
   ctx.fillStyle = '#F6ECE0';
-  drawRoundedRect(ctx, x - 6, y - 6, w + 12, h + 12, radius + 4);
+  drawRoundedRect(ctx, x - 5, y - 5, w + 10, h + 10, radius + 3);
   ctx.fill();
   ctx.restore();
 
@@ -112,8 +111,27 @@ function drawCenteredWrappedText(ctx, text, cx, y, maxWidth, lineHeight) {
   return cursorY;
 }
 
+function drawColumnCollage(ctx, imgs, startX, startY, colW, colH) {
+  const gap = 14;
+  if (imgs.length === 1) {
+    drawImageCover(ctx, imgs[0], startX + 36, startY, colW - 72, colH, 14);
+  } else if (imgs.length === 2) {
+    const halfW = (colW - gap) / 2;
+    drawImageCover(ctx, imgs[0], startX, startY, halfW, colH, 14);
+    drawImageCover(ctx, imgs[1], startX + halfW + gap, startY, halfW, colH, 14);
+  } else {
+    const leftW = Math.round(colW * 0.52);
+    const rightW = colW - leftW - gap;
+    const topH = Math.round(colH * 0.55);
+    const botH = colH - topH - gap;
+    drawImageCover(ctx, imgs[0], startX, startY, leftW, colH, 14);
+    drawImageCover(ctx, imgs[1], startX + leftW + gap, startY, rightW, topH, 14);
+    drawImageCover(ctx, imgs[2], startX + leftW + gap, startY + topH + gap, rightW, botH, 14);
+  }
+}
+
 export async function renderKeepsakeBlob(selection) {
-  const { top, bottom, finalTouch, palette } = resolveSelection(selection);
+  const { top, bottom, finalTouch, palette, chica } = resolveSelection(selection);
   if (!top) {
     throw new Error('Pili ka muna ng top bago gumawa ng lookbook card, ASAWAAAA.');
   }
@@ -131,10 +149,14 @@ export async function renderKeepsakeBlob(selection) {
 
   await waitForFonts();
 
-  const imageList = [top.image, bottom.image];
-  if (finalTouch) imageList.push(finalTouch.image);
-  const loaded = await Promise.all(imageList.map(loadImage));
-  const [topImg, bottomImg, shoeImg] = loaded;
+  const chicoItems = [top, bottom, finalTouch].filter(Boolean);
+  const chicaItems = chica.active
+    ? [chica.top, chica.bottom, chica.finalTouch].filter(Boolean)
+    : [];
+  const [chicoImgs, chicaImgs] = await Promise.all([
+    Promise.all(chicoItems.map(item => loadImage(item.image))),
+    Promise.all(chicaItems.map(item => loadImage(item.image))),
+  ]);
 
   // Warm paper background
   ctx.fillStyle = '#FFF8EE';
@@ -158,6 +180,8 @@ export async function renderKeepsakeBlob(selection) {
   ctx.strokeRect(52, 52, KEEPSAKE_WIDTH - 104, KEEPSAKE_HEIGHT - 104);
   ctx.restore();
 
+  const isCouple = chica.active && chicaImgs.length > 0;
+
   // Masthead
   ctx.textAlign = 'center';
   ctx.fillStyle = '#755E57';
@@ -166,41 +190,88 @@ export async function renderKeepsakeBlob(selection) {
 
   ctx.fillStyle = '#302322';
   ctx.font = '600 72px "Cormorant Garamond", Georgia, "Times New Roman", serif';
-  ctx.fillText("CHICA'S CHOICE", 540, 192);
+  ctx.fillText(isCouple ? 'CHICO & CHICA' : "CHICA'S CHOICE", 540, 192);
 
   ctx.fillStyle = '#9C534E';
   ctx.font = 'italic 30px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('Styled by CHICAAAA', 540, 234);
+  ctx.fillText(isCouple ? "Chica's Choice  ·  Couple Lookbook" : 'Styled by CHICAAAA', 540, 234);
 
   // Divider
   ctx.strokeStyle = 'rgba(185, 128, 98, 0.45)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(220, 260);
-  ctx.lineTo(860, 260);
+  ctx.moveTo(200, 260);
+  ctx.lineTo(880, 260);
   ctx.stroke();
 
-  // Collage board (balanced 3-piece or 2-piece layout)
-  if (shoeImg) {
-    drawImageCover(ctx, topImg, 84, 296, 444, 650, 16);
-    drawImageCover(ctx, bottomImg, 558, 296, 438, 356, 16);
-    drawImageCover(ctx, shoeImg, 558, 678, 438, 268, 16);
+  let cursorY = 1022;
+
+  if (isCouple) {
+    // Column headers
+    ctx.font = '600 20px "DM Sans", system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = '#634E47';
+    ctx.fillText('CHICO', 302, 302);
+    ctx.fillText('CHICA', 778, 302);
+
+    // Subtle vertical divider between both columns
+    ctx.save();
+    ctx.strokeStyle = 'rgba(185, 128, 98, 0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 6]);
+    ctx.beginPath();
+    ctx.moveTo(540, 290);
+    ctx.lineTo(540, 868);
+    ctx.stroke();
+    ctx.restore();
+
+    drawColumnCollage(ctx, chicoImgs, 80, 326, 442, 540);
+    drawColumnCollage(ctx, chicaImgs, 558, 326, 442, 540);
+
+    // Two clean summary lines
+    ctx.fillStyle = '#302322';
+    ctx.font = '600 24px "Cormorant Garamond", Georgia, serif';
+    cursorY = drawCenteredWrappedText(
+      ctx,
+      `Chico: ${chicoItems.map(i => i.name).join(' · ')}`,
+      540,
+      932,
+      880,
+      32,
+    );
+    cursorY = drawCenteredWrappedText(
+      ctx,
+      `Chica: ${chicaItems.map(i => i.name).join(' · ')}`,
+      540,
+      cursorY + 12,
+      880,
+      32,
+    );
   } else {
-    drawImageCover(ctx, topImg, 84, 306, 440, 628, 16);
-    drawImageCover(ctx, bottomImg, 556, 306, 440, 628, 16);
+    // Solo collage board (balanced 3-piece or 2-piece layout)
+    if (chicoImgs[2]) {
+      drawImageCover(ctx, chicoImgs[0], 84, 296, 444, 650, 16);
+      drawImageCover(ctx, chicoImgs[1], 558, 296, 438, 356, 16);
+      drawImageCover(ctx, chicoImgs[2], 558, 678, 438, 268, 16);
+    } else {
+      drawImageCover(ctx, chicoImgs[0], 84, 306, 440, 628, 16);
+      drawImageCover(ctx, chicoImgs[1], 556, 306, 440, 628, 16);
+    }
+
+    ctx.fillStyle = '#302322';
+    ctx.font = '600 32px "Cormorant Garamond", Georgia, serif';
+    cursorY = drawCenteredWrappedText(
+      ctx,
+      chicoItems.map(i => i.name).join('  ·  '),
+      540,
+      1022,
+      860,
+      42,
+    );
   }
-
-  // Piece labels beneath collage
-  const itemNames = [top.name, bottom.name];
-  if (finalTouch) itemNames.push(finalTouch.name);
-
-  ctx.fillStyle = '#302322';
-  ctx.font = '600 32px "Cormorant Garamond", Georgia, serif';
-  let cursorY = drawCenteredWrappedText(ctx, itemNames.join('  ·  '), 540, 1022, 860, 42);
 
   // Optional matching palette row
   if (palette) {
-    const swatchY = cursorY + 26;
+    const swatchY = cursorY + (isCouple ? 26 : 26);
     const totalW = palette.colors.length * 46;
     const startX = 540 - totalW / 2 + 23;
     palette.colors.forEach((color, idx) => {
