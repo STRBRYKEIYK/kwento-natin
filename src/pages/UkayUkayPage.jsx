@@ -17,6 +17,7 @@ import {
   filterByPalette,
 } from '../ukay-ukay/wardrobeData.js';
 import { useFittingRoom } from '../ukay-ukay/useFittingRoom.js';
+import { useUkayUkayAudio } from '../ukay-ukay/useUkayUkayAudio.js';
 import LookboardPreview from '../ukay-ukay/components/LookboardPreview.jsx';
 import KeepsakeCard from '../ukay-ukay/components/KeepsakeCard.jsx';
 import PocketLetter from '../ukay-ukay/components/PocketLetter.jsx';
@@ -134,8 +135,37 @@ function MobileMiniBoard({ resolved, subject, activeCategory, onSelectCategory }
   );
 }
 
+function MusicButton({ bgm, tone = 'light' }) {
+  const label = bgm.playing ? 'I-pause ang tugtog' : 'I-play ang tugtog';
+  return (
+    <button
+      type="button"
+      className={`uk-bgm-btn uk-bgm-btn--${tone}${bgm.playing ? ' is-playing' : ''}${bgm.needsUnlock ? ' is-waiting' : ''}`}
+      aria-label={label}
+      aria-pressed={bgm.playing}
+      onClick={bgm.toggle}
+    >
+      {bgm.playing ? (
+        <span className="uk-bgm-bars" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </span>
+      ) : (
+        <span className="uk-bgm-icon" aria-hidden="true">
+          ♪
+        </span>
+      )}
+      <span className="uk-label-desktop uk-bgm-text">
+        {bgm.playing ? 'Playing' : 'Play music'}
+      </span>
+    </button>
+  );
+}
+
 export default function UkayUkayPage() {
   const room = useFittingRoom();
+  const bgm = useUkayUkayAudio();
   const {
     step,
     goToStep,
@@ -373,7 +403,10 @@ export default function UkayUkayPage() {
                 <span aria-hidden="true">←</span>
                 <span>Library</span>
               </Link>
-              <span className="uk-date-stamp">20 Dec · 11:11 PM</span>
+              <div className="uk-masthead-right">
+                <span className="uk-date-stamp">20 Dec · 11:11 PM</span>
+                <MusicButton bgm={bgm} tone="dark" />
+              </div>
             </nav>
 
             <div className="uk-hero-grid">
@@ -454,19 +487,20 @@ export default function UkayUkayPage() {
                   </span>
                 </div>
 
-                {step !== 'pocket' ? (
-                  <button
-                    type="button"
-                    className="uk-wizard-letter-btn"
-                    aria-label="Basahin ang sulat"
-                    onClick={handleOpenDirectLetter}
-                  >
-                    <span className="uk-label-desktop">Basahin ang sulat</span>
-                    <span className="uk-label-mobile">Sulat</span>
-                  </button>
-                ) : (
-                  <span className="uk-wizard-topbar-spacer" aria-hidden="true" />
-                )}
+                <div className="uk-wizard-topbar-actions">
+                  <MusicButton bgm={bgm} tone={step === 'pocket' ? 'dark' : 'light'} />
+                  {step !== 'pocket' ? (
+                    <button
+                      type="button"
+                      className="uk-wizard-letter-btn"
+                      aria-label="Basahin ang sulat"
+                      onClick={handleOpenDirectLetter}
+                    >
+                      <span className="uk-label-desktop">Basahin ang sulat</span>
+                      <span className="uk-label-mobile">Sulat</span>
+                    </button>
+                  ) : null}
+                </div>
               </div>
 
               <nav aria-label="Wizard steps" className="uk-stepper-nav">

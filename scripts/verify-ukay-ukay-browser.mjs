@@ -104,6 +104,9 @@ try {
     await page.goto(`${host}/ukay-ukay/`, { waitUntil: 'networkidle' });
     await page.getByRole('heading', { level: 1 }).waitFor();
     assert.equal(await page.locator('#palette').count(), 0);
+    // Verify music button exists and meets >= 44x44px
+    const musicBtn = page.locator('.uk-bgm-btn');
+    await musicBtn.waitFor();
     await assertLayout(page, width, height, 'invitation');
     if ([320, 390, 1280, 1440].includes(width)) {
       await page.screenshot({ path: `${output}/${width}-invitation.png`, fullPage: false });

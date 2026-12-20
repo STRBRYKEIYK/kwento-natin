@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
+import { catalog, mediaUrl } from '../functions/src/shared/media.js';
 
 const root = '.firebase-hosting/main';
 const assets = await readdir(`${root}/assets`);
@@ -94,3 +95,13 @@ for (const host of hosts) {
 
   console.log(`PASS ${host}/ukay-ukay/ — metadata, chunks, SVG cover, ${webpAssets.length} WebPs, and prior routes verified`);
 }
+
+// Verify background music MP3 is live on Firebase Storage
+const bgmSha = catalog.paths['/assets/ukay-ukay/bgm.mp3'];
+assert.ok(bgmSha && catalog.objects[bgmSha], 'Missing bgm.mp3 in media-catalog.json');
+const bgmUrl = mediaUrl('/assets/ukay-ukay/bgm.mp3');
+const bgmRes = await fetch(bgmUrl, { method: 'HEAD', signal: AbortSignal.timeout(30000) });
+assert.equal(bgmRes.status, 200, `BGM URL returned HTTP ${bgmRes.status}`);
+assert.match(bgmRes.headers.get('content-type') || '', /audio\/mpeg/);
+assert.equal(Number(bgmRes.headers.get('content-length')), catalog.objects[bgmSha].bytes);
+console.log(`PASS Cloud Storage BGM MP3 verified (${catalog.objects[bgmSha].bytes} bytes)`);

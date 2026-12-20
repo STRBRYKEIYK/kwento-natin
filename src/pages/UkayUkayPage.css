@@ -282,6 +282,109 @@
   color: var(--uk-gold);
 }
 
+.uk-masthead-right,
+.uk-wizard-topbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.uk-bgm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--uk-line);
+  background: transparent;
+  color: var(--uk-plum);
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.uk-bgm-btn:hover {
+  border-color: var(--uk-rose);
+  background: var(--uk-parchment);
+}
+
+.uk-bgm-btn--dark {
+  border-color: rgba(233, 188, 144, 0.42);
+  color: var(--uk-cream-muted);
+  background: rgba(255, 248, 238, 0.06);
+}
+
+.uk-bgm-btn--dark:hover {
+  border-color: var(--uk-gold);
+  background: rgba(233, 188, 144, 0.14);
+  color: var(--uk-paper);
+}
+
+.uk-bgm-btn.is-waiting {
+  border-color: var(--uk-gold);
+  animation: ukBgmPulse 1.8s ease-in-out infinite;
+}
+
+.uk-bgm-icon {
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.uk-bgm-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 13px;
+}
+
+.uk-bgm-bars span {
+  display: block;
+  width: 2.5px;
+  border-radius: 2px;
+  background: currentColor;
+  animation: ukBgmBar 0.9s ease-in-out infinite alternate;
+}
+
+.uk-bgm-bars span:nth-child(1) {
+  height: 6px;
+  animation-delay: 0s;
+}
+
+.uk-bgm-bars span:nth-child(2) {
+  height: 12px;
+  animation-delay: 0.25s;
+}
+
+.uk-bgm-bars span:nth-child(3) {
+  height: 8px;
+  animation-delay: 0.45s;
+}
+
+@keyframes ukBgmBar {
+  from {
+    transform: scaleY(0.45);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes ukBgmPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(233, 188, 144, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(233, 188, 144, 0);
+  }
+}
+
 .uk-date-stamp {
   font-family: var(--uk-mono);
   font-size: clamp(0.68rem, 2vw, 0.78rem);
@@ -2853,6 +2956,19 @@
   .uk-wizard-letter-btn {
     padding-inline: 10px;
     font-size: 0.8rem;
+  }
+
+  .uk-bgm-btn {
+    padding: 0;
+    width: 44px;
+  }
+
+  .uk-masthead-right {
+    gap: 6px;
+  }
+
+  .uk-wizard-topbar-actions {
+    gap: 6px;
   }
 
   .uk-btn {

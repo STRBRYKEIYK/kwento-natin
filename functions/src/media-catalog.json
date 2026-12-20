@@ -10261,6 +10261,15 @@
       "md5": "zirbXYYP/UvEbaUHH9LJXg==",
       "generation": "1797604042725301",
       "verified": true
+    },
+    "f41edc54413e9001fa0a9ef910b90f9cd8881b4dbb24d54c109e559213ff12eb": {
+      "object": "library/sha256/f41edc54413e9001fa0a9ef910b90f9cd8881b4dbb24d54c109e559213ff12eb.mp3",
+      "token": "52f0c517-c9d4-4bc3-97db-1155f7e79016",
+      "bytes": 4508397,
+      "contentType": "audio/mpeg",
+      "md5": "yROuGDsivzyze0M+xlZsOg==",
+      "generation": "1797779469669224",
+      "verified": true
     }
   },
   "paths": {
@@ -11503,7 +11512,8 @@
     "/assets/maling-caption/fruit-chat-send.jpg": "30d624da3cb1d82dfb08b2de3e1e152791aa5cd9801ec9b98efa718432b7a7b6",
     "/assets/maling-caption/fruit-chat-reply.jpg": "2d440e131ea7087f70a46dd72251bbc2a4eb3102bfb144501cc0660d3c708806",
     "/assets/maling-caption/chica-portrait.jpg": "7d5ff8029d13c02d5cb5fc0214cc0232902ace0c1906a1e12ae8d71b2ef33d52",
-    "/assets/maling-caption/the-woman-i-love.mp3": "af7b9ae6647b0ead215db49a919261ece3aa77a9b9420050e8bcf662d4155d93"
+    "/assets/maling-caption/the-woman-i-love.mp3": "af7b9ae6647b0ead215db49a919261ece3aa77a9b9420050e8bcf662d4155d93",
+    "/assets/ukay-ukay/bgm.mp3": "f41edc54413e9001fa0a9ef910b90f9cd8881b4dbb24d54c109e559213ff12eb"
   },
   "sources": {
     "apps/date-scheduler/public/five/img/b1.jpg": "bc38ecbcf22ee471a7d158eb5898e0fd88383d6b0477528b37c485a442d03e96",
@@ -12745,6 +12755,7 @@
     "public/assets/maling-caption/fruit-chat-send.jpg": "30d624da3cb1d82dfb08b2de3e1e152791aa5cd9801ec9b98efa718432b7a7b6",
     "public/assets/maling-caption/fruit-chat-reply.jpg": "2d440e131ea7087f70a46dd72251bbc2a4eb3102bfb144501cc0660d3c708806",
     "public/assets/maling-caption/chica-portrait.jpg": "7d5ff8029d13c02d5cb5fc0214cc0232902ace0c1906a1e12ae8d71b2ef33d52",
-    "public/assets/maling-caption/the-woman-i-love.mp3": "af7b9ae6647b0ead215db49a919261ece3aa77a9b9420050e8bcf662d4155d93"
+    "public/assets/maling-caption/the-woman-i-love.mp3": "af7b9ae6647b0ead215db49a919261ece3aa77a9b9420050e8bcf662d4155d93",
+    "public/assets/ukay-ukay/bgm.mp3": "f41edc54413e9001fa0a9ef910b90f9cd8881b4dbb24d54c109e559213ff12eb"
   }
 }
