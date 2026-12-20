@@ -84,7 +84,7 @@ export default function LookboardPreview({
 
   return (
     <div
-      className={`uk-lookboard uk-lookboard--${variant} ${layoutClass}${isChica ? ' is-chica' : ''}`}
+      className={`uk-lookboard uk-lookboard--${variant} ${layoutClass}${isChica ? ' is-chica' : ''}${top?.isSquare ? ' has-square-top' : ''}`}
       role="region"
       aria-label={`${isChica ? "Chica's" : "Chico's"} outfit preview: ${describeOutfit(selection)}`}
     >

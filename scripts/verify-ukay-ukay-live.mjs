@@ -43,6 +43,16 @@ const webpAssets = [
   'scenes/ukay-ukay-chica-ballet.webp',
   'scenes/ukay-ukay-chica-maryjanes.webp',
   'scenes/ukay-ukay-chica-tote.webp',
+  'scenes/ukay-ukay-doomsday-chico-classic-polo.webp',
+  'scenes/ukay-ukay-doomsday-chico-linen.webp',
+  'scenes/ukay-ukay-doomsday-chico-mandarin.webp',
+  'scenes/ukay-ukay-doomsday-chico-knit-polo.webp',
+  'scenes/ukay-ukay-doomsday-chico-corduroy.webp',
+  'scenes/ukay-ukay-doomsday-chica-classic-polo.webp',
+  'scenes/ukay-ukay-doomsday-chica-linen.webp',
+  'scenes/ukay-ukay-doomsday-chica-mandarin.webp',
+  'scenes/ukay-ukay-doomsday-chica-knit-polo.webp',
+  'scenes/ukay-ukay-doomsday-chica-corduroy.webp',
 ];
 
 const sha = buf => createHash('sha256').update(buf).digest('hex');

@@ -184,8 +184,60 @@ function drawPaletteTile(ctx, palette, theme, x, y, w, h) {
   ctx.restore();
 }
 
-function drawChicoColumn(ctx, imgs, startX, startY, colW, colH, matColor) {
+function drawEditionStampTile(ctx, palette, theme, x, y, w, h) {
+  const isDoomsday = palette?.id === 'doomsday-green';
+  ctx.save();
+  ctx.fillStyle = isDoomsday ? '#1F3D2B' : theme.tileBg;
+  drawRoundedRect(ctx, x, y, w, h, 14);
+  ctx.fill();
+  ctx.strokeStyle = isDoomsday ? 'rgba(245, 239, 228, 0.28)' : theme.innerBorder;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = isDoomsday ? '#C9D8C5' : theme.muted;
+  ctx.font = '600 13px ui-monospace, Menlo, monospace';
+  ctx.fillText(isDoomsday ? 'WED · DEC 23' : 'ISSUE NO.', x + w / 2, y + Math.round(h * 0.36));
+
+  ctx.fillStyle = isDoomsday ? '#F5EFE4' : theme.ink;
+  ctx.font = '600 28px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText(isDoomsday ? 'DOOMSDAY' : '11:11', x + w / 2, y + Math.round(h * 0.56));
+
+  ctx.fillStyle = isDoomsday ? '#C9D8C5' : theme.sub;
+  ctx.font = 'italic 19px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText(isDoomsday ? 'Cinema Date' : '20 Dec 2026', x + w / 2, y + Math.round(h * 0.72));
+  ctx.restore();
+}
+
+function drawChicoColumn(ctx, imgs, palette, theme, startX, startY, colW, colH, topIsSquare = false) {
   const gap = 16;
+  const matColor = theme.mat;
+  if (topIsSquare) {
+    if (imgs.length === 1) {
+      const size = 350;
+      const dx = startX + Math.round((colW - size) / 2);
+      drawImageCover(ctx, imgs[0], dx, startY, size, size, 12, matColor);
+      drawEditionStampTile(ctx, palette, theme, dx, startY + size + gap, size, colH - size - gap);
+    } else if (imgs.length === 2) {
+      const size = 276;
+      const dx = startX + Math.round((colW - size) / 2);
+      const row2H = colH - size - gap;
+      drawImageCover(ctx, imgs[0], dx, startY, size, size, 12, matColor);
+      drawImageCover(ctx, imgs[1], startX, startY + size + gap, row2H, row2H, 12, matColor);
+      drawEditionStampTile(ctx, palette, theme, startX + row2H + gap, startY + size + gap, colW - row2H - gap, row2H);
+    } else {
+      const row1H = 268;
+      const topW = 268;
+      const botW = colW - topW - gap;
+      const row2Y = startY + row1H + gap;
+      const row2H = colH - row1H - gap;
+      drawImageCover(ctx, imgs[0], startX, startY, topW, row1H, 12, matColor);
+      drawImageCover(ctx, imgs[1], startX + topW + gap, startY, botW, row1H, 12, matColor);
+      drawImageCover(ctx, imgs[2], startX, row2Y, row2H, row2H, 12, matColor);
+      drawEditionStampTile(ctx, palette, theme, startX + row2H + gap, row2Y, colW - row2H - gap, row2H);
+    }
+    return;
+  }
   if (imgs.length === 1) {
     drawImageCover(ctx, imgs[0], startX + 36, startY, colW - 72, colH, 12, matColor);
   } else if (imgs.length === 2) {
@@ -387,7 +439,7 @@ export async function renderKeepsakeBlob(
     ctx.stroke();
     ctx.restore();
 
-    drawChicoColumn(ctx, chicoImgs, 80, spreadY, 442, 500, theme.mat);
+    drawChicoColumn(ctx, chicoImgs, palette, theme, 80, spreadY, 442, 500, Boolean(top?.isSquare));
     drawChicaColumn(ctx, chicaImgs, palette, theme, 558, spreadY, 442, 500);
 
     // Structured two-column editorial look credits
@@ -403,7 +455,9 @@ export async function renderKeepsakeBlob(
     footerTopY = creditsY + 168;
   } else {
     const soloY = spreadY + 6;
-    if (chicoImgs[2]) {
+    if (top?.isSquare) {
+      drawChicoColumn(ctx, chicoImgs, palette, theme, 290, soloY, 500, 560, true);
+    } else if (chicoImgs[2]) {
       drawImageCover(ctx, chicoImgs[0], 84, soloY, 444, 610, 14, theme.mat);
       drawImageCover(ctx, chicoImgs[1], 558, soloY, 438, 336, 14, theme.mat);
       drawImageCover(ctx, chicoImgs[2], 558, soloY + 354, 438, 256, 14, theme.mat);

@@ -37,6 +37,20 @@ function CardPhoto({ item, className }) {
   );
 }
 
+function EditionStampTile({ palette }) {
+  const isDoomsday = palette?.id === 'doomsday-green';
+  return (
+    <div
+      className={`uk-card-swatch-tile uk-card-swatch-tile--edition${isDoomsday ? ' is-doomsday' : ''}`}
+      aria-hidden="true"
+    >
+      <span className="uk-edition-kicker">{isDoomsday ? 'WED · DEC 23' : 'ISSUE NO.'}</span>
+      <span className="uk-edition-title">{isDoomsday ? 'DOOMSDAY' : '11:11'}</span>
+      <span className="uk-swatch-tile-label">{isDoomsday ? 'Cinema Date' : '20 Dec 2026'}</span>
+    </div>
+  );
+}
+
 function PaletteSwatchTile({ palette }) {
   if (!palette) {
     return (
@@ -233,7 +247,7 @@ export default function KeepsakeCard({
             {isCouple ? (
               <div className="uk-couple-card-collage">
                 <div
-                  className={`uk-couple-card-col ${
+                  className={`uk-couple-card-col${chicoItems[0]?.isSquare ? ' is-square-top-col' : ''} ${
                     chicoItems.length === 1
                       ? 'is-one'
                       : chicoItems.length === 2
@@ -242,21 +256,43 @@ export default function KeepsakeCard({
                   }`}
                 >
                   <span className="uk-couple-card-label">LOOK 01 · CHICO</span>
-                  <div className="uk-couple-card-grid">
-                    {chicoItems.map((item, idx) => (
-                      <CardPhoto
-                        key={item.id}
-                        item={item}
-                        className={
-                          idx === 0
-                            ? 'uk-card-photo--top'
-                            : idx === 1
-                              ? 'uk-card-photo--bottom'
-                              : 'uk-card-photo--shoe'
-                        }
-                      />
-                    ))}
-                  </div>
+                  {chicoItems[0]?.isSquare ? (
+                    chicoItems.length === 1 ? (
+                      <div className="uk-chica-editorial-grid is-one">
+                        <CardPhoto item={chicoItems[0]} className="uk-card-photo--chica-top" />
+                        <EditionStampTile palette={palette} />
+                      </div>
+                    ) : chicoItems.length === 2 ? (
+                      <div className="uk-chica-editorial-grid is-two">
+                        <CardPhoto item={chicoItems[0]} className="uk-card-photo--chica-dress" />
+                        <CardPhoto item={chicoItems[1]} className="uk-card-photo--chica-extra" />
+                        <EditionStampTile palette={palette} />
+                      </div>
+                    ) : (
+                      <div className="uk-chica-editorial-grid is-three">
+                        <CardPhoto item={chicoItems[0]} className="uk-card-photo--chica-top" />
+                        <CardPhoto item={chicoItems[1]} className="uk-card-photo--chica-bottom" />
+                        <CardPhoto item={chicoItems[2]} className="uk-card-photo--chica-extra" />
+                        <EditionStampTile palette={palette} />
+                      </div>
+                    )
+                  ) : (
+                    <div className="uk-couple-card-grid">
+                      {chicoItems.map((item, idx) => (
+                        <CardPhoto
+                          key={item.id}
+                          item={item}
+                          className={
+                            idx === 0
+                              ? 'uk-card-photo--top'
+                              : idx === 1
+                                ? 'uk-card-photo--bottom'
+                                : 'uk-card-photo--shoe'
+                          }
+                        />
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div className="uk-couple-card-divider" aria-hidden="true" />

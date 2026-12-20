@@ -63,6 +63,16 @@ const ukayUkayAssets = [
   'scenes/ukay-ukay-chica-ballet.webp',
   'scenes/ukay-ukay-chica-maryjanes.webp',
   'scenes/ukay-ukay-chica-tote.webp',
+  'scenes/ukay-ukay-doomsday-chico-classic-polo.webp',
+  'scenes/ukay-ukay-doomsday-chico-linen.webp',
+  'scenes/ukay-ukay-doomsday-chico-mandarin.webp',
+  'scenes/ukay-ukay-doomsday-chico-knit-polo.webp',
+  'scenes/ukay-ukay-doomsday-chico-corduroy.webp',
+  'scenes/ukay-ukay-doomsday-chica-classic-polo.webp',
+  'scenes/ukay-ukay-doomsday-chica-linen.webp',
+  'scenes/ukay-ukay-doomsday-chica-mandarin.webp',
+  'scenes/ukay-ukay-doomsday-chica-knit-polo.webp',
+  'scenes/ukay-ukay-doomsday-chica-corduroy.webp',
 ];
 required.push('ukay-ukay/index.html', 'menu/img/ukay-ukay.svg', ...ukayUkayAssets);
 required.push('models/tahanan/capybara.glb', 'models/tahanan/flowers.glb', 'models/tahanan/avocadoria.glb', 'models/tahanan/manifest.json');

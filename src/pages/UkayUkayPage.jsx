@@ -41,7 +41,7 @@ function ProductCard({ item, selected, onSelect, aspectClass, paletteMatch }) {
       type="button"
       role="radio"
       aria-checked={selected}
-      className={`uk-item-card${selected ? ' is-selected' : ''}${paletteMatch ? ' is-palette-match' : ''}`}
+      className={`uk-item-card${selected ? ' is-selected' : ''}${paletteMatch ? ' is-palette-match' : ''}${item.isSquare ? ' is-square-media' : ''}`}
       onClick={() => onSelect(item.id)}
     >
       <span className={`uk-item-media ${aspectClass}`}>
@@ -745,7 +745,7 @@ export default function UkayUkayPage() {
                               item={item}
                               selected={selection.top === item.id}
                               onSelect={room.selectTop}
-                              aspectClass="is-tall"
+                              aspectClass={item.isSquare ? 'is-square' : 'is-tall'}
                               paletteMatch={matchesPalette(item)}
                             />
                           ))}

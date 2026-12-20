@@ -140,7 +140,8 @@ try {
     await page.getByRole('button', { name: 'Doomsday Green lang' }).click();
     assert.equal(await page.getByRole('radio', { name: /Navy quarter zip/i }).count(), 0);
 
-    await page.getByRole('radio', { name: /Forest green long sleeves/i }).click();
+    await page.getByRole('radio', { name: /Doomsday Green Classic Polo/i }).waitFor();
+    await page.getByRole('radio', { name: /Doomsday Green Corduroy/i }).click();
     await page.waitForTimeout(100);
     await assertLayout(page, width, height, 'chico');
     if ([320, 390, 1280, 1440].includes(width)) {
@@ -154,7 +155,7 @@ try {
     await page.locator('#uk-chica-tab-bottom').click();
     await page.getByText(/One-piece dress ang pinili mo!/i).waitFor();
     await page.locator('#uk-chica-tab-top').click();
-    await page.getByRole('radio', { name: /Green & white long sleeves/i }).click();
+    await page.getByRole('radio', { name: /Doomsday Green Corduroy/i }).click();
     await page.locator('#uk-chica-tab-finalTouch').click();
     await page.getByRole('radio', { name: /Cream ballet flats/i }).click();
     await page.locator('#uk-chica-tab-top').click();
@@ -230,7 +231,7 @@ try {
     await page.getByRole('button', { name: 'Buksan ang munting sulat' }).waitFor();
     await assertLayout(page, width, height, 'pocket-closed');
     await page.getByRole('button', { name: 'Buksan ang munting sulat' }).click();
-    await page.getByText(/Forest green long sleeves ang pinili mo po!/i).waitFor();
+    await page.getByText(/Doomsday Green Corduroy ang pinili mo po!/i).waitFor();
     await page.waitForTimeout(120);
     await assertLayout(page, width, height, 'pocket-open');
     if ([320, 390, 1440].includes(width)) {

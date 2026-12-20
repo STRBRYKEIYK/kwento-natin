@@ -69,8 +69,10 @@ describe('UkayUkayPage wizard', () => {
     expect(screen.queryByRole('heading', { name: /Anong color palette natin/i })).not.toBeInTheDocument();
     expect(screen.getByText(/Aligned to/i)).toBeVisible();
 
-    // Off-palette tops are hidden under Doomsday Green
+    // Off-palette tops are hidden under Doomsday Green, while new Doomsday Green collection is shown
     const chicoTops = screen.getByRole('radiogroup', { name: 'Pumili ng top ni Chico' });
+    expect(within(chicoTops).getByRole('radio', { name: /Doomsday Green Classic Polo/i })).toBeVisible();
+    expect(within(chicoTops).getByRole('radio', { name: /Doomsday Green Corduroy/i })).toBeVisible();
     expect(within(chicoTops).queryByRole('radio', { name: /Navy quarter zip/i })).not.toBeInTheDocument();
 
     // Toggle reveals all, then filters back

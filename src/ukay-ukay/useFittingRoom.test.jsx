@@ -84,13 +84,22 @@ describe('useFittingRoom', () => {
     act(() => result.current.applyPalettePreset('doomsday-green'));
 
     expect(result.current.selection).toMatchObject(PALETTE_PRESETS['doomsday-green']);
-    expect(result.current.resolved.top.id).toBe('sage-polo');
+    expect(result.current.resolved.top.id).toBe('doomsday-classic-polo');
     expect(result.current.resolved.bottom.id).toBe('ivory');
     expect(result.current.resolved.chica.active).toBe(true);
-    expect(result.current.resolved.chica.top.id).toBe('chica-green-white');
+    expect(result.current.resolved.chica.top.id).toBe('chica-doomsday-classic-polo');
     expect(JSON.parse(window.sessionStorage.getItem(WARDROBE_STORAGE_KEY))).toEqual(
       result.current.selection,
     );
+  });
+
+  it('matches each Doomsday Green Chico style to its exact tailored Chica twin', () => {
+    const { result } = renderHook(() => useFittingRoom());
+    act(() => result.current.selectTop('doomsday-corduroy'));
+    act(() => result.current.matchChicaToChico());
+
+    expect(result.current.selection.palette).toBe('doomsday-green');
+    expect(result.current.resolved.chica.top.id).toBe('chica-doomsday-corduroy');
   });
 
   it('persists photoreal choices across category switches and handles Chica one-piece dress', () => {
