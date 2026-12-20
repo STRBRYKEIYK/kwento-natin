@@ -1,18 +1,26 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  BOTTOMS,
   BOTTOM_BY_ID,
+  CHICA_BOTTOMS,
   CHICA_BOTTOM_BY_ID,
+  CHICA_FINAL_TOUCH,
   CHICA_FINAL_TOUCH_BY_ID,
+  CHICA_TOPS,
   CHICA_TOP_BY_ID,
   COUPLE_MATCH_FOR_TOP,
   DEFAULT_SELECTION,
+  FOOTWEAR,
   FOOTWEAR_BY_ID,
   PALETTE_BY_ID,
   PALETTE_PRESETS,
   SURPRISE_LOOKS,
+  TOPS,
   TOP_BY_ID,
   WARDROBE_STORAGE_KEY,
   describeOutfit,
+  filterByPalette,
+  isItemInPalette,
   resolveSelection,
 } from './wardrobeData.js';
 import { KEEPSAKE_FILENAME, renderKeepsakeBlob, triggerBlobDownload } from './keepsakeExport.js';
@@ -47,6 +55,53 @@ function sanitizeSelection(raw) {
         : DEFAULT_SELECTION.chicaFinalTouch;
 
   return { top, bottom, finalTouch, palette, chicaTop, chicaBottom, chicaFinalTouch };
+}
+
+function alignSelectionToPalette(prev, paletteId) {
+  const preset = PALETTE_PRESETS[paletteId];
+  if (!preset) return { ...prev, palette: null };
+
+  const top =
+    prev.top && isItemInPalette(TOP_BY_ID[prev.top], paletteId)
+      ? prev.top
+      : prev.top
+        ? preset.top
+        : null;
+  const bottom = isItemInPalette(BOTTOM_BY_ID[prev.bottom], paletteId)
+    ? prev.bottom
+    : preset.bottom;
+  const finalTouch =
+    prev.finalTouch === null
+      ? null
+      : isItemInPalette(FOOTWEAR_BY_ID[prev.finalTouch], paletteId)
+        ? prev.finalTouch
+        : preset.finalTouch;
+
+  const chicaTop =
+    prev.chicaTop && isItemInPalette(CHICA_TOP_BY_ID[prev.chicaTop], paletteId)
+      ? prev.chicaTop
+      : prev.chicaTop
+        ? preset.chicaTop
+        : null;
+  const chicaBottom = isItemInPalette(CHICA_BOTTOM_BY_ID[prev.chicaBottom], paletteId)
+    ? prev.chicaBottom
+    : preset.chicaBottom;
+  const chicaFinalTouch =
+    prev.chicaFinalTouch === null
+      ? null
+      : isItemInPalette(CHICA_FINAL_TOUCH_BY_ID[prev.chicaFinalTouch], paletteId)
+        ? prev.chicaFinalTouch
+        : preset.chicaFinalTouch;
+
+  return {
+    top,
+    bottom,
+    finalTouch,
+    palette: paletteId,
+    chicaTop,
+    chicaBottom,
+    chicaFinalTouch,
+  };
 }
 
 function isDefaultSelection(selection) {
@@ -89,6 +144,7 @@ export function useFittingRoom() {
   const [selection, setSelection] = useState(readStoredSelection);
   const [activeCategory, setActiveCategory] = useState('top');
   const [chicaActiveCategory, setChicaActiveCategory] = useState('top');
+  const [showAllClothes, setShowAllClothes] = useState(false);
   const [letterOpen, setLetterOpen] = useState(false);
   const [tagOpen, setTagOpen] = useState(false);
   const [exportState, setExportState] = useState(IDLE_EXPORT);
@@ -210,12 +266,31 @@ export function useFittingRoom() {
   const selectPalette = useCallback(
     id => {
       if (id !== null && !PALETTE_BY_ID[id]) return;
+      invalidateExport();
+      setShowAllClothes(false);
+      setSelection(prev => {
+        if (id === null) {
+          setAnnouncement('Walang matching palette na pinili.');
+          return sanitizeSelection({ ...prev, palette: null });
+        }
+        const next = sanitizeSelection(alignSelectionToPalette(prev, id));
+        setAnnouncement(
+          `Aligned sa ${PALETTE_BY_ID[id].name}. ${describeOutfit(next)}`,
+        );
+        return next;
+      });
+    },
+    [invalidateExport],
+  );
+
+  const applyPalettePreset = useCallback(
+    paletteId => {
+      const preset = PALETTE_PRESETS[paletteId];
+      if (!preset) return;
+      setShowAllClothes(false);
       updateSelection(
-        { palette: id },
-        next =>
-          id === null
-            ? 'Walang matching palette na pinili.'
-            : `Matching palette: ${PALETTE_BY_ID[id].name}. ${describeOutfit(next)}`,
+        preset,
+        next => `Auto-matched para sa ${PALETTE_BY_ID[paletteId].name}! ${describeOutfit(next)}`,
       );
     },
     [updateSelection],
@@ -224,39 +299,44 @@ export function useFittingRoom() {
   const matchChicaToChico = useCallback(() => {
     invalidateExport();
     setSelection(prev => {
-      const topKey = prev.top || 'navy';
-      const match = COUPLE_MATCH_FOR_TOP[topKey] || COUPLE_MATCH_FOR_TOP.navy;
+      const match =
+        prev.palette && PALETTE_PRESETS[prev.palette]
+          ? PALETTE_PRESETS[prev.palette]
+          : COUPLE_MATCH_FOR_TOP[prev.top || 'navy'] || COUPLE_MATCH_FOR_TOP.navy;
       const next = sanitizeSelection({
         ...prev,
         chicaTop: match.chicaTop,
         chicaBottom: match.chicaBottom,
         chicaFinalTouch: match.chicaFinalTouch,
-        palette: match.palette,
+        palette: prev.palette || match.palette,
       });
       setAnnouncement(`Nag-match kay Chico! ${describeOutfit(next)}`);
       return next;
     });
   }, [invalidateExport]);
 
-  const applyPalettePreset = useCallback(
-    paletteId => {
-      const preset = PALETTE_PRESETS[paletteId];
-      if (!preset) return;
-      updateSelection(preset, next => `Auto-matched para sa ${PALETTE_BY_ID[paletteId].name}! ${describeOutfit(next)}`);
-    },
-    [updateSelection],
-  );
-
   const skipChicaLook = useCallback(() => {
-    updateSelection(
-      { chicaTop: null },
-      () => 'Chico lang muna — walang look ni Chica na pinili.',
-    );
+    updateSelection({ chicaTop: null }, () => 'Chico lang muna — walang look ni Chica na pinili.');
   }, [updateSelection]);
 
   const surpriseLook = useCallback(() => {
     invalidateExport();
     setSelection(prev => {
+      if (prev.palette && !showAllClothes) {
+        const pTops = filterByPalette(TOPS, prev.palette);
+        const pBots = filterByPalette(BOTTOMS, prev.palette);
+        const pShoes = filterByPalette(FOOTWEAR, prev.palette);
+        const cursor = surpriseCursorRef.current++;
+        const next = sanitizeSelection({
+          ...prev,
+          top: pTops[cursor % pTops.length].id,
+          bottom: pBots[cursor % pBots.length].id,
+          finalTouch: pShoes[cursor % pShoes.length].id,
+        });
+        setAnnouncement(`Surprise look sa ${PALETTE_BY_ID[prev.palette].name}: ${describeOutfit(next)}`);
+        return next;
+      }
+
       let chosen = SURPRISE_LOOKS[surpriseCursorRef.current % SURPRISE_LOOKS.length];
       if (
         chosen.top === prev.top &&
@@ -278,11 +358,26 @@ export function useFittingRoom() {
       setAnnouncement(`Surprise look napili: ${describeOutfit(next)}`);
       return next;
     });
-  }, [invalidateExport]);
+  }, [invalidateExport, showAllClothes]);
 
   const surpriseChicaLook = useCallback(() => {
     invalidateExport();
     setSelection(prev => {
+      if (prev.palette && !showAllClothes) {
+        const pTops = filterByPalette(CHICA_TOPS, prev.palette);
+        const pBots = filterByPalette(CHICA_BOTTOMS, prev.palette);
+        const pFinals = filterByPalette(CHICA_FINAL_TOUCH, prev.palette);
+        const cursor = chicaSurpriseCursorRef.current++;
+        const next = sanitizeSelection({
+          ...prev,
+          chicaTop: pTops[cursor % pTops.length].id,
+          chicaBottom: pBots[cursor % pBots.length].id,
+          chicaFinalTouch: pFinals[cursor % pFinals.length].id,
+        });
+        setAnnouncement(`Surprise look para kay Chica! ${describeOutfit(next)}`);
+        return next;
+      }
+
       let chosen = SURPRISE_LOOKS[chicaSurpriseCursorRef.current % SURPRISE_LOOKS.length];
       if (
         chosen.chicaTop === prev.chicaTop &&
@@ -302,14 +397,15 @@ export function useFittingRoom() {
       setAnnouncement(`Surprise look para kay Chica! ${describeOutfit(next)}`);
       return next;
     });
-  }, [invalidateExport]);
+  }, [invalidateExport, showAllClothes]);
 
   const resetLook = useCallback(() => {
     invalidateExport();
     setSelection({ ...DEFAULT_SELECTION });
     setActiveCategory('top');
     setChicaActiveCategory('top');
-    setAnnouncement('Na-reset na ang look. Pwede ka ulit pumili ng top, ASAWAAAA.');
+    setShowAllClothes(false);
+    setAnnouncement('Na-reset na ang look. Pwede ka ulit pumili ng color palette, ASAWAAAA.');
   }, [invalidateExport]);
 
   const openDirectLetter = useCallback(() => {
@@ -327,6 +423,7 @@ export function useFittingRoom() {
     setSelection({ ...DEFAULT_SELECTION });
     setActiveCategory('top');
     setChicaActiveCategory('top');
+    setShowAllClothes(false);
     setLetterOpen(false);
     setTagOpen(false);
     try {
@@ -389,6 +486,8 @@ export function useFittingRoom() {
     setActiveCategory,
     chicaActiveCategory,
     setChicaActiveCategory,
+    showAllClothes,
+    setShowAllClothes,
     letterOpen,
     tagOpen,
     exportState,

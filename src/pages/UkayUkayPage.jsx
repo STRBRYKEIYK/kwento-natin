@@ -12,6 +12,7 @@ import {
   HERO_IMAGE,
   PALETTES,
   TOPS,
+  filterByPalette,
 } from '../ukay-ukay/wardrobeData.js';
 import { useFittingRoom } from '../ukay-ukay/useFittingRoom.js';
 import LookboardPreview from '../ukay-ukay/components/LookboardPreview.jsx';
@@ -265,6 +266,80 @@ export default function UkayUkayPage() {
   const matchesPalette = item =>
     Boolean(selection.palette && item.palettes?.includes(selection.palette));
 
+  const visibleTops = useMemo(
+    () => filterByPalette(TOPS, selection.palette, room.showAllClothes),
+    [selection.palette, room.showAllClothes],
+  );
+  const visibleBottoms = useMemo(
+    () => filterByPalette(BOTTOMS, selection.palette, room.showAllClothes),
+    [selection.palette, room.showAllClothes],
+  );
+  const visibleFootwear = useMemo(
+    () => filterByPalette(FOOTWEAR, selection.palette, room.showAllClothes),
+    [selection.palette, room.showAllClothes],
+  );
+  const visibleChicaTops = useMemo(
+    () => filterByPalette(CHICA_TOPS, selection.palette, room.showAllClothes),
+    [selection.palette, room.showAllClothes],
+  );
+  const visibleChicaBottoms = useMemo(
+    () => filterByPalette(CHICA_BOTTOMS, selection.palette, room.showAllClothes),
+    [selection.palette, room.showAllClothes],
+  );
+  const visibleChicaFinalTouch = useMemo(
+    () => filterByPalette(CHICA_FINAL_TOUCH, selection.palette, room.showAllClothes),
+    [selection.palette, room.showAllClothes],
+  );
+
+  const renderFilterBar = () => {
+    if (!resolved.palette) return null;
+    return (
+      <div className="uk-filter-bar" role="region" aria-label="Palette alignment filter">
+        <div className="uk-filter-bar-info">
+          <span className="uk-swatch-row" aria-hidden="true">
+            {resolved.palette.colors.map(color => (
+              <span
+                key={color.label}
+                className="uk-swatch-dot"
+                style={{ backgroundColor: color.hex }}
+              />
+            ))}
+          </span>
+          <span>
+            {room.showAllClothes ? (
+              <>
+                Showing all clothes · Palette: <strong>{resolved.palette.name}</strong>
+              </>
+            ) : (
+              <>
+                Aligned to <strong>{resolved.palette.name}</strong>
+              </>
+            )}
+          </span>
+        </div>
+        <div className="uk-filter-bar-actions">
+          <button
+            type="button"
+            className="uk-filter-toggle-btn"
+            aria-pressed={room.showAllClothes}
+            onClick={() => room.setShowAllClothes(prev => !prev)}
+          >
+            {room.showAllClothes
+              ? `${resolved.palette.name} lang`
+              : 'Tingnan lahat ng damit'}
+          </button>
+          <button
+            type="button"
+            className="uk-filter-change-link"
+            onClick={handleEnterPalette}
+          >
+            Palitan ang palette
+          </button>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="uk-page" lang="tl">
       <div className="uk-grain" aria-hidden="true" />
@@ -447,13 +522,14 @@ export default function UkayUkayPage() {
               </h2>
               <p className="uk-section-copy">
                 {resolved.palette
-                  ? `May "${resolved.palette.name}" badge yung mga bagay sa napili mong palette!`
+                  ? `Naka-filter na sa "${resolved.palette.name}" yung rack para swak na swak ang look natin!`
                   : 'Pili ka po ng top, tapos kumpletuhin natin ang look ni Chico!'}
               </p>
             </div>
 
             <div className="uk-atelier">
               <div className="uk-atelier-controls">
+                {renderFilterBar()}
                 <div className="uk-tablist" role="tablist" aria-label="Mga kategorya ng damit ni Chico">
                   {CATEGORIES.map((category, index) => {
                     const isActive = activeCategory === category.id;
@@ -494,8 +570,12 @@ export default function UkayUkayPage() {
                   aria-labelledby="uk-tab-top"
                   hidden={activeCategory !== 'top'}
                 >
-                  <div className="uk-card-grid uk-card-grid--tops" role="radiogroup" aria-label="Pumili ng top ni Chico">
-                    {TOPS.map(item => (
+                  <div
+                    className={`uk-card-grid ${visibleTops.length <= 2 ? 'uk-card-grid--two' : 'uk-card-grid--tops'}`}
+                    role="radiogroup"
+                    aria-label="Pumili ng top ni Chico"
+                  >
+                    {visibleTops.map(item => (
                       <ProductCard
                         key={item.id}
                         item={item}
@@ -516,7 +596,7 @@ export default function UkayUkayPage() {
                   hidden={activeCategory !== 'bottom'}
                 >
                   <div className="uk-card-grid uk-card-grid--two" role="radiogroup" aria-label="Pumili ng bottom ni Chico">
-                    {BOTTOMS.map(item => (
+                    {visibleBottoms.map(item => (
                       <ProductCard
                         key={item.id}
                         item={item}
@@ -541,7 +621,7 @@ export default function UkayUkayPage() {
                     role="radiogroup"
                     aria-label="Pumili ng final touch ni Chico"
                   >
-                    {FOOTWEAR.map(item => (
+                    {visibleFootwear.map(item => (
                       <ProductCard
                         key={item.id}
                         item={item}
@@ -649,6 +729,7 @@ export default function UkayUkayPage() {
 
             <div className="uk-atelier">
               <div className="uk-atelier-controls">
+                {renderFilterBar()}
                 <div className="uk-tablist" role="tablist" aria-label="Mga kategorya ng damit ni Chica">
                   {CHICA_CATEGORIES.map((category, index) => {
                     const isActive = chicaActiveCategory === category.id;
@@ -690,11 +771,11 @@ export default function UkayUkayPage() {
                   hidden={chicaActiveCategory !== 'top'}
                 >
                   <div
-                    className="uk-card-grid uk-card-grid--tops"
+                    className={`uk-card-grid ${visibleChicaTops.length <= 2 ? 'uk-card-grid--two' : 'uk-card-grid--tops'}`}
                     role="radiogroup"
                     aria-label="Pumili ng top o dress ni Chica"
                   >
-                    {CHICA_TOPS.map(item => (
+                    {visibleChicaTops.map(item => (
                       <ProductCard
                         key={item.id}
                         item={item}
@@ -728,7 +809,7 @@ export default function UkayUkayPage() {
                     role="radiogroup"
                     aria-label="Pumili ng bottom ni Chica"
                   >
-                    {CHICA_BOTTOMS.map(item => (
+                    {visibleChicaBottoms.map(item => (
                       <ProductCard
                         key={item.id}
                         item={item}
@@ -736,7 +817,9 @@ export default function UkayUkayPage() {
                         onSelect={id => {
                           room.selectChicaBottom(id);
                           if (resolved.chica.isOnePiece) {
-                            room.selectChicaTop('chica-green-white');
+                            const fallbackTop =
+                              visibleChicaTops.find(t => !t.isOnePiece) || CHICA_TOPS[0];
+                            room.selectChicaTop(fallbackTop.id);
                           }
                         }}
                         aspectClass="is-portrait"
@@ -754,11 +837,11 @@ export default function UkayUkayPage() {
                   hidden={chicaActiveCategory !== 'finalTouch'}
                 >
                   <div
-                    className="uk-card-grid uk-card-grid--tops"
+                    className={`uk-card-grid ${visibleChicaFinalTouch.length <= 1 ? 'uk-card-grid--two' : 'uk-card-grid--tops'}`}
                     role="radiogroup"
                     aria-label="Pumili ng sapatos o bag ni Chica"
                   >
-                    {CHICA_FINAL_TOUCH.map(item => (
+                    {visibleChicaFinalTouch.map(item => (
                       <ProductCard
                         key={item.id}
                         item={item}

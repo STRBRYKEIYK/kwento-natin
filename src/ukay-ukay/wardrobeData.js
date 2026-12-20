@@ -99,7 +99,7 @@ export const TOPS = [
     letterLine:
       'Forest green long sleeves ang pinili mo po! Ready na akong tumabi sa’yo sa sinehan na naka-matching green tayo, ASAWAAAA!',
     swatches: ['#36593F', '#53785B', '#243C2A'],
-    palettes: ['doomsday-green', 'olive-stone'],
+    palettes: ['doomsday-green'],
   },
   {
     id: 'olive',
@@ -198,7 +198,7 @@ export const BOTTOMS = [
     height: 800,
     alt: 'Classic straight-cut medium-washed vintage blue denim jeans hanging against a warm terracotta wall.',
     swatches: ['#4B688A', '#7390AE', '#2E4057'],
-    palettes: ['navy-oatmeal', 'doomsday-green'],
+    palettes: ['doomsday-green', 'navy-oatmeal'],
   },
   {
     id: 'dark',
@@ -210,7 +210,7 @@ export const BOTTOMS = [
     height: 800,
     alt: 'Clean relaxed-fit charcoal grey tailored trousers hanging against a warm terracotta wall.',
     swatches: ['#3A3B3E', '#57585C', '#242528'],
-    palettes: ['olive-stone', 'coffee-cream'],
+    palettes: ['doomsday-green', 'coffee-cream', 'olive-stone'],
   },
 ];
 
@@ -225,7 +225,7 @@ export const FOOTWEAR = [
     height: 640,
     alt: 'Minimalist vintage off-white low-top sneakers placed neatly on a warm terracotta surface.',
     swatches: ['#F3EDE1', '#D9CBB8', '#A69580'],
-    palettes: ['doomsday-green', 'navy-oatmeal', 'olive-stone'],
+    palettes: ['doomsday-green', 'coffee-cream', 'navy-oatmeal', 'olive-stone'],
   },
   {
     id: 'brown-shoes',
@@ -249,11 +249,13 @@ export const FOOTWEAR = [
     height: 640,
     alt: 'Clean dark charcoal suede low-top sneakers placed on a warm terracotta surface.',
     swatches: ['#292729', '#4A4648', '#171516'],
-    palettes: ['navy-oatmeal', 'olive-stone'],
+    palettes: ['doomsday-green', 'navy-oatmeal', 'olive-stone'],
   },
 ];
 
-// Chica's curated vintage wardrobe (bespoke golden-hour terracotta editorial plates + matching sneakers)
+// Chica's curated vintage wardrobe
+// Note: Green & white long sleeves uses real Nano Banana photography (.webp);
+// remaining plates use matching terracotta editorial SVGs until Nano Banana quota resets.
 export const CHICA_TOPS = [
   {
     id: 'chica-green-white',
@@ -261,10 +263,10 @@ export const CHICA_TOPS = [
     name: 'Green & white long sleeves',
     shortNote: 'Matching Doomsday top.',
     isOnePiece: false,
-    image: '/scenes/ukay-ukay-chica-green-white.svg',
+    image: '/scenes/ukay-ukay-chica-green-white.webp',
     width: 512,
     height: 1024,
-    alt: 'Vintage green and cream raglan long-sleeve top hanging on a wooden hanger against a warm terracotta wall.',
+    alt: 'Vintage warm-cream and forest-green striped raglan long-sleeve top hanging on a wooden hanger against a warm terracotta wall.',
     reaction: 'HALLAAA! YAN NA YUNG GREEN & WHITE LONG SLEEVES MO PARA SA WEDNESDAY, ASAWAAAA! MATCHING NA MATCHING TAYO!',
     swatches: ['#3B5A45', '#F3EBDC', '#4C6E56'],
     palettes: ['doomsday-green'],
@@ -323,7 +325,21 @@ export const CHICA_TOPS = [
     alt: 'Muted dusty-rose terracotta vintage linen tie-front puff-sleeve blouse hanging on a wooden hanger against a warm terracotta wall.',
     reaction: 'NAPAKAGANDA NG ASAWAAAA KOOOO! Parang pang-golden hour coffee date nating dalawa!',
     swatches: ['#C27D6D', '#A35E52', '#E5C6BC'],
-    palettes: ['coffee-cream'],
+    palettes: ['coffee-cream', 'olive-stone'],
+  },
+  {
+    id: 'chica-navy-knit',
+    category: 'top',
+    name: 'Navy striped knit top',
+    shortNote: 'Cozy Breton-stripe knit.',
+    isOnePiece: false,
+    image: '/scenes/ukay-ukay-chica-navy-knit.svg',
+    width: 512,
+    height: 1024,
+    alt: 'Vintage deep-navy and oatmeal Breton-striped fine-knit long-sleeve sweater hanging on a wooden hanger against a warm terracotta wall.',
+    reaction: 'ANG LINIS AT ANG SWEET! Twin na twin kayo ng navy quarter zip look ko, ASAWAAAA!',
+    swatches: ['#263246', '#ECE2CF', '#1F293B'],
+    palettes: ['navy-oatmeal'],
   },
 ];
 
@@ -362,7 +378,7 @@ export const CHICA_BOTTOMS = [
     height: 800,
     alt: 'High-waisted light-wash vintage wide-leg blue denim jeans hanging against a warm terracotta wall.',
     swatches: ['#7F9AB5', '#A4BDD4', '#4A637D'],
-    palettes: ['navy-oatmeal', 'doomsday-green'],
+    palettes: ['doomsday-green', 'navy-oatmeal'],
   },
   {
     id: 'chica-skirt-mocha',
@@ -452,8 +468,8 @@ export const PALETTE_PRESETS = {
     top: 'navy',
     bottom: 'ivory',
     finalTouch: 'white-sneakers',
-    chicaTop: 'chica-cardigan',
-    chicaBottom: 'chica-jeans',
+    chicaTop: 'chica-navy-knit',
+    chicaBottom: 'chica-pants-ivory',
     chicaFinalTouch: 'chica-ballet',
     palette: 'navy-oatmeal',
   },
@@ -488,15 +504,15 @@ export const COUPLE_MATCH_FOR_TOP = {
     palette: 'olive-stone',
   },
   navy: {
-    chicaTop: 'chica-cardigan',
-    chicaBottom: 'chica-jeans',
+    chicaTop: 'chica-navy-knit',
+    chicaBottom: 'chica-pants-ivory',
     chicaFinalTouch: 'chica-ballet',
     palette: 'navy-oatmeal',
   },
   cream: {
-    chicaTop: 'chica-blouse',
+    chicaTop: 'chica-cardigan',
     chicaBottom: 'chica-skirt-ivory',
-    chicaFinalTouch: 'chica-maryjanes',
+    chicaFinalTouch: 'chica-ballet',
     palette: 'coffee-cream',
   },
   mocha: {
@@ -523,8 +539,8 @@ export const SURPRISE_LOOKS = [
   { ...PALETTE_PRESETS['olive-stone'] },
   {
     top: 'cream',
-    bottom: 'denim',
-    finalTouch: 'brown-shoes',
+    bottom: 'ivory',
+    finalTouch: 'white-sneakers',
     palette: 'coffee-cream',
     chicaTop: 'chica-cardigan',
     chicaBottom: 'chica-skirt-mocha',
@@ -551,6 +567,17 @@ export const CHICA_FINAL_TOUCH_BY_ID = Object.fromEntries(
   CHICA_FINAL_TOUCH.map(item => [item.id, item]),
 );
 export const PALETTE_BY_ID = Object.fromEntries(PALETTES.map(item => [item.id, item]));
+
+export function filterByPalette(items, paletteId, showAll = false) {
+  if (!paletteId || showAll) return items;
+  return items.filter(item => item.palettes?.includes(paletteId));
+}
+
+export function isItemInPalette(item, paletteId) {
+  if (!paletteId) return true;
+  if (!item) return false;
+  return Boolean(item.palettes?.includes(paletteId));
+}
 
 export const NEUTRAL_LETTER_LINE =
   'KAHIT ANONG DAMIT PA ANG MAPILI NATIN, EXCITED AKO SA ARAW NA MAGKASAMA NA ULIT TAYO.';

@@ -67,13 +67,25 @@ describe('UkayUkayPage', () => {
     const user = userEvent.setup();
     renderPage();
 
-    // Step 1: Select Doomsday Green
+    // Step 1: Select Doomsday Green -> racks immediately filter to aligned green choices
     const paletteGroup = screen.getByRole('radiogroup', { name: 'Pumili ng color palette natin' });
     await user.click(within(paletteGroup).getByRole('radio', { name: /Doomsday Green/i }));
+    expect(screen.getAllByText(/Aligned to/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Bagay sa palette/i).length).toBeGreaterThan(0);
 
-    // Step 2: Style Chico (Forest green long sleeves + Ivory wide pants + keyboard tab nav)
+    // Off-palette tops are hidden while aligned to Doomsday Green
     const chicoTops = screen.getByRole('radiogroup', { name: 'Pumili ng top ni Chico' });
+    expect(within(chicoTops).queryByRole('radio', { name: /Navy quarter zip/i })).not.toBeInTheDocument();
+    expect(within(chicoTops).queryByRole('radio', { name: /Mocha corduroy/i })).not.toBeInTheDocument();
+
+    // Optional toggle reveals the full rack, then filters back cleanly
+    const showAllButtons = screen.getAllByRole('button', { name: 'Tingnan lahat ng damit' });
+    await user.click(showAllButtons[0]);
+    expect(within(chicoTops).getByRole('radio', { name: /Navy quarter zip/i })).toBeVisible();
+    await user.click(screen.getAllByRole('button', { name: 'Doomsday Green lang' })[0]);
+    expect(within(chicoTops).queryByRole('radio', { name: /Navy quarter zip/i })).not.toBeInTheDocument();
+
+    // Step 2: Style Chico (Forest green long sleeves + Ivory wide pants + keyboard tab nav)
     await user.click(within(chicoTops).getByRole('radio', { name: /Forest green long sleeves/i }));
 
     const chicoBottomTab = document.getElementById('uk-tab-bottom');

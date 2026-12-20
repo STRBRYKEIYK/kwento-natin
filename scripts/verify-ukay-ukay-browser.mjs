@@ -109,10 +109,26 @@ try {
     await page.locator('#palette').getByRole('radio', { name: /Doomsday Green/i }).click();
     await page.getByRole('button', { name: 'Auto-match our outfits' }).click();
 
-    // Step 2 — Check Chico's expanded look
+    // Step 2 — Verify Doomsday Green strictly filters Chico's rack, and toggle works
     await page.locator('#fitting').scrollIntoViewIfNeeded();
+    assert.equal(
+      await page.locator('#fitting').getByRole('radio', { name: /Navy quarter zip/i }).count(),
+      0,
+      `${width}px: off-palette Navy quarter zip should be hidden under Doomsday Green`,
+    );
+    await page.locator('#fitting').getByRole('button', { name: 'Tingnan lahat ng damit' }).click();
+    await page.locator('#fitting').getByRole('radio', { name: /Navy quarter zip/i }).waitFor();
+    await page.locator('#fitting').getByRole('button', { name: 'Doomsday Green lang' }).click();
+    assert.equal(
+      await page.locator('#fitting').getByRole('radio', { name: /Navy quarter zip/i }).count(),
+      0,
+    );
     await page.locator('#fitting').getByRole('radio', { name: /Forest green long sleeves/i }).click();
     await assertLayout(page, width, 'chico-fitting');
+    if ([390, 1440].includes(width)) {
+      await page.waitForTimeout(150);
+      await page.screenshot({ path: `${output}/${width}-fitting-filtered.png`, fullPage: false });
+    }
 
     // Step 3 — Style Chica (test one-piece dress notice + Green & white long sleeves + Ivory skirt + Cream ballet flats)
     await page.locator('#chica-fitting').scrollIntoViewIfNeeded();

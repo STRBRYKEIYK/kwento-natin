@@ -70,6 +70,38 @@ describe('useFittingRoom', () => {
     expect(result.current.selection.palette).toBe('doomsday-green');
   });
 
+  it('realigns selected garments automatically when switching color palettes and keeps Surprise inside palette', () => {
+    const { result } = renderHook(() => useFittingRoom());
+
+    // Selecting Doomsday Green aligns default taupe bottom to ivory
+    act(() => result.current.selectPalette('doomsday-green'));
+    expect(result.current.selection.palette).toBe('doomsday-green');
+    expect(result.current.selection.bottom).toBe('ivory');
+    expect(result.current.selection.top).toBeNull();
+
+    act(() => result.current.selectTop('forest'));
+    act(() => result.current.selectChicaTop('chica-green-white'));
+
+    // Switching to Coffee & Cream realigns both Chico & Chica tops out of green into Coffee & Cream
+    act(() => result.current.selectPalette('coffee-cream'));
+    expect(result.current.selection.top).toBe('mocha');
+    expect(result.current.selection.chicaTop).toBe('chica-blouse');
+    expect(result.current.resolved.finalTouch.palettes).toContain('coffee-cream');
+
+    // Switching to Navy & Oatmeal aligns Chica to Navy striped knit top
+    act(() => result.current.selectPalette('navy-oatmeal'));
+    expect(result.current.selection.top).toBe('navy');
+    expect(result.current.selection.chicaTop).toBe('chica-navy-knit');
+
+    // Surprise look stays strictly inside active Navy & Oatmeal palette
+    for (let i = 0; i < 4; i++) {
+      act(() => result.current.surpriseLook());
+      expect(result.current.selection.palette).toBe('navy-oatmeal');
+      expect(result.current.resolved.top.palettes).toContain('navy-oatmeal');
+      expect(result.current.resolved.bottom.palettes).toContain('navy-oatmeal');
+    }
+  });
+
   it('cycles valid coordinated looks on repeated Surprise me invocations', () => {
     const { result } = renderHook(() => useFittingRoom());
     const seen = new Set();

@@ -49,13 +49,14 @@ const ukayUkayAssets = [
   'scenes/ukay-ukay-shoe-brown.webp',
   'scenes/ukay-ukay-shoe-black.webp',
   'scenes/ukay-ukay-pocket-letter.webp',
+  'scenes/ukay-ukay-chica-green-white.webp',
 ];
 const ukayUkayChicaSvgs = [
-  'scenes/ukay-ukay-chica-green-white.svg',
   'scenes/ukay-ukay-chica-green-tee.svg',
   'scenes/ukay-ukay-chica-dress.svg',
   'scenes/ukay-ukay-chica-cardigan.svg',
   'scenes/ukay-ukay-chica-blouse.svg',
+  'scenes/ukay-ukay-chica-navy-knit.svg',
   'scenes/ukay-ukay-chica-skirt-ivory.svg',
   'scenes/ukay-ukay-chica-pants-ivory.svg',
   'scenes/ukay-ukay-chica-jeans.svg',
