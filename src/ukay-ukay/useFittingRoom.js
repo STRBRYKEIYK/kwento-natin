@@ -12,6 +12,8 @@ import {
   DEFAULT_SELECTION,
   FOOTWEAR,
   FOOTWEAR_BY_ID,
+  KEEPSAKE_CAPTIONS,
+  KEEPSAKE_THEME_BY_ID,
   PALETTE_BY_ID,
   PALETTE_PRESETS,
   SURPRISE_LOOKS,
@@ -178,6 +180,8 @@ export function useFittingRoom() {
   const [showAllClothes, setShowAllClothes] = useState(false);
   const [letterOpen, setLetterOpen] = useState(false);
   const [tagOpen, setTagOpen] = useState(false);
+  const [keepsakeTheme, setKeepsakeThemeState] = useState('ivory');
+  const [keepsakeCaption, setKeepsakeCaptionState] = useState(KEEPSAKE_CAPTIONS[0]);
   const [exportState, setExportState] = useState(IDLE_EXPORT);
   const [announcement, setAnnouncement] = useState('');
 
@@ -501,6 +505,25 @@ export function useFittingRoom() {
     setAnnouncement('Nabuksan ang munting sulat sa pocket.');
   }, []);
 
+  const setKeepsakeTheme = useCallback(
+    id => {
+      if (!KEEPSAKE_THEME_BY_ID[id]) return;
+      invalidateExport();
+      setKeepsakeThemeState(id);
+      setAnnouncement(`Lookbook theme: ${KEEPSAKE_THEME_BY_ID[id].name}`);
+    },
+    [invalidateExport],
+  );
+
+  const setKeepsakeCaption = useCallback(
+    text => {
+      if (typeof text !== 'string' || !text.trim()) return;
+      invalidateExport();
+      setKeepsakeCaptionState(text);
+    },
+    [invalidateExport],
+  );
+
   const replayAll = useCallback(() => {
     invalidateExport();
     setSelection({ ...DEFAULT_SELECTION });
@@ -509,6 +532,8 @@ export function useFittingRoom() {
     setShowAllClothes(false);
     setLetterOpen(false);
     setTagOpen(false);
+    setKeepsakeThemeState('ivory');
+    setKeepsakeCaptionState(KEEPSAKE_CAPTIONS[0]);
     setStep('palette');
     syncStepHash('palette');
     try {
@@ -531,7 +556,10 @@ export function useFittingRoom() {
       setExportState({ status: 'rendering', url: null, blob: null, error: null });
 
       try {
-        const blob = await renderKeepsakeBlob(selection);
+        const blob = await renderKeepsakeBlob(selection, {
+          theme: keepsakeTheme,
+          caption: keepsakeCaption,
+        });
         if (renderGenerationRef.current !== generation) {
           return { ok: false, stale: true };
         }
@@ -557,7 +585,7 @@ export function useFittingRoom() {
         return { ok: false, error: message };
       }
     },
-    [revokeExportUrl, selection],
+    [revokeExportUrl, selection, keepsakeTheme, keepsakeCaption],
   );
 
   const resolved = useMemo(() => resolveSelection(selection), [selection]);
@@ -578,6 +606,10 @@ export function useFittingRoom() {
     setShowAllClothes,
     letterOpen,
     tagOpen,
+    keepsakeTheme,
+    setKeepsakeTheme,
+    keepsakeCaption,
+    setKeepsakeCaption,
     exportState,
     announcement,
     selectTop,

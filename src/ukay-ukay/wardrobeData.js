@@ -615,6 +615,69 @@ export const EASTER_EGG = {
   note: 'At least tama na po yung napili mong damit, ASAWAAAA.',
 };
 
+export const KEEPSAKE_THEMES = [
+  {
+    id: 'ivory',
+    name: 'Editorial Ivory',
+    shortName: 'Ivory',
+    swatch: '#FFF8EE',
+    accent: '#9C534E',
+    paper: '#FFF8EE',
+    washA: 'rgba(233, 188, 144, 0.18)',
+    washB: 'rgba(244, 233, 218, 0.44)',
+    border: '#D8C4AF',
+    innerBorder: 'rgba(156, 83, 78, 0.36)',
+    ink: '#2B1C1B',
+    muted: '#755E57',
+    sub: '#9C534E',
+    mat: '#FFFFFF',
+    tileBg: '#F4E9DA',
+  },
+  {
+    id: 'noir',
+    name: 'Noir Film',
+    shortName: 'Noir',
+    swatch: '#241618',
+    accent: '#E9BC90',
+    paper: '#241618',
+    washA: 'rgba(185, 128, 98, 0.22)',
+    washB: 'rgba(18, 10, 12, 0.55)',
+    border: 'rgba(233, 188, 144, 0.45)',
+    innerBorder: 'rgba(233, 188, 144, 0.28)',
+    ink: '#FFF8EE',
+    muted: '#D9C4B0',
+    sub: '#E9BC90',
+    mat: '#FFF8EE',
+    tileBg: '#332023',
+  },
+  {
+    id: 'sage',
+    name: 'Doomsday Sage',
+    shortName: 'Sage',
+    swatch: '#E9EFE4',
+    accent: '#3D5A45',
+    paper: '#EDF1E8',
+    washA: 'rgba(134, 155, 132, 0.20)',
+    washB: 'rgba(220, 228, 214, 0.46)',
+    border: '#B9C6B3',
+    innerBorder: 'rgba(61, 90, 69, 0.34)',
+    ink: '#213226',
+    muted: '#546658',
+    sub: '#3D5A45',
+    mat: '#FFFFFF',
+    tileBg: '#E0E8DA',
+  },
+];
+
+export const KEEPSAKE_THEME_BY_ID = Object.fromEntries(KEEPSAKE_THEMES.map(t => [t.id, t]));
+
+export const KEEPSAKE_CAPTIONS = [
+  'Para sa susunod nating munting gala. — Chico',
+  'Wed · Avengers: Doomsday Cinema Date',
+  'Official Stylist: My Lovely CHICAAAA',
+  '11:11 · Matching tayo, ASAWAAAA!',
+];
+
 export function resolveSelection(selection) {
   const top = selection?.top ? TOP_BY_ID[selection.top] || null : null;
   const bottom = selection?.bottom ? BOTTOM_BY_ID[selection.bottom] || BOTTOMS[0] : BOTTOMS[0];

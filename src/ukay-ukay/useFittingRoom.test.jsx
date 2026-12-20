@@ -183,6 +183,18 @@ describe('useFittingRoom', () => {
     expect(result.current.exportState.status).toBe('idle');
     expect(result.current.exportState.url).toBeNull();
     expect(revokeSpy).toHaveBeenCalledWith('blob:fake-lookbook');
+
+    // Theme & caption changes also invalidate cached export cleanly
+    await act(async () => {
+      await result.current.generateKeepsake({ autoDownload: false });
+    });
+    expect(result.current.exportState.status).toBe('ready');
+    act(() => result.current.setKeepsakeTheme('noir'));
+    expect(result.current.keepsakeTheme).toBe('noir');
+    expect(result.current.exportState.status).toBe('idle');
+
+    act(() => result.current.setKeepsakeCaption('Wed · Avengers: Doomsday Cinema Date'));
+    expect(result.current.keepsakeCaption).toBe('Wed · Avengers: Doomsday Cinema Date');
   });
 
   it('reports honest error state when PNG rendering fails', async () => {

@@ -110,9 +110,15 @@ describe('UkayUkayPage wizard', () => {
     await user.click(screen.getByRole('button', { name: /Ito na ang look natin/i }));
     expect(screen.getByRole('heading', { name: /Ready na po ang couple OOTD natin!/i })).toBeVisible();
 
-    // Step 4 -> Step 5: Couple Keepsake
+    // Step 4 -> Step 5: Couple Keepsake (test paper themes + caption picker!)
     await user.click(screen.getByRole('button', { name: /Gumawa ng lookbook card/i }));
     expect(screen.getByRole('heading', { name: /Our Couple Lookbook/i })).toBeVisible();
+    const card = screen.getByRole('article', { name: /couple keepsake lookbook card/i });
+    expect(card).toHaveAttribute('data-theme', 'ivory');
+    await user.click(screen.getByRole('radio', { name: 'Noir Film' }));
+    expect(card).toHaveAttribute('data-theme', 'noir');
+    await user.click(screen.getByRole('radio', { name: 'Doomsday Sage' }));
+    expect(card).toHaveAttribute('data-theme', 'sage');
 
     // Step 5 -> Step 6: Pocket Letter (closed first, then open)
     await user.click(screen.getByRole('button', { name: /Sunod: Pocket surprise/i }));

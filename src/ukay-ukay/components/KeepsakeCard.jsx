@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { EASTER_EGG } from '../wardrobeData.js';
+import { EASTER_EGG, KEEPSAKE_CAPTIONS, KEEPSAKE_THEMES } from '../wardrobeData.js';
 import {
   KEEPSAKE_FILENAME,
   canShareKeepsakeFiles,
@@ -37,28 +37,44 @@ function CardPhoto({ item, className }) {
   );
 }
 
-function MiniColumn({ label, items }) {
-  const countClass =
-    items.length === 1 ? 'is-one' : items.length === 2 ? 'is-two' : 'is-three';
-
+function PaletteSwatchTile({ palette }) {
+  if (!palette) {
+    return (
+      <div className="uk-card-swatch-tile uk-card-swatch-tile--mono" aria-hidden="true">
+        <span className="uk-swatch-monogram">C &hearts; C</span>
+        <span className="uk-swatch-tile-label">11:11 Edition</span>
+      </div>
+    );
+  }
   return (
-    <div className={`uk-couple-card-col ${countClass}`}>
-      <span className="uk-couple-card-label">{label}</span>
-      <div className="uk-couple-card-grid">
-        {items.map((item, idx) => (
-          <CardPhoto
-            key={item.id}
-            item={item}
-            className={
-              idx === 0
-                ? 'uk-card-photo--top'
-                : idx === 1
-                  ? 'uk-card-photo--bottom'
-                  : 'uk-card-photo--shoe'
-            }
-          />
+    <div className="uk-card-swatch-tile" aria-label={`Palette: ${palette.name}`}>
+      <div className="uk-swatch-tile-bars" aria-hidden="true">
+        {palette.colors.map(color => (
+          <span key={color.label} style={{ backgroundColor: color.hex }} />
         ))}
       </div>
+      <div className="uk-swatch-tile-meta">
+        <span className="uk-swatch-tile-name">{palette.name}</span>
+        <span className="uk-swatch-monogram">C &hearts; C</span>
+      </div>
+    </div>
+  );
+}
+
+function CreditColumn({ lookLabel, items }) {
+  return (
+    <div className="uk-credit-col">
+      <span className="uk-credit-col-label">{lookLabel}</span>
+      <ol className="uk-credit-list">
+        {items.map((item, idx) => (
+          <li key={item.id}>
+            <span className="uk-credit-idx" aria-hidden="true">
+              {String(idx + 1).padStart(2, '0')}
+            </span>
+            <span className="uk-credit-name">{item.name}</span>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }
@@ -70,6 +86,10 @@ export default function KeepsakeCard({
   onOpenPocket,
   tagOpen,
   onToggleTag,
+  theme = 'ivory',
+  onThemeChange,
+  caption = KEEPSAKE_CAPTIONS[0],
+  onCaptionChange,
 }) {
   const { top, bottom, finalTouch, palette, chica } = resolved;
   const isCouple = Boolean(chica?.active);
@@ -108,6 +128,8 @@ export default function KeepsakeCard({
     chica?.top?.id,
     chica?.bottom?.id,
     chica?.finalTouch?.id,
+    theme,
+    caption,
   ]);
 
   const chicoItems = useMemo(
@@ -116,8 +138,7 @@ export default function KeepsakeCard({
   );
 
   const chicaItems = useMemo(
-    () =>
-      isCouple ? [chica.top, chica.bottom, chica.finalTouch].filter(Boolean) : [],
+    () => (isCouple ? [chica.top, chica.bottom, chica.finalTouch].filter(Boolean) : []),
     [isCouple, chica?.top, chica?.bottom, chica?.finalTouch],
   );
 
@@ -131,14 +152,14 @@ export default function KeepsakeCard({
     if (exportState.status === 'ready' && exportState.url) {
       triggerBlobDownload(exportState.url, KEEPSAKE_FILENAME);
       setShareNote(
-        'Sinubukan naming i-save ang PNG. Kung hindi automatic, pindutin ang “Tingnan / I-save ang PNG”.',
+        'Sinubukan naming i-save ang PNG. Kung hindi automatic, pindutin ang “PNG”.',
       );
       return;
     }
     const result = await onGenerate({ autoDownload: true });
     if (result?.ok) {
       setShareNote(
-        'Handa na ang PNG file. Kung hindi nag-save nang kusa sa phone mo, pindutin ang “Tingnan / I-save ang PNG”.',
+        'Handa na ang PNG file. Kung hindi nag-save nang kusa sa phone mo, pindutin ang “PNG”.',
       );
     }
   };
@@ -172,80 +193,150 @@ export default function KeepsakeCard({
     }
   };
 
+  const isDoomsday = palette?.id === 'doomsday-green';
+
   return (
     <div className="uk-keepsake-layout">
       <div className="uk-keepsake-frame-wrap">
         <article
           className={`uk-keepsake-card${!finalTouch && !isCouple ? ' is-two-piece' : ''}${isCouple ? ' is-couple' : ''}`}
-          aria-label={isCouple ? 'Chico and Chica couple keepsake lookbook card' : "Chica's Choice keepsake lookbook card"}
+          data-theme={theme}
+          aria-label={
+            isCouple
+              ? 'Chico and Chica couple keepsake lookbook card'
+              : "Chica's Choice keepsake lookbook card"
+          }
         >
           <div className="uk-keepsake-inner">
-            <div className="uk-keepsake-stamp">20 DEC 2026 · 11:11</div>
-            <h3 className="uk-keepsake-title">
-              {isCouple ? 'CHICO & CHICA' : <>CHICA&rsquo;S CHOICE</>}
-            </h3>
-            <p className="uk-keepsake-sub">
-              {isCouple ? "Chica's Choice · Couple Lookbook" : 'Styled by CHICAAAA'}
-            </p>
-            <div className="uk-keepsake-rule" aria-hidden="true" />
+            <span className="uk-crop-tick is-tl" aria-hidden="true" />
+            <span className="uk-crop-tick is-tr" aria-hidden="true" />
+            <span className="uk-crop-tick is-bl" aria-hidden="true" />
+            <span className="uk-crop-tick is-br" aria-hidden="true" />
+
+            <div className="uk-keepsake-masthead">
+              <div className="uk-keepsake-microbar">
+                <span>ISSUE NO. 11:11</span>
+                <span>20 DEC 2026</span>
+                <span>FOR CHICAAAA</span>
+              </div>
+              <h3 className="uk-keepsake-title">
+                {isCouple ? 'CHICO & CHICA' : <>CHICA&rsquo;S CHOICE</>}
+              </h3>
+              <p className="uk-keepsake-sub">
+                {isCouple ? "Chica's Choice · Couple Lookbook" : 'Styled by CHICAAAA'}
+              </p>
+              {isDoomsday ? (
+                <span className="uk-keepsake-event-pill">WED · AVENGERS: DOOMSDAY</span>
+              ) : null}
+            </div>
 
             {isCouple ? (
               <div className="uk-couple-card-collage">
-                <MiniColumn label="Chico" items={chicoItems} />
+                <div
+                  className={`uk-couple-card-col ${
+                    chicoItems.length === 1
+                      ? 'is-one'
+                      : chicoItems.length === 2
+                        ? 'is-two'
+                        : 'is-three'
+                  }`}
+                >
+                  <span className="uk-couple-card-label">LOOK 01 · CHICO</span>
+                  <div className="uk-couple-card-grid">
+                    {chicoItems.map((item, idx) => (
+                      <CardPhoto
+                        key={item.id}
+                        item={item}
+                        className={
+                          idx === 0
+                            ? 'uk-card-photo--top'
+                            : idx === 1
+                              ? 'uk-card-photo--bottom'
+                              : 'uk-card-photo--shoe'
+                        }
+                      />
+                    ))}
+                  </div>
+                </div>
+
                 <div className="uk-couple-card-divider" aria-hidden="true" />
-                <MiniColumn label="Chica" items={chicaItems} />
+
+                <div
+                  className={`uk-couple-card-col is-chica-col ${
+                    chicaItems.length === 1
+                      ? 'is-one'
+                      : chicaItems.length === 2
+                        ? 'is-two'
+                        : 'is-three'
+                  }`}
+                >
+                  <span className="uk-couple-card-label">LOOK 02 · CHICA</span>
+                  {chicaItems.length === 1 ? (
+                    <div className="uk-chica-editorial-grid is-one">
+                      <CardPhoto item={chicaItems[0]} className="uk-card-photo--chica-top" />
+                      <PaletteSwatchTile palette={palette} />
+                    </div>
+                  ) : chicaItems.length === 2 ? (
+                    <div className="uk-chica-editorial-grid is-two">
+                      <CardPhoto item={chicaItems[0]} className="uk-card-photo--chica-dress" />
+                      <CardPhoto item={chicaItems[1]} className="uk-card-photo--chica-extra" />
+                      <PaletteSwatchTile palette={palette} />
+                    </div>
+                  ) : (
+                    <div className="uk-chica-editorial-grid is-three">
+                      <CardPhoto item={chicaItems[0]} className="uk-card-photo--chica-top" />
+                      <CardPhoto item={chicaItems[1]} className="uk-card-photo--chica-bottom" />
+                      <CardPhoto item={chicaItems[2]} className="uk-card-photo--chica-extra" />
+                      <PaletteSwatchTile palette={palette} />
+                    </div>
+                  )}
+                </div>
               </div>
             ) : (
               <div className="uk-keepsake-collage">
                 <CardPhoto item={top} className="uk-card-photo--top" />
                 <CardPhoto item={bottom} className="uk-card-photo--bottom" />
-                {finalTouch ? <CardPhoto item={finalTouch} className="uk-card-photo--shoe" /> : null}
+                {finalTouch ? (
+                  <CardPhoto item={finalTouch} className="uk-card-photo--shoe" />
+                ) : null}
               </div>
             )}
 
             {isCouple ? (
-              <div className="uk-keepsake-items-couple">
-                <p>
-                  <strong>Chico:</strong> {chicoItems.map(i => i.name).join(' · ')}
-                </p>
-                <p>
-                  <strong>Chica:</strong> {chicaItems.map(i => i.name).join(' · ')}
-                </p>
+              <div className="uk-keepsake-credits">
+                <CreditColumn lookLabel="CHICO" items={chicoItems} />
+                <div className="uk-credits-divider" aria-hidden="true" />
+                <CreditColumn lookLabel="CHICA" items={chicaItems} />
               </div>
             ) : (
-              <p className="uk-keepsake-items">{chicoItems.map(i => i.name).join(' · ')}</p>
+              <div className="uk-keepsake-solo-meta">
+                <p className="uk-keepsake-items">{chicoItems.map(i => i.name).join(' · ')}</p>
+                {palette ? (
+                  <div className="uk-keepsake-palette">
+                    <div className="uk-swatch-row" aria-hidden="true">
+                      {palette.colors.map(color => (
+                        <span
+                          key={color.label}
+                          className="uk-swatch-dot"
+                          style={{ backgroundColor: color.hex }}
+                        />
+                      ))}
+                    </div>
+                    <span>{palette.name}</span>
+                  </div>
+                ) : null}
+              </div>
             )}
 
-            {palette ? (
-              <div className="uk-keepsake-palette">
-                <div className="uk-swatch-row" aria-hidden="true">
-                  {palette.colors.map(color => (
-                    <span
-                      key={color.label}
-                      className="uk-swatch-dot"
-                      style={{ backgroundColor: color.hex }}
-                    />
-                  ))}
-                </div>
-                <span>Our palette: {palette.name}</span>
-              </div>
-            ) : null}
-
-            <div className="uk-keepsake-rule" aria-hidden="true" />
-            <p className="uk-keepsake-footer">Para sa susunod nating munting gala. — Chico</p>
-            <span className="uk-keepsake-brand">ANG UKAY-UKAY NI CHICO · 11:11</span>
+            <div className="uk-keepsake-foot">
+              <div className="uk-keepsake-rule" aria-hidden="true" />
+              <p className="uk-keepsake-footer">{caption}</p>
+              <span className="uk-keepsake-brand">
+                ANG UKAY-UKAY NI CHICO · 11:11 · STYLED BY CHICAAAA
+              </span>
+            </div>
           </div>
         </article>
-
-        <button
-          type="button"
-          className="uk-garment-tag-btn"
-          onClick={onToggleTag}
-          aria-expanded={tagOpen}
-          aria-controls="uk-easter-egg-panel"
-        >
-          <span>{EASTER_EGG.label}</span>
-        </button>
 
         {tagOpen ? (
           <aside
@@ -261,45 +352,127 @@ export default function KeepsakeCard({
       </div>
 
       <div className="uk-keepsake-actions-col">
-        <p className="uk-section-eyebrow">Keepsake card</p>
-        <h2 className="uk-section-title" id="keepsakeTitle" tabIndex={-1}>
+        <p className="uk-section-eyebrow">Step 5 of 6 · Collector&rsquo;s print</p>
+        <h1 className="uk-section-title" id="keepsakeTitle" tabIndex={-1}>
           {isCouple ? 'Our Couple Lookbook' : <>Chica&rsquo;s Choice</>}
-        </h2>
+        </h1>
         <p className="uk-section-copy">
-          I-save itong munting editorial print kung gusto mo ng souvenir ng napili mong look —
-          walang kailangang i-order o ipadala, para lang talaga sa&rsquo;yo.
+          Pumili ng paper theme at note, tapos i-save ang HD 1080×1350 keepsake card natin!
         </p>
+
+        {onThemeChange ? (
+          <div className="uk-studio-group">
+            <span className="uk-studio-label">Paper theme</span>
+            <div
+              className="uk-theme-pills"
+              role="radiogroup"
+              aria-label="Pumili ng lookbook paper theme"
+            >
+              {KEEPSAKE_THEMES.map(item => {
+                const selected = theme === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    aria-label={item.name}
+                    className={`uk-theme-pill${selected ? ' is-selected' : ''}`}
+                    onClick={() => onThemeChange(item.id)}
+                  >
+                    <span
+                      className="uk-theme-swatch"
+                      style={{ backgroundColor: item.swatch, borderColor: item.accent }}
+                      aria-hidden="true"
+                    />
+                    <span className="uk-label-desktop">{item.name}</span>
+                    <span className="uk-label-mobile">{item.shortName}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
+
+        {onCaptionChange ? (
+          <div className="uk-studio-group uk-hide-mobile">
+            <span className="uk-studio-label">Print caption</span>
+            <div
+              className="uk-caption-pills"
+              role="radiogroup"
+              aria-label="Pumili ng note sa lookbook"
+            >
+              {KEEPSAKE_CAPTIONS.map(text => {
+                const selected = caption === text;
+                return (
+                  <button
+                    key={text}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    className={`uk-caption-pill${selected ? ' is-selected' : ''}`}
+                    onClick={() => onCaptionChange(text)}
+                  >
+                    {text}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
 
         <div className="uk-keepsake-buttons">
           <button
             type="button"
             className="uk-btn uk-btn--primary"
+            aria-label="Save lookbook"
             onClick={handleSave}
             disabled={!top || exportState.status === 'rendering'}
           >
-            {exportState.status === 'rendering' ? 'Inihahanda ang lookbook…' : 'Save lookbook'}
+            <span className="uk-label-desktop">
+              {exportState.status === 'rendering' ? 'Inihahanda…' : 'Save lookbook'}
+            </span>
+            <span className="uk-label-mobile">
+              {exportState.status === 'rendering' ? 'Saving…' : 'Save'}
+            </span>
           </button>
 
           <button
             ref={triggerRef}
             type="button"
             className="uk-btn uk-btn--secondary"
+            aria-label="Tingnan / I-save ang PNG"
             onClick={handlePreview}
             disabled={!top || exportState.status === 'rendering'}
           >
-            Tingnan / I-save ang PNG
+            <span className="uk-label-desktop">Tingnan / I-save ang PNG</span>
+            <span className="uk-label-mobile">PNG</span>
           </button>
 
           {shareSupported ? (
             <button
               type="button"
               className="uk-btn uk-btn--ghost-light"
+              aria-label="Share lookbook"
               onClick={handleShare}
               disabled={!top || exportState.status === 'rendering'}
             >
-              Share lookbook
+              <span className="uk-label-desktop">Share lookbook</span>
+              <span className="uk-label-mobile">Share</span>
             </button>
           ) : null}
+
+          <button
+            type="button"
+            className="uk-garment-tag-btn"
+            aria-label={EASTER_EGG.label}
+            onClick={onToggleTag}
+            aria-expanded={tagOpen}
+            aria-controls="uk-easter-egg-panel"
+          >
+            <span className="uk-label-desktop">{EASTER_EGG.label}</span>
+            <span className="uk-label-mobile">Tag</span>
+          </button>
         </div>
 
         {exportState.status === 'error' && exportState.error ? (

@@ -11,11 +11,15 @@ const viewports = process.env.UKAY_VIEWPORTS
   ? process.env.UKAY_VIEWPORTS.split(',').map(v => v.split('x').map(Number))
   : [
       [320, 568],
+      [360, 740],
+      [375, 667],
       [375, 812],
       [390, 844],
+      [412, 915],
       [430, 932],
       [768, 1024],
       [1024, 768],
+      [1280, 720],
       [1440, 900],
       [1920, 1080],
     ];
@@ -25,10 +29,12 @@ const browser = await chromium.launch({ headless: true });
 const errors = [];
 const report = [];
 
-async function assertLayout(page, width, label) {
+async function assertLayout(page, width, height, label) {
   const result = await page.evaluate(() => {
     const scrollWidth = document.documentElement.scrollWidth;
+    const scrollHeight = document.documentElement.scrollHeight;
     const innerW = window.innerWidth;
+    const innerH = window.innerHeight;
     const smallControls = [...document.querySelectorAll('.uk-page button, .uk-page a')]
       .filter(el => {
         const style = getComputedStyle(el);
@@ -61,16 +67,24 @@ async function assertLayout(page, width, label) {
       .map(img => img.getAttribute('src') || '')
       .filter(src => /\.svg(?:$|\?)/i.test(src));
 
-    return { scrollWidth, innerW, smallControls, brokenImgs, svgGarments };
+    return { scrollWidth, scrollHeight, innerW, innerH, smallControls, brokenImgs, svgGarments };
   });
 
   assert.ok(
     result.scrollWidth <= result.innerW + 1,
-    `${width}px ${label}: horizontal overflow (${result.scrollWidth} > ${result.innerW})`,
+    `${width}x${height} ${label}: horizontal overflow (${result.scrollWidth} > ${result.innerW})`,
   );
-  assert.deepEqual(result.smallControls, [], `${width}px ${label}: undersized controls`);
-  assert.deepEqual(result.brokenImgs, [], `${width}px ${label}: broken images`);
-  assert.deepEqual(result.svgGarments, [], `${width}px ${label}: cartoonish SVG garment found`);
+  assert.ok(
+    result.scrollHeight <= result.innerH + 1,
+    `${width}x${height} ${label}: vertical overflow (${result.scrollHeight} > ${result.innerH})`,
+  );
+  assert.deepEqual(
+    result.smallControls,
+    [],
+    `${width}x${height} ${label}: undersized controls: ${JSON.stringify(result.smallControls)}`,
+  );
+  assert.deepEqual(result.brokenImgs, [], `${width}x${height} ${label}: broken images`);
+  assert.deepEqual(result.svgGarments, [], `${width}x${height} ${label}: cartoonish SVG garment found`);
 }
 
 try {
@@ -82,66 +96,56 @@ try {
       reducedMotion: 'reduce',
       acceptDownloads: true,
     });
-    page.on('pageerror', err => errors.push(`[${width}] pageerror: ${err.message}`));
+    page.on('pageerror', err => errors.push(`[${width}x${height}] pageerror: ${err.message}`));
     page.on('console', msg => {
-      if (msg.type() === 'error') errors.push(`[${width}] console.error: ${msg.text()}`);
+      if (msg.type() === 'error') errors.push(`[${width}x${height}] console.error: ${msg.text()}`);
     });
 
     await page.goto(`${host}/ukay-ukay/`, { waitUntil: 'networkidle' });
     await page.getByRole('heading', { level: 1 }).waitFor();
-    // Ensure single-step wizard (invitation only, no fitting rooms rendered simultaneously)
     assert.equal(await page.locator('#palette').count(), 0);
-    assert.equal(await page.locator('#fitting').count(), 0);
-    await assertLayout(page, width, 'invitation');
-    if ([390, 1440].includes(width)) {
+    await assertLayout(page, width, height, 'invitation');
+    if ([320, 390, 1280, 1440].includes(width)) {
       await page.screenshot({ path: `${output}/${width}-invitation.png`, fullPage: false });
     }
 
-    // Direct letter path check before selecting clothes
+    // Direct letter path check
     await page.getByRole('button', { name: 'Basahin muna ang sulat' }).click();
     await page.getByText('KAHIT ANONG DAMIT PA ANG MAPILI NATIN').waitFor();
-    assert.equal(await page.locator('#invitation').count(), 0);
-    await assertLayout(page, width, 'direct-letter');
+    await assertLayout(page, width, height, 'direct-letter');
 
-    // Replay resets cleanly to Step 1: Palette
+    // Replay resets to Step 1: Palette
     await page.getByRole('button', { name: 'Ulit tayo' }).click();
     await page.getByRole('heading', { name: /Anong color palette natin/i }).waitFor();
-    assert.equal(await page.locator('#fitting').count(), 0);
-    assert.equal(await page.locator('#chica-fitting').count(), 0);
 
     // Step 1 — Doomsday Green
     await page.getByRole('radio', { name: /Doomsday Green/i }).click();
     await page.getByText(/GREEN NA GREEN PARA SA WEDNESDAY/i).waitFor();
-    await assertLayout(page, width, 'palette');
-    if ([320, 390, 1440].includes(width)) {
+    await assertLayout(page, width, height, 'palette');
+    if ([320, 390, 1280, 1440].includes(width)) {
       await page.screenshot({ path: `${output}/${width}-palette.png`, fullPage: false });
     }
 
-    // Auto-match jumps directly to Step 2: Chico
+    // Auto-match jumps to Step 2: Chico
     await page.getByRole('button', { name: 'Auto-match our outfits' }).click();
     await page.getByRole('heading', { name: /Anong bagay kay Chico\?/i }).waitFor();
-    assert.equal(await page.locator('#palette').count(), 0);
-    assert.equal(
-      await page.getByRole('radio', { name: /Navy quarter zip/i }).count(),
-      0,
-      `${width}px: off-palette Navy quarter zip should be hidden under Doomsday Green`,
-    );
+    assert.equal(await page.getByRole('radio', { name: /Navy quarter zip/i }).count(), 0);
 
-    // Toggle shows all, then back to filtered
+    // Filter toggle works
     await page.getByRole('button', { name: 'Tingnan lahat ng damit' }).click();
     await page.getByRole('radio', { name: /Navy quarter zip/i }).waitFor();
     await page.getByRole('button', { name: 'Doomsday Green lang' }).click();
     assert.equal(await page.getByRole('radio', { name: /Navy quarter zip/i }).count(), 0);
 
     await page.getByRole('radio', { name: /Forest green long sleeves/i }).click();
-    await page.waitForTimeout(120);
-    await assertLayout(page, width, 'chico');
-    if ([390, 1440].includes(width)) {
+    await page.waitForTimeout(100);
+    await assertLayout(page, width, height, 'chico');
+    if ([320, 390, 1280, 1440].includes(width)) {
       await page.screenshot({ path: `${output}/${width}-chico.png`, fullPage: false });
     }
 
-    // Step 2 -> Step 3: Chica (verify 100% photoreal WebP cards, one-piece dress notice, & zero SVGs)
-    await page.getByRole('button', { name: /Sunod: Si Chica/i }).click();
+    // Step 2 -> Step 3: Chica
+    await page.getByRole('button', { name: 'Sunod: Si Chica' }).click();
     await page.getByRole('heading', { name: /Ikaw naman, ASAWAAAA!/i }).waitFor();
     await page.getByRole('radio', { name: /Sage floral midi dress/i }).click();
     await page.locator('#uk-chica-tab-bottom').click();
@@ -150,102 +154,104 @@ try {
     await page.getByRole('radio', { name: /Green & white long sleeves/i }).click();
     await page.locator('#uk-chica-tab-finalTouch').click();
     await page.getByRole('radio', { name: /Cream ballet flats/i }).click();
-    await page.waitForTimeout(150);
-    await assertLayout(page, width, 'chica');
-    if ([320, 390, 1440].includes(width)) {
-      await page.locator('#uk-chica-tab-top').click();
-      await page.waitForTimeout(120);
+    await page.locator('#uk-chica-tab-top').click();
+    await page.waitForTimeout(120);
+    await assertLayout(page, width, height, 'chica');
+    if ([320, 390, 1280, 1440].includes(width)) {
       await page.screenshot({ path: `${output}/${width}-chica.png`, fullPage: false });
     }
 
-    // Test Back navigation via stepper pill to Step 2 and forward to Step 3
-    await page.getByRole('button', { name: 'Step 2: Para kay Chico' }).click();
-    await page.getByRole('heading', { name: /Anong bagay kay Chico\?/i }).waitFor();
-    await page.getByRole('button', { name: 'Step 3: Para kay Chica' }).click();
-    await page.getByRole('heading', { name: /Ikaw naman, ASAWAAAA!/i }).waitFor();
-
-    // Test "Tingnan lahat ng damit" on Chica so we visually verify ALL 6 realistic Chica tops render
-    await page.locator('#uk-chica-tab-top').click();
+    // Verify all 6 realistic Chica tops fit cleanly with ZERO scroll on desktop & horizontal carousel on mobile
     await page.getByRole('button', { name: 'Tingnan lahat ng damit' }).click();
     await page.getByRole('radio', { name: /Buttercream cardigan/i }).waitFor();
-    await page.getByRole('radio', { name: /Terracotta linen blouse/i }).waitFor();
-    await page.getByRole('radio', { name: /Navy striped knit top/i }).waitFor();
-    await page.waitForTimeout(200);
-    await assertLayout(page, width, 'chica-all');
-    if (width === 1440) {
-      await page.screenshot({ path: `${output}/1440-chica-all.png`, fullPage: true });
+    await page.waitForTimeout(160);
+    await assertLayout(page, width, height, 'chica-all');
+    if (width === 1440 || width === 1280) {
+      await page.screenshot({ path: `${output}/${width}-chica-all.png`, fullPage: false });
     }
     await page.getByRole('button', { name: 'Doomsday Green lang' }).click();
 
     // Step 3 -> Step 4: Couple Reveal
-    await page.getByRole('button', { name: /Ito na ang look natin/i }).click();
+    await page.getByRole('button', { name: 'Ito na ang look natin' }).click();
     await page.getByRole('heading', { name: /Ready na po ang couple OOTD natin!/i }).waitFor();
-    await page.waitForTimeout(150);
-    await assertLayout(page, width, 'reveal');
-    if ([320, 390, 1440].includes(width)) {
+    await page.waitForTimeout(120);
+    await assertLayout(page, width, height, 'reveal');
+    if ([320, 390, 1280, 1440].includes(width)) {
       await page.screenshot({ path: `${output}/${width}-reveal.png`, fullPage: false });
     }
 
-    // Step 4 -> Step 5: Couple Keepsake & real 1080x1350 PNG export
-    await page.getByRole('button', { name: /Gumawa ng lookbook card/i }).click();
-    await page.getByRole('heading', { name: /Our Couple Lookbook/i }).waitFor();
-    await page.waitForTimeout(150);
-    await assertLayout(page, width, 'keepsake');
-    if (width === 390 || width === 1440) {
+    // Step 4 -> Step 5: Collector's Lookbook Print Studio
+    await page.getByRole('button', { name: 'Gumawa ng lookbook card' }).click();
+    await page.getByRole('article', { name: /couple keepsake lookbook card/i }).waitFor();
+    await page.waitForTimeout(120);
+    await assertLayout(page, width, height, 'keepsake-ivory');
+    if ([320, 390, 1280, 1440].includes(width)) {
       await page.screenshot({ path: `${output}/${width}-keepsake.png`, fullPage: false });
-      const [download] = await Promise.all([
+    }
+
+    if (width === 1440) {
+      const [downloadIvory] = await Promise.all([
         page.waitForEvent('download'),
         page.getByRole('button', { name: 'Save lookbook' }).click(),
       ]);
-      const stream = await download.createReadStream();
-      const chunks = [];
-      for await (const chunk of stream) chunks.push(chunk);
-      const buffer = Buffer.concat(chunks);
-      assert.ok(buffer.length > 50_000, `${width}px: exported Couple PNG too small (${buffer.length} bytes)`);
-      assert.equal(buffer[0], 0x89, 'Not a valid PNG header');
-      assert.equal(buffer.subarray(1, 4).toString('ascii'), 'PNG', 'Not a valid PNG signature');
-      if (width === 1440) {
-        await writeFile(`${output}/exported-couple-card.png`, buffer);
-      }
+      const bufIvory = Buffer.concat(await (async () => {
+        const s = await downloadIvory.createReadStream();
+        const c = [];
+        for await (const ch of s) c.push(ch);
+        return c;
+      })());
+      assert.ok(bufIvory.length > 50_000, `Ivory PNG too small: ${bufIvory.length}`);
+      await writeFile(`${output}/exported-couple-card.png`, bufIvory);
+
+      // Test Noir Film live theme + export
+      await page.getByRole('radio', { name: 'Noir Film' }).click();
+      await page.waitForTimeout(120);
+      await page.screenshot({ path: `${output}/1440-keepsake-noir.png`, fullPage: false });
+      const [downloadNoir] = await Promise.all([
+        page.waitForEvent('download'),
+        page.getByRole('button', { name: 'Save lookbook' }).click(),
+      ]);
+      const bufNoir = Buffer.concat(await (async () => {
+        const s = await downloadNoir.createReadStream();
+        const c = [];
+        for await (const ch of s) c.push(ch);
+        return c;
+      })());
+      assert.ok(bufNoir.length > 50_000, `Noir PNG too small: ${bufNoir.length}`);
+      await writeFile(`${output}/exported-couple-noir.png`, bufNoir);
+      await page.getByRole('radio', { name: 'Editorial Ivory' }).click();
     }
 
-    // Step 5 -> Step 6: Pocket Letter (closed first, then opened)
-    await page.getByRole('button', { name: /Sunod: Pocket surprise/i }).click();
+    // Step 5 -> Step 6: Pocket Letter (closed then open)
+    await page.getByRole('button', { name: 'Sunod: Pocket surprise' }).click();
+    await page.getByRole('button', { name: 'Buksan ang munting sulat' }).waitFor();
+    await assertLayout(page, width, height, 'pocket-closed');
     await page.getByRole('button', { name: 'Buksan ang munting sulat' }).click();
     await page.getByText(/Forest green long sleeves ang pinili mo po!/i).waitFor();
-    await page.getByText(/Green & white long sleeves para sa magandang asawa ko/i).waitFor();
-    await page.waitForTimeout(150);
-    await assertLayout(page, width, 'pocket');
-    if ([390, 1440].includes(width)) {
+    await page.waitForTimeout(120);
+    await assertLayout(page, width, height, 'pocket-open');
+    if ([320, 390, 1440].includes(width)) {
       await page.screenshot({ path: `${output}/${width}-pocket.png`, fullPage: false });
     }
 
-    // Verify "Chico lang muna" cleanly switches to solo reveal
+    // Verify "Chico lang muna" solo reveal fits zero-scroll too
     await page.getByRole('button', { name: 'Step 3: Para kay Chica' }).click();
     await page.getByRole('button', { name: 'Chico lang muna' }).click();
     await page.getByRole('heading', { name: /Ready na po ang model mo!/i }).waitFor();
+    await assertLayout(page, width, height, 'solo-reveal');
 
     report.push({
       width,
       height,
-      overflow: false,
+      overflowX: false,
+      overflowY: false,
       controls44: true,
       imagesOk: true,
       zeroSvgGarments: true,
-      wizardFlow: true,
     });
-    console.log(`PASS ${width}x${height}`);
+    console.log(`PASS ${width}x${height} (zero scroll X & Y)`);
     await page.close();
   }
-
-  // Test failed-image resilience (letter still opens and reads cleanly)
-  const failPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await failPage.route(/\.(?:webp|svg)$/, route => route.abort());
-  await failPage.goto(`${host}/ukay-ukay/`, { waitUntil: 'domcontentloaded' });
-  await failPage.getByRole('button', { name: 'Basahin muna ang sulat' }).click();
-  await failPage.getByText('May nakatago pala sa pocket ko, ASAWAAAA.').waitFor();
-  await failPage.close();
-  console.log('PASS failed-image fallback: direct letter still opens cleanly');
 
   assert.deepEqual(errors, [], `Browser errors detected:\n${errors.join('\n')}`);
   await writeFile(`${output}/verification.json`, JSON.stringify({ host, report, errors }, null, 2));

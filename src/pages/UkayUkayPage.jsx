@@ -75,6 +75,65 @@ function ProductCard({ item, selected, onSelect, aspectClass, paletteMatch }) {
   );
 }
 
+function MobileMiniBoard({ resolved, subject, activeCategory, onSelectCategory }) {
+  const isChica = subject === 'chica';
+  const top = isChica ? resolved.chica.top : resolved.top;
+  const bottom = isChica ? resolved.chica.bottom : resolved.bottom;
+  const finalTouch = isChica ? resolved.chica.finalTouch : resolved.finalTouch;
+  const isOnePiece = isChica && resolved.chica.isOnePiece;
+
+  const slots = [
+    { id: 'top', label: isOnePiece ? 'Dress' : 'Top', item: top },
+    ...(isOnePiece ? [] : [{ id: 'bottom', label: 'Bottom', item: bottom }]),
+    { id: 'finalTouch', label: isChica ? 'Shoes' : 'Touch', item: finalTouch },
+  ];
+
+  const summary = top
+    ? `${top.name}${bottom ? ` · ${bottom.name}` : ''}`
+    : isChica
+      ? 'Pili ng top o dress'
+      : 'Pili muna ng top';
+
+  return (
+    <div
+      className="uk-mobile-mini-board"
+      role="region"
+      aria-label={`${isChica ? "Chica's" : "Chico's"} selected outfit`}
+    >
+      <div className="uk-mini-slots">
+        {slots.map(slot => (
+          <button
+            key={slot.id}
+            type="button"
+            className={`uk-mini-slot${activeCategory === slot.id ? ' is-active' : ''}${!slot.item ? ' is-empty' : ''}`}
+            aria-label={`${slot.label}: ${slot.item ? slot.item.name : 'wala pa'}`}
+            onClick={() => onSelectCategory(slot.id)}
+          >
+            {slot.item ? (
+              <img
+                src={slot.item.image}
+                width={slot.item.width}
+                height={slot.item.height}
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <span className="uk-mini-empty-mark" aria-hidden="true">
+                +
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+      <div className="uk-mini-summary">
+        <span className="uk-mini-role">{isChica ? 'Para kay Chica' : 'Para kay Chico'}</span>
+        <span className="uk-mini-text">{summary}</span>
+      </div>
+    </div>
+  );
+}
+
 export default function UkayUkayPage() {
   const room = useFittingRoom();
   const {
@@ -100,9 +159,18 @@ export default function UkayUkayPage() {
     document.title = 'Ang Ukay-Ukay ni Chico • 11:11';
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     const prevTheme = themeMeta?.getAttribute('content') || null;
+    const prevBodyMargin = document.body.style.margin;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.margin = '0';
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
     if (themeMeta) themeMeta.setAttribute('content', '#412B2D');
     return () => {
       document.title = prevTitle;
+      document.body.style.margin = prevBodyMargin;
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
       if (themeMeta && prevTheme !== null) themeMeta.setAttribute('content', prevTheme);
     };
   }, []);
@@ -112,11 +180,8 @@ export default function UkayUkayPage() {
       hasMountedRef.current = true;
       return;
     }
-    const reduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     try {
-      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     } catch {
       // Fallback for JSDOM or restricted environments.
     }
@@ -190,22 +255,6 @@ export default function UkayUkayPage() {
   const isCouple = resolved.chica.active;
   const currentStepMeta = WIZARD_STEP_BY_ID[step] || WIZARD_STEPS[0];
 
-  const chicoLookList = useMemo(() => {
-    const items = [];
-    if (resolved.top) items.push(resolved.top.name);
-    if (resolved.bottom) items.push(resolved.bottom.name);
-    if (resolved.finalTouch) items.push(resolved.finalTouch.name);
-    return items;
-  }, [resolved.top, resolved.bottom, resolved.finalTouch]);
-
-  const chicaLookList = useMemo(() => {
-    if (!resolved.chica.active) return [];
-    const items = [resolved.chica.top.name];
-    if (resolved.chica.bottom) items.push(resolved.chica.bottom.name);
-    if (resolved.chica.finalTouch) items.push(resolved.chica.finalTouch.name);
-    return items;
-  }, [resolved.chica]);
-
   const backHref = libraryHref('/ukay-ukay');
   const activeCatMeta = CATEGORIES.find(cat => cat.id === activeCategory) || CATEGORIES[0];
   const activeChicaCatMeta =
@@ -253,6 +302,9 @@ export default function UkayUkayPage() {
 
   const renderFilterBar = () => {
     if (!resolved.palette) return null;
+    const toggleAria = room.showAllClothes
+      ? `${resolved.palette.name} lang`
+      : 'Tingnan lahat ng damit';
     return (
       <div className="uk-filter-bar" role="region" aria-label="Palette alignment filter">
         <div className="uk-filter-bar-info">
@@ -265,10 +317,10 @@ export default function UkayUkayPage() {
               />
             ))}
           </span>
-          <span>
+          <span className="uk-filter-status-text">
             {room.showAllClothes ? (
               <>
-                Showing all clothes · Palette: <strong>{resolved.palette.name}</strong>
+                All clothes · <strong>{resolved.palette.name}</strong>
               </>
             ) : (
               <>
@@ -281,12 +333,14 @@ export default function UkayUkayPage() {
           <button
             type="button"
             className="uk-filter-toggle-btn"
+            aria-label={toggleAria}
             aria-pressed={room.showAllClothes}
             onClick={() => room.setShowAllClothes(prev => !prev)}
           >
-            {room.showAllClothes
-              ? `${resolved.palette.name} lang`
-              : 'Tingnan lahat ng damit'}
+            <span className="uk-label-desktop">{toggleAria}</span>
+            <span className="uk-label-mobile">
+              {room.showAllClothes ? 'Filter' : 'Lahat'}
+            </span>
           </button>
           <button
             type="button"
@@ -319,7 +373,7 @@ export default function UkayUkayPage() {
                 <span aria-hidden="true">←</span>
                 <span>Library</span>
               </Link>
-              <span className="uk-date-stamp">20 December · 11:11 PM</span>
+              <span className="uk-date-stamp">20 Dec · 11:11 PM</span>
             </nav>
 
             <div className="uk-hero-grid">
@@ -386,7 +440,7 @@ export default function UkayUkayPage() {
                 </Link>
 
                 <div className="uk-wizard-status">
-                  <span className="uk-wizard-brand">Ang Ukay-Ukay ni Chico</span>
+                  <span className="uk-wizard-brand">Ang Ukay-Ukay ni Chico · 11:11</span>
                   <span className="uk-wizard-step-label">
                     <span className="uk-wizard-step-long">
                       Step {currentStepMeta.number} of 6 · {currentStepMeta.label}
@@ -404,9 +458,11 @@ export default function UkayUkayPage() {
                   <button
                     type="button"
                     className="uk-wizard-letter-btn"
+                    aria-label="Basahin ang sulat"
                     onClick={handleOpenDirectLetter}
                   >
-                    Basahin ang sulat
+                    <span className="uk-label-desktop">Basahin ang sulat</span>
+                    <span className="uk-label-mobile">Sulat</span>
                   </button>
                 ) : (
                   <span className="uk-wizard-topbar-spacer" aria-hidden="true" />
@@ -459,8 +515,7 @@ export default function UkayUkayPage() {
                     </h1>
                     <p className="uk-section-copy">
                       Pili muna po tayo ng color motif — lalo na sa Wednesday, Avengers: Doomsday
-                      cinema date natin at napag-usapan na nating green tayong dalawaaa!
-                      HSHSHSHHSSH!
+                      cinema date natin! HSHSHSHHSSH!
                     </p>
                   </div>
 
@@ -510,43 +565,56 @@ export default function UkayUkayPage() {
                     })}
                   </div>
 
-                  {resolved.palette ? (
-                    <p className="uk-palette-reaction" role="status">
-                      &ldquo;{resolved.palette.note}&rdquo;
-                    </p>
-                  ) : null}
+                  <div className="uk-palette-meta-row">
+                    {resolved.palette ? (
+                      <p className="uk-palette-reaction" role="status">
+                        &ldquo;{resolved.palette.note}&rdquo;
+                      </p>
+                    ) : (
+                      <span className="uk-palette-reaction-placeholder">
+                        Pumili ng motif sa itaas para ma-filter agad ang rack.
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      className="uk-text-action uk-skip-palette-btn"
+                      onClick={handleSkipPalette}
+                    >
+                      Skip palette muna
+                    </button>
+                  </div>
 
                   <div className="uk-wizard-nav-footer">
                     <button
                       type="button"
                       className="uk-btn uk-btn--ghost-light"
+                      aria-label="Start"
                       onClick={() => goToStep('invitation')}
                     >
-                      <span aria-hidden="true">←</span> Start
+                      <span aria-hidden="true">←</span>
+                      <span className="uk-label-desktop">Start</span>
                     </button>
 
                     <div className="uk-wizard-nav-primary">
                       <button
                         type="button"
-                        className="uk-text-action"
-                        onClick={handleSkipPalette}
-                      >
-                        Skip palette muna
-                      </button>
-                      <button
-                        type="button"
                         className="uk-btn uk-btn--secondary"
+                        aria-label="Sunod: Si Chico"
                         onClick={() => goToStep('chico')}
                       >
-                        Sunod: Si Chico <span aria-hidden="true">→</span>
+                        <span className="uk-label-desktop">Sunod: Si Chico</span>
+                        <span className="uk-label-mobile">Sunod</span>
+                        <span aria-hidden="true">→</span>
                       </button>
                       <button
                         type="button"
                         className="uk-btn uk-btn--primary"
+                        aria-label="Auto-match our outfits"
                         onClick={handleAutoMatchFromPalette}
                         disabled={!selection.palette}
                       >
-                        Auto-match our outfits
+                        <span className="uk-label-desktop">Auto-match our outfits</span>
+                        <span className="uk-label-mobile">Auto-match</span>
                       </button>
                     </div>
                   </div>
@@ -570,47 +638,56 @@ export default function UkayUkayPage() {
                     </h1>
                     <p className="uk-section-copy">
                       {resolved.palette
-                        ? `Naka-filter na sa "${resolved.palette.name}" yung rack para swak na swak ang look natin!`
-                        : 'Pili ka po ng top, tapos kumpletuhin natin ang look ni Chico!'}
+                        ? `Naka-filter na sa "${resolved.palette.name}" ang rack.`
+                        : 'Pili ka po ng top at kumpletuhin natin ang look ni Chico!'}
                     </p>
                   </div>
 
+                  <MobileMiniBoard
+                    resolved={resolved}
+                    subject="chico"
+                    activeCategory={activeCategory}
+                    onSelectCategory={setActiveCategory}
+                  />
+
                   <div className="uk-atelier">
                     <div className="uk-atelier-controls">
-                      {renderFilterBar()}
-                      <div
-                        className="uk-tablist"
-                        role="tablist"
-                        aria-label="Mga kategorya ng damit ni Chico"
-                      >
-                        {CATEGORIES.map((category, index) => {
-                          const isActive = activeCategory === category.id;
-                          const done = categoryComplete[category.id];
-                          return (
-                            <button
-                              key={category.id}
-                              ref={el => {
-                                tabRefs.current[category.id] = el;
-                              }}
-                              id={`uk-tab-${category.id}`}
-                              type="button"
-                              role="tab"
-                              aria-selected={isActive}
-                              aria-controls={`uk-panel-${category.id}`}
-                              tabIndex={isActive ? 0 : -1}
-                              className={`uk-tab${isActive ? ' is-active' : ''}`}
-                              onClick={() => setActiveCategory(category.id)}
-                              onKeyDown={event => handleTabKeyDown(event, index)}
-                            >
-                              <span>{category.label}</span>
-                              {done ? (
-                                <span className="uk-tab-dot" aria-hidden="true">
-                                  ●
-                                </span>
-                              ) : null}
-                            </button>
-                          );
-                        })}
+                      <div className="uk-controls-toolbar">
+                        <div
+                          className="uk-tablist"
+                          role="tablist"
+                          aria-label="Mga kategorya ng damit ni Chico"
+                        >
+                          {CATEGORIES.map((category, index) => {
+                            const isActive = activeCategory === category.id;
+                            const done = categoryComplete[category.id];
+                            return (
+                              <button
+                                key={category.id}
+                                ref={el => {
+                                  tabRefs.current[category.id] = el;
+                                }}
+                                id={`uk-tab-${category.id}`}
+                                type="button"
+                                role="tab"
+                                aria-selected={isActive}
+                                aria-controls={`uk-panel-${category.id}`}
+                                tabIndex={isActive ? 0 : -1}
+                                className={`uk-tab${isActive ? ' is-active' : ''}`}
+                                onClick={() => setActiveCategory(category.id)}
+                                onKeyDown={event => handleTabKeyDown(event, index)}
+                              >
+                                <span>{category.label}</span>
+                                {done ? (
+                                  <span className="uk-tab-dot" aria-hidden="true">
+                                    ●
+                                  </span>
+                                ) : null}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {renderFilterBar()}
                       </div>
 
                       <p className="uk-category-hint">{activeCatMeta.hint}</p>
@@ -623,7 +700,8 @@ export default function UkayUkayPage() {
                         hidden={activeCategory !== 'top'}
                       >
                         <div
-                          className={`uk-card-grid ${visibleTops.length <= 2 ? 'uk-card-grid--two' : 'uk-card-grid--tops'}`}
+                          className="uk-card-grid"
+                          data-count={visibleTops.length}
                           role="radiogroup"
                           aria-label="Pumili ng top ni Chico"
                         >
@@ -648,7 +726,8 @@ export default function UkayUkayPage() {
                         hidden={activeCategory !== 'bottom'}
                       >
                         <div
-                          className="uk-card-grid uk-card-grid--two"
+                          className="uk-card-grid"
+                          data-count={visibleBottoms.length}
                           role="radiogroup"
                           aria-label="Pumili ng bottom ni Chico"
                         >
@@ -673,7 +752,8 @@ export default function UkayUkayPage() {
                         hidden={activeCategory !== 'finalTouch'}
                       >
                         <div
-                          className="uk-card-grid uk-card-grid--shoes"
+                          className="uk-card-grid"
+                          data-count={visibleFootwear.length + 1}
                           role="radiogroup"
                           aria-label="Pumili ng final touch ni Chico"
                         >
@@ -703,7 +783,7 @@ export default function UkayUkayPage() {
                             </span>
                             <span className="uk-item-meta">
                               <span className="uk-item-name">Keep it simple</span>
-                              <span className="uk-item-note">No extra shoes or bag.</span>
+                              <span className="uk-item-note">No extra footwear piece.</span>
                               <span className="uk-item-state">
                                 {selection.finalTouch === null ? 'Selected' : 'Piliin'}
                               </span>
@@ -720,7 +800,7 @@ export default function UkayUkayPage() {
                           <p>
                             {resolved.top
                               ? resolved.top.reaction
-                              : 'Walang maling choice po, ASAWAAAA. Pili ka muna ng top para mabuo ang look ni Chico!'}
+                              : 'Walang maling choice po, ASAWAAAA. Pili ka muna ng top!'}
                           </p>
                         </div>
 
@@ -757,18 +837,23 @@ export default function UkayUkayPage() {
                     <button
                       type="button"
                       className="uk-btn uk-btn--ghost-light"
+                      aria-label="Color palette"
                       onClick={() => goToStep('palette')}
                     >
-                      <span aria-hidden="true">←</span> Color palette
+                      <span aria-hidden="true">←</span>
+                      <span className="uk-label-desktop">Color palette</span>
                     </button>
 
                     <div className="uk-wizard-nav-primary">
                       <button
                         type="button"
                         className="uk-btn uk-btn--primary"
+                        aria-label="Sunod: Si Chica"
                         onClick={() => goToStep('chica')}
                       >
-                        Sunod: Si Chica <span aria-hidden="true">→</span>
+                        <span className="uk-label-desktop">Sunod: Si Chica</span>
+                        <span className="uk-label-mobile">Si Chica</span>
+                        <span aria-hidden="true">→</span>
                       </button>
                     </div>
                   </div>
@@ -791,47 +876,55 @@ export default function UkayUkayPage() {
                       Ikaw naman, ASAWAAAA!
                     </h1>
                     <p className="uk-section-copy">
-                      Piliin din natin ang look ng magandang stylist ko — para bagay na bagay tayong
-                      dalawa!
+                      Piliin din natin ang look ng magandang stylist ko!
                     </p>
                   </div>
 
+                  <MobileMiniBoard
+                    resolved={resolved}
+                    subject="chica"
+                    activeCategory={chicaActiveCategory}
+                    onSelectCategory={setChicaActiveCategory}
+                  />
+
                   <div className="uk-atelier">
                     <div className="uk-atelier-controls">
-                      {renderFilterBar()}
-                      <div
-                        className="uk-tablist"
-                        role="tablist"
-                        aria-label="Mga kategorya ng damit ni Chica"
-                      >
-                        {CHICA_CATEGORIES.map((category, index) => {
-                          const isActive = chicaActiveCategory === category.id;
-                          const done = chicaCategoryComplete[category.id];
-                          return (
-                            <button
-                              key={category.id}
-                              ref={el => {
-                                chicaTabRefs.current[category.id] = el;
-                              }}
-                              id={`uk-chica-tab-${category.id}`}
-                              type="button"
-                              role="tab"
-                              aria-selected={isActive}
-                              aria-controls={`uk-chica-panel-${category.id}`}
-                              tabIndex={isActive ? 0 : -1}
-                              className={`uk-tab${isActive ? ' is-active' : ''}`}
-                              onClick={() => setChicaActiveCategory(category.id)}
-                              onKeyDown={event => handleChicaTabKeyDown(event, index)}
-                            >
-                              <span>{category.label}</span>
-                              {done ? (
-                                <span className="uk-tab-dot" aria-hidden="true">
-                                  ●
-                                </span>
-                              ) : null}
-                            </button>
-                          );
-                        })}
+                      <div className="uk-controls-toolbar">
+                        <div
+                          className="uk-tablist"
+                          role="tablist"
+                          aria-label="Mga kategorya ng damit ni Chica"
+                        >
+                          {CHICA_CATEGORIES.map((category, index) => {
+                            const isActive = chicaActiveCategory === category.id;
+                            const done = chicaCategoryComplete[category.id];
+                            return (
+                              <button
+                                key={category.id}
+                                ref={el => {
+                                  chicaTabRefs.current[category.id] = el;
+                                }}
+                                id={`uk-chica-tab-${category.id}`}
+                                type="button"
+                                role="tab"
+                                aria-selected={isActive}
+                                aria-controls={`uk-chica-panel-${category.id}`}
+                                tabIndex={isActive ? 0 : -1}
+                                className={`uk-tab${isActive ? ' is-active' : ''}`}
+                                onClick={() => setChicaActiveCategory(category.id)}
+                                onKeyDown={event => handleChicaTabKeyDown(event, index)}
+                              >
+                                <span>{category.label}</span>
+                                {done ? (
+                                  <span className="uk-tab-dot" aria-hidden="true">
+                                    ●
+                                  </span>
+                                ) : null}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {renderFilterBar()}
                       </div>
 
                       <p className="uk-category-hint">{activeChicaCatMeta.hint}</p>
@@ -844,7 +937,8 @@ export default function UkayUkayPage() {
                         hidden={chicaActiveCategory !== 'top'}
                       >
                         <div
-                          className={`uk-card-grid ${visibleChicaTops.length <= 2 ? 'uk-card-grid--two' : 'uk-card-grid--tops'}`}
+                          className="uk-card-grid"
+                          data-count={visibleChicaTops.length}
                           role="radiogroup"
                           aria-label="Pumili ng top o dress ni Chica"
                         >
@@ -878,7 +972,8 @@ export default function UkayUkayPage() {
                           </div>
                         ) : null}
                         <div
-                          className="uk-card-grid uk-card-grid--two"
+                          className="uk-card-grid"
+                          data-count={visibleChicaBottoms.length}
                           role="radiogroup"
                           aria-label="Pumili ng bottom ni Chica"
                         >
@@ -910,7 +1005,8 @@ export default function UkayUkayPage() {
                         hidden={chicaActiveCategory !== 'finalTouch'}
                       >
                         <div
-                          className={`uk-card-grid ${visibleChicaFinalTouch.length <= 1 ? 'uk-card-grid--two' : 'uk-card-grid--tops'}`}
+                          className="uk-card-grid"
+                          data-count={visibleChicaFinalTouch.length + 1}
                           role="radiogroup"
                           aria-label="Pumili ng sapatos o bag ni Chica"
                         >
@@ -959,7 +1055,7 @@ export default function UkayUkayPage() {
                           <p>
                             {resolved.chica.active
                               ? resolved.chica.top.reaction
-                              : 'Optional lang po ito! Pili ka ng top o dress para mabuo ang couple lookbook natin, o pindutin ang “Match kay Chico”.'}
+                              : 'Optional lang po ito! Pili ka ng top o dress o pindutin ang “Match kay Chico”.'}
                           </p>
                         </div>
 
@@ -980,13 +1076,6 @@ export default function UkayUkayPage() {
                           </button>
                         </div>
                       </div>
-
-                      {!selection.top ? (
-                        <p className="uk-wizard-hint" role="status">
-                          Pili ka muna ng top kay Chico o pindutin ang &ldquo;Match kay Chico&rdquo;
-                          para makita ang reveal.
-                        </p>
-                      ) : null}
                     </div>
 
                     <div className="uk-atelier-preview">
@@ -1003,27 +1092,34 @@ export default function UkayUkayPage() {
                     <button
                       type="button"
                       className="uk-btn uk-btn--ghost-light"
+                      aria-label="Kay Chico"
                       onClick={() => goToStep('chico')}
                     >
-                      <span aria-hidden="true">←</span> Kay Chico
+                      <span aria-hidden="true">←</span>
+                      <span className="uk-label-desktop">Kay Chico</span>
                     </button>
 
                     <div className="uk-wizard-nav-primary">
                       <button
                         type="button"
                         className="uk-btn uk-btn--secondary"
+                        aria-label="Chico lang muna"
                         onClick={handleSkipChica}
                         disabled={!selection.top}
                       >
-                        Chico lang muna
+                        <span className="uk-label-desktop">Chico lang muna</span>
+                        <span className="uk-label-mobile">Chico lang</span>
                       </button>
                       <button
                         type="button"
                         className="uk-btn uk-btn--primary"
+                        aria-label="Ito na ang look natin"
                         onClick={() => goToStep('reveal')}
                         disabled={!selection.top}
                       >
-                        Ito na ang look natin <span aria-hidden="true">→</span>
+                        <span className="uk-label-desktop">Ito na ang look natin</span>
+                        <span className="uk-label-mobile">Ito na</span>
+                        <span aria-hidden="true">→</span>
                       </button>
                     </div>
                   </div>
@@ -1053,10 +1149,7 @@ export default function UkayUkayPage() {
                           Ready na po ang couple OOTD natin!
                         </h1>
                         <p className="uk-reveal-lead">
-                          ASAWAAAA KOOOO! ITO NA POO YUNG MATCHING LOOK NATING DALAWAAAA! YUNG
-                          SUSUNOD NA MAGKASAMA TAYO, IKAW NA POO ANG MAG-CHECK KUNG BAGAY BA
-                          SA&rsquo;KIN IN PERSON — PERO SIGURADO AKONG IKAW ANG PINAKAMAGANDA.
-                          HSHSHSHHSSH!
+                          ASAWAAAA KOOOO! ITO NA POO YUNG MATCHING LOOK NATING DALAWAAAA!
                         </p>
                       </div>
 
@@ -1073,25 +1166,6 @@ export default function UkayUkayPage() {
                           subject="chica"
                           variant="reveal"
                         />
-                      </div>
-
-                      <div className="uk-couple-summary-lists">
-                        <div>
-                          <h3>Chico</h3>
-                          <ul className="uk-selected-list" aria-label="Mga napiling piraso ni Chico">
-                            {chicoLookList.map(line => (
-                              <li key={line}>{line}</li>
-                            ))}
-                          </ul>
-                        </div>
-                        <div>
-                          <h3>Chica</h3>
-                          <ul className="uk-selected-list" aria-label="Mga napiling piraso ni Chica">
-                            {chicaLookList.map(line => (
-                              <li key={line}>{line}</li>
-                            ))}
-                          </ul>
-                        </div>
                       </div>
 
                       {resolved.palette ? (
@@ -1113,15 +1187,17 @@ export default function UkayUkayPage() {
                         <button
                           type="button"
                           className="uk-btn uk-btn--ghost-light"
+                          aria-label="Kay Chica"
                           onClick={() => goToStep('chica')}
                         >
-                          <span aria-hidden="true">←</span> Kay Chica
+                          <span aria-hidden="true">←</span>
+                          <span className="uk-label-desktop">Kay Chica</span>
                         </button>
 
                         <div className="uk-wizard-nav-primary">
                           <button
                             type="button"
-                            className="uk-btn uk-btn--secondary"
+                            className="uk-btn uk-btn--secondary uk-hide-mobile"
                             onClick={() => goToStep('chico')}
                           >
                             Palitan ang kay Chico
@@ -1129,17 +1205,23 @@ export default function UkayUkayPage() {
                           <button
                             type="button"
                             className="uk-text-action"
+                            aria-label="Buksan ang pocket surprise"
                             onClick={handleOpenPocket}
                           >
-                            Buksan ang pocket surprise <span aria-hidden="true">→</span>
+                            <span className="uk-label-desktop">Buksan ang pocket surprise</span>
+                            <span className="uk-label-mobile">Pocket</span>
+                            <span aria-hidden="true">→</span>
                           </button>
                           <button
                             type="button"
                             className="uk-btn uk-btn--primary"
+                            aria-label="Gumawa ng lookbook card"
                             onClick={() => goToStep('keepsake')}
                             disabled={!selection.top}
                           >
-                            Gumawa ng lookbook card <span aria-hidden="true">→</span>
+                            <span className="uk-label-desktop">Gumawa ng lookbook card</span>
+                            <span className="uk-label-mobile">Lookbook</span>
+                            <span aria-hidden="true">→</span>
                           </button>
                         </div>
                       </div>
@@ -1168,17 +1250,20 @@ export default function UkayUkayPage() {
                           </h1>
                           <p className="uk-reveal-lead">
                             ASAWAAAA KOOOO! ITO NA POO YUNG PINILI MONG LOOK PARA SA CHICOOO MOOOO!
-                            YUNG SUSUNOD NA MAGKASAMA TAYO, IKAW NA POO ANG MAG-CHECK KUNG BAGAY BA
-                            SA&rsquo;KIN IN PERSON. HSHSHSHHSSH!
                           </p>
-
-                          {chicoLookList.length > 0 ? (
-                            <ul className="uk-selected-list" aria-label="Mga napiling piraso">
-                              {chicoLookList.map(line => (
-                                <li key={line}>{line}</li>
-                              ))}
-                              {resolved.palette ? <li>Our palette: {resolved.palette.name}</li> : null}
-                            </ul>
+                          {resolved.palette ? (
+                            <p className="uk-reveal-palette-note uk-reveal-palette-note--left">
+                              <span className="uk-swatch-row" aria-hidden="true">
+                                {resolved.palette.colors.map(color => (
+                                  <span
+                                    key={color.label}
+                                    className="uk-swatch-dot"
+                                    style={{ backgroundColor: color.hex }}
+                                  />
+                                ))}
+                              </span>
+                              Our palette: <strong>{resolved.palette.name}</strong>
+                            </p>
                           ) : null}
                         </div>
                       </div>
@@ -1187,15 +1272,17 @@ export default function UkayUkayPage() {
                         <button
                           type="button"
                           className="uk-btn uk-btn--ghost-light"
+                          aria-label="Kay Chico"
                           onClick={() => goToStep('chico')}
                         >
-                          <span aria-hidden="true">←</span> Kay Chico
+                          <span aria-hidden="true">←</span>
+                          <span className="uk-label-desktop">Kay Chico</span>
                         </button>
 
                         <div className="uk-wizard-nav-primary">
                           <button
                             type="button"
-                            className="uk-btn uk-btn--secondary"
+                            className="uk-btn uk-btn--secondary uk-hide-mobile"
                             onClick={() => goToStep('chica')}
                           >
                             I-style din si Chica
@@ -1203,17 +1290,23 @@ export default function UkayUkayPage() {
                           <button
                             type="button"
                             className="uk-text-action"
+                            aria-label="Buksan ang pocket surprise"
                             onClick={handleOpenPocket}
                           >
-                            Buksan ang pocket surprise <span aria-hidden="true">→</span>
+                            <span className="uk-label-desktop">Buksan ang pocket surprise</span>
+                            <span className="uk-label-mobile">Pocket</span>
+                            <span aria-hidden="true">→</span>
                           </button>
                           <button
                             type="button"
                             className="uk-btn uk-btn--primary"
+                            aria-label="Gumawa ng lookbook card"
                             onClick={() => goToStep('keepsake')}
                             disabled={!selection.top}
                           >
-                            Gumawa ng lookbook card <span aria-hidden="true">→</span>
+                            <span className="uk-label-desktop">Gumawa ng lookbook card</span>
+                            <span className="uk-label-mobile">Lookbook</span>
+                            <span aria-hidden="true">→</span>
                           </button>
                         </div>
                       </div>
@@ -1239,24 +1332,33 @@ export default function UkayUkayPage() {
                     onOpenPocket={handleGoPocketClosed}
                     tagOpen={room.tagOpen}
                     onToggleTag={room.toggleTag}
+                    theme={room.keepsakeTheme}
+                    onThemeChange={room.setKeepsakeTheme}
+                    caption={room.keepsakeCaption}
+                    onCaptionChange={room.setKeepsakeCaption}
                   />
 
                   <div className="uk-wizard-nav-footer">
                     <button
                       type="button"
                       className="uk-btn uk-btn--ghost-light"
+                      aria-label="Balikan ang reveal"
                       onClick={() => goToStep('reveal')}
                     >
-                      <span aria-hidden="true">←</span> Balikan ang reveal
+                      <span aria-hidden="true">←</span>
+                      <span className="uk-label-desktop">Balikan ang reveal</span>
                     </button>
 
                     <div className="uk-wizard-nav-primary">
                       <button
                         type="button"
                         className="uk-btn uk-btn--primary"
+                        aria-label="Sunod: Pocket surprise"
                         onClick={handleGoPocketClosed}
                       >
-                        Sunod: Pocket surprise <span aria-hidden="true">→</span>
+                        <span className="uk-label-desktop">Sunod: Pocket surprise</span>
+                        <span className="uk-label-mobile">Pocket surprise</span>
+                        <span aria-hidden="true">→</span>
                       </button>
                     </div>
                   </div>
@@ -1287,13 +1389,6 @@ export default function UkayUkayPage() {
           </main>
         </>
       )}
-
-      <footer className="uk-footer">
-        <div className="uk-shell uk-footer-inner">
-          <span>Made with love, for Chica.</span>
-          <span>Chico &amp; Chica · 11:11</span>
-        </div>
-      </footer>
     </div>
   );
 }

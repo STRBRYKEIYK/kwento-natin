@@ -1,4 +1,8 @@
-import { resolveSelection } from './wardrobeData.js';
+import {
+  KEEPSAKE_CAPTIONS,
+  KEEPSAKE_THEME_BY_ID,
+  resolveSelection,
+} from './wardrobeData.js';
 
 export const KEEPSAKE_FILENAME = 'chica-stylist-look-2026-12-20.png';
 export const KEEPSAKE_WIDTH = 1080;
@@ -46,7 +50,7 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function drawImageCover(ctx, img, x, y, w, h, radius = 14) {
+function drawImageCover(ctx, img, x, y, w, h, radius = 12, matColor = '#FFFFFF') {
   const iw = img.naturalWidth || img.width || w;
   const ih = img.naturalHeight || img.height || h;
   const srcRatio = iw / ih;
@@ -65,11 +69,12 @@ function drawImageCover(ctx, img, x, y, w, h, radius = 14) {
     sy = (ih - sh) / 2;
   }
 
+  // Polaroid editorial mat frame
   ctx.save();
-  ctx.shadowColor = 'rgba(48, 35, 34, 0.14)';
-  ctx.shadowBlur = 18;
-  ctx.shadowOffsetY = 8;
-  ctx.fillStyle = '#F6ECE0';
+  ctx.shadowColor = 'rgba(20, 11, 10, 0.16)';
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetY = 7;
+  ctx.fillStyle = matColor;
   drawRoundedRect(ctx, x - 5, y - 5, w + 10, h + 10, radius + 3);
   ctx.fill();
   ctx.restore();
@@ -82,8 +87,33 @@ function drawImageCover(ctx, img, x, y, w, h, radius = 14) {
 
   ctx.save();
   drawRoundedRect(ctx, x, y, w, h, radius);
-  ctx.strokeStyle = 'rgba(185, 128, 98, 0.25)';
+  ctx.strokeStyle = 'rgba(185, 128, 98, 0.22)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawCropTicks(ctx, x, y, w, h, len, color) {
+  ctx.save();
+  ctx.strokeStyle = color;
   ctx.lineWidth = 2;
+  // Top-left
+  ctx.beginPath();
+  ctx.moveTo(x - 1, y + len);
+  ctx.lineTo(x - 1, y - 1);
+  ctx.lineTo(x + len, y - 1);
+  // Top-right
+  ctx.moveTo(x + w - len, y - 1);
+  ctx.lineTo(x + w + 1, y - 1);
+  ctx.lineTo(x + w + 1, y + len);
+  // Bottom-left
+  ctx.moveTo(x - 1, y + h - len);
+  ctx.lineTo(x - 1, y + h + 1);
+  ctx.lineTo(x + len, y + h + 1);
+  // Bottom-right
+  ctx.moveTo(x + w - len, y + h + 1);
+  ctx.lineTo(x + w + 1, y + h + 1);
+  ctx.lineTo(x + w + 1, y + h - len);
   ctx.stroke();
   ctx.restore();
 }
@@ -111,48 +141,137 @@ function drawCenteredWrappedText(ctx, text, cx, y, maxWidth, lineHeight) {
   return cursorY;
 }
 
-function drawColumnCollage(ctx, imgs, startX, startY, colW, colH, { squareTop = false } = {}) {
-  const gap = 14;
-  if (imgs.length === 1) {
-    if (squareTop) {
-      const side = Math.min(colW, 420);
-      drawImageCover(ctx, imgs[0], startX + (colW - side) / 2, startY + (colH - side) / 2, side, side, 14);
-    } else {
-      drawImageCover(ctx, imgs[0], startX + 36, startY, colW - 72, colH, 14);
-    }
-  } else if (imgs.length === 2) {
-    if (squareTop) {
-      const topSide = 264;
-      const rightW = colW - topSide - gap;
-      const yMid = startY + Math.round((colH - topSide) / 2);
-      drawImageCover(ctx, imgs[0], startX, yMid, topSide, topSide, 14);
-      drawImageCover(ctx, imgs[1], startX + topSide + gap, yMid, rightW, topSide, 14);
-    } else {
-      const halfW = (colW - gap) / 2;
-      drawImageCover(ctx, imgs[0], startX, startY, halfW, colH, 14);
-      drawImageCover(ctx, imgs[1], startX + halfW + gap, startY, halfW, colH, 14);
-    }
-  } else if (squareTop) {
-    // Balanced 1:1 top + 2:3 bottom + centered 1:1 shoe/tote — zero clipped sleeves or handles
-    const topSide = 264;
-    const rightW = colW - topSide - gap;
-    const extraSize = Math.min(262, colH - topSide - gap);
-    const extraX = startX + Math.round((colW - extraSize) / 2);
-    drawImageCover(ctx, imgs[0], startX, startY, topSide, topSide, 14);
-    drawImageCover(ctx, imgs[1], startX + topSide + gap, startY, rightW, topSide, 14);
-    drawImageCover(ctx, imgs[2], extraX, startY + topSide + gap, extraSize, extraSize, 14);
+function drawPaletteTile(ctx, palette, theme, x, y, w, h) {
+  ctx.save();
+  ctx.fillStyle = theme.tileBg;
+  drawRoundedRect(ctx, x, y, w, h, 14);
+  ctx.fill();
+  ctx.strokeStyle = theme.innerBorder;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  if (palette) {
+    const pad = 16;
+    const barGap = 8;
+    const barAreaH = Math.round(h * 0.56);
+    const barW = (w - pad * 2 - barGap * (palette.colors.length - 1)) / palette.colors.length;
+    palette.colors.forEach((color, idx) => {
+      ctx.fillStyle = color.hex;
+      drawRoundedRect(ctx, x + pad + idx * (barW + barGap), y + pad, barW, barAreaH, 8);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(48, 35, 34, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = theme.ink;
+    ctx.font = '600 18px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText(palette.name, x + w / 2, y + pad + barAreaH + 30);
+
+    ctx.fillStyle = theme.sub;
+    ctx.font = 'italic 20px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText('C ♥ C', x + w / 2, y + h - 18);
   } else {
-    const leftW = Math.round(colW * 0.52);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = theme.sub;
+    ctx.font = 'italic 32px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText('C ♥ C', x + w / 2, y + h / 2 - 4);
+    ctx.fillStyle = theme.muted;
+    ctx.font = '500 13px "DM Sans", system-ui, sans-serif';
+    ctx.fillText('11:11 EDITION', x + w / 2, y + h / 2 + 26);
+  }
+  ctx.restore();
+}
+
+function drawChicoColumn(ctx, imgs, startX, startY, colW, colH, matColor) {
+  const gap = 16;
+  if (imgs.length === 1) {
+    drawImageCover(ctx, imgs[0], startX + 36, startY, colW - 72, colH, 12, matColor);
+  } else if (imgs.length === 2) {
+    const halfW = (colW - gap) / 2;
+    drawImageCover(ctx, imgs[0], startX, startY, halfW, colH, 12, matColor);
+    drawImageCover(ctx, imgs[1], startX + halfW + gap, startY, halfW, colH, 12, matColor);
+  } else {
+    const leftW = 232;
     const rightW = colW - leftW - gap;
-    const topH = Math.round(colH * 0.55);
+    const topH = Math.round(colH * 0.56);
     const botH = colH - topH - gap;
-    drawImageCover(ctx, imgs[0], startX, startY, leftW, colH, 14);
-    drawImageCover(ctx, imgs[1], startX + leftW + gap, startY, rightW, topH, 14);
-    drawImageCover(ctx, imgs[2], startX + leftW + gap, startY + topH + gap, rightW, botH, 14);
+    drawImageCover(ctx, imgs[0], startX, startY, leftW, colH, 12, matColor);
+    drawImageCover(ctx, imgs[1], startX + leftW + gap, startY, rightW, topH, 12, matColor);
+    drawImageCover(ctx, imgs[2], startX + leftW + gap, startY + topH + gap, rightW, botH, 12, matColor);
   }
 }
 
-export async function renderKeepsakeBlob(selection) {
+function drawChicaColumn(ctx, imgs, palette, theme, startX, startY, colW, colH) {
+  const gap = 16;
+  const matColor = theme.mat;
+  if (imgs.length === 1) {
+    const dressSize = 350;
+    const dx = startX + Math.round((colW - dressSize) / 2);
+    drawImageCover(ctx, imgs[0], dx, startY, dressSize, dressSize, 12, matColor);
+    drawPaletteTile(ctx, palette, theme, dx, startY + dressSize + gap, dressSize, colH - dressSize - gap);
+  } else if (imgs.length === 2) {
+    const dressSize = 276;
+    const dx = startX + Math.round((colW - dressSize) / 2);
+    const row2H = colH - dressSize - gap;
+    const extraW = row2H;
+    drawImageCover(ctx, imgs[0], dx, startY, dressSize, dressSize, 12, matColor);
+    drawImageCover(ctx, imgs[1], startX, startY + dressSize + gap, extraW, row2H, 12, matColor);
+    drawPaletteTile(ctx, palette, theme, startX + extraW + gap, startY + dressSize + gap, colW - extraW - gap, row2H);
+  } else {
+    // Zero-crop symmetrical magazine layout:
+    // Row 1: 1:1 Top (268×268) + 2:3 Bottom (158×268)
+    // Row 2: 1:1 Shoes/Bag (216×216) + Editorial Swatch Card (210×216)
+    const row1H = 268;
+    const topW = 268;
+    const botW = colW - topW - gap;
+    const row2Y = startY + row1H + gap;
+    const row2H = colH - row1H - gap;
+    const extraW = row2H;
+    const tileW = colW - extraW - gap;
+    drawImageCover(ctx, imgs[0], startX, startY, topW, row1H, 12, matColor);
+    drawImageCover(ctx, imgs[1], startX + topW + gap, startY, botW, row1H, 12, matColor);
+    drawImageCover(ctx, imgs[2], startX, row2Y, extraW, row2H, 12, matColor);
+    drawPaletteTile(ctx, palette, theme, startX + extraW + gap, row2Y, tileW, row2H);
+  }
+}
+
+function drawCreditColumn(ctx, label, items, theme, x, startY, maxW) {
+  ctx.textAlign = 'left';
+  ctx.fillStyle = theme.sub;
+  ctx.font = '700 16px "DM Sans", system-ui, sans-serif';
+  ctx.fillText(label, x, startY);
+
+  ctx.strokeStyle = theme.innerBorder;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x, startY + 10);
+  ctx.lineTo(x + maxW, startY + 10);
+  ctx.stroke();
+
+  let y = startY + 42;
+  items.forEach((item, idx) => {
+    ctx.fillStyle = theme.muted;
+    ctx.font = '600 16px ui-monospace, Menlo, monospace';
+    ctx.fillText(String(idx + 1).padStart(2, '0'), x, y);
+
+    ctx.fillStyle = theme.ink;
+    ctx.font = '600 23px "Cormorant Garamond", Georgia, serif';
+    const text = item.name;
+    let display = text;
+    while (ctx.measureText(display).width > maxW - 38 && display.length > 4) {
+      display = `${display.slice(0, -2)}…`;
+    }
+    ctx.fillText(display, x + 36, y);
+    y += 38;
+  });
+}
+
+export async function renderKeepsakeBlob(
+  selection,
+  { theme: themeId = 'ivory', caption = KEEPSAKE_CAPTIONS[0] } = {},
+) {
   const { top, bottom, finalTouch, palette, chica } = resolveSelection(selection);
   if (!top) {
     throw new Error('Pili ka muna ng top bago gumawa ng lookbook card, ASAWAAAA.');
@@ -160,6 +279,8 @@ export async function renderKeepsakeBlob(selection) {
   if (typeof document === 'undefined') {
     throw new Error('Hindi available ang image export sa browser na ito.');
   }
+
+  const theme = KEEPSAKE_THEME_BY_ID[themeId] || KEEPSAKE_THEME_BY_ID.ivory;
 
   const canvas = document.createElement('canvas');
   canvas.width = KEEPSAKE_WIDTH;
@@ -180,207 +301,209 @@ export async function renderKeepsakeBlob(selection) {
     Promise.all(chicaItems.map(item => loadImage(item.image))),
   ]);
 
-  // Warm paper background
-  ctx.fillStyle = '#FFF8EE';
+  // Paper base + warm radial studio wash
+  ctx.fillStyle = theme.paper;
   ctx.fillRect(0, 0, KEEPSAKE_WIDTH, KEEPSAKE_HEIGHT);
 
-  const wash = ctx.createRadialGradient(540, 180, 40, 540, 620, 760);
-  wash.addColorStop(0, 'rgba(233, 188, 144, 0.16)');
-  wash.addColorStop(1, 'rgba(244, 233, 218, 0.42)');
+  const wash = ctx.createRadialGradient(540, 170, 50, 540, 660, 780);
+  wash.addColorStop(0, theme.washA);
+  wash.addColorStop(1, theme.washB);
   ctx.fillStyle = wash;
   ctx.fillRect(0, 0, KEEPSAKE_WIDTH, KEEPSAKE_HEIGHT);
 
-  // Outer editorial border & stitched inner frame
-  ctx.strokeStyle = '#D8C4AF';
+  // Double hairline frame + corner crop ticks
+  ctx.strokeStyle = theme.border;
   ctx.lineWidth = 2;
-  ctx.strokeRect(36, 36, KEEPSAKE_WIDTH - 72, KEEPSAKE_HEIGHT - 72);
+  ctx.strokeRect(34, 34, KEEPSAKE_WIDTH - 68, KEEPSAKE_HEIGHT - 68);
 
-  ctx.save();
-  ctx.strokeStyle = 'rgba(156, 83, 78, 0.34)';
-  ctx.lineWidth = 1.5;
-  ctx.setLineDash([7, 7]);
-  ctx.strokeRect(52, 52, KEEPSAKE_WIDTH - 104, KEEPSAKE_HEIGHT - 104);
-  ctx.restore();
+  ctx.strokeStyle = theme.innerBorder;
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(50, 50, KEEPSAKE_WIDTH - 100, KEEPSAKE_HEIGHT - 100);
+  drawCropTicks(ctx, 50, 50, KEEPSAKE_WIDTH - 100, KEEPSAKE_HEIGHT - 100, 18, theme.accent);
 
   const isCouple = chica.active && chicaImgs.length > 0;
+  const isDoomsday = palette?.id === 'doomsday-green';
 
-  // Masthead
+  // Micro masthead bar
+  ctx.font = '600 16px ui-monospace, Menlo, monospace';
+  ctx.fillStyle = theme.muted;
+  ctx.textAlign = 'left';
+  ctx.fillText('ISSUE NO. 11:11', 80, 96);
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#755E57';
-  ctx.font = '500 21px "DM Sans", system-ui, -apple-system, sans-serif';
-  ctx.fillText('20 DEC 2026  ·  11:11', 540, 114);
+  ctx.fillText('20 DEC 2026', 540, 96);
+  ctx.textAlign = 'right';
+  ctx.fillText('FOR CHICAAAA', 1000, 96);
 
-  ctx.fillStyle = '#302322';
-  ctx.font = '600 72px "Cormorant Garamond", Georgia, "Times New Roman", serif';
-  ctx.fillText(isCouple ? 'CHICO & CHICA' : "CHICA'S CHOICE", 540, 192);
-
-  ctx.fillStyle = '#9C534E';
-  ctx.font = 'italic 30px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText(isCouple ? "Chica's Choice  ·  Couple Lookbook" : 'Styled by CHICAAAA', 540, 234);
-
-  // Divider
-  ctx.strokeStyle = 'rgba(185, 128, 98, 0.45)';
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = theme.innerBorder;
+  ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(200, 260);
-  ctx.lineTo(880, 260);
+  ctx.moveTo(80, 112);
+  ctx.lineTo(1000, 112);
   ctx.stroke();
 
-  let cursorY = 1022;
+  // Main masthead title
+  ctx.textAlign = 'center';
+  ctx.fillStyle = theme.ink;
+  ctx.font = '600 76px "Cormorant Garamond", Georgia, "Times New Roman", serif';
+  ctx.fillText(isCouple ? 'CHICO & CHICA' : "CHICA'S CHOICE", 540, 186);
+
+  ctx.fillStyle = theme.sub;
+  ctx.font = 'italic 28px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText(
+    isCouple ? "Chica's Choice  ·  Couple Lookbook" : 'Styled by CHICAAAA',
+    540,
+    224,
+  );
+
+  let spreadY = 296;
+  if (isDoomsday) {
+    const pillW = 336;
+    const pillH = 34;
+    ctx.fillStyle = '#3D5A45';
+    drawRoundedRect(ctx, 540 - pillW / 2, 240, pillW, pillH, 17);
+    ctx.fill();
+    ctx.fillStyle = '#F5EFE4';
+    ctx.font = '700 15px "DM Sans", system-ui, sans-serif';
+    ctx.fillText('WED · AVENGERS: DOOMSDAY', 540, 263);
+    spreadY = 324;
+  }
+
+  let footerTopY = 1140;
 
   if (isCouple) {
-    // Column headers
-    ctx.font = '600 20px "DM Sans", system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#634E47';
-    ctx.fillText('CHICO', 302, 302);
-    ctx.fillText('CHICA', 778, 302);
+    ctx.font = '700 16px ui-monospace, Menlo, monospace';
+    ctx.fillStyle = theme.muted;
+    ctx.textAlign = 'left';
+    ctx.fillText('LOOK 01 · CHICO', 80, spreadY - 12);
+    ctx.fillText('LOOK 02 · CHICA', 558, spreadY - 12);
 
-    // Subtle vertical divider between both columns
     ctx.save();
-    ctx.strokeStyle = 'rgba(185, 128, 98, 0.35)';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = theme.innerBorder;
+    ctx.lineWidth = 1.2;
     ctx.setLineDash([4, 6]);
     ctx.beginPath();
-    ctx.moveTo(540, 290);
-    ctx.lineTo(540, 868);
+    ctx.moveTo(540, spreadY - 26);
+    ctx.lineTo(540, spreadY + 500);
     ctx.stroke();
     ctx.restore();
 
-    drawColumnCollage(ctx, chicoImgs, 80, 326, 442, 540);
-    drawColumnCollage(ctx, chicaImgs, 558, 326, 442, 540, { squareTop: true });
+    drawChicoColumn(ctx, chicoImgs, 80, spreadY, 442, 500, theme.mat);
+    drawChicaColumn(ctx, chicaImgs, palette, theme, 558, spreadY, 442, 500);
 
-    // Two clean summary lines
-    ctx.fillStyle = '#302322';
-    ctx.font = '600 24px "Cormorant Garamond", Georgia, serif';
-    cursorY = drawCenteredWrappedText(
-      ctx,
-      `Chico: ${chicoItems.map(i => i.name).join(' · ')}`,
-      540,
-      932,
-      880,
-      32,
-    );
-    cursorY = drawCenteredWrappedText(
-      ctx,
-      `Chica: ${chicaItems.map(i => i.name).join(' · ')}`,
-      540,
-      cursorY + 12,
-      880,
-      32,
-    );
+    // Structured two-column editorial look credits
+    const creditsY = spreadY + 552;
+    drawCreditColumn(ctx, 'CHICO', chicoItems, theme, 80, creditsY, 430);
+    ctx.strokeStyle = theme.innerBorder;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(540, creditsY - 10);
+    ctx.lineTo(540, creditsY + 130);
+    ctx.stroke();
+    drawCreditColumn(ctx, 'CHICA', chicaItems, theme, 570, creditsY, 430);
+    footerTopY = creditsY + 168;
   } else {
-    // Solo collage board (balanced 3-piece or 2-piece layout)
+    const soloY = spreadY + 6;
     if (chicoImgs[2]) {
-      drawImageCover(ctx, chicoImgs[0], 84, 296, 444, 650, 16);
-      drawImageCover(ctx, chicoImgs[1], 558, 296, 438, 356, 16);
-      drawImageCover(ctx, chicoImgs[2], 558, 678, 438, 268, 16);
+      drawImageCover(ctx, chicoImgs[0], 84, soloY, 444, 610, 14, theme.mat);
+      drawImageCover(ctx, chicoImgs[1], 558, soloY, 438, 336, 14, theme.mat);
+      drawImageCover(ctx, chicoImgs[2], 558, soloY + 354, 438, 256, 14, theme.mat);
     } else {
-      drawImageCover(ctx, chicoImgs[0], 84, 306, 440, 628, 16);
-      drawImageCover(ctx, chicoImgs[1], 556, 306, 440, 628, 16);
+      drawImageCover(ctx, chicoImgs[0], 84, soloY, 440, 610, 14, theme.mat);
+      drawImageCover(ctx, chicoImgs[1], 556, soloY, 440, 610, 14, theme.mat);
     }
 
-    ctx.fillStyle = '#302322';
-    ctx.font = '600 32px "Cormorant Garamond", Georgia, serif';
-    cursorY = drawCenteredWrappedText(
+    ctx.textAlign = 'center';
+    ctx.fillStyle = theme.ink;
+    ctx.font = '600 28px "Cormorant Garamond", Georgia, serif';
+    const nextY = drawCenteredWrappedText(
       ctx,
       chicoItems.map(i => i.name).join('  ·  '),
       540,
-      1022,
-      860,
-      42,
+      soloY + 668,
+      880,
+      36,
     );
+
+    if (palette) {
+      const swY = nextY + 16;
+      const dotsW = palette.colors.length * 36 - 12;
+      const startX = 540 - dotsW / 2;
+      palette.colors.forEach((color, idx) => {
+        ctx.beginPath();
+        ctx.arc(startX + idx * 36 + 12, swY, 12, 0, Math.PI * 2);
+        ctx.fillStyle = color.hex;
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(48, 35, 34, 0.2)';
+        ctx.stroke();
+      });
+      ctx.fillStyle = theme.muted;
+      ctx.font = '500 20px "DM Sans", system-ui, sans-serif';
+      ctx.fillText(`Our palette: ${palette.name}`, 540, swY + 38);
+    }
+    footerTopY = 1168;
   }
 
-  // Optional matching palette row
-  if (palette) {
-    const swatchY = cursorY + (isCouple ? 26 : 26);
-    const totalW = palette.colors.length * 46;
-    const startX = 540 - totalW / 2 + 23;
-    palette.colors.forEach((color, idx) => {
-      const cx = startX + idx * 46;
-      ctx.beginPath();
-      ctx.arc(cx, swatchY, 16, 0, Math.PI * 2);
-      ctx.fillStyle = color.hex;
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(48, 35, 34, 0.25)';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-    });
-
-    ctx.fillStyle = '#634E47';
-    ctx.font = '500 22px "DM Sans", system-ui, -apple-system, sans-serif';
-    ctx.fillText(`Our palette: ${palette.name}`, 540, swatchY + 46);
-  }
-
-  // Footer
-  ctx.strokeStyle = 'rgba(185, 128, 98, 0.38)';
-  ctx.lineWidth = 1.5;
+  // Footer colophon
+  const footY = Math.min(Math.max(footerTopY, 1140), 1200);
+  ctx.strokeStyle = theme.innerBorder;
+  ctx.lineWidth = 1.2;
   ctx.beginPath();
-  ctx.moveTo(250, 1188);
-  ctx.lineTo(830, 1188);
+  ctx.moveTo(140, footY);
+  ctx.lineTo(940, footY);
   ctx.stroke();
 
-  ctx.fillStyle = '#412B2D';
-  ctx.font = 'italic 30px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('Para sa susunod nating munting gala. — Chico', 540, 1236);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = theme.ink;
+  ctx.font = 'italic 28px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText(caption, 540, footY + 46);
 
-  ctx.fillStyle = '#755E57';
-  ctx.font = '500 18px "DM Sans", system-ui, -apple-system, sans-serif';
-  ctx.fillText('ANG UKAY-UKAY NI CHICO  ·  11:11', 540, 1272);
+  ctx.fillStyle = theme.muted;
+  ctx.font = '600 15px ui-monospace, Menlo, monospace';
+  ctx.fillText('ANG UKAY-UKAY NI CHICO  ·  11:11  ·  STYLED BY CHICAAAA', 540, footY + 82);
 
   return new Promise((resolve, reject) => {
-    try {
-      canvas.toBlob(blob => {
-        if (!blob) {
-          reject(new Error('Hindi na-export ang PNG image. Pwede mong i-preview ang lookbook card.'));
-          return;
-        }
-        resolve(blob);
-      }, 'image/png');
-    } catch {
-      reject(new Error('Na-block ang image export sa browser na ito. Pwede mo pa ring tingnan ang lookbook card.'));
-    }
+    canvas.toBlob(
+      blob => {
+        if (blob) resolve(blob);
+        else reject(new Error('Hindi nagawa ang PNG file sa device na ito.'));
+      },
+      'image/png',
+      1,
+    );
   });
 }
 
 export function triggerBlobDownload(url, filename = KEEPSAKE_FILENAME) {
   if (typeof document === 'undefined' || !url) return false;
-  try {
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    link.rel = 'noopener';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    return true;
-  } catch {
-    return false;
-  }
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.rel = 'noopener';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  return true;
 }
 
 export function canShareKeepsakeFiles() {
-  if (typeof navigator === 'undefined' || typeof navigator.canShare !== 'function') return false;
-  if (typeof File === 'undefined') return false;
+  if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') return false;
+  if (typeof navigator.canShare !== 'function') return false;
   try {
-    const probe = new File(['ok'], KEEPSAKE_FILENAME, { type: 'image/png' });
-    return navigator.canShare({ files: [probe] });
+    const sample = new File([new Uint8Array([1])], KEEPSAKE_FILENAME, { type: 'image/png' });
+    return navigator.canShare({ files: [sample] });
   } catch {
     return false;
   }
 }
 
 export async function shareKeepsakeBlob(blob, filename = KEEPSAKE_FILENAME) {
-  if (!blob || typeof navigator === 'undefined' || typeof navigator.share !== 'function') {
-    throw new Error('Hindi available ang share sheet sa browser na ito.');
+  if (!canShareKeepsakeFiles()) {
+    throw new Error('Hindi available ang direct file sharing sa browser na ito.');
   }
   const file = new File([blob], filename, { type: 'image/png' });
-  if (typeof navigator.canShare === 'function' && !navigator.canShare({ files: [file] })) {
-    throw new Error('Hindi supported ang image sharing sa browser na ito.');
-  }
   await navigator.share({
     title: "Chica's Choice — Ang Ukay-Ukay ni Chico",
-    text: "Styled by CHICAAAA · Ang Ukay-Ukay ni Chico (11:11)",
     files: [file],
   });
 }
