@@ -7,6 +7,7 @@
 /artifacts/plaka/
 /artifacts/recipe-book/
 /artifacts/naka-reserve/
+/artifacts/ukay-ukay/
 node_modules/
 dist/
 coverage/
@@ -55,3 +56,4 @@ firebase-debug.*.log
 # Generated ride scenery is a project asset, not personal media.
 !/public/scenes/biyahe-ride-realistic.png
 !/public/scenes/biyahe-stop-realistic.png
+!/public/scenes/ukay-ukay-*.webp

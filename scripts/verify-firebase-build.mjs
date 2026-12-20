@@ -33,6 +33,21 @@ required.push('doomsday-date/index.html', 'menu/img/doomsday-date.svg', 'scenes/
 required.push('pahinga-muna/index.html', 'menu/img/pahinga-muna.svg');
 required.push('maling-caption/index.html', 'menu/img/maling-caption.svg');
 required.push('naka-reserve-sayo/index.html', 'menu/img/naka-reserve-sayo.svg');
+const ukayUkayAssets = [
+  'scenes/ukay-ukay-wardrobe.webp',
+  'scenes/ukay-ukay-top-navy.webp',
+  'scenes/ukay-ukay-top-cream.webp',
+  'scenes/ukay-ukay-top-mocha.webp',
+  'scenes/ukay-ukay-top-olive.webp',
+  'scenes/ukay-ukay-bottom-taupe.webp',
+  'scenes/ukay-ukay-bottom-denim.webp',
+  'scenes/ukay-ukay-bottom-dark.webp',
+  'scenes/ukay-ukay-shoe-white.webp',
+  'scenes/ukay-ukay-shoe-brown.webp',
+  'scenes/ukay-ukay-shoe-black.webp',
+  'scenes/ukay-ukay-pocket-letter.webp',
+];
+required.push('ukay-ukay/index.html', 'menu/img/ukay-ukay.svg', ...ukayUkayAssets);
 required.push('models/tahanan/capybara.glb', 'models/tahanan/flowers.glb', 'models/tahanan/avocadoria.glb', 'models/tahanan/manifest.json');
 for (const file of required) await access(resolve(root, 'main', file));
 const tahanan = await readFile(resolve(root, 'main/tahanan/index.html'), 'utf8');
@@ -93,6 +108,11 @@ assert.ok(nakaReserve.includes("<title>Naka-Reserve Sa'yo.</title>"));
 assert.ok(nakaReserve.includes('noindex,nofollow,noarchive'));
 assert.ok(nakaReserve.includes('no-referrer'));
 assert.ok(!/G1|G2|Marikina|2:45|content="undefined"/.test(nakaReserve), 'Reservation preview must remain generic');
+const ukayUkay = await readFile(resolve(root, 'main/ukay-ukay/index.html'), 'utf8');
+assert.ok(ukayUkay.includes('<title>Ang Ukay-Ukay ni Chico • 11:11</title>'));
+assert.ok(ukayUkay.includes('noindex,nofollow,noarchive'));
+assert.ok(ukayUkay.includes('no-referrer'));
+assert.ok(!/MANYOK|May nakatago pala sa pocket|content="undefined"/i.test(ukayUkay), 'Ukay-ukay preview must remain spoiler-free');
 const fourth = await readFile(resolve(root, 'main/four-months/index.html'), 'utf8');
 assert.ok(fourth.includes('<title>12:12 AM · FOUR MONTHS, A THOUSAND LITTLE THINGS</title>'));
 assert.ok(fourth.includes('APAT NA BUWAN. MGA MUNTING ALAALA.'));
@@ -143,7 +163,7 @@ async function walk(directory) {
       assert.ok(!/^chat(?: \(\d+\))?\.txt$/i.test(entry.name), 'Raw chat export was included');
       assert.ok(!entry.name.startsWith('.env'), 'Environment file was included');
       const relPath = relative(root, path).replaceAll('\\', '/');
-      const generatedScenery = ['main/scenes/biyahe-ride-realistic.png', 'main/scenes/biyahe-stop-realistic.png'].includes(relPath) || /^main\/scenes\/(?:sa-wakas|may-ilaw|dito-lang-ako|doomsday)-[a-z0-9-]+\.jpg$/.test(relPath);
+      const generatedScenery = ['main/scenes/biyahe-ride-realistic.png', 'main/scenes/biyahe-stop-realistic.png'].includes(relPath) || /^main\/scenes\/(?:sa-wakas|may-ilaw|dito-lang-ako|doomsday)-[a-z0-9-]+\.jpg$/.test(relPath) || /^main\/scenes\/ukay-ukay-[a-z0-9-]+\.webp$/.test(relPath);
       assert.ok(generatedScenery || !/\.(?:jpe?g|png|webp|gif|avif|heic|mp4|mov|webm|mp3|m4a|ogg|wav)$/i.test(entry.name), 'Personal media must be external to Hosting: '+relPath);
       const info = await stat(path);
       if (generatedScenery) assert.ok(info.size < 3 * 1024**2, 'Generated scenery exceeds 3 MB');
@@ -207,5 +227,11 @@ for (const name of ['official-poster', 'backdrop', 'marquee']) {
   assert.ok(img.size < 2 * 1024**2, `Doomsday ${name} scenery exceeds 2 MB`);
   doomsdaySceneryBytes += img.size;
 }
-assert.ok(total - doomsdaySceneryBytes - ditoLangAkoSceneryBytes - mayIlawSceneryBytes - plakaModelBytes - tahananModelBytes - coupleModel.size - ringModel.size - scooterModel.size - necklaceModel.size - avocadoriaModel.size - capybaraModel.size - bouquetModel.size - rideScenery.size - stopScenery.size < 25 * 1024**2,'The six hosting bundles excluding the supplied models and generated scenery unexpectedly exceed 25 MB');
+let ukayUkaySceneryBytes = 0;
+for (const asset of ukayUkayAssets) {
+  const img = await stat(resolve(root, 'main', asset));
+  assert.ok(img.size < 1024**2, `Ukay-ukay asset ${asset} exceeds 1 MB`);
+  ukayUkaySceneryBytes += img.size;
+}
+assert.ok(total - ukayUkaySceneryBytes - doomsdaySceneryBytes - ditoLangAkoSceneryBytes - mayIlawSceneryBytes - plakaModelBytes - tahananModelBytes - coupleModel.size - ringModel.size - scooterModel.size - necklaceModel.size - avocadoriaModel.size - capybaraModel.size - bouquetModel.size - rideScenery.size - stopScenery.size < 25 * 1024**2,'The six hosting bundles excluding the supplied models and generated scenery unexpectedly exceed 25 MB');
 console.log(`Verified six sites, API routing, recordings, albums, and shared messages (${count} files, ${Math.round(total / 1024 ** 2)} MB).`);

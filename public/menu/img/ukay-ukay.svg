@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-label="Ang Ukay-Ukay ni Chico — vintage fitting room cover">
+  <defs>
+    <radialGradient id="uk-bg" cx="50%" cy="32%" r="74%">
+      <stop offset="0%" stop-color="#5a3938" />
+      <stop offset="52%" stop-color="#3c2627" />
+      <stop offset="100%" stop-color="#221617" />
+    </radialGradient>
+    <linearGradient id="uk-arch" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#c98c68" stop-opacity="0.46" />
+      <stop offset="52%" stop-color="#8d5742" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#352122" stop-opacity="0.1" />
+    </linearGradient>
+    <radialGradient id="uk-sun" cx="28%" cy="18%" r="60%">
+      <stop offset="0%" stop-color="#f5d3a7" stop-opacity="0.34" />
+      <stop offset="60%" stop-color="#c88d65" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#352122" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="uk-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f6dec0" />
+      <stop offset="52%" stop-color="#e3b685" />
+      <stop offset="100%" stop-color="#a8764c" />
+    </linearGradient>
+    <linearGradient id="uk-rule" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e9bc90" stop-opacity="0" />
+      <stop offset="50%" stop-color="#e9bc90" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#e9bc90" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="900" fill="url(#uk-bg)" />
+
+  <!-- Outer double editorial frame -->
+  <rect x="44" y="40" width="1112" height="820" rx="20" fill="none" stroke="#e9bc90" stroke-opacity="0.32" stroke-width="1.6" />
+  <rect x="60" y="56" width="1080" height="788" rx="14" fill="none" stroke="#e9bc90" stroke-opacity="0.14" stroke-width="1" stroke-dasharray="6 6" />
+
+  <!-- Fitting-room arch -->
+  <path d="M 380 710 L 380 350 A 220 220 0 0 1 820 350 L 820 710 Z" fill="url(#uk-arch)" stroke="#e9bc90" stroke-opacity="0.38" stroke-width="2" />
+  <path d="M 380 710 L 380 350 A 220 220 0 0 1 820 350 L 820 710 Z" fill="url(#uk-sun)" />
+
+  <!-- Minimal curved wooden hanger silhouette -->
+  <g transform="translate(600, 290)" fill="none" stroke="url(#uk-gold)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 0 -58 C 0 -86, 36 -86, 36 -60 C 36 -42, 0 -36, 0 -14" stroke-width="6" />
+    <path d="M 0 -14 L -112 52 C -124 60, -118 76, -102 76 L 102 76 C 118 76, 124 60, 112 52 Z" stroke-width="6" />
+    <line x1="-88" y1="62" x2="88" y2="62" stroke-opacity="0.45" stroke-width="2.5" />
+    <!-- Subtle garment drape outline -->
+    <path d="M -92 66 L -120 205 L -74 214 L -56 135 L -56 260 L 56 260 L 56 135 L 74 214 L 120 205 L 92 66" stroke-width="3" stroke-opacity="0.62" />
+    <!-- Soft collar fold -->
+    <path d="M -32 2 L 0 28 L 32 2" stroke-width="2.5" stroke-opacity="0.6" />
+  </g>
+
+  <!-- Subtle stitched rule -->
+  <line x1="300" y1="612" x2="900" y2="612" stroke="url(#uk-rule)" stroke-width="1.5" />
+
+  <!-- Spoiler-free editorial title -->
+  <text x="600" y="676" text-anchor="middle" fill="#fff4e6" font-family="Georgia, 'Times New Roman', serif" font-size="58" letter-spacing="-1">
+    Ang Ukay-Ukay ni Chico
+  </text>
+  <text x="600" y="724" text-anchor="middle" fill="#e9bc90" font-family="system-ui, -apple-system, sans-serif" font-size="18" letter-spacing="5.5">
+    11:11 · FITTING ROOM
+  </text>
+  <text x="600" y="772" text-anchor="middle" fill="#dfc4ad" fill-opacity="0.82" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="22">
+    Para kay Chica
+  </text>
+</svg>
