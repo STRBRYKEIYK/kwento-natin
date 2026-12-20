@@ -1,20 +1,22 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useFittingRoom } from './useFittingRoom.js';
-import { PALETTE_PRESETS, WARDROBE_STORAGE_KEY } from './wardrobeData.js';
+import { CHICA_BOTTOM_BY_ID, PALETTE_PRESETS, WARDROBE_STORAGE_KEY } from './wardrobeData.js';
 import * as keepsakeExport from './keepsakeExport.js';
 
 describe('useFittingRoom', () => {
   beforeEach(() => {
     window.sessionStorage.clear();
+    window.history.replaceState(null, '', '/ukay-ukay/');
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('starts with default neutral bottom/footwear and no top or Chica top selected', () => {
+  it('starts on invitation step with neutral bottom/footwear and no top or Chica top selected', () => {
     const { result } = renderHook(() => useFittingRoom());
+    expect(result.current.step).toBe('invitation');
     expect(result.current.selection).toEqual({
       top: null,
       bottom: 'taupe',
@@ -26,6 +28,55 @@ describe('useFittingRoom', () => {
     });
     expect(result.current.resolved.chica.active).toBe(false);
     expect(result.current.letterOpen).toBe(false);
+  });
+
+  it('realigns stale off-palette sessionStorage selections on mount', () => {
+    window.sessionStorage.setItem(
+      WARDROBE_STORAGE_KEY,
+      JSON.stringify({
+        top: 'navy',
+        bottom: 'taupe',
+        finalTouch: 'white-sneakers',
+        palette: 'olive-stone',
+        chicaTop: 'chica-green-white',
+        chicaBottom: 'chica-jeans',
+        chicaFinalTouch: 'chica-sneakers',
+      }),
+    );
+
+    const { result } = renderHook(() => useFittingRoom());
+    expect(result.current.selection.palette).toBe('olive-stone');
+    expect(result.current.resolved.top.palettes).toContain('olive-stone');
+    expect(result.current.resolved.bottom.palettes).toContain('olive-stone');
+    expect(result.current.resolved.chica.top.palettes).toContain('olive-stone');
+    expect(result.current.resolved.chica.isOnePiece).toBe(true);
+    expect(result.current.resolved.chica.bottom).toBeNull();
+    expect(CHICA_BOTTOM_BY_ID[result.current.selection.chicaBottom].palettes).toContain('olive-stone');
+  });
+
+  it('enforces wizard step guards and syncs navigation cleanly', () => {
+    const { result } = renderHook(() => useFittingRoom());
+    expect(result.current.canVisitStep('palette')).toBe(true);
+    expect(result.current.canVisitStep('chico')).toBe(true);
+    expect(result.current.canVisitStep('reveal')).toBe(false);
+    expect(result.current.canVisitStep('keepsake')).toBe(false);
+
+    act(() => result.current.goToStep('reveal'));
+    expect(result.current.step).toBe('invitation');
+
+    act(() => result.current.goToStep('palette'));
+    expect(result.current.step).toBe('palette');
+
+    act(() => result.current.selectTop('forest'));
+    expect(result.current.canVisitStep('reveal')).toBe(true);
+    expect(result.current.canVisitStep('keepsake')).toBe(true);
+
+    act(() => result.current.goToStep('reveal'));
+    expect(result.current.step).toBe('reveal');
+
+    act(() => result.current.openDirectLetter());
+    expect(result.current.step).toBe('pocket');
+    expect(result.current.letterOpen).toBe(true);
   });
 
   it('applies Step 1 Doomsday Green palette preset across both Chico and Chica', () => {
@@ -42,7 +93,7 @@ describe('useFittingRoom', () => {
     );
   });
 
-  it('persists choices across category switches and handles Chica one-piece dress', () => {
+  it('persists photoreal choices across category switches and handles Chica one-piece dress', () => {
     const { result } = renderHook(() => useFittingRoom());
     act(() => result.current.selectTop('forest'));
     act(() => result.current.selectBottom('ivory'));
@@ -57,13 +108,15 @@ describe('useFittingRoom', () => {
     expect(result.current.resolved.chica.finalTouch.id).toBe('chica-tote');
   });
 
-  it('supports matchChicaToChico and skipChicaLook (Chico lang muna)', () => {
+  it('populates Chico top when matchChicaToChico is used from an empty state and supports skipChicaLook', () => {
     const { result } = renderHook(() => useFittingRoom());
-    act(() => result.current.selectTop('forest'));
+    act(() => result.current.selectPalette('doomsday-green'));
     act(() => result.current.matchChicaToChico());
 
+    expect(result.current.selection.top).not.toBeNull();
     expect(result.current.resolved.chica.active).toBe(true);
     expect(result.current.selection.palette).toBe('doomsday-green');
+    expect(result.current.canVisitStep('reveal')).toBe(true);
 
     act(() => result.current.skipChicaLook());
     expect(result.current.resolved.chica.active).toBe(false);
@@ -73,7 +126,6 @@ describe('useFittingRoom', () => {
   it('realigns selected garments automatically when switching color palettes and keeps Surprise inside palette', () => {
     const { result } = renderHook(() => useFittingRoom());
 
-    // Selecting Doomsday Green aligns default taupe bottom to ivory
     act(() => result.current.selectPalette('doomsday-green'));
     expect(result.current.selection.palette).toBe('doomsday-green');
     expect(result.current.selection.bottom).toBe('ivory');
@@ -82,18 +134,15 @@ describe('useFittingRoom', () => {
     act(() => result.current.selectTop('forest'));
     act(() => result.current.selectChicaTop('chica-green-white'));
 
-    // Switching to Coffee & Cream realigns both Chico & Chica tops out of green into Coffee & Cream
     act(() => result.current.selectPalette('coffee-cream'));
     expect(result.current.selection.top).toBe('mocha');
     expect(result.current.selection.chicaTop).toBe('chica-blouse');
     expect(result.current.resolved.finalTouch.palettes).toContain('coffee-cream');
 
-    // Switching to Navy & Oatmeal aligns Chica to Navy striped knit top
     act(() => result.current.selectPalette('navy-oatmeal'));
     expect(result.current.selection.top).toBe('navy');
     expect(result.current.selection.chicaTop).toBe('chica-navy-knit');
 
-    // Surprise look stays strictly inside active Navy & Oatmeal palette
     for (let i = 0; i < 4; i++) {
       act(() => result.current.surpriseLook());
       expect(result.current.selection.palette).toBe('navy-oatmeal');
@@ -149,10 +198,11 @@ describe('useFittingRoom', () => {
     expect(result.current.exportState.error).toContain('Hindi ma-load');
   });
 
-  it('resets state cleanly on resetLook and replayAll while keeping direct letter safe', () => {
+  it('resets state cleanly on resetLook and replayAll (returning to palette step)', () => {
     const { result } = renderHook(() => useFittingRoom());
     act(() => result.current.openDirectLetter());
     expect(result.current.letterOpen).toBe(true);
+    expect(result.current.step).toBe('pocket');
     expect(result.current.selection.top).toBeNull();
 
     act(() => result.current.applyPalettePreset('doomsday-green'));
@@ -168,6 +218,7 @@ describe('useFittingRoom', () => {
     act(() => result.current.replayAll());
     expect(result.current.letterOpen).toBe(false);
     expect(result.current.tagOpen).toBe(false);
+    expect(result.current.step).toBe('palette');
     expect(window.sessionStorage.getItem(WARDROBE_STORAGE_KEY)).toBeNull();
   });
 });

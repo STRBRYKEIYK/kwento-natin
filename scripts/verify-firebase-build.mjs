@@ -50,22 +50,21 @@ const ukayUkayAssets = [
   'scenes/ukay-ukay-shoe-black.webp',
   'scenes/ukay-ukay-pocket-letter.webp',
   'scenes/ukay-ukay-chica-green-white.webp',
+  'scenes/ukay-ukay-chica-green-tee.webp',
+  'scenes/ukay-ukay-chica-dress.webp',
+  'scenes/ukay-ukay-chica-cardigan.webp',
+  'scenes/ukay-ukay-chica-blouse.webp',
+  'scenes/ukay-ukay-chica-navy-knit.webp',
+  'scenes/ukay-ukay-chica-skirt-ivory.webp',
+  'scenes/ukay-ukay-chica-pants-ivory.webp',
+  'scenes/ukay-ukay-chica-jeans.webp',
+  'scenes/ukay-ukay-chica-skirt-mocha.webp',
+  'scenes/ukay-ukay-chica-sneakers.webp',
+  'scenes/ukay-ukay-chica-ballet.webp',
+  'scenes/ukay-ukay-chica-maryjanes.webp',
+  'scenes/ukay-ukay-chica-tote.webp',
 ];
-const ukayUkayChicaSvgs = [
-  'scenes/ukay-ukay-chica-green-tee.svg',
-  'scenes/ukay-ukay-chica-dress.svg',
-  'scenes/ukay-ukay-chica-cardigan.svg',
-  'scenes/ukay-ukay-chica-blouse.svg',
-  'scenes/ukay-ukay-chica-navy-knit.svg',
-  'scenes/ukay-ukay-chica-skirt-ivory.svg',
-  'scenes/ukay-ukay-chica-pants-ivory.svg',
-  'scenes/ukay-ukay-chica-jeans.svg',
-  'scenes/ukay-ukay-chica-skirt-mocha.svg',
-  'scenes/ukay-ukay-chica-ballet.svg',
-  'scenes/ukay-ukay-chica-maryjanes.svg',
-  'scenes/ukay-ukay-chica-tote.svg',
-];
-required.push('ukay-ukay/index.html', 'menu/img/ukay-ukay.svg', ...ukayUkayAssets, ...ukayUkayChicaSvgs);
+required.push('ukay-ukay/index.html', 'menu/img/ukay-ukay.svg', ...ukayUkayAssets);
 required.push('models/tahanan/capybara.glb', 'models/tahanan/flowers.glb', 'models/tahanan/avocadoria.glb', 'models/tahanan/manifest.json');
 for (const file of required) await access(resolve(root, 'main', file));
 const tahanan = await readFile(resolve(root, 'main/tahanan/index.html'), 'utf8');

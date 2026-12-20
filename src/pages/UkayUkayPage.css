@@ -21,7 +21,9 @@
   --uk-mono: 'Courier Prime', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   position: relative;
-  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
   background: var(--uk-parchment);
   color: var(--uk-ink);
   font-family: var(--uk-sans);
@@ -819,6 +821,10 @@
   aspect-ratio: 4 / 5;
 }
 
+.uk-item-media.is-portrait-tall {
+  aspect-ratio: 2 / 3;
+}
+
 .uk-item-media.is-square {
   aspect-ratio: 1 / 1;
 }
@@ -1091,6 +1097,30 @@
   object-fit: cover;
   object-position: center;
   animation: ukFadeIn 220ms ease both;
+}
+
+/* Chica's 1:1 studio tops & dress — balanced editorial grid, zero cropped sleeves/hems */
+.uk-lookboard.is-chica .uk-board-grid {
+  grid-template-columns: 1.48fr 0.88fr;
+  grid-template-rows: 1.15fr 0.85fr;
+  aspect-ratio: 4 / 2.85;
+}
+
+.uk-lookboard.is-chica.is-one-piece .uk-board-grid {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+  aspect-ratio: 1 / 1;
+}
+
+.uk-lookboard.is-chica .uk-board-slot--top .uk-board-img {
+  object-fit: cover;
+  object-position: center;
+}
+
+.uk-couple-boards .uk-lookboard .uk-board-grid {
+  grid-template-columns: 1.42fr 0.88fr;
+  grid-template-rows: 1.15fr 0.85fr;
+  aspect-ratio: 4 / 2.95;
 }
 
 .uk-board-fallback {
@@ -1901,6 +1931,288 @@
   gap: 12px 16px;
 }
 
+/* Step-by-Step Wizard Chrome */
+.uk-wizard-main {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.uk-wizard-step {
+  flex: 1 0 auto;
+  padding-block: clamp(28px, 4.5vw, 56px) clamp(40px, 6vw, 72px);
+  animation: ukStepEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.uk-wizard-step h1,
+.uk-wizard-step [tabindex='-1'],
+.uk-wizard-step .uk-palette-card,
+.uk-wizard-step .uk-item-card {
+  scroll-margin-top: 136px;
+}
+
+.uk-wizard-step-short,
+.uk-wizard-step-tiny {
+  display: none;
+}
+
+.uk-wizard-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 248, 238, 0.96);
+  border-bottom: 1px solid var(--uk-line);
+  backdrop-filter: blur(10px);
+  color: var(--uk-ink);
+}
+
+.uk-wizard-header-inner {
+  padding-block: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.uk-wizard-topbar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.uk-wizard-back,
+.uk-wizard-letter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--uk-line);
+  background: transparent;
+  color: var(--uk-plum);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+.uk-wizard-back:hover,
+.uk-wizard-letter-btn:hover {
+  border-color: var(--uk-rose);
+  background: var(--uk-parchment);
+}
+
+.uk-wizard-topbar-spacer {
+  min-width: 44px;
+  min-height: 1px;
+}
+
+.uk-wizard-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.uk-wizard-brand {
+  font-family: var(--uk-serif);
+  font-style: italic;
+  font-size: 1.02rem;
+  color: var(--uk-plum);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.uk-wizard-step-label {
+  font-family: var(--uk-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--uk-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.uk-stepper-nav {
+  width: 100%;
+}
+
+.uk-stepper {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.uk-stepper-item {
+  min-width: 0;
+}
+
+.uk-step-pill {
+  width: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--uk-line);
+  background: var(--uk-parchment);
+  color: var(--uk-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.uk-step-pill:hover:not(:disabled) {
+  border-color: var(--uk-terracotta);
+  color: var(--uk-ink);
+}
+
+.uk-step-pill:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.uk-step-pill.is-done {
+  background: rgba(61, 90, 69, 0.12);
+  border-color: rgba(61, 90, 69, 0.42);
+  color: var(--uk-forest);
+}
+
+.uk-step-pill.is-current {
+  background: var(--uk-plum);
+  border-color: var(--uk-plum);
+  color: var(--uk-paper);
+}
+
+.uk-step-num {
+  font-family: var(--uk-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.uk-step-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Dark aubergine seamless header on Step 6 Pocket Letter */
+.uk-page.is-pocket-step {
+  background: var(--uk-plum-deep);
+}
+
+.uk-page.is-pocket-step .uk-wizard-header {
+  background: rgba(43, 27, 29, 0.96);
+  border-bottom-color: rgba(233, 188, 144, 0.22);
+  color: var(--uk-paper);
+}
+
+.uk-page.is-pocket-step .uk-wizard-back {
+  border-color: rgba(233, 188, 144, 0.35);
+  color: var(--uk-cream-muted);
+}
+
+.uk-page.is-pocket-step .uk-wizard-back:hover {
+  border-color: var(--uk-gold);
+  background: rgba(233, 188, 144, 0.12);
+  color: var(--uk-paper);
+}
+
+.uk-page.is-pocket-step .uk-wizard-brand {
+  color: var(--uk-gold);
+}
+
+.uk-page.is-pocket-step .uk-wizard-step-label {
+  color: var(--uk-cream-muted);
+}
+
+.uk-page.is-pocket-step .uk-step-pill {
+  background: rgba(255, 248, 238, 0.06);
+  border-color: rgba(233, 188, 144, 0.28);
+  color: var(--uk-cream-muted);
+}
+
+.uk-page.is-pocket-step .uk-step-pill.is-done {
+  background: rgba(233, 188, 144, 0.14);
+  border-color: rgba(233, 188, 144, 0.45);
+  color: var(--uk-gold);
+}
+
+.uk-page.is-pocket-step .uk-step-pill.is-current {
+  background: var(--uk-gold);
+  border-color: var(--uk-gold);
+  color: var(--uk-plum-deep);
+}
+
+.uk-page.is-pocket-step button:focus-visible,
+.uk-page.is-pocket-step a:focus-visible {
+  outline-color: var(--uk-gold);
+}
+
+/* Wizard Back/Next Footer Bar */
+.uk-wizard-nav-footer {
+  margin-top: clamp(28px, 4vw, 44px);
+  padding-top: 20px;
+  border-top: 1px solid var(--uk-line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+}
+
+.uk-wizard-nav-primary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px 14px;
+}
+
+.uk-wizard-hint {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(156, 83, 78, 0.08);
+  border: 1px solid rgba(156, 83, 78, 0.26);
+  color: var(--uk-plum);
+  font-size: 0.9rem;
+}
+
+.uk-wizard-step .uk-atelier-preview {
+  top: 132px;
+}
+
+@keyframes ukStepEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* Footer */
 .uk-footer {
   background: #241618;
@@ -1916,11 +2228,6 @@
   justify-content: space-between;
   gap: 10px 24px;
   font-size: 0.9rem;
-}
-
-/* Compact Mobile Bar */
-.uk-mobile-bar {
-  display: none;
 }
 
 @keyframes ukFadeIn {
@@ -2019,57 +2326,67 @@
 }
 
 @media (max-width: 640px) {
-  .uk-mobile-bar {
-    position: fixed;
-    inset-inline: 12px;
-    bottom: max(12px, env(safe-area-inset-bottom));
-    z-index: 40;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 12px 10px 16px;
-    border-radius: 999px;
-    background: rgba(48, 35, 34, 0.94);
-    color: var(--uk-paper);
-    border: 1px solid rgba(233, 188, 144, 0.35);
-    box-shadow: 0 14px 32px rgba(15, 7, 8, 0.35);
-    backdrop-filter: blur(8px);
+  .uk-wizard-header .uk-shell {
+    padding-inline: 12px;
   }
 
-  .uk-mobile-bar-text {
-    display: flex;
+  .uk-wizard-brand,
+  .uk-wizard-step-long {
+    display: none;
+  }
+
+  .uk-wizard-step-short {
+    display: inline;
+  }
+
+  .uk-wizard-back,
+  .uk-wizard-letter-btn {
+    padding-inline: 10px;
+    font-size: 0.8rem;
+  }
+
+  .uk-wizard-nav-footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .uk-wizard-nav-primary {
     flex-direction: column;
-    min-width: 0;
-    line-height: 1.2;
+    align-items: stretch;
   }
 
-  .uk-mobile-bar-text strong {
-    font-size: 0.86rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .uk-wizard-nav-footer .uk-btn,
+  .uk-wizard-nav-primary .uk-text-action {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 375px) {
+  .uk-wizard-step-short {
+    display: none;
   }
 
-  .uk-mobile-bar-text span {
-    font-size: 0.74rem;
-    color: var(--uk-cream-muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .uk-wizard-step-tiny {
+    display: inline;
+  }
+}
+
+@media (max-width: 560px) {
+  .uk-stepper {
+    gap: 4px;
   }
 
-  .uk-mobile-bar-btn {
-    min-height: 44px;
-    padding: 8px 16px;
-    background: var(--uk-gold);
-    color: var(--uk-plum-deep);
-    flex-shrink: 0;
+  .uk-step-pill {
+    padding: 0;
   }
 
-  .uk-section--parchment#fitting,
-  .uk-section--cream#chica-fitting {
-    padding-bottom: 96px;
+  .uk-step-text {
+    display: none;
+  }
+
+  .uk-step-num {
+    font-size: 0.85rem;
   }
 }
 

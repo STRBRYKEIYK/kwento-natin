@@ -111,14 +111,36 @@ function drawCenteredWrappedText(ctx, text, cx, y, maxWidth, lineHeight) {
   return cursorY;
 }
 
-function drawColumnCollage(ctx, imgs, startX, startY, colW, colH) {
+function drawColumnCollage(ctx, imgs, startX, startY, colW, colH, { squareTop = false } = {}) {
   const gap = 14;
   if (imgs.length === 1) {
-    drawImageCover(ctx, imgs[0], startX + 36, startY, colW - 72, colH, 14);
+    if (squareTop) {
+      const side = Math.min(colW, 420);
+      drawImageCover(ctx, imgs[0], startX + (colW - side) / 2, startY + (colH - side) / 2, side, side, 14);
+    } else {
+      drawImageCover(ctx, imgs[0], startX + 36, startY, colW - 72, colH, 14);
+    }
   } else if (imgs.length === 2) {
-    const halfW = (colW - gap) / 2;
-    drawImageCover(ctx, imgs[0], startX, startY, halfW, colH, 14);
-    drawImageCover(ctx, imgs[1], startX + halfW + gap, startY, halfW, colH, 14);
+    if (squareTop) {
+      const topSide = 264;
+      const rightW = colW - topSide - gap;
+      const yMid = startY + Math.round((colH - topSide) / 2);
+      drawImageCover(ctx, imgs[0], startX, yMid, topSide, topSide, 14);
+      drawImageCover(ctx, imgs[1], startX + topSide + gap, yMid, rightW, topSide, 14);
+    } else {
+      const halfW = (colW - gap) / 2;
+      drawImageCover(ctx, imgs[0], startX, startY, halfW, colH, 14);
+      drawImageCover(ctx, imgs[1], startX + halfW + gap, startY, halfW, colH, 14);
+    }
+  } else if (squareTop) {
+    // Balanced 1:1 top + 2:3 bottom + centered 1:1 shoe/tote — zero clipped sleeves or handles
+    const topSide = 264;
+    const rightW = colW - topSide - gap;
+    const extraSize = Math.min(262, colH - topSide - gap);
+    const extraX = startX + Math.round((colW - extraSize) / 2);
+    drawImageCover(ctx, imgs[0], startX, startY, topSide, topSide, 14);
+    drawImageCover(ctx, imgs[1], startX + topSide + gap, startY, rightW, topSide, 14);
+    drawImageCover(ctx, imgs[2], extraX, startY + topSide + gap, extraSize, extraSize, 14);
   } else {
     const leftW = Math.round(colW * 0.52);
     const rightW = colW - leftW - gap;
@@ -225,7 +247,7 @@ export async function renderKeepsakeBlob(selection) {
     ctx.restore();
 
     drawColumnCollage(ctx, chicoImgs, 80, 326, 442, 540);
-    drawColumnCollage(ctx, chicaImgs, 558, 326, 442, 540);
+    drawColumnCollage(ctx, chicaImgs, 558, 326, 442, 540, { squareTop: true });
 
     // Two clean summary lines
     ctx.fillStyle = '#302322';

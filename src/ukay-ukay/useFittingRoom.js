@@ -18,6 +18,7 @@ import {
   TOPS,
   TOP_BY_ID,
   WARDROBE_STORAGE_KEY,
+  WIZARD_STEP_BY_ID,
   describeOutfit,
   filterByPalette,
   isItemInPalette,
@@ -120,9 +121,38 @@ function readStoredSelection() {
   try {
     const raw = window.sessionStorage.getItem(WARDROBE_STORAGE_KEY);
     if (!raw) return { ...DEFAULT_SELECTION };
-    return sanitizeSelection(JSON.parse(raw));
+    const parsed = sanitizeSelection(JSON.parse(raw));
+    if (parsed.palette) {
+      return sanitizeSelection(alignSelectionToPalette(parsed, parsed.palette));
+    }
+    return parsed;
   } catch {
     return { ...DEFAULT_SELECTION };
+  }
+}
+
+function readInitialStep(initialSelection) {
+  try {
+    const hash = (window.location.hash || '').replace(/^#/, '');
+    if (!hash || !WIZARD_STEP_BY_ID[hash]) return 'invitation';
+    if ((hash === 'reveal' || hash === 'keepsake') && !initialSelection.top) {
+      return 'chico';
+    }
+    return hash;
+  } catch {
+    return 'invitation';
+  }
+}
+
+function syncStepHash(stepId) {
+  try {
+    const targetHash = stepId === 'invitation' ? '' : `#${stepId}`;
+    const currentHash = window.location.hash || '';
+    if (currentHash === targetHash) return;
+    const nextUrl = `${window.location.pathname}${window.location.search}${targetHash}`;
+    window.history.pushState({ ukStep: stepId }, '', nextUrl);
+  } catch {
+    // History API may be restricted in sandboxed contexts; state still updates.
   }
 }
 
@@ -142,6 +172,7 @@ const IDLE_EXPORT = { status: 'idle', url: null, blob: null, error: null };
 
 export function useFittingRoom() {
   const [selection, setSelection] = useState(readStoredSelection);
+  const [step, setStep] = useState(() => readInitialStep(selection));
   const [activeCategory, setActiveCategory] = useState('top');
   const [chicaActiveCategory, setChicaActiveCategory] = useState('top');
   const [showAllClothes, setShowAllClothes] = useState(false);
@@ -173,10 +204,57 @@ export function useFittingRoom() {
   }, [selection]);
 
   useEffect(() => {
+    const handlePopState = () => {
+      try {
+        const hash = (window.location.hash || '').replace(/^#/, '');
+        if (!hash || !WIZARD_STEP_BY_ID[hash]) {
+          setStep('invitation');
+          return;
+        }
+        if ((hash === 'reveal' || hash === 'keepsake') && !selection.top) {
+          setStep('chico');
+          return;
+        }
+        setStep(hash);
+      } catch {
+        // Ignore restricted location access.
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [selection.top]);
+
+  useEffect(() => {
     return () => {
       revokeExportUrl();
     };
   }, [revokeExportUrl]);
+
+  const canVisitStep = useCallback(
+    targetId => {
+      if (!WIZARD_STEP_BY_ID[targetId]) return false;
+      if ((targetId === 'reveal' || targetId === 'keepsake') && !selection.top) return false;
+      return true;
+    },
+    [selection.top],
+  );
+
+  const goToStep = useCallback(
+    (targetId, { pushHistory = true, force = false } = {}) => {
+      const meta = WIZARD_STEP_BY_ID[targetId];
+      if (!meta) return false;
+      if (!force && (targetId === 'reveal' || targetId === 'keepsake') && !selection.top) {
+        return false;
+      }
+      setStep(targetId);
+      setAnnouncement(
+        meta.number > 0 ? `Step ${meta.number} of 6: ${meta.label}` : 'Ang Ukay-Ukay ni Chico',
+      );
+      if (pushHistory) syncStepHash(targetId);
+      return true;
+    },
+    [selection.top],
+  );
 
   const updateSelection = useCallback(
     (patch, nextAnnouncement) => {
@@ -305,6 +383,7 @@ export function useFittingRoom() {
           : COUPLE_MATCH_FOR_TOP[prev.top || 'navy'] || COUPLE_MATCH_FOR_TOP.navy;
       const next = sanitizeSelection({
         ...prev,
+        top: prev.top || match.top || 'navy',
         chicaTop: match.chicaTop,
         chicaBottom: match.chicaBottom,
         chicaFinalTouch: match.chicaFinalTouch,
@@ -410,11 +489,15 @@ export function useFittingRoom() {
 
   const openDirectLetter = useCallback(() => {
     setLetterOpen(true);
+    setStep('pocket');
+    syncStepHash('pocket');
     setAnnouncement('Binuksan ang munting sulat sa pocket.');
   }, []);
 
   const openPocketLetter = useCallback(() => {
     setLetterOpen(true);
+    setStep('pocket');
+    syncStepHash('pocket');
     setAnnouncement('Nabuksan ang munting sulat sa pocket.');
   }, []);
 
@@ -426,12 +509,14 @@ export function useFittingRoom() {
     setShowAllClothes(false);
     setLetterOpen(false);
     setTagOpen(false);
+    setStep('palette');
+    syncStepHash('palette');
     try {
       window.sessionStorage.removeItem(WARDROBE_STORAGE_KEY);
     } catch {
       // Ignore restricted storage errors.
     }
-    setAnnouncement('Ulit tayo mula sa simula.');
+    setAnnouncement('Ulit tayo mula sa Step 1: Color palette.');
   }, [invalidateExport]);
 
   const toggleTag = useCallback(() => {
@@ -479,6 +564,9 @@ export function useFittingRoom() {
   const summaryText = useMemo(() => describeOutfit(selection), [selection]);
 
   return {
+    step,
+    goToStep,
+    canVisitStep,
     selection,
     resolved,
     summaryText,

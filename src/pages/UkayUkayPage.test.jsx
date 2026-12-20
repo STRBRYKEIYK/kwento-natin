@@ -14,6 +14,8 @@ import * as keepsakeExport from '../ukay-ukay/keepsakeExport.js';
 
 beforeEach(() => {
   window.sessionStorage.clear();
+  window.history.replaceState(null, '', '/ukay-ukay/');
+  window.scrollTo = vi.fn();
   Element.prototype.scrollIntoView = vi.fn();
 });
 
@@ -29,8 +31,8 @@ function renderPage() {
   );
 }
 
-describe('UkayUkayPage', () => {
-  it('renders Step 1 Color Palette (Doomsday Green first) before fitting rooms and supports direct letter', async () => {
+describe('UkayUkayPage wizard', () => {
+  it('renders only Invitation first (no simultaneous fitting rooms) and supports direct letter jump', async () => {
     const user = userEvent.setup();
     renderPage();
 
@@ -39,108 +41,114 @@ describe('UkayUkayPage', () => {
       '/?book=regalo&p=13',
     );
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Ang Ukay-Ukay/i);
+    expect(screen.queryByRole('heading', { name: /Anong color palette natin/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /Anong bagay kay Chico\?/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /Ikaw naman, ASAWAAAA!/i })).not.toBeInTheDocument();
 
-    const paletteHeading = screen.getByRole('heading', {
-      name: /Anong color palette natin, ASAWAAAA\?/i,
-    });
-    const chicoHeading = screen.getByRole('heading', { name: /Anong bagay kay Chico\?/i });
-    const chicaHeading = screen.getByRole('heading', { name: /Ikaw naman, ASAWAAAA!/i });
-
-    expect(
-      paletteHeading.compareDocumentPosition(chicoHeading) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    expect(
-      chicoHeading.compareDocumentPosition(chicaHeading) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-
-    const paletteGroup = screen.getByRole('radiogroup', { name: 'Pumili ng color palette natin' });
-    expect(within(paletteGroup).getByRole('radio', { name: /Doomsday Green/i })).toBeVisible();
-
-    const directButtons = screen.getAllByRole('button', { name: 'Basahin muna ang sulat' });
-    await user.click(directButtons[0]);
-
+    await user.click(screen.getByRole('button', { name: 'Basahin muna ang sulat' }));
     expect(screen.getByRole('heading', { name: LETTER_COPY.title })).toBeVisible();
     expect(screen.getByText(NEUTRAL_LETTER_LINE)).toBeVisible();
   });
 
-  it('supports styling both Chico & Chica, one-piece dress notice, Couple Reveal, and Doomsday margin note', async () => {
+  it('walks through all 6 wizard steps with palette alignment, 100% photoreal Chica WebPs, couple reveal, keepsake, and pocket letter', async () => {
     const user = userEvent.setup();
     renderPage();
 
-    // Step 1: Select Doomsday Green -> racks immediately filter to aligned green choices
+    // Invitation -> Step 1: Palette
+    await user.click(screen.getByRole('button', { name: 'Pili muna ng color palette' }));
+    expect(screen.getByRole('heading', { name: /Anong color palette natin, ASAWAAAA\?/i })).toBeVisible();
+    expect(screen.queryByRole('heading', { name: /Anong bagay kay Chico\?/i })).not.toBeInTheDocument();
+
     const paletteGroup = screen.getByRole('radiogroup', { name: 'Pumili ng color palette natin' });
     await user.click(within(paletteGroup).getByRole('radio', { name: /Doomsday Green/i }));
-    expect(screen.getAllByText(/Aligned to/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Bagay sa palette/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/GREEN NA GREEN PARA SA WEDNESDAY/i)).toBeVisible();
 
-    // Off-palette tops are hidden while aligned to Doomsday Green
+    // Step 1 -> Step 2: Chico
+    await user.click(screen.getByRole('button', { name: /Sunod: Si Chico/i }));
+    expect(screen.getByRole('heading', { name: /Anong bagay kay Chico\?/i })).toBeVisible();
+    expect(screen.queryByRole('heading', { name: /Anong color palette natin/i })).not.toBeInTheDocument();
+    expect(screen.getByText(/Aligned to/i)).toBeVisible();
+
+    // Off-palette tops are hidden under Doomsday Green
     const chicoTops = screen.getByRole('radiogroup', { name: 'Pumili ng top ni Chico' });
     expect(within(chicoTops).queryByRole('radio', { name: /Navy quarter zip/i })).not.toBeInTheDocument();
-    expect(within(chicoTops).queryByRole('radio', { name: /Mocha corduroy/i })).not.toBeInTheDocument();
 
-    // Optional toggle reveals the full rack, then filters back cleanly
-    const showAllButtons = screen.getAllByRole('button', { name: 'Tingnan lahat ng damit' });
-    await user.click(showAllButtons[0]);
+    // Toggle reveals all, then filters back
+    await user.click(screen.getByRole('button', { name: 'Tingnan lahat ng damit' }));
     expect(within(chicoTops).getByRole('radio', { name: /Navy quarter zip/i })).toBeVisible();
-    await user.click(screen.getAllByRole('button', { name: 'Doomsday Green lang' })[0]);
+    await user.click(screen.getByRole('button', { name: 'Doomsday Green lang' }));
     expect(within(chicoTops).queryByRole('radio', { name: /Navy quarter zip/i })).not.toBeInTheDocument();
 
-    // Step 2: Style Chico (Forest green long sleeves + Ivory wide pants + keyboard tab nav)
     await user.click(within(chicoTops).getByRole('radio', { name: /Forest green long sleeves/i }));
 
-    const chicoBottomTab = document.getElementById('uk-tab-bottom');
+    // Keyboard tab nav on Chico fitting room
     const topTab = document.getElementById('uk-tab-top');
+    const bottomTab = document.getElementById('uk-tab-bottom');
     topTab.focus();
     fireEvent.keyDown(topTab, { key: 'ArrowRight' });
-    expect(chicoBottomTab).toHaveFocus();
+    expect(bottomTab).toHaveFocus();
     await user.click(screen.getByRole('radio', { name: /Warm ivory wide pants/i }));
-    expect(chicoBottomTab).toHaveAttribute('aria-selected', 'true');
 
-    // Step 3: Style Chica with one-piece Sage floral midi dress
+    // Step 2 -> Step 3: Chica (verify ZERO .svg garment images & one-piece dress notice!)
+    await user.click(screen.getByRole('button', { name: /Sunod: Si Chica/i }));
+    expect(screen.getByRole('heading', { name: /Ikaw naman, ASAWAAAA!/i })).toBeVisible();
+    const chicaImgs = [...document.querySelectorAll('.uk-item-card img, .uk-board-slot img')];
+    expect(chicaImgs.length).toBeGreaterThan(0);
+    for (const img of chicaImgs) {
+      expect(img.getAttribute('src')).toMatch(/\.webp$/);
+    }
+
     await user.click(screen.getByRole('radio', { name: /Sage floral midi dress/i }));
     await user.click(document.getElementById('uk-chica-tab-bottom'));
     expect(screen.getByText(/One-piece dress ang pinili mo!/i)).toBeVisible();
+    await user.click(document.getElementById('uk-chica-tab-top'));
+    await user.click(screen.getByRole('radio', { name: /Green & white long sleeves/i }));
+    await user.click(document.getElementById('uk-chica-tab-finalTouch'));
+    await user.click(screen.getByRole('radio', { name: /Cream ballet flats/i }));
 
-    // Couple reveal & couple keepsake heading
+    // Step 3 -> Step 4: Couple Reveal
+    await user.click(screen.getByRole('button', { name: /Ito na ang look natin/i }));
     expect(screen.getByRole('heading', { name: /Ready na po ang couple OOTD natin!/i })).toBeVisible();
+
+    // Step 4 -> Step 5: Couple Keepsake
+    await user.click(screen.getByRole('button', { name: /Gumawa ng lookbook card/i }));
     expect(screen.getByRole('heading', { name: /Our Couple Lookbook/i })).toBeVisible();
 
-    // Pocket letter renders dynamic Chico top + couple Doomsday margin note
+    // Step 5 -> Step 6: Pocket Letter (closed first, then open)
+    await user.click(screen.getByRole('button', { name: /Sunod: Pocket surprise/i }));
+    expect(screen.getByRole('button', { name: 'Buksan ang munting sulat' })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Buksan ang munting sulat' }));
     expect(screen.getByText(TOP_BY_ID.forest.letterLine)).toBeVisible();
     expect(
-      screen.getByText(/Sage floral midi dress para sa magandang asawa ko · Doomsday Green/i),
+      screen.getByText(/Green & white long sleeves para sa magandang asawa ko · Doomsday Green/i),
     ).toBeVisible();
 
-    // Skipping Chica returns cleanly to Solo Reveal
-    await user.click(screen.getByRole('button', { name: 'Chico lang muna' }));
-    expect(screen.getByRole('heading', { name: /Ready na po ang model mo!/i })).toBeVisible();
-    expect(screen.getByText(/Noted din po: Doomsday Green para sa Wednesday/i)).toBeVisible();
+    // Replay jumps cleanly back to Step 1: Palette
+    await user.click(screen.getByRole('button', { name: 'Ulit tayo' }));
+    expect(screen.getByRole('heading', { name: /Anong color palette natin, ASAWAAAA\?/i })).toBeVisible();
   });
 
-  it('toggles the optional garment tag easter egg, handles export failure honestly, and replays cleanly', async () => {
+  it('supports Chico lang muna solo reveal, easter egg tag, and honest export failure', async () => {
     const user = userEvent.setup();
     vi.spyOn(keepsakeExport, 'renderKeepsakeBlob').mockRejectedValue(
       new Error('Export failed safely.'),
     );
 
     renderPage();
+    await user.click(screen.getByRole('button', { name: 'Pili muna ng color palette' }));
+    await user.click(screen.getByRole('button', { name: /Skip palette muna/i }));
     await user.click(screen.getByRole('radio', { name: /Oatmeal knit/i }));
 
-    const tagBtn = screen.getByRole('button', { name: EASTER_EGG.label });
-    await user.click(tagBtn);
+    await user.click(screen.getByRole('button', { name: /Sunod: Si Chica/i }));
+    await user.click(screen.getByRole('button', { name: 'Chico lang muna' }));
+    expect(screen.getByRole('heading', { name: /Ready na po ang model mo!/i })).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: /Gumawa ng lookbook card/i }));
+    await user.click(screen.getByRole('button', { name: EASTER_EGG.label }));
     expect(screen.getByText(EASTER_EGG.headline)).toBeVisible();
     expect(screen.getByText(EASTER_EGG.note)).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Save lookbook' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Export failed safely.');
-
-    await user.click(screen.getByRole('button', { name: 'Buksan ang munting sulat' }));
-    await user.click(screen.getByRole('button', { name: 'Ulit tayo' }));
-    expect(screen.queryByText(EASTER_EGG.headline)).not.toBeInTheDocument();
-    const topsGroup = screen.getByRole('radiogroup', { name: 'Pumili ng top ni Chico' });
-    for (const radio of within(topsGroup).getAllByRole('radio')) {
-      expect(radio).toHaveAttribute('aria-checked', 'false');
-    }
   });
 });
