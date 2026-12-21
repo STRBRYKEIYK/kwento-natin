@@ -84,3 +84,13 @@ COMMIT 6 — DEFAULT-ON SOUND WITH AUTOPLAY UNLOCK & OPTIONAL MP3 HOOKS
 - Switched `useDoomsdayAudio` default `enabled` state to `supported` (ON by default whenever Web Audio or supplied MP3 audio URLs exist).
 - Added one-time first-gesture unlock listeners (`pointerdown`, `keydown`, ignoring `.dc-sound-btn` so first tap can mute cleanly) when a browser blocks cold-load autoplay (`ctx.state === 'suspended'`).
 - Added optional `clockLoopUrl` / `transitionSfxUrl` HTMLAudio playback hooks (defaulting to `null` so zero 404 requests occur) and `scripts/publish-doomsday-clock-assets.mjs` so user-supplied MP3 files (`public/assets/doomsday-clock/clock-tick.mp3` and `doom-transition.mp3`) can be uploaded to Firebase Storage and wired in immediately once placed.
+
+COMMIT 7 — REAL UPLOADED MP3 CLOCK TICK & AMBIENT SOUNDTRACK
+- Uploaded and verified both user-downloaded MP3 files via `scripts/publish-doomsday-clock-assets.mjs` to Firebase Storage (`chica-keicodes-dev.firebasestorage.app`):
+  - `public/assets/doomsday-clock/clock-tick.mp3` (76,869 bytes, 10.05s Doomsday clock tick loop)
+  - `public/assets/doomsday-clock/doom-transition.mp3` (4,576,533 bytes, 5m 27s ambient/soundtrack)
+- Replaced ALL synthesized Web Audio oscillators/drones/fake SFX in `src/doomsday-clock/useDoomsdayAudio.js` with a clean dual-track HTMLAudio engine resolved through `mediaUrl()` from `src/media.js`:
+  - Scene 1 (`clocks`): loops real `clock-tick.mp3` at 0.85 volume and pauses ambient track.
+  - Scenes 2–10: pauses clock tick and loops real `doom-transition.mp3` at 0.45 volume (softer 0.28 on warm ivory Letter).
+  - ON by default with clean first-gesture autoplay unlock (ignoring clicks on `.dc-sound-btn` so muting works immediately), tab-visibility pause/resume, and full unmount cleanup.
+- Raw `.mp3` files remain gitignored (`/public/**/*.mp3`) and excluded from Firebase Hosting.

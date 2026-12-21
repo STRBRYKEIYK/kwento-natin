@@ -10270,6 +10270,24 @@
       "md5": "yROuGDsivzyze0M+xlZsOg==",
       "generation": "1797779469669224",
       "verified": true
+    },
+    "82d7017de2d5e863caac609aedcf9b6324a528bcc59983628c457638fd0ca9b2": {
+      "object": "library/sha256/82d7017de2d5e863caac609aedcf9b6324a528bcc59983628c457638fd0ca9b2.mp3",
+      "token": "cca462bd-63a7-43f6-aa54-09383108cb2a",
+      "bytes": 76869,
+      "contentType": "audio/mpeg",
+      "md5": "GHXmjJYhojW4BqH/lzQftg==",
+      "generation": "1797864674298495",
+      "verified": true
+    },
+    "6c8aff25089f0a8f54fd400eacca859aaa7a219677d37d373dd036e6d6c9b5ba": {
+      "object": "library/sha256/6c8aff25089f0a8f54fd400eacca859aaa7a219677d37d373dd036e6d6c9b5ba.mp3",
+      "token": "89178bbb-3514-4420-8221-080ac5a1b09f",
+      "bytes": 4576533,
+      "contentType": "audio/mpeg",
+      "md5": "+Bb9FQ99/KPJO5foJIH3sQ==",
+      "generation": "1797864675264095",
+      "verified": true
     }
   },
   "paths": {
@@ -11513,7 +11531,9 @@
     "/assets/maling-caption/fruit-chat-reply.jpg": "2d440e131ea7087f70a46dd72251bbc2a4eb3102bfb144501cc0660d3c708806",
     "/assets/maling-caption/chica-portrait.jpg": "7d5ff8029d13c02d5cb5fc0214cc0232902ace0c1906a1e12ae8d71b2ef33d52",
     "/assets/maling-caption/the-woman-i-love.mp3": "af7b9ae6647b0ead215db49a919261ece3aa77a9b9420050e8bcf662d4155d93",
-    "/assets/ukay-ukay/bgm.mp3": "f41edc54413e9001fa0a9ef910b90f9cd8881b4dbb24d54c109e559213ff12eb"
+    "/assets/ukay-ukay/bgm.mp3": "f41edc54413e9001fa0a9ef910b90f9cd8881b4dbb24d54c109e559213ff12eb",
+    "/assets/doomsday-clock/clock-tick.mp3": "82d7017de2d5e863caac609aedcf9b6324a528bcc59983628c457638fd0ca9b2",
+    "/assets/doomsday-clock/doom-transition.mp3": "6c8aff25089f0a8f54fd400eacca859aaa7a219677d37d373dd036e6d6c9b5ba"
   },
   "sources": {
     "apps/date-scheduler/public/five/img/b1.jpg": "bc38ecbcf22ee471a7d158eb5898e0fd88383d6b0477528b37c485a442d03e96",
@@ -12756,6 +12776,8 @@
     "public/assets/maling-caption/fruit-chat-reply.jpg": "2d440e131ea7087f70a46dd72251bbc2a4eb3102bfb144501cc0660d3c708806",
     "public/assets/maling-caption/chica-portrait.jpg": "7d5ff8029d13c02d5cb5fc0214cc0232902ace0c1906a1e12ae8d71b2ef33d52",
     "public/assets/maling-caption/the-woman-i-love.mp3": "af7b9ae6647b0ead215db49a919261ece3aa77a9b9420050e8bcf662d4155d93",
-    "public/assets/ukay-ukay/bgm.mp3": "f41edc54413e9001fa0a9ef910b90f9cd8881b4dbb24d54c109e559213ff12eb"
+    "public/assets/ukay-ukay/bgm.mp3": "f41edc54413e9001fa0a9ef910b90f9cd8881b4dbb24d54c109e559213ff12eb",
+    "public/assets/doomsday-clock/clock-tick.mp3": "82d7017de2d5e863caac609aedcf9b6324a528bcc59983628c457638fd0ca9b2",
+    "public/assets/doomsday-clock/doom-transition.mp3": "6c8aff25089f0a8f54fd400eacca859aaa7a219677d37d373dd036e6d6c9b5ba"
   }
 }

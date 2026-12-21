@@ -5,6 +5,7 @@ import { useDoomsdayClock } from '../doomsday-clock/useDoomsdayClock.js';
 import { useJourney } from '../doomsday-clock/useJourney.js';
 import { useDoomsdayWizard } from '../doomsday-clock/useDoomsdayWizard.js';
 import { useDoomsdayAudio } from '../doomsday-clock/useDoomsdayAudio.js';
+import { mediaUrl } from '../media.js';
 import { formatManilaTime } from '../doomsday-clock/map.js';
 import {
   computeCharBudget,
@@ -33,6 +34,11 @@ const ASSETS = {
   cinemaBackdrop: '/scenes/doomsday-backdrop.jpg',
   cinemaMarquee: '/scenes/doomsday-marquee.jpg',
   officialPoster: '/scenes/doomsday-official-poster.jpg',
+};
+
+const AUDIO_ASSETS = {
+  clockTick: mediaUrl('/assets/doomsday-clock/clock-tick.mp3'),
+  atmosphere: mediaUrl('/assets/doomsday-clock/doom-transition.mp3'),
 };
 
 const CHAPTER_SCENES = {
@@ -382,8 +388,6 @@ export default function DoomsdayClockPage() {
   const [phaseAnnouncement, setPhaseAnnouncement] = useState('');
   const [posterFailed, setPosterFailed] = useState(false);
   const prevPhaseRef = useRef(phase);
-  const prevSceneRef = useRef(wizard.scene.id);
-  const prevSecRef = useRef(day.totalSeconds);
 
   const activeChapter = wizard.scene.chapterId
     ? CHAPTERS.find(c => c.id === wizard.scene.chapterId) || null
@@ -406,8 +410,12 @@ export default function DoomsdayClockPage() {
               ? 'imperial'
               : 'classic';
 
-  const audio = useDoomsdayAudio(activeRealm, { isClockScene: wizard.scene.id === 'clocks' });
-  const activeTotalSeconds = clockTab === 'showtime' ? screening.totalSeconds : day.totalSeconds;
+  const audio = useDoomsdayAudio({
+    clockTrackUrl: AUDIO_ASSETS.clockTick,
+    ambientTrackUrl: AUDIO_ASSETS.atmosphere,
+    isClockScene: wizard.scene.id === 'clocks',
+    isLetterScene: wizard.scene.id === 'letter',
+  });
 
   const backHref = libraryHref('/doomsday-clock');
   const timeSourceLabel =
@@ -435,30 +443,8 @@ export default function DoomsdayClockPage() {
     if (phase !== prevPhaseRef.current) {
       prevPhaseRef.current = phase;
       setPhaseAnnouncement(PHASE_COPY[phase]?.announcement || '');
-      if (phase === 'date-day' || phase === 'showtime') {
-        audio.playArrivalChord();
-      }
     }
-  }, [phase, audio]);
-
-  // Heavy echoing metronomic chronometer TICK / TOCK on Scene 1 when sound is enabled.
-  useEffect(() => {
-    const currentSec = clockTab === 'showtime' ? screening.totalSeconds : day.totalSeconds;
-    if (currentSec !== prevSecRef.current) {
-      prevSecRef.current = currentSec;
-      if (wizard.scene.id === 'clocks' && currentSec >= 0) {
-        audio.playTick(clockTab === 'showtime' ? 'imperial' : 'classic', currentSec);
-      }
-    }
-  }, [clockTab, day.totalSeconds, screening.totalSeconds, wizard.scene.id, audio]);
-
-  // Subtle forged-steel chime on scene transitions when sound is enabled.
-  useEffect(() => {
-    if (wizard.scene.id !== prevSceneRef.current) {
-      prevSceneRef.current = wizard.scene.id;
-      audio.playSceneStep();
-    }
-  }, [wizard.scene.id, audio]);
+  }, [phase]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -692,7 +678,6 @@ export default function DoomsdayClockPage() {
   const handleClockRealmSelect = next => {
     if (next === clockTab) return;
     setClockTab(next);
-    audio.playRealmShift(next === 'showtime' ? 'imperial' : 'classic');
   };
 
   const handleMenuGo = id => {
@@ -733,7 +718,7 @@ export default function DoomsdayClockPage() {
                 className={`dc-chrome-btn dc-sound-btn${audio.enabled ? ' is-on' : ''}`}
                 aria-pressed={audio.enabled}
                 aria-label={audio.enabled ? 'Mute Doomsday ambience' : 'Enable Doomsday ambience'}
-                onClick={() => audio.toggle(activeTotalSeconds)}
+                onClick={audio.toggle}
               >
                 <SoundIcon enabled={audio.enabled} />
                 <span className="dc-sound-label">{audio.enabled ? 'Sound On' : 'Sound'}</span>

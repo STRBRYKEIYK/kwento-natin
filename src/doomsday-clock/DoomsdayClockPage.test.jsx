@@ -155,55 +155,24 @@ describe('DoomsdayClockPage zero-scroll wizard', () => {
     expect(screen.getByRole('status')).toHaveTextContent(/IT'S DOOMSDAY!/i);
   });
 
-  it('toggles opt-in Doomsday Web Audio ambience cleanly when AudioContext is available', () => {
-    const makeParam = () => ({
-      value: 0,
-      setValueAtTime: vi.fn(),
-      linearRampToValueAtTime: vi.fn(),
-      exponentialRampToValueAtTime: vi.fn(),
-      cancelScheduledValues: vi.fn(),
-    });
-    const makeNode = () => ({
-      connect: vi.fn(),
-      disconnect: vi.fn(),
-      start: vi.fn(),
-      stop: vi.fn(),
-      frequency: makeParam(),
-      detune: makeParam(),
-      gain: makeParam(),
-      Q: makeParam(),
-      threshold: makeParam(),
-      knee: makeParam(),
-      ratio: makeParam(),
-      attack: makeParam(),
-      release: makeParam(),
-      type: 'sine',
-      buffer: null,
-      loop: false,
-    });
-    const MockAudioContext = vi.fn(function MockAudioContext() {
-      this.currentTime = 0;
-      this.state = 'suspended';
-      this.sampleRate = 44100;
-      this.destination = {};
-      this.resume = vi.fn(async () => {
-        this.state = 'running';
+  it('plays real Firebase Storage MP3 clock tick on Scene 1 and switches to atmosphere track on chapters', () => {
+    const instances = [];
+    const MockAudio = vi.fn(function MockAudio(src) {
+      this.src = src;
+      this.loop = false;
+      this.preload = 'auto';
+      this.volume = 1;
+      this.paused = true;
+      this.play = vi.fn(() => {
+        this.paused = false;
+        return Promise.resolve();
       });
-      this.suspend = vi.fn(async () => {
-        this.state = 'suspended';
+      this.pause = vi.fn(() => {
+        this.paused = true;
       });
-      this.close = vi.fn(async () => {});
-      this.createGain = vi.fn(makeNode);
-      this.createOscillator = vi.fn(makeNode);
-      this.createBiquadFilter = vi.fn(makeNode);
-      this.createBufferSource = vi.fn(makeNode);
-      this.createConvolver = vi.fn(makeNode);
-      this.createDynamicsCompressor = vi.fn(makeNode);
-      this.createBuffer = vi.fn((channels = 1, length = 256) => ({
-        getChannelData: () => new Float32Array(Math.min(length, 256)),
-      }));
+      instances.push(this);
     });
-    vi.stubGlobal('AudioContext', MockAudioContext);
+    vi.stubGlobal('Audio', MockAudio);
 
     render(
       <MemoryRouter initialEntries={['/doomsday-clock/']}>
@@ -213,21 +182,29 @@ describe('DoomsdayClockPage zero-scroll wizard', () => {
 
     const soundBtn = screen.getByRole('button', { name: /Mute Doomsday ambience/i });
     expect(soundBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(MockAudioContext).toHaveBeenCalledTimes(1);
+    expect(instances).toHaveLength(2);
+    const [clockEl, ambientEl] = instances;
+    expect(clockEl.src).toContain('firebasestorage.googleapis.com');
+    expect(ambientEl.src).toContain('firebasestorage.googleapis.com');
+    expect(clockEl.play).toHaveBeenCalled();
+    expect(ambientEl.paused).toBe(true);
 
-    // Advance 2 seconds to exercise alternating TICK / TOCK synthesis cleanly.
-    act(() => {
-      vi.advanceTimersByTime(2200);
-    });
-    expect(soundBtn).toHaveAttribute('aria-pressed', 'true');
+    // Navigating to a chapter pauses clock tick and starts the ambient track.
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    fireEvent.click(screen.getByRole('button', { name: 'The Promise' }));
+    expect(clockEl.paused).toBe(true);
+    expect(ambientEl.play).toHaveBeenCalled();
+    expect(ambientEl.paused).toBe(false);
 
-    // Muting works cleanly on first click.
+    // Muting pauses both tracks cleanly; re-enabling resumes the active track.
     fireEvent.click(soundBtn);
     expect(soundBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(clockEl.paused).toBe(true);
+    expect(ambientEl.paused).toBe(true);
 
-    // Re-enabling works cleanly on second click.
     fireEvent.click(soundBtn);
     expect(soundBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(ambientEl.paused).toBe(false);
   });
 
   it('keeps global STOP SHARING bar visible and functional from non-Journey scenes', async () => {
