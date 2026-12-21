@@ -79,3 +79,8 @@ COMMIT 5 — DOOMSDAY LIVESTREAM ECHOING CLOCK TICK & CHAMBER AUDIO
   - Alternating heavy iron mechanical `TICK` / `TOCK` escapement strikes (dual resonant bandpass noise transient + metallic gear ping sent into chamber reverb) paired with a synchronized deep sub-bass pulse (`53–62 Hz -> 34 Hz` + `104–118 Hz` phone-speaker harmonic, subtle downbeat accent every 4th second) and faint golden sanctuary bell harmonic on Imperial Showtime ticks.
   - Restrained uncanny D-minor ambient bed so the echoing clock tick leads cleanly on Scene 1; subtle intermittent faint static whispers and distant pitch-warped metallic textures scheduled every 6–13s ONLY on Scene 1 (never on story or letter).
   - Immediate echoing tick fires when tapping `Sound` ON while on Scene 1 (`toggle(activeTotalSeconds)`).
+
+COMMIT 6 — DEFAULT-ON SOUND WITH AUTOPLAY UNLOCK & OPTIONAL MP3 HOOKS
+- Switched `useDoomsdayAudio` default `enabled` state to `supported` (ON by default whenever Web Audio or supplied MP3 audio URLs exist).
+- Added one-time first-gesture unlock listeners (`pointerdown`, `keydown`, ignoring `.dc-sound-btn` so first tap can mute cleanly) when a browser blocks cold-load autoplay (`ctx.state === 'suspended'`).
+- Added optional `clockLoopUrl` / `transitionSfxUrl` HTMLAudio playback hooks (defaulting to `null` so zero 404 requests occur) and `scripts/publish-doomsday-clock-assets.mjs` so user-supplied MP3 files (`public/assets/doomsday-clock/clock-tick.mp3` and `doom-transition.mp3`) can be uploaded to Firebase Storage and wired in immediately once placed.

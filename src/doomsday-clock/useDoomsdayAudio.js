@@ -14,13 +14,10 @@ function createChamberImpulse(ctx, seconds = 2.4, decay = 2.6) {
     let smooth = 0;
     for (let i = 0; i < length; i += 1) {
       const t = i / length;
-      // Gentle attack swell followed by long darkening tail
       const env = Math.min(1, i / (sampleRate * 0.012)) * Math.pow(1 - t, decay);
       const white = Math.random() * 2 - 1;
-      // Progressive low-pass damping mimics cold stone/iron absorption
       const damp = 0.08 + (1 - t) * 0.34;
       smooth = smooth + damp * (white - smooth);
-      // Sparse early reflections for crisp hall size
       const early = i === Math.floor(sampleRate * (0.042 + ch * 0.008)) ? 0.45 : 0;
       data[i] = (smooth * 0.85 + early) * env;
     }
@@ -29,21 +26,30 @@ function createChamberImpulse(ctx, seconds = 2.4, decay = 2.6) {
 }
 
 /**
- * Opt-in, zero-dependency Web Audio API soundscape inspired by the heavy,
- * echoing metronomic countdown clock of the Avengers: Doomsday livestream:
- * - Alternating heavy mechanical TICK / TOCK echoing in a vast dark chamber
- * - Deep synchronized sub-bass pulse on every second (subtle phone-speaker harmonic)
- * - Restrained uncanny atmospheric underscore (crossfading smoothly to warm gold in Imperial realm)
- * - Subtle intermittent faint static/warped temporal textures on Scene 1 only
- * Muted by default until the user explicitly taps Sound.
+ * Zero-dependency audio engine for The Doomsday Clock.
+ * - ON by default when Web Audio (or supplied MP3 tracks) is supported.
+ * - Handles browser autoplay restrictions smoothly by unlocking on the first
+ *   pointerdown/keydown gesture outside the Sound toggle button.
+ * - Supports optional Firebase Storage MP3 URLs (`clockLoopUrl`, `transitionSfxUrl`);
+ *   when absent or unavailable, falls back seamlessly to the synthesized Doomsday
+ *   livestream echoing mechanical TICK/TOCK and chamber pulse.
  */
-export function useDoomsdayAudio(activeRealm = 'classic', { isClockScene = false } = {}) {
-  const [supported] = useState(
-    () =>
-      typeof window !== 'undefined' &&
-      Boolean(window.AudioContext || window.webkitAudioContext),
-  );
-  const [enabled, setEnabled] = useState(false);
+export function useDoomsdayAudio(
+  activeRealm = 'classic',
+  { isClockScene = false, clockLoopUrl = null, transitionSfxUrl = null } = {},
+) {
+  const [supported] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return Boolean(
+      window.AudioContext || window.webkitAudioContext || clockLoopUrl || transitionSfxUrl,
+    );
+  });
+  const [enabled, setEnabled] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return Boolean(
+      window.AudioContext || window.webkitAudioContext || clockLoopUrl || transitionSfxUrl,
+    );
+  });
 
   const ctxRef = useRef(null);
   const masterGainRef = useRef(null);
@@ -56,15 +62,84 @@ export function useDoomsdayAudio(activeRealm = 'classic', { isClockScene = false
   const nodesRef = useRef([]);
   const glitchTimerRef = useRef(null);
   const suspendTimerRef = useRef(null);
-  const enabledRef = useRef(false);
+  const unlockCleanupRef = useRef(null);
+  const clockLoopAudioRef = useRef(null);
+  const clockLoopFailedRef = useRef(false);
+  const transitionAudioRef = useRef(null);
+  const enabledRef = useRef(enabled);
   const realmRef = useRef(activeRealm);
   const clockSceneRef = useRef(isClockScene);
+  const lastTickIndexRef = useRef(0);
 
   enabledRef.current = enabled;
   realmRef.current = activeRealm;
   clockSceneRef.current = isClockScene;
 
   const isImperialRealm = realm => realm === 'imperial';
+
+  const clearUnlockListeners = useCallback(() => {
+    if (unlockCleanupRef.current) {
+      unlockCleanupRef.current();
+      unlockCleanupRef.current = null;
+    }
+  }, []);
+
+  const syncClockLoop = useCallback(() => {
+    const audioEl = clockLoopAudioRef.current;
+    if (!audioEl || !clockLoopUrl || clockLoopFailedRef.current) return;
+    const shouldPlay =
+      enabledRef.current &&
+      clockSceneRef.current &&
+      (typeof document === 'undefined' || !document.hidden);
+    if (shouldPlay) {
+      const p = audioEl.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          // Autoplay gate may block until next user gesture; listeners handle unlock.
+        });
+      }
+    } else if (typeof audioEl.pause === 'function') {
+      audioEl.pause();
+    }
+  }, [clockLoopUrl]);
+
+  useEffect(() => {
+    if (!clockLoopUrl || typeof window === 'undefined' || typeof Audio === 'undefined') {
+      clockLoopAudioRef.current = null;
+      return undefined;
+    }
+    clockLoopFailedRef.current = false;
+    const el = new Audio(clockLoopUrl);
+    el.loop = true;
+    el.preload = 'auto';
+    el.volume = 0.72;
+    const onError = () => {
+      clockLoopFailedRef.current = true;
+    };
+    el.addEventListener?.('error', onError);
+    clockLoopAudioRef.current = el;
+    syncClockLoop();
+    return () => {
+      el.removeEventListener?.('error', onError);
+      el.pause?.();
+      if (clockLoopAudioRef.current === el) clockLoopAudioRef.current = null;
+    };
+  }, [clockLoopUrl, syncClockLoop]);
+
+  useEffect(() => {
+    if (!transitionSfxUrl || typeof window === 'undefined' || typeof Audio === 'undefined') {
+      transitionAudioRef.current = null;
+      return undefined;
+    }
+    const el = new Audio(transitionSfxUrl);
+    el.preload = 'auto';
+    el.volume = 0.78;
+    transitionAudioRef.current = el;
+    return () => {
+      el.pause?.();
+      if (transitionAudioRef.current === el) transitionAudioRef.current = null;
+    };
+  }, [transitionSfxUrl]);
 
   const applyRealmMix = useCallback((realm, fadeSec = 0.85) => {
     const ctx = ctxRef.current;
@@ -81,7 +156,6 @@ export function useDoomsdayAudio(activeRealm = 'classic', { isClockScene = false
       classicGain.gain.setValueAtTime(classicGain.gain.value, now);
       imperialGain.gain.setValueAtTime(imperialGain.gain.value, now);
 
-      // Keep the ambient underscore restrained so the echoing mechanical clock tick leads.
       if (realm === 'convergence') {
         classicGain.gain.linearRampToValueAtTime(0.036, now + fadeSec);
         imperialGain.gain.linearRampToValueAtTime(0.034, now + fadeSec);
@@ -113,7 +187,6 @@ export function useDoomsdayAudio(activeRealm = 'classic', { isClockScene = false
       const ctx = new AudioCtx();
       const now = ctx.currentTime;
 
-      // Gentle theatrical dynamics ceiling prevents clipping on mobile speakers or headphones.
       let outputNode = ctx.destination;
       if (typeof ctx.createDynamicsCompressor === 'function') {
         const comp = ctx.createDynamicsCompressor();
@@ -134,7 +207,6 @@ export function useDoomsdayAudio(activeRealm = 'classic', { isClockScene = false
       dryBus.gain.setValueAtTime(1, now);
       dryBus.connect(master);
 
-      // Vast dark hall reverb bus (gracefully falls back to dry delay-free bus in minimal mocks).
       let reverbBus = dryBus;
       if (typeof ctx.createConvolver === 'function') {
         try {
@@ -150,7 +222,6 @@ export function useDoomsdayAudio(activeRealm = 'classic', { isClockScene = false
         }
       }
 
-      // Reusable 2-second white noise buffer for escapement strikes, wind, and subtle static.
       const sampleRate = ctx.sampleRate || 44100;
       const noiseBuf = ctx.createBuffer(1, sampleRate * 2, sampleRate);
       const noiseData = noiseBuf.getChannelData(0);
@@ -186,15 +257,15 @@ export function useDoomsdayAudio(activeRealm = 'classic', { isClockScene = false
       classicGain.connect(classicFilter);
 
       const classicSpecs = [
-        { freq: 36.71, type: 'sine', detune: 0, amp: 0.44 }, // D1 deep floor
-        { freq: 73.42, type: 'sawtooth', detune: -7, amp: 0.2 }, // D2 brooding low brass
-        { freq: 73.42, type: 'triangle', detune: 6, amp: 0.18 }, // D2 chorus
-        { freq: 110.0, type: 'sawtooth', detune: -4, amp: 0.13 }, // A2 fifth
-        { freq: 155.56, type: 'sine', detune: 3, amp: 0.055 }, // Eb3 subtle eerie tension
-        { freq: 207.65, type: 'sine', detune: -3, amp: 0.035 }, // G#3 distant tritone whisper
+        { freq: 36.71, type: 'sine', detune: 0, amp: 0.44 },
+        { freq: 73.42, type: 'sawtooth', detune: -7, amp: 0.2 },
+        { freq: 73.42, type: 'triangle', detune: 6, amp: 0.18 },
+        { freq: 110.0, type: 'sawtooth', detune: -4, amp: 0.13 },
+        { freq: 155.56, type: 'sine', detune: 3, amp: 0.055 },
+        { freq: 207.65, type: 'sine', detune: -3, amp: 0.035 },
       ];
 
-      // Calm radiant golden sanctuary pad (Imperial Showtime / Chapter 5 / Letter)
+      // Calm radiant golden sanctuary pad
       const imperialGain = ctx.createGain();
       imperialGain.gain.setValueAtTime(0.003, now);
       const imperialFilter = ctx.createBiquadFilter();
@@ -211,12 +282,12 @@ export function useDoomsdayAudio(activeRealm = 'classic', { isClockScene = false
       }
 
       const imperialSpecs = [
-        { freq: 73.42, type: 'sine', detune: 0, amp: 0.28 }, // D2
-        { freq: 146.83, type: 'triangle', detune: -4, amp: 0.22 }, // D3
-        { freq: 220.0, type: 'sine', detune: 3, amp: 0.18 }, // A3
-        { freq: 293.66, type: 'triangle', detune: -3, amp: 0.13 }, // D4
-        { freq: 369.99, type: 'sine', detune: 2, amp: 0.11 }, // F#4
-        { freq: 440.0, type: 'sine', detune: -1, amp: 0.055 }, // A4
+        { freq: 73.42, type: 'sine', detune: 0, amp: 0.28 },
+        { freq: 146.83, type: 'triangle', detune: -4, amp: 0.22 },
+        { freq: 220.0, type: 'sine', detune: 3, amp: 0.18 },
+        { freq: 293.66, type: 'triangle', detune: -3, amp: 0.13 },
+        { freq: 369.99, type: 'sine', detune: 2, amp: 0.11 },
+        { freq: 440.0, type: 'sine', detune: -1, amp: 0.055 },
       ];
 
       const created = [lfo];
@@ -237,7 +308,6 @@ export function useDoomsdayAudio(activeRealm = 'classic', { isClockScene = false
       spawnPad(classicSpecs, classicGain);
       spawnPad(imperialSpecs, imperialGain);
 
-      // Subtle hollow hall air / wind bed
       const wind = ctx.createBufferSource();
       wind.buffer = noiseBuf;
       wind.loop = true;
@@ -283,137 +353,153 @@ export function useDoomsdayAudio(activeRealm = 'classic', { isClockScene = false
     }
   }, []);
 
-  /**
-   * Heavy, slow, metronomic clock tick echoing across a vast dark chamber:
-   * - Alternating mechanical TICK / TOCK escapement strike (crisp bandpass noise + iron ping)
-   * - Deep low-frequency sub-bass pulse on every second (accented gently every 4th beat)
-   * - Subtle golden bell overtone in Imperial Showtime realm
-   */
-  const playTick = useCallback((realm = realmRef.current, tickIndex = 0) => {
-    if (!enabledRef.current || (typeof document !== 'undefined' && document.hidden)) return;
-    const ctx = ctxRef.current;
-    const dryBus = dryBusRef.current;
-    const reverbBus = reverbBusRef.current;
-    const noiseBuf = noiseBufferRef.current;
-    if (!ctx || !dryBus || !reverbBus) return;
-    if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
-    }
+  const playTick = useCallback(
+    (realm = realmRef.current, tickIndex = 0) => {
+      lastTickIndexRef.current = tickIndex;
+      if (!enabledRef.current || (typeof document !== 'undefined' && document.hidden)) return;
+      // When a custom looping MP3 clock track is active, let it supply the ticking.
+      if (clockLoopUrl && !clockLoopFailedRef.current && clockLoopAudioRef.current) {
+        if (clockLoopAudioRef.current.paused) syncClockLoop();
+        return;
+      }
+
+      const ctx = ctxRef.current;
+      const dryBus = dryBusRef.current;
+      const reverbBus = reverbBusRef.current;
+      const noiseBuf = noiseBufferRef.current;
+      if (!ctx || !dryBus || !reverbBus) return;
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      try {
+        const now = ctx.currentTime;
+        const imperial = isImperialRealm(realm);
+        const isTick = Math.abs(Math.floor(tickIndex)) % 2 === 0;
+        const isDownbeat = Math.abs(Math.floor(tickIndex)) % 4 === 0;
+
+        if (noiseBuf) {
+          const snap = ctx.createBufferSource();
+          snap.buffer = noiseBuf;
+          const bpHigh = ctx.createBiquadFilter();
+          bpHigh.type = 'bandpass';
+          bpHigh.frequency.setValueAtTime(isTick ? 2950 : 2320, now);
+          bpHigh.Q.setValueAtTime(3.2, now);
+
+          const bpBody = ctx.createBiquadFilter();
+          bpBody.type = 'bandpass';
+          bpBody.frequency.setValueAtTime(isTick ? 1320 : 980, now);
+          bpBody.Q.setValueAtTime(2.4, now);
+
+          const snapGain = ctx.createGain();
+          snapGain.gain.setValueAtTime(0.0001, now);
+          snapGain.gain.linearRampToValueAtTime(isTick ? 0.34 : 0.28, now + 0.002);
+          snapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
+
+          const revSend = ctx.createGain();
+          revSend.gain.setValueAtTime(0.68, now);
+
+          snap.connect(bpHigh);
+          snap.connect(bpBody);
+          bpHigh.connect(snapGain);
+          bpBody.connect(snapGain);
+          snapGain.connect(dryBus);
+          snapGain.connect(revSend);
+          revSend.connect(reverbBus);
+
+          snap.start(now, Math.random() * 1.4, 0.04);
+        }
+
+        const ping = ctx.createOscillator();
+        const pingGain = ctx.createGain();
+        const pingRev = ctx.createGain();
+        ping.type = 'triangle';
+        ping.frequency.setValueAtTime(
+          imperial ? (isTick ? 960 : 790) : isTick ? 820 : 655,
+          now,
+        );
+        ping.frequency.exponentialRampToValueAtTime(
+          imperial ? (isTick ? 620 : 510) : isTick ? 520 : 420,
+          now + 0.048,
+        );
+        pingGain.gain.setValueAtTime(0.0001, now);
+        pingGain.gain.linearRampToValueAtTime(isTick ? 0.14 : 0.115, now + 0.0025);
+        pingGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.068);
+        pingRev.gain.setValueAtTime(0.62, now);
+        ping.connect(pingGain);
+        pingGain.connect(dryBus);
+        pingGain.connect(pingRev);
+        pingRev.connect(reverbBus);
+        ping.start(now);
+        ping.stop(now + 0.075);
+
+        const sub = ctx.createOscillator();
+        const subGain = ctx.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(isDownbeat ? 62 : isTick ? 58 : 53, now);
+        sub.frequency.exponentialRampToValueAtTime(34, now + 0.42);
+        subGain.gain.setValueAtTime(0.0001, now);
+        subGain.gain.linearRampToValueAtTime(isDownbeat ? 0.4 : isTick ? 0.31 : 0.25, now + 0.014);
+        subGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+        sub.connect(subGain);
+        subGain.connect(dryBus);
+        sub.start(now);
+        sub.stop(now + 0.5);
+
+        const punch = ctx.createOscillator();
+        const punchGain = ctx.createGain();
+        punch.type = 'triangle';
+        punch.frequency.setValueAtTime(isTick ? 118 : 104, now);
+        punch.frequency.exponentialRampToValueAtTime(58, now + 0.14);
+        punchGain.gain.setValueAtTime(0.0001, now);
+        punchGain.gain.linearRampToValueAtTime(isDownbeat ? 0.11 : 0.08, now + 0.008);
+        punchGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+        punch.connect(punchGain);
+        punchGain.connect(dryBus);
+        punch.start(now);
+        punch.stop(now + 0.2);
+
+        if (imperial && isTick) {
+          const bell = ctx.createOscillator();
+          const bellGain = ctx.createGain();
+          bell.type = 'sine';
+          bell.frequency.setValueAtTime(isDownbeat ? 1174.66 : 880, now);
+          bellGain.gain.setValueAtTime(0.0001, now);
+          bellGain.gain.linearRampToValueAtTime(0.022, now + 0.006);
+          bellGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+          bell.connect(bellGain);
+          bellGain.connect(reverbBus);
+          bell.start(now);
+          bell.stop(now + 0.45);
+        }
+      } catch {
+        // Ignore Web Audio errors in restricted contexts
+      }
+    },
+    [clockLoopUrl, syncClockLoop],
+  );
+
+  const playTransitionClip = useCallback(() => {
+    const el = transitionAudioRef.current;
+    if (!el || !transitionSfxUrl) return false;
     try {
-      const now = ctx.currentTime;
-      const imperial = isImperialRealm(realm);
-      const isTick = Math.abs(Math.floor(tickIndex)) % 2 === 0;
-      const isDownbeat = Math.abs(Math.floor(tickIndex)) % 4 === 0;
-
-      // 1) Crisp iron escapement click (bandpass noise transient into BOTH dry + cathedral reverb)
-      if (noiseBuf) {
-        const snap = ctx.createBufferSource();
-        snap.buffer = noiseBuf;
-        const bpHigh = ctx.createBiquadFilter();
-        bpHigh.type = 'bandpass';
-        bpHigh.frequency.setValueAtTime(isTick ? 2950 : 2320, now);
-        bpHigh.Q.setValueAtTime(3.2, now);
-
-        const bpBody = ctx.createBiquadFilter();
-        bpBody.type = 'bandpass';
-        bpBody.frequency.setValueAtTime(isTick ? 1320 : 980, now);
-        bpBody.Q.setValueAtTime(2.4, now);
-
-        const snapGain = ctx.createGain();
-        snapGain.gain.setValueAtTime(0.0001, now);
-        snapGain.gain.linearRampToValueAtTime(isTick ? 0.34 : 0.28, now + 0.002);
-        snapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
-
-        const revSend = ctx.createGain();
-        revSend.gain.setValueAtTime(0.68, now);
-
-        snap.connect(bpHigh);
-        snap.connect(bpBody);
-        bpHigh.connect(snapGain);
-        bpBody.connect(snapGain);
-        snapGain.connect(dryBus);
-        snapGain.connect(revSend);
-        revSend.connect(reverbBus);
-
-        const offset = Math.random() * 1.4;
-        snap.start(now, offset, 0.04);
-      }
-
-      // 2) Heavy metallic gear ping echoing through the hall
-      const ping = ctx.createOscillator();
-      const pingGain = ctx.createGain();
-      const pingRev = ctx.createGain();
-      ping.type = 'triangle';
-      const startF = imperial ? (isTick ? 960 : 790) : isTick ? 820 : 655;
-      const endF = imperial ? (isTick ? 620 : 510) : isTick ? 520 : 420;
-      ping.frequency.setValueAtTime(startF, now);
-      ping.frequency.exponentialRampToValueAtTime(endF, now + 0.048);
-      pingGain.gain.setValueAtTime(0.0001, now);
-      pingGain.gain.linearRampToValueAtTime(isTick ? 0.14 : 0.115, now + 0.0025);
-      pingGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.068);
-      pingRev.gain.setValueAtTime(0.62, now);
-      ping.connect(pingGain);
-      pingGain.connect(dryBus);
-      pingGain.connect(pingRev);
-      pingRev.connect(reverbBus);
-      ping.start(now);
-      ping.stop(now + 0.075);
-
-      // 3) Deep impending sub-bass pulse on every second (plus warm harmonic for phone speakers)
-      const sub = ctx.createOscillator();
-      const subGain = ctx.createGain();
-      sub.type = 'sine';
-      sub.frequency.setValueAtTime(isDownbeat ? 62 : isTick ? 58 : 53, now);
-      sub.frequency.exponentialRampToValueAtTime(34, now + 0.42);
-      subGain.gain.setValueAtTime(0.0001, now);
-      subGain.gain.linearRampToValueAtTime(isDownbeat ? 0.4 : isTick ? 0.31 : 0.25, now + 0.014);
-      subGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
-      sub.connect(subGain);
-      subGain.connect(dryBus);
-      sub.start(now);
-      sub.stop(now + 0.5);
-
-      // Upper bass harmonic makes the weight audible even on small laptop/phone speakers
-      const punch = ctx.createOscillator();
-      const punchGain = ctx.createGain();
-      punch.type = 'triangle';
-      punch.frequency.setValueAtTime(isTick ? 118 : 104, now);
-      punch.frequency.exponentialRampToValueAtTime(58, now + 0.14);
-      punchGain.gain.setValueAtTime(0.0001, now);
-      punchGain.gain.linearRampToValueAtTime(isDownbeat ? 0.11 : 0.08, now + 0.008);
-      punchGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
-      punch.connect(punchGain);
-      punchGain.connect(dryBus);
-      punch.start(now);
-      punch.stop(now + 0.2);
-
-      // 4) Faint golden sanctuary shimmer harmonic on Imperial Showtime ticks
-      if (imperial && isTick) {
-        const bell = ctx.createOscillator();
-        const bellGain = ctx.createGain();
-        bell.type = 'sine';
-        bell.frequency.setValueAtTime(isDownbeat ? 1174.66 : 880, now);
-        bellGain.gain.setValueAtTime(0.0001, now);
-        bellGain.gain.linearRampToValueAtTime(0.022, now + 0.006);
-        bellGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
-        bell.connect(bellGain);
-        bellGain.connect(reverbBus);
-        bell.start(now);
-        bell.stop(now + 0.45);
-      }
+      el.currentTime = 0;
+      const p = el.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+      return true;
     } catch {
-      // Ignore Web Audio errors in restricted contexts
+      return false;
     }
-  }, []);
+  }, [transitionSfxUrl]);
 
-  /**
-   * Plays a subtle intermittent static flutter or distant warped metallic bow
-   * to evoke the uncanny livestream atmosphere on Scene 1 only.
-   */
   const triggerTemporalTexture = useCallback(() => {
-    if (!enabledRef.current || !clockSceneRef.current || (typeof document !== 'undefined' && document.hidden)) {
+    if (
+      !enabledRef.current ||
+      !clockSceneRef.current ||
+      (typeof document !== 'undefined' && document.hidden)
+    ) {
       return;
     }
+    if (clockLoopUrl && !clockLoopFailedRef.current) return;
     const ctx = ctxRef.current;
     const reverbBus = reverbBusRef.current;
     const noiseBuf = noiseBufferRef.current;
@@ -421,13 +507,11 @@ export function useDoomsdayAudio(activeRealm = 'classic', { isClockScene = false
     try {
       const now = ctx.currentTime;
       if (Math.random() < 0.55 && noiseBuf) {
-        // Faint temporal radio/static whisper
         const src = ctx.createBufferSource();
         src.buffer = noiseBuf;
         const bp = ctx.createBiquadFilter();
         bp.type = 'bandpass';
-        const f = 1700 + Math.random() * 1700;
-        bp.frequency.setValueAtTime(f, now);
+        bp.frequency.setValueAtTime(1700 + Math.random() * 1700, now);
         bp.Q.setValueAtTime(2.6, now);
         const dur = 0.07 + Math.random() * 0.1;
         const g = ctx.createGain();
@@ -439,7 +523,6 @@ export function useDoomsdayAudio(activeRealm = 'classic', { isClockScene = false
         g.connect(reverbBus);
         src.start(now, Math.random() * 1.2, dur + 0.03);
       } else {
-        // Distant warped pitch-drifting metallic texture
         const osc = ctx.createOscillator();
         const g = ctx.createGain();
         osc.type = 'sawtooth';
@@ -462,7 +545,7 @@ export function useDoomsdayAudio(activeRealm = 'classic', { isClockScene = false
     } catch {
       // Ignore
     }
-  }, []);
+  }, [clockLoopUrl]);
 
   const clearGlitchTimer = useCallback(() => {
     if (glitchTimerRef.current) {
@@ -470,6 +553,63 @@ export function useDoomsdayAudio(activeRealm = 'classic', { isClockScene = false
       glitchTimerRef.current = null;
     }
   }, []);
+
+  // Auto-start soundscape on mount when enabled by default, with clean first-gesture unlock.
+  useEffect(() => {
+    if (!supported || !enabled) return undefined;
+    const ctx = ensureGraph();
+    if (ctx) {
+      applyRealmMix(realmRef.current, 0.12);
+      setMasterTarget(0.88, 0.35);
+      if (ctx.state === 'suspended') {
+        const res = ctx.resume();
+        if (res && typeof res.catch === 'function') res.catch(() => {});
+      }
+    }
+    syncClockLoop();
+
+    if (ctx && ctx.state === 'suspended') {
+      const unlock = e => {
+        if (!enabledRef.current) {
+          clearUnlockListeners();
+          return;
+        }
+        // Let clicks directly on the Sound toggle button mute cleanly without re-enabling.
+        if (e?.target?.closest?.('.dc-sound-btn')) {
+          clearUnlockListeners();
+          return;
+        }
+        clearUnlockListeners();
+        const activeCtx = ensureGraph();
+        if (activeCtx) {
+          if (activeCtx.state === 'suspended') {
+            activeCtx.resume().catch(() => {});
+          }
+          applyRealmMix(realmRef.current, 0.12);
+          setMasterTarget(0.88, 0.28);
+          if (clockSceneRef.current) {
+            playTick(realmRef.current, lastTickIndexRef.current);
+          }
+        }
+        syncClockLoop();
+      };
+      window.addEventListener('pointerdown', unlock, { passive: true, capture: true });
+      window.addEventListener('keydown', unlock, { passive: true, capture: true });
+      unlockCleanupRef.current = () => {
+        window.removeEventListener('pointerdown', unlock, { capture: true });
+        window.removeEventListener('keydown', unlock, { capture: true });
+      };
+    }
+
+    return clearUnlockListeners;
+    // Run once on initial mount for default-on autoplay behavior.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Keep looping MP3 clock track synced with scene/enabled state.
+  useEffect(() => {
+    syncClockLoop();
+  }, [enabled, isClockScene, syncClockLoop]);
 
   // Schedule faint intermittent temporal static/warped textures ONLY on Scene 1 while sound is enabled.
   useEffect(() => {
@@ -506,13 +646,16 @@ export function useDoomsdayAudio(activeRealm = 'classic', { isClockScene = false
             }
             applyRealmMix(realmRef.current, 0.12);
             setMasterTarget(0.88, 0.28);
-            // Fire an immediate heavy echoing tick on Scene 1 so the user hears feedback right away.
             if (clockSceneRef.current) {
               playTick(realmRef.current, initialTickIndex);
             }
           }
+          syncClockLoop();
         } else {
+          clearUnlockListeners();
           clearGlitchTimer();
+          clockLoopAudioRef.current?.pause?.();
+          transitionAudioRef.current?.pause?.();
           setMasterTarget(0.0001, 0.24);
           const ctx = ctxRef.current;
           if (ctx && ctx.state === 'running') {
@@ -526,37 +669,47 @@ export function useDoomsdayAudio(activeRealm = 'classic', { isClockScene = false
         return next;
       });
     },
-    [applyRealmMix, clearGlitchTimer, ensureGraph, playTick, setMasterTarget],
+    [
+      applyRealmMix,
+      clearGlitchTimer,
+      clearUnlockListeners,
+      ensureGraph,
+      playTick,
+      setMasterTarget,
+      syncClockLoop,
+    ],
   );
 
-  // Crossfade ambient bed smoothly when scene realm changes.
   useEffect(() => {
     if (!enabled) return;
     applyRealmMix(activeRealm, 0.9);
   }, [activeRealm, applyRealmMix, enabled]);
 
-  // Automatically pause audio when the tab is hidden; resume cleanly when visible.
   useEffect(() => {
     const onVisibility = () => {
       const ctx = ctxRef.current;
-      if (!ctx || !enabledRef.current) return;
+      if (!enabledRef.current) return;
       if (document.hidden) {
         clearGlitchTimer();
-        ctx.suspend().catch(() => {});
+        clockLoopAudioRef.current?.pause?.();
+        ctx?.suspend?.().catch(() => {});
       } else {
-        ctx.resume().catch(() => {});
+        ctx?.resume?.().catch(() => {});
         applyRealmMix(realmRef.current, 0.35);
+        syncClockLoop();
       }
     };
     document.addEventListener('visibilitychange', onVisibility);
     return () => document.removeEventListener('visibilitychange', onVisibility);
-  }, [applyRealmMix, clearGlitchTimer]);
+  }, [applyRealmMix, clearGlitchTimer, syncClockLoop]);
 
-  // Full cleanup on unmount.
   useEffect(() => {
     return () => {
+      clearUnlockListeners();
       clearGlitchTimer();
       if (suspendTimerRef.current) window.clearTimeout(suspendTimerRef.current);
+      clockLoopAudioRef.current?.pause?.();
+      transitionAudioRef.current?.pause?.();
       for (const node of nodesRef.current) {
         try {
           node.stop();
@@ -570,51 +723,53 @@ export function useDoomsdayAudio(activeRealm = 'classic', { isClockScene = false
       }
       ctxRef.current = null;
     };
-  }, [clearGlitchTimer]);
+  }, [clearGlitchTimer, clearUnlockListeners]);
 
-  const playRealmShift = useCallback(nextRealm => {
-    if (!enabledRef.current || (typeof document !== 'undefined' && document.hidden)) return;
-    const ctx = ctxRef.current;
-    const dryBus = dryBusRef.current;
-    const reverbBus = reverbBusRef.current;
-    if (!ctx || !dryBus || !reverbBus || ctx.state !== 'running') return;
-    try {
-      const now = ctx.currentTime;
-      const imperial = isImperialRealm(nextRealm);
+  const playRealmShift = useCallback(
+    nextRealm => {
+      if (!enabledRef.current || (typeof document !== 'undefined' && document.hidden)) return;
+      if (playTransitionClip()) return;
+      const ctx = ctxRef.current;
+      const dryBus = dryBusRef.current;
+      const reverbBus = reverbBusRef.current;
+      if (!ctx || !dryBus || !reverbBus || ctx.state !== 'running') return;
+      try {
+        const now = ctx.currentTime;
+        const imperial = isImperialRealm(nextRealm);
 
-      // Deep theatrical sub-boom
-      const boom = ctx.createOscillator();
-      const boomGain = ctx.createGain();
-      boom.type = 'sine';
-      boom.frequency.setValueAtTime(98, now);
-      boom.frequency.exponentialRampToValueAtTime(34, now + 0.7);
-      boomGain.gain.setValueAtTime(0.001, now);
-      boomGain.gain.linearRampToValueAtTime(0.32, now + 0.03);
-      boomGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.92);
-      boom.connect(boomGain);
-      boomGain.connect(dryBus);
-      boom.start(now);
-      boom.stop(now + 0.96);
+        const boom = ctx.createOscillator();
+        const boomGain = ctx.createGain();
+        boom.type = 'sine';
+        boom.frequency.setValueAtTime(98, now);
+        boom.frequency.exponentialRampToValueAtTime(34, now + 0.7);
+        boomGain.gain.setValueAtTime(0.001, now);
+        boomGain.gain.linearRampToValueAtTime(0.32, now + 0.03);
+        boomGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.92);
+        boom.connect(boomGain);
+        boomGain.connect(dryBus);
+        boom.start(now);
+        boom.stop(now + 0.96);
 
-      // Harmonic portal shimmer into hall reverb
-      const freqs = imperial ? [293.66, 369.99, 587.33] : [146.83, 220, 293.66];
-      freqs.forEach((f, idx) => {
-        const osc = ctx.createOscillator();
-        const g = ctx.createGain();
-        osc.type = imperial ? 'sine' : 'triangle';
-        osc.frequency.setValueAtTime(f, now + idx * 0.04);
-        g.gain.setValueAtTime(0.0001, now + idx * 0.04);
-        g.gain.linearRampToValueAtTime(0.048, now + idx * 0.04 + 0.08);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.04 + 0.95);
-        osc.connect(g);
-        g.connect(reverbBus);
-        osc.start(now + idx * 0.04);
-        osc.stop(now + idx * 0.04 + 1.0);
-      });
-    } catch {
-      // Ignore
-    }
-  }, []);
+        const freqs = imperial ? [293.66, 369.99, 587.33] : [146.83, 220, 293.66];
+        freqs.forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = imperial ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(f, now + idx * 0.04);
+          g.gain.setValueAtTime(0.0001, now + idx * 0.04);
+          g.gain.linearRampToValueAtTime(0.048, now + idx * 0.04 + 0.08);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.04 + 0.95);
+          osc.connect(g);
+          g.connect(reverbBus);
+          osc.start(now + idx * 0.04);
+          osc.stop(now + idx * 0.04 + 1.0);
+        });
+      } catch {
+        // Ignore
+      }
+    },
+    [playTransitionClip],
+  );
 
   const playSceneStep = useCallback(() => {
     if (!enabledRef.current || (typeof document !== 'undefined' && document.hidden)) return;

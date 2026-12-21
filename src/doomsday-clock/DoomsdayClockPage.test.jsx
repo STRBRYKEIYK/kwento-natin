@@ -210,11 +210,7 @@ describe('DoomsdayClockPage zero-scroll wizard', () => {
       </MemoryRouter>,
     );
 
-    const soundBtn = screen.getByRole('button', { name: /Enable Doomsday ambience/i });
-    expect(soundBtn).toHaveAttribute('aria-pressed', 'false');
-    expect(MockAudioContext).not.toHaveBeenCalled();
-
-    fireEvent.click(soundBtn);
+    const soundBtn = screen.getByRole('button', { name: /Mute Doomsday ambience/i });
     expect(soundBtn).toHaveAttribute('aria-pressed', 'true');
     expect(MockAudioContext).toHaveBeenCalledTimes(1);
 
@@ -224,8 +220,13 @@ describe('DoomsdayClockPage zero-scroll wizard', () => {
     });
     expect(soundBtn).toHaveAttribute('aria-pressed', 'true');
 
+    // Muting works cleanly on first click.
     fireEvent.click(soundBtn);
     expect(soundBtn).toHaveAttribute('aria-pressed', 'false');
+
+    // Re-enabling works cleanly on second click.
+    fireEvent.click(soundBtn);
+    expect(soundBtn).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('keeps global STOP SHARING bar visible and functional from non-Journey scenes', async () => {
