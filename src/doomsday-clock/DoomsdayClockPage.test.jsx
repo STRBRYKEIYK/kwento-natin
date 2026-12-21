@@ -5,6 +5,7 @@ import DoomsdayClockPage from '../pages/DoomsdayClockPage.jsx';
 import JourneyPanel from './JourneyPanel.jsx';
 import JourneyMap from './JourneyMap.jsx';
 import { expireShares, useJourney } from './useJourney.js';
+import { resolveSceneId } from './useDoomsdayWizard.js';
 import { EVENT } from './content.js';
 
 const BASE_TIME = Date.parse('2026-12-21T23:11:00+08:00');
@@ -18,7 +19,7 @@ const SAMPLE_ROADS = {
   ],
 };
 
-describe('DoomsdayClockPage', () => {
+describe('DoomsdayClockPage wizard', () => {
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     vi.setSystemTime(BASE_TIME);
@@ -42,40 +43,158 @@ describe('DoomsdayClockPage', () => {
     vi.unstubAllGlobals();
   });
 
-  it('renders both Manila clocks, six exact chapters, collectible pass, crosslinks, and letter', () => {
+  it('resolves all supported deep-link hashes and falls back safely for unknown hashes', () => {
+    expect(resolveSceneId('')).toBe('clocks');
+    expect(resolveSceneId('#clocks')).toBe('clocks');
+    expect(resolveSceneId('#screening-clock')).toBe('clocks');
+    expect(resolveSceneId('#story')).toBe('chapter-promise');
+    expect(resolveSceneId('#chapter-promise')).toBe('chapter-promise');
+    expect(resolveSceneId('#chapter-invitation')).toBe('chapter-invitation');
+    expect(resolveSceneId('#chapter-seats')).toBe('chapter-seats');
+    expect(resolveSceneId('#chapter-green')).toBe('chapter-green');
+    expect(resolveSceneId('#chapter-sleeps')).toBe('chapter-sleeps');
+    expect(resolveSceneId('#chapter-convergence')).toBe('chapter-convergence');
+    expect(resolveSceneId('#pass')).toBe('pass');
+    expect(resolveSceneId('#journey')).toBe('journey');
+    expect(resolveSceneId('#letter')).toBe('letter');
+    expect(resolveSceneId('#unknown-section')).toBe('clocks');
+  });
+
+  it('renders only one active scene at a time and moves through all scenes with single /time fetch', async () => {
     render(
       <MemoryRouter initialEntries={['/doomsday-clock/']}>
         <DoomsdayClockPage />
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole('heading', { name: 'THE DOOMSDAY CLOCK' })).toBeInTheDocument();
+    // Scene 1: Clocks only — inactive story/pass/letter headings must NOT exist in DOM
+    expect(screen.getByRole('heading', { level: 1, name: 'THE DOOMSDAY CLOCK' })).toBeInTheDocument();
     expect(screen.getAllByText('01').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('49')).toBeInTheDocument();
     expect(screen.getByText('15')).toBeInTheDocument();
     expect(screen.getByText('34')).toBeInTheDocument();
+    expect(screen.queryByText('ISANG LIHAM MULA KAY CHICOOO')).not.toBeInTheDocument();
+    expect(screen.queryByText('OUR MOVIE DATE')).not.toBeInTheDocument();
+    expect(screen.queryByText('Babawi Tayo Next Time')).not.toBeInTheDocument();
 
-    for (const title of [
-      'THE PROMISE',
-      'THE INVITATION',
-      'TWO SEATS, FINALLY',
-      'DOOMSDAY GREEN',
-      'TWO MORE SLEEPS',
-      'THE CONVERGENCE',
-    ]) {
-      expect(screen.getAllByText(title).length).toBeGreaterThanOrEqual(1);
-    }
+    const initialTimeCalls = fetch.mock.calls.filter(c => String(c[0]).includes('/time')).length;
+    expect(initialTimeCalls).toBe(1);
 
+    // Advance into Scene 2: THE PROMISE
+    fireEvent.click(screen.getByRole('button', { name: /Simulan: The Road to Doomsday/i }));
+    expect(screen.getByRole('heading', { level: 2, name: 'THE ROAD TO DOOMSDAY' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'THE PROMISE' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Scene 2: THE PROMISE' })).toHaveAttribute('aria-current', 'step');
+    expect(screen.queryByRole('heading', { level: 1, name: 'THE DOOMSDAY CLOCK' })).not.toBeInTheDocument();
+
+    // Jump through Chapter 4 (Doomsday Green) and Chapter 5 (Two More Sleeps) — natural Taglish copy, no review disclaimers
+    fireEvent.click(screen.getByRole('button', { name: 'Scene 5: DOOMSDAY GREEN' }));
+    const greenHeading = screen.getByRole('heading', { level: 1, name: 'DOOMSDAY GREEN' });
+    expect(greenHeading).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/walang final matching look na inaangkin/i);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Scene 6: TWO MORE SLEEPS' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'TWO MORE SLEEPS' })).toBeInTheDocument();
     expect(screen.getByText(/after Chica spoke with Mama/i)).toBeInTheDocument();
-    expect(screen.getAllByText(/SM City Marikina · Cinema 4/).length).toBeGreaterThanOrEqual(2);
+    expect(document.body.textContent).not.toMatch(/Curated celebration/i);
+
+    // Jump directly to Movie Pass scene
+    fireEvent.click(screen.getByRole('button', { name: 'Pass' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'OUR MOVIE DATE' })).toBeInTheDocument();
+    expect(screen.getByText('SM City Marikina · Cinema 4')).toBeInTheDocument();
     expect(screen.getByText('G1 & G2')).toBeInTheDocument();
     expect(screen.getByText(/Two classic cheeseburgers/i)).toBeInTheDocument();
-    for (const link of screen.getAllByRole('link', { name: /Balik sa Library/i })) {
+    expect(screen.getByRole('img', { name: /official theatrical poster/i })).toBeInTheDocument();
+
+    // Jump directly to Letter without stepping through Journey
+    fireEvent.click(screen.getByRole('button', { name: 'Letter' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'ISANG LIHAM MULA KAY CHICOOO' })).toBeInTheDocument();
+
+    // Navigating through scenes did NOT trigger duplicate /time requests
+    const finalTimeCalls = fetch.mock.calls.filter(c => String(c[0]).includes('/time')).length;
+    expect(finalTimeCalls).toBe(1);
+
+    for (const link of screen.getAllByRole('link', { name: /Library/i })) {
       expect(link).toHaveAttribute('href', '/?book=regalo&p=14');
     }
-    expect(screen.getByRole('img', { name: /official theatrical poster/i })).toBeInTheDocument();
-    expect(screen.getByText(/An imagined convergence — not a map\./)).toBeInTheDocument();
-    expect(screen.getByText(/Para sa Chicaaa Ko/)).toBeInTheDocument();
+  });
+
+  it('switches clock phase copy without forcibly jumping away from another active scene', async () => {
+    vi.setSystemTime(Date.parse('2026-12-22T23:59:58+08:00'));
+    render(
+      <MemoryRouter initialEntries={['/doomsday-clock/#letter']}>
+        <DoomsdayClockPage />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('heading', { level: 1, name: 'ISANG LIHAM MULA KAY CHICOOO' })).toBeInTheDocument();
+
+    await act(async () => {
+      vi.advanceTimersByTime(5000);
+    });
+    // Still reading Letter — never forcibly jumped to clocks
+    expect(screen.getByRole('heading', { level: 1, name: 'ISANG LIHAM MULA KAY CHICOOO' })).toBeInTheDocument();
+    // Phase announced politely once
+    expect(screen.getByRole('status')).toHaveTextContent(/IT'S DOOMSDAY!/i);
+  });
+
+  it('keeps global STOP SHARING bar visible and functional from non-Journey scenes', async () => {
+    const now = Date.now();
+    const watchPosition = vi.fn(() => 4);
+    const clearWatch = vi.fn();
+    let stopped = false;
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async url => {
+        const s = String(url);
+        if (s.includes('/time')) return { ok: true, json: async () => ({ now }) };
+        if (s.includes('/capabilities')) return { ok: true, json: async () => ({ sharingEnabled: true }) };
+        if (s.includes('/share/stop')) {
+          stopped = true;
+          return {
+            ok: true,
+            json: async () => ({
+              now,
+              role: 'chico',
+              csrf: 'c',
+              sessionExpiresAt: now + 3600000,
+              own: null,
+              shares: [{ role: 'chico', status: 'not-sharing' }],
+            }),
+          };
+        }
+        return {
+          ok: true,
+          json: async () => ({
+            now,
+            role: 'chico',
+            csrf: 'c',
+            sessionExpiresAt: now + 3600000,
+            own: stopped ? null : { leaseId: 'lease-active', expiresAt: now + 3600000 },
+            shares: [{ role: 'chico', status: stopped ? 'not-sharing' : 'waiting', expiresAt: now + 3600000 }],
+          }),
+        };
+      }),
+    );
+    vi.stubGlobal('navigator', {
+      onLine: true,
+      geolocation: { watchPosition, clearWatch },
+      permissions: { query: vi.fn(async () => ({ state: 'granted', onchange: null })) },
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/doomsday-clock/#letter']}>
+        <DoomsdayClockPage />
+      </MemoryRouter>,
+    );
+
+    const stopBtn = await screen.findByRole('button', { name: 'STOP SHARING' });
+    expect(screen.getByRole('heading', { level: 1, name: 'ISANG LIHAM MULA KAY CHICOOO' })).toBeInTheDocument();
+    expect(watchPosition).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(stopBtn);
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'STOP SHARING' })).not.toBeInTheDocument());
+    expect(clearWatch).toHaveBeenCalled();
   });
 
   it('switches copy cleanly at Manila midnight, showtime, and memory phases', () => {
@@ -439,7 +558,6 @@ describe('useJourney lifecycle & expiry helpers', () => {
     const { result } = renderHook(() => useJourney());
     await waitFor(() => expect(watchPosition).toHaveBeenCalledTimes(1));
 
-    // Simulate Tab A broadcasting stop while an old lease response is racing
     act(() => {
       const tabA = new FakeBroadcastChannel('doomsday-journey');
       tabA.postMessage({ type: 'stop', role: 'chico', leaseId: 'lease-old' });
@@ -447,7 +565,6 @@ describe('useJourney lifecycle & expiry helpers', () => {
     expect(result.current.session?.own).toBeNull();
     expect(clearWatch).toHaveBeenCalled();
 
-    // Even if a stale state response containing 'lease-old' arrives afterward, it must not restart collection
     act(() => {
       channels[0].onmessage?.({ data: { type: 'stopped', role: 'chico', leaseId: 'lease-old' } });
     });
@@ -459,7 +576,6 @@ describe('useJourney lifecycle & expiry helpers', () => {
     expect(watchPosition).toHaveBeenCalledTimes(1);
     expect(result.current.session?.own).toBeNull();
 
-    // Deliberate new sharing generation resumes cleanly
     await act(async () => {
       await result.current.start(240);
     });

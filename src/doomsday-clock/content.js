@@ -12,20 +12,22 @@ export const EVENT = Object.freeze({
   plannerHref: '/doomsday-date/', reservationHref: '/naka-reserve-sayo/', wardrobeHref: '/ukay-ukay/',
 });
 
-// Curated public-safe paraphrases. The private research transcript is never shipped.
+// Curated public-safe paraphrases derived from verified project records and the
+// owner's December 19 recap. September/November dates are December recollections.
+// Private family dialogue, credentials, emails, and raw chat transcripts are never shipped.
 export const CHAPTERS = [
   {
     id: 'promise', number: '01', title: 'THE PROMISE', subtitle: 'Babawi Tayo Next Time',
-    date: 'September 10 & 25 · remembered on December 19',
+    date: 'September 10 & 25 · binalikan noong December 19',
     body: 'Sa December 19 recap natin, binalikan ko yung unang calendar invitation noong September 10, at yung pangako noong September 25: may susunod pang pagkakataon para gumawa ng bagong alaala. Isang planong na-postpone, pero may araw pa tayong pwedeng abangan.',
-    note: 'September milestones are recalled in our December 19 message.',
+    note: 'Binalikan noong December 19 — mula sa unang calendar invite hanggang sa pangakong babawi tayo.',
     href: EVENT.reservationHref, linkLabel: 'Balikan ang pangako', image: 'two-reserved-seats.webp', imageMobile: 'two-reserved-seats-mobile.webp',
   },
   {
     id: 'invitation', number: '02', title: 'THE INVITATION', subtitle: 'Our Avengers: Doomsday date',
-    date: 'November 6, remembered · December 17, invited',
+    date: 'November 6, binalikan · December 17, invited',
     body: 'Sa parehong December 19 recap, naalala natin na November 6 pa lang, napag-uusapan na ang Doomsday. Noong December 17, naging interactive invitation na siya—may pagkakataong sabay nating piliin ang cinema, schedule, at magkatabing upuan. ASAWAAAA, MAY BAGO NA NAMAN TAYONG INAABANGANNNN!',
-    note: 'The November conversation is a December recollection, not a reproduced chat.',
+    note: 'Binalikan natin noong December 19 yung Doomsday plans natin mula November.',
     href: EVENT.plannerHref, linkLabel: 'Buksan ang movie-date invitation', image: 'classic-doom-concept-poster.webp',
   },
   {
@@ -38,21 +40,21 @@ export const CHAPTERS = [
     id: 'green', number: '04', title: 'DOOMSDAY GREEN', subtitle: 'The matching color Chica suggested',
     date: 'December 19 · a color that became ours',
     body: 'Ikaw ang nag-suggest ng green, Chicaaa—dahil Doomsday, at dahil alam mong favorite color ko. Kaya may sariling kwento yung emerald dito. May green-and-white outfit ideas tayong pinag-usapan; kinabukasan, ipinadala ko ang Ang Ukay-Ukay ni Chico para sa mas playful na mix-and-match. HSHSHSHHSSH, MAY OFFICIAL STYLIST ANG CHICOOO!',
-    note: 'Outfit ideas pa lang; walang final matching look na inaangkin dito.',
+    note: 'Mga green outfit ideas muna, asawaaaa—excited akong makita kung anong mabubuo natin!',
     href: EVENT.wardrobeHref, linkLabel: 'Balikan ang Doomsday Green ideas', image: 'classic-metal-surface.webp',
   },
   {
     id: 'sleeps', number: '05', title: 'TWO MORE SLEEPS', subtitle: 'Our excitement after Chica spoke with Mama',
     date: 'December 21 · the spark behind tonight’s 11:11',
     body: 'Yung magandang balita natin ngayong December 21 pagkatapos makausap ni Chica si Mama ang naging dahilan kung bakit gusto kong pagsama-samahin lahat ngayong 11:11. Mas ramdam na natin na papalapit yung planong matagal nating inaabangan. May saya, pasasalamat, at pag-iingat sa bawat paghahanda. PARANG GUSTO KO NANG MATULOG NANG DALAWANG BESES PARA WEDNESDAY NAAAA! HSHSHSHHSSH!',
-    note: 'Curated celebration of our December 21 good news with gratitude and care; private family conversations remain offline.',
+    note: 'Yung saya natin ngayong December 21, ginawa kong munting 11:11 para sa ating dalawa.',
     image: 'god-emperor-doom-concept-poster.webp',
   },
   {
     id: 'convergence', number: '06', title: 'THE CONVERGENCE', subtitle: 'Two people, one destination',
     date: 'December 21 · 11:11 PM · a new gift',
     body: 'Isang pangako. Isang invitation. Dalawang upuan. Isang kulay na ikaw ang pumili. Ngayong 11:11, nandito ang orasan para sa araw na sabay nating inaabangan. Excited akong makasama ka ulit, asawaaaa—at kahit maiba ang plano, ang mahalaga ay komportable at maayos tayong dalawa.',
-    href: '#clocks', linkLabel: 'Sabay nating abangan', image: 'midnight-convergence.webp', imageMobile: 'midnight-convergence-mobile.webp',
+    href: '#clocks', linkLabel: 'Balikan ang Orasan', image: 'midnight-convergence.webp', imageMobile: 'midnight-convergence-mobile.webp',
   },
 ];
 

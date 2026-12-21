@@ -1,33 +1,26 @@
-THE DOOMSDAY CLOCK — COMPLETE IMPLEMENTATION RESULT
-===================================================
+THE DOOMSDAY CLOCK — CINEMATIC WIZARD & SECURITY RELEASE RESULT
+===============================================================
 
-IMPLEMENTATION OVERVIEW
-- Completed full-stack integration of THE DOOMSDAY CLOCK (/doomsday-clock/) with dual Classic Doctor Doom (obsidian/emerald/steel/silver) and God Emperor Doom (ivory/platinum/champagne gold) design tokens, real Manila clocks, authentic six-chapter story, uncropped official poster collectible pass, warm ivory letter, interactive local OpenStreetMap regional map, and hardened private two-participant journey API.
+COMMIT 1 — SECURITY & LIFECYCLE FIXES (c47ff1e)
+- Separated consent lease (`share-${role}`, zero coordinates, full `expireAt = expiresAt`) from ephemeral location fix (`fix-${role}`, `expireAt = min(expiresAt, receivedAt + 30m)`) in `functions/src/journey.js`, preventing asynchronous Firestore TTL deletion of a 30-minute fix from deleting an active 4-hour consent lease.
+- Extended `SESSION_MS` to 72 hours (still strictly capped by `JOURNEY_END` Dec 23 11:59:59 PM PHT) so a Dec 21 11:11 PM sign-in carries cleanly through Dec 23 2:45 PM without reopening consumed-invite replay (`usedAt` remains permanently rejected) and without conflating session lifetime with location-sharing consent windows (`30m / 1h / 4h`).
+- Added `revokedLeases` Set and monotonic `stateEpoch` barrier in `src/doomsday-clock/useJourney.js` to suppress multi-tab `BroadcastChannel` stop races and stale in-flight `GET /state` responses until a deliberate new sharing lease starts.
+- Added regression tests in `functions/test/doomsday-clock.test.js` (Dec 21 -> Dec 23 session survival + independent TTL sweep without intermediate polling) and `src/doomsday-clock/DoomsdayClockPage.test.jsx` (multi-tab stop race, stale in-flight GET suppression, unauthenticated zero-GPS check).
 
-KEY MODULES
-- src/pages/DoomsdayClockPage.jsx & src/pages/DoomsdayClockPage.css:
-  - Removed runtime mediaUrl import so the route no longer bundles the 685 KB media catalog chunk.
-  - Real HTML tabular digits centered inside responsive chronometer ring apertures (primary Dec 23 12:00 AM PHT and independent screening Dec 23 2:45 PM PHT), CSS metallic ring fallbacks, and phase-only polite aria-live announcements.
-  - Exact six chapters from src/doomsday-clock/content.js including curated public-safe December 21 Chapter 5 ("TWO MORE SLEEPS — Our excitement after Chica spoke with Mama") with zero private family dialogue.
-  - Verified booking pass (SM City Marikina, Cinema 4, G1 & G2, 2:45 PM PHT, popcorn & drinks, two classic cheeseburgers), uncropped official poster (`object-fit: contain`), and crosslinks to /doomsday-date/, /naka-reserve-sayo/, /ukay-ukay/, and /date/?open=dates&id=avengers-doomsday-2026.
-  - Verified 0 horizontal overflow, >= 44px controls, >= 16px body text, and zero broken images across 320, 375, 390, 430, 768, and 1440px in headless Chromium.
-- src/doomsday-clock/JourneyPanel.jsx, JourneyMap.jsx, map.js, & useJourney.js:
-  - Replaced disabled placeholder with live capability check, one-time private invitation code sign-in (password input + explicit agreement checkbox, never from URL), server-verified CHICOOO/CHICAAAA identity, plain-language consent disclosure, duration selector (30m/1h/4h default 4h), Share My Location / Not Now / Stop Sharing / Resume Sharing, optional self-reported check-ins, and accessible participant status cards.
-  - Automatic sharing resume inside an unexpired server lease when page is visible and browser permission remains granted; pauses cleanly on hidden/pagehide/unmount without revoking the server lease; denied permission stops and revokes immediately.
-  - Fixed BroadcastChannel multi-tab stop loop and unmount keepalive stop bug.
-  - Interactive SVG map uses locally simplified OpenStreetMap road geometry (public/scenes/doomsday-clock/manila-roads.json: 3,654 ways, 7,541 points, 338 KB raw / 48 KB gzipped) with © OpenStreetMap contributors attribution, zoom/pan/reset/fit controls, out-of-coverage notice, and zero external requests or raw coordinates rendered anywhere.
-- functions/src/doomsday-clock.js, journey.js, & journey-store.js:
-  - Hardened Sec-Fetch-Site checks, added Expires on logout cookie clear, fixed stale-cleared TTL reset so idle paused consent leases do not prematurely delete, tracked `staleClearedAt` so scrubbed fixes report `no-recent-update`, and returned 405 for non-GET `/capabilities`.
-  - `_privateDoomsdayJourneys` Firestore namespace protected via rules backup and deployment (`scripts/configure-doomsday-privacy.mjs --apply`).
-  - Setup script (`scripts/setup-doomsday-journey.mjs`) keeps separate one-time private invitations strictly inside gitignored `.local-doomsday-clock/` and never overwrites used invitations.
-- Build metadata & verification:
-  - Added spoiler-free `doomsday-clock` preview metadata with `noindex,nofollow,noarchive` and `no-referrer` in `scripts/build-one-eleven.mjs`.
-  - Added build checks for `doomsday-clock/index.html`, SVG thumbnail, 14 WebPs, and `manila-roads.json` (< 512 KB) in `scripts/verify-firebase-build.mjs`.
-  - Updated `src/pages/libraryData.test.js`, expanded `functions/test/doomsday-clock.test.js`, and added `src/doomsday-clock/DoomsdayClockPage.test.jsx`.
+COMMIT 2 — CINEMATIC ONE-SCENE-AT-A-TIME WIZARD (mobile & desktop)
+- Transformed `/doomsday-clock/` into a deliberate 10-scene step-by-step experience inside the existing route via `src/doomsday-clock/useDoomsdayWizard.js` and refactored `src/pages/DoomsdayClockPage.jsx` + `src/pages/DoomsdayClockPage.css`:
+  1. THE DOOMSDAY CLOCK (both Classic midnight dial and independent Imperial 2:45 PM dial immediately usable on opening scene; mobile clock-first + 2-up concept posters, desktop 3-column triptych + side-by-side Imperial sanctuary)
+  2–7. THE ROAD TO DOOMSDAY (prominent display sequence heading; Chapters 01–06 one at a time with alternating Classic/Imperial/Convergence atmospheres and natural Taglish copy free of review-language disclaimers)
+  8. OUR MOVIE DATE (Imperial collectible pass with uncropped official poster, confirmed booking, snacks, and 4 companion links)
+  9. OUR JOURNEY (lifted single-mount `useJourney` controller, decorative cityscape clearly separate from local OSM regional map, optional private sign-in and consent controls)
+  10. ISANG LIHAM MULA KAY CHICOOO (warm ivory stationery letter freely accessible + replay/Library links)
+- Deep links supported: `#clocks`, `#screening-clock`, `#story`, `#chapter-promise`..`#chapter-convergence`, `#pass`, `#journey`, `#letter`; unknown hashes fall back to `clocks`.
+- Accessibility & privacy: Single active scene in DOM (inactive controls excluded from tab order), `aria-current="step"`, focus moved to new scene heading on navigation, polite one-shot scene/phase announcements (never ticking seconds), `>= 44px` tap targets, global active-sharing bar with actual Manila expiry and accessible `STOP SHARING` button across every scene, and zero forced jumps on phase changes.
+- Mobile & desktop perfection: Symmetrical `5×2` step rail on mobile (`320–639px`), single `10`-button row on tablet/desktop (`>= 640px`), balanced widescreen 2-column chapter framing on desktop (`>= 768px`), and natural vertical scrolling on short landscape and enlarged text.
 
-VERIFICATION & RELEASE STATUS
-- `npm --prefix functions test`: 34/34 passed.
-- `npx vitest run` (Doomsday Clock, libraryData, NakaReserve, DoomsdayDate, UkayUkay): 42/42 passed.
+VERIFICATION
+- `npm --prefix functions test`: 36/36 passed.
+- `npx vitest run` (Doomsday Clock, libraryData, NakaReserve, DoomsdayDate, UkayUkay): 47/47 passed.
 - `npm run build:firebase` & `npm run test:firebase`: passed (354 files, 119 MB).
-- Headless Chromium check across 320, 375, 390, 430, 768, 1440px: ALL_VIEWPORTS_PASSED.
-- Private invitation codes and research remain strictly outside Git and Hosting.
+- Headless Chromium 8-mode audit (320×568, 375×812, 390×844, 430×932, 768×1024, 1440×900, 667×375 landscape, 390×844 at 130% font size): ALL_8_MODES_PASSED across all 10 scenes, Back/Forward, single `/time` fetch, global Stop Sharing from Letter, previous gifts, and zero raw coordinates.
+- Private research and one-time invitation codes remain strictly outside Git and Hosting.

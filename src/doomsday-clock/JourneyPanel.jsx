@@ -125,8 +125,13 @@ function ParticipantCard({ share, now, isOwn }) {
   );
 }
 
-export default function JourneyPanel({ event = EVENT }) {
-  const journey = useJourney();
+function JourneyPanelView({
+  event = EVENT,
+  journey,
+  headingRef = null,
+  headingLevel = 'h2',
+  onGoToScene = null,
+}) {
   const [artFailed, setArtFailed] = useState(false);
   const [inviteCode, setInviteCode] = useState('');
   const [acceptPrivateView, setAcceptPrivateView] = useState(false);
@@ -152,6 +157,21 @@ export default function JourneyPanel({ event = EVENT }) {
     await journey.start(Number(durationMinutes));
   };
 
+  const renderSceneJump = (sceneId, label, className = 'dc-btn dc-btn--gold-ghost') => {
+    if (onGoToScene) {
+      return (
+        <button type="button" className={className} onClick={() => onGoToScene(sceneId)}>
+          {label}
+        </button>
+      );
+    }
+    return (
+      <a href={`#${sceneId}`} className={className}>
+        {label}
+      </a>
+    );
+  };
+
   const ownShare = journey.session
     ? journey.shares.find(s => s.role === journey.session.role)
     : null;
@@ -165,6 +185,8 @@ export default function JourneyPanel({ event = EVENT }) {
     !journey.watching &&
     ['needs-click', 'timeout', 'unavailable'].includes(journey.permissionState);
 
+  const HeadingTag = headingLevel === 'h1' ? 'h1' : 'h2';
+
   return (
     <section
       id="journey"
@@ -172,41 +194,48 @@ export default function JourneyPanel({ event = EVENT }) {
       aria-labelledby="dc-journey-heading"
     >
       <div className="dc-container">
-        <figure className={`dc-journey-figure${artFailed ? ' is-fallback' : ''}`}>
-          {!artFailed ? (
-            <picture className="dc-journey-picture">
-              <source
-                media="(min-width: 768px)"
-                srcSet={CITYSCAPE_DESKTOP}
-                width={1672}
-                height={941}
-              />
-              <img
-                src={CITYSCAPE_MOBILE}
-                width={941}
-                height={941}
-                alt="Original emerald-and-gold architectural illustration of two bridges converging toward a sunlit citadel"
-                loading="lazy"
-                decoding="async"
-                className="dc-journey-img"
-                onError={() => setArtFailed(true)}
-              />
-            </picture>
-          ) : (
-            <div className="dc-journey-art-fallback" aria-hidden="true" />
-          )}
-          <div className="dc-journey-vignette" aria-hidden="true" />
-          <figcaption className="dc-journey-caption">
-            An imagined convergence — not a map.
-          </figcaption>
-        </figure>
+        <div className="dc-journey-intro-grid">
+          <figure className={`dc-journey-figure${artFailed ? ' is-fallback' : ''}`}>
+            {!artFailed ? (
+              <picture className="dc-journey-picture">
+                <source
+                  media="(min-width: 768px)"
+                  srcSet={CITYSCAPE_DESKTOP}
+                  width={1672}
+                  height={941}
+                />
+                <img
+                  src={CITYSCAPE_MOBILE}
+                  width={941}
+                  height={941}
+                  alt="Original emerald-and-gold architectural illustration of two bridges converging toward a sunlit citadel"
+                  loading="lazy"
+                  decoding="async"
+                  className="dc-journey-img"
+                  onError={() => setArtFailed(true)}
+                />
+              </picture>
+            ) : (
+              <div className="dc-journey-art-fallback" aria-hidden="true" />
+            )}
+            <div className="dc-journey-vignette" aria-hidden="true" />
+            <figcaption className="dc-journey-caption">
+              An imagined convergence — not a map.
+            </figcaption>
+          </figure>
+        </div>
 
         <div className="dc-journey-card">
           <div className="dc-journey-card-head">
             <p className="dc-eyebrow dc-eyebrow--gold">TWO PEOPLE · PRIVATE ROOM</p>
-            <h2 id="dc-journey-heading" className="dc-section-title dc-journey-title">
+            <HeadingTag
+              id="dc-journey-heading"
+              ref={headingRef}
+              tabIndex={headingRef ? -1 : undefined}
+              className="dc-section-title dc-journey-title"
+            >
               OUR JOURNEY
-            </h2>
+            </HeadingTag>
             <p className="dc-journey-subtitle">Two people. One destination.</p>
           </div>
 
@@ -231,12 +260,8 @@ export default function JourneyPanel({ event = EVENT }) {
                 The countdown and letter remain open while we check private sharing.
               </p>
               <div className="dc-journey-links">
-                <a href="#clocks" className="dc-btn dc-btn--gold-ghost">
-                  Back to Clocks
-                </a>
-                <a href="#letter" className="dc-btn dc-btn--gold-ghost">
-                  Read the Letter
-                </a>
+                {renderSceneJump('clocks', 'Back to Clocks')}
+                {renderSceneJump('letter', 'Read the Letter')}
               </div>
             </div>
           ) : null}
@@ -308,9 +333,7 @@ export default function JourneyPanel({ event = EVENT }) {
                 >
                   {journey.busy ? 'Signing in…' : 'Sign In'}
                 </button>
-                <a href="#letter" className="dc-btn dc-btn--gold-ghost">
-                  Read Letter First
-                </a>
+                {renderSceneJump('letter', 'Skip to Letter →')}
               </div>
             </form>
           ) : null}
@@ -318,9 +341,7 @@ export default function JourneyPanel({ event = EVENT }) {
           {journey.capability === 'ready' && journey.session ? (
             <div className="dc-journey-room">
               <div className="dc-room-topbar">
-                <span
-                  className={`dc-identity-pill dc-identity-pill--${journey.session.role}`}
-                >
+                <span className={`dc-identity-pill dc-identity-pill--${journey.session.role}`}>
                   <span
                     className={`dc-participant-glyph dc-participant-glyph--${journey.session.role}`}
                     aria-hidden="true"
@@ -386,7 +407,11 @@ export default function JourneyPanel({ event = EVENT }) {
                     ) : null}
                   </div>
 
-                  <div className="dc-checkin-group" role="group" aria-label="Optional self-reported check-in">
+                  <div
+                    className="dc-checkin-group"
+                    role="group"
+                    aria-label="Optional self-reported check-in"
+                  >
                     <span className="dc-checkin-heading">Optional check-in (self-reported)</span>
                     <div className="dc-checkin-buttons">
                       {CHECK_IN_OPTIONS.map(option => {
@@ -490,6 +515,7 @@ export default function JourneyPanel({ event = EVENT }) {
                 <a href={event.calendarHref} className="dc-btn dc-btn--gold-ghost">
                   Shared Date Calendar
                 </a>
+                {renderSceneJump('letter', 'Continue to Letter →')}
               </div>
             </div>
           ) : null}
@@ -497,4 +523,14 @@ export default function JourneyPanel({ event = EVENT }) {
       </div>
     </section>
   );
+}
+
+function JourneyPanelStandalone(props) {
+  const journey = useJourney();
+  return <JourneyPanelView {...props} journey={journey} />;
+}
+
+export default function JourneyPanel(props) {
+  if (props.journey) return <JourneyPanelView {...props} />;
+  return <JourneyPanelStandalone {...props} />;
 }

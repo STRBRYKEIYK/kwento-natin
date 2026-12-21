@@ -41,9 +41,9 @@ describe('the two Manila event clocks', () => {
   });
   it('keeps six grounded chapters and retrospective September/November labels', () => {
     expect(CHAPTERS.map(c => c.title)).toEqual(['THE PROMISE','THE INVITATION','TWO SEATS, FINALLY','DOOMSDAY GREEN','TWO MORE SLEEPS','THE CONVERGENCE']);
-    expect(CHAPTERS[0].date).toContain('remembered');
-    expect(CHAPTERS[1].date).toContain('remembered');
-    expect(CHAPTERS[3].body).toContain('ikaw ang nag-suggest'.replace('ikaw', 'Ikaw'));
-    expect(CHAPTERS[3].note).toContain('walang final');
+    expect(CHAPTERS[0].date).toContain('binalikan');
+    expect(CHAPTERS[1].date).toContain('binalikan');
+    expect(CHAPTERS[3].body).toContain('Ikaw ang nag-suggest');
+    expect(CHAPTERS[3].note).toContain('ideas');
   });
 });
