@@ -164,6 +164,7 @@ function JourneyPanelView({
 }) {
   const [artFailed, setArtFailed] = useState(false);
   const [inviteCode, setInviteCode] = useState('');
+  const validPrivateCode = /^\d{4}$/.test(inviteCode.trim());
   const [acceptPrivateView, setAcceptPrivateView] = useState(false);
   const [notNowDismissed, setNotNowDismissed] = useState(false);
   const [unauthTab, setUnauthTab] = useState('access'); // 'access' | 'art'
@@ -212,7 +213,7 @@ function JourneyPanelView({
   const handleSignIn = async e => {
     e.preventDefault();
     const trimmed = inviteCode.trim();
-    if (!acceptPrivateView || !trimmed || journey.busy) return;
+    if (!acceptPrivateView || !/^\d{4}$/.test(trimmed) || journey.busy) return;
     await journey.signIn(trimmed);
     setInviteCode('');
     setSignInStep(0);
@@ -435,7 +436,7 @@ function JourneyPanelView({
                   <button
                     type="button"
                     className="dc-btn dc-btn--emerald dc-btn--sm"
-                    disabled={!inviteCode.trim()}
+                    disabled={!validPrivateCode}
                     onClick={() => setSignInStep(1)}
                   >
                     Continue →
@@ -454,7 +455,7 @@ function JourneyPanelView({
                   <button
                     type="submit"
                     className="dc-btn dc-btn--emerald dc-btn--sm"
-                    disabled={!acceptPrivateView || !inviteCode.trim() || journey.busy}
+                    disabled={!acceptPrivateView || !validPrivateCode || journey.busy}
                   >
                     {journey.busy ? 'Signing in…' : 'Sign In'}
                   </button>
