@@ -4,7 +4,7 @@ export const CLOCK_PATH = '/date/api/doomsday-clock';
 // identities, private rules and the consent-controlled map pass release checks.
 export function createDoomsdayClockApi({ now = Date.now, journeyApi, journeyStore } = {}) {
   return async (req, res) => {
-    res.setHeader('Cache-Control', 'no-store, private, max-age=0');
+    res.setHeader('Cache-Control', 'private, no-store, max-age=0');
     res.setHeader('Pragma', 'no-cache');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     const path = (req.originalUrl || req.url || '').split('?')[0];
