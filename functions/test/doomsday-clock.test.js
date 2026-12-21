@@ -420,6 +420,75 @@ test('Firestore TTL deletion of 30m fix doc without polling never deletes active
   assert.equal(resumedFix.body.shares.find(s => s.role === 'chico').status, 'live');
 });
 
+test('24-hour sharing expires independently for both participants without renewal by reads', async () => {
+  const startMs = Date.parse('2026-12-21T23:11:00+08:00');
+  const h = setupHarness(startMs);
+  const participants = [];
+  for (const role of ['chico', 'chica']) {
+    const signedIn = await callJourney(h.journeyApi, '/session', {
+      body: { code: h[`${role}Code`], acceptPrivateView: true },
+    });
+    const cookie = extractCookie(signedIn);
+    const state = await callJourney(h.journeyApi, '/state', { method: 'GET', cookie });
+    const started = await callJourney(h.journeyApi, '/share/start', {
+      cookie, body: { durationMinutes: 1440, consentVersion: 1, csrf: state.body.csrf },
+    });
+    assert.equal(started.statusCode, 200);
+    assert.equal(started.body.own.expiresAt, startMs + 86400000);
+    const update = await callJourney(h.journeyApi, '/share/update', {
+      cookie,
+      body: { leaseId: started.body.own.leaseId, csrf: state.body.csrf, lat: 0, lng: 0, accuracyMeters: 10, capturedAt: startMs },
+    });
+    assert.equal(update.statusCode, 200);
+    assert.equal(h.store.docs.get(`fix-${role}`).expireAt.getTime(), startMs + LAST_KNOWN_MS);
+    assert.equal(h.store.docs.get(`share-${role}`).expireAt.getTime(), startMs + 86400000);
+    participants.push({ role, cookie, csrf: state.body.csrf, leaseId: started.body.own.leaseId });
+  }
+
+  h.setNow(startMs + 86400000 - 1000);
+  for (const participant of participants) {
+    const beforeExpiry = await callJourney(h.journeyApi, '/state', { method: 'GET', cookie: participant.cookie });
+    assert.equal(beforeExpiry.body.own.expiresAt, startMs + 86400000);
+    assert.equal(beforeExpiry.body.own.leaseId, participant.leaseId);
+    assert.equal(beforeExpiry.body.shares.find(s => s.role === participant.role).fix, undefined);
+  }
+
+  h.setNow(startMs + 86400000);
+  for (const participant of participants) {
+    const expired = await callJourney(h.journeyApi, '/state', { method: 'GET', cookie: participant.cookie });
+    assert.equal(expired.body.own, null);
+    assert.equal(expired.body.shares.find(s => s.role === participant.role).status, 'not-sharing');
+    assert.equal(h.store.docs.has(`share-${participant.role}`), false);
+  }
+});
+
+test('24-hour requests remain capped by authentication/event expiry and longer durations are rejected', async () => {
+  const startMs = JOURNEY_END - 2 * 3600000;
+  const h = setupHarness(startMs);
+  const signedIn = await callJourney(h.journeyApi, '/session', {
+    body: { code: h.chicoCode, acceptPrivateView: true },
+  });
+  const cookie = extractCookie(signedIn);
+  const state = await callJourney(h.journeyApi, '/state', { method: 'GET', cookie });
+  const body = { durationMinutes: 1440, consentVersion: 1, csrf: state.body.csrf };
+  const capped = await callJourney(h.journeyApi, '/share/start', { cookie, body });
+  assert.equal(capped.statusCode, 200);
+  assert.equal(capped.body.own.expiresAt, JOURNEY_END);
+  for (const durationMinutes of [1441, 2880, -1, 1439.5, '1440', null]) {
+    const rejected = await callJourney(h.journeyApi, '/share/start', { cookie, body: { ...body, durationMinutes } });
+    assert.equal(rejected.statusCode, 400);
+    assert.equal(rejected.body.error, 'invalid_duration');
+  }
+
+  // Stop remains effective throughout the longer window and invalidates its old lease.
+  const stopped = await callJourney(h.journeyApi, '/share/stop', { cookie, body: { csrf: state.body.csrf } });
+  assert.equal(stopped.body.own, null);
+  const delayed = await callJourney(h.journeyApi, '/share/update', {
+    cookie, body: { leaseId: capped.body.own.leaseId, csrf: state.body.csrf, lat: 0, lng: 0, accuracyMeters: 10, capturedAt: startMs },
+  });
+  assert.equal(delayed.statusCode, 409);
+});
+
 test('event end and unconfigured room fail closed, and invite brute force is rate-limited', async () => {
   const h = setupHarness();
   for (let i = 0; i < 12; i++) {

@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { SHARING_DURATIONS_MINUTES } from './shared/journey-policy.js';
 
 export const JOURNEY_PATH = '/date/api/doomsday-clock/journey';
 export const JOURNEY_END = Date.parse('2026-12-23T23:59:59+08:00');
@@ -131,7 +132,7 @@ export function createJourneyApi({ store, now = Date.now, allowedOrigins = ORIGI
         if (path === '/share/start') {
           if (req.body.consentVersion !== 1) fail(400,'consent_required');
           const duration = req.body.durationMinutes;
-          if (![30,60,240].includes(duration)) fail(400,'invalid_duration');
+          if (!SHARING_DURATIONS_MINUTES.includes(duration)) fail(400,'invalid_duration');
           const expiresAt = Math.min(time+duration*60000,session.expiresAt,JOURNEY_END);
           ownShare = expiring({leaseId:secret(),startedAt:time,consentVersion:1,hasFix:false,checkIn:null},expiresAt);
           ownFix = null;

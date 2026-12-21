@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { DEFAULT_SHARING_MINUTES } from '../../functions/src/shared/journey-policy.js';
 
 const PATH = '/date/api/doomsday-clock/journey';
 const MESSAGES = {
@@ -395,7 +396,7 @@ export function useJourney() {
     }
   };
 
-  const start = async (durationMinutes = 240) => {
+  const start = async (durationMinutes = DEFAULT_SHARING_MINUTES) => {
     setBusy(true);
     setError('');
     try {

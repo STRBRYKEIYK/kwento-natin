@@ -352,7 +352,7 @@ describe('JourneyPanel & JourneyMap focused views', () => {
       }
       if (s.includes('/journey/share/start')) {
         const body = JSON.parse(opts.body);
-        expect(body.durationMinutes).toBe(240);
+        expect(body.durationMinutes).toBe(1440);
         return {
           ok: true,
           json: async () => ({
@@ -421,6 +421,8 @@ describe('JourneyPanel & JourneyMap focused views', () => {
     while (screen.queryByRole('button', { name: 'SHARE MY LOCATION' }) === null) {
       fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
     }
+    expect(screen.getByText('Up to 24 hours')).toBeInTheDocument();
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'SHARE MY LOCATION' }));
     expect(await screen.findByRole('button', { name: 'STOP SHARING' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'STOP SHARING' }));

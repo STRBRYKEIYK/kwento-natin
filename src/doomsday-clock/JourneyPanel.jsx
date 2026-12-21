@@ -10,12 +10,6 @@ const JourneyMap = lazy(() => import('./JourneyMap.jsx'));
 const CITYSCAPE_DESKTOP = '/scenes/doomsday-clock/our-journey-cityscape.webp';
 const CITYSCAPE_MOBILE = '/scenes/doomsday-clock/our-journey-cityscape-mobile.webp';
 
-const DURATION_OPTIONS = [
-  { value: 30, label: '30 minutes' },
-  { value: 60, label: '1 hour' },
-  { value: 240, label: '4 hours' },
-];
-
 const CHECK_IN_OPTIONS = [
   { value: 'paalis-na', label: 'PAALIS NA' },
   { value: 'on-my-way', label: 'ON MY WAY' },
@@ -53,7 +47,7 @@ const PERMISSION_LABELS = {
 
 const CONSENT_PARAGRAPHS = [
   'Only the other invited participant may view your latest location, accuracy, and update time — no route history is stored.',
-  'Live updates run only while this page is visible and browser permission remains granted, and resume automatically inside your chosen unexpired window.',
+  'Live updates run only while this page is visible and browser permission remains granted, and resume automatically inside the unexpired 24-hour sharing window.',
   'Sharing ends automatically by December 23, 2026 at 11:59 PM PHT. On temporary disconnection, a coarse (~1 km) LAST KNOWN — NOT LIVE point may appear for up to 30 minutes before removal.',
   'Tapping Stop Sharing or revoking permission deletes your point immediately. Map roads are served locally — no coordinates are sent to external map providers.',
 ];
@@ -171,7 +165,6 @@ function JourneyPanelView({
   const [artFailed, setArtFailed] = useState(false);
   const [inviteCode, setInviteCode] = useState('');
   const [acceptPrivateView, setAcceptPrivateView] = useState(false);
-  const [durationMinutes, setDurationMinutes] = useState(240);
   const [notNowDismissed, setNotNowDismissed] = useState(false);
   const [unauthTab, setUnauthTab] = useState('access'); // 'access' | 'art'
   const [signInStep, setSignInStep] = useState(0); // 0 = code, 1 = agree (only used at large font / short height)
@@ -228,7 +221,7 @@ function JourneyPanelView({
   const handleStartSharing = async () => {
     if (journey.busy) return;
     setNotNowDismissed(false);
-    await journey.start(Number(durationMinutes));
+    await journey.start();
   };
 
   const renderSceneJump = (sceneId, label, className = 'dc-btn dc-btn--gold-ghost dc-btn--sm') => {
@@ -686,21 +679,10 @@ function JourneyPanelView({
                     </p>
                   ) : null}
                   <div className="dc-duration-row">
-                    <label htmlFor="dc-share-duration" className="dc-field-label">
+                    <span className="dc-field-label">
                       Sharing duration
-                    </label>
-                    <select
-                      id="dc-share-duration"
-                      className="dc-select"
-                      value={durationMinutes}
-                      onChange={e => setDurationMinutes(Number(e.target.value))}
-                    >
-                      {DURATION_OPTIONS.map(option => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
+                    </span>
+                    <span className="dc-lease-time">Up to 24 hours</span>
                   </div>
                   <div className="dc-journey-links">
                     <button
