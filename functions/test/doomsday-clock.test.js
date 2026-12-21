@@ -284,8 +284,9 @@ test('both participants, cadence limit, freshness tiers, coarse last-known, scru
   const sShare = scrubbed.body.shares.find(s => s.role === 'chico');
   assert.equal(sShare.status, 'no-recent-update');
   assert.equal(sShare.fix, undefined);
-  // Stored lease expireAt should be reset back to full lease expiry so idle paused lease isn't prematurely TTL-deleted
+  // Stored lease expireAt stays full 4h window, fix doc was deleted separately
   assert.equal(h.store.docs.get('share-chico').expireAt.getTime(), started.body.own.expiresAt);
+  assert.equal(h.store.docs.has('fix-chico'), false);
 
   // Stop sharing deletes position and rejects delayed updates
   const stopped = await callJourney(h.journeyApi, '/share/stop', {
@@ -319,6 +320,104 @@ test('both participants, cadence limit, freshness tiers, coarse last-known, scru
   assert.match(out.headers['Set-Cookie'], /Expires=Thu, 01 Jan 1970/);
   const afterOut = await callJourney(h.journeyApi, '/state', { method: 'GET', cookie: chicaCookie });
   assert.equal(afterOut.statusCode, 401);
+});
+
+test('reveal-night login stays valid through Dec 23 screening while keeping invite single-use', async () => {
+  const h = setupHarness(Date.parse('2026-12-21T23:11:00+08:00'));
+  const signIn = await callJourney(h.journeyApi, '/session', {
+    body: { code: h.chicoCode, acceptPrivateView: true },
+  });
+  assert.equal(signIn.statusCode, 200);
+  const cookie = extractCookie(signIn);
+
+  // Dec 23 10:00 AM PHT — still authenticated
+  h.setNow(Date.parse('2026-12-23T10:00:00+08:00'));
+  const dec23Morning = await callJourney(h.journeyApi, '/state', { method: 'GET', cookie });
+  assert.equal(dec23Morning.statusCode, 200);
+  assert.equal(dec23Morning.body.role, 'chico');
+
+  // Dec 23 2:45 PM PHT — still authenticated through screening
+  h.setNow(Date.parse('2026-12-23T14:45:00+08:00'));
+  const dec23Show = await callJourney(h.journeyApi, '/state', { method: 'GET', cookie });
+  assert.equal(dec23Show.statusCode, 200);
+
+  // Consumed invitation remains permanently rejected
+  const replay = await callJourney(h.journeyApi, '/session', {
+    body: { code: h.chicoCode, acceptPrivateView: true },
+    ip: '203.0.113.55',
+  });
+  assert.equal(replay.statusCode, 401);
+
+  // Past event end -> 410
+  h.setNow(JOURNEY_END + 1000);
+  const afterEnd = await callJourney(h.journeyApi, '/state', { method: 'GET', cookie });
+  assert.equal(afterEnd.statusCode, 410);
+});
+
+test('Firestore TTL deletion of 30m fix doc without polling never deletes active 4h consent lease', async () => {
+  const startMs = Date.parse('2026-12-22T12:00:00+08:00');
+  const h = setupHarness(startMs);
+  const chicoSign = await callJourney(h.journeyApi, '/session', {
+    body: { code: h.chicoCode, acceptPrivateView: true },
+  });
+  const chicoCookie = extractCookie(chicoSign);
+  const init = await callJourney(h.journeyApi, '/state', { method: 'GET', cookie: chicoCookie });
+  const started = await callJourney(h.journeyApi, '/share/start', {
+    cookie: chicoCookie,
+    body: { durationMinutes: 240, consentVersion: 1, csrf: init.body.csrf },
+  });
+  const leaseId = started.body.own.leaseId;
+  const upd = await callJourney(h.journeyApi, '/share/update', {
+    cookie: chicoCookie,
+    body: {
+      leaseId,
+      lat: 14.622,
+      lng: 121.084,
+      accuracyMeters: 30,
+      capturedAt: startMs,
+      csrf: init.body.csrf,
+    },
+  });
+  assert.equal(upd.statusCode, 200);
+
+  // Verify separate TTLs and zero coordinates on the lease document
+  const leaseDoc = h.store.docs.get('share-chico');
+  const fixDoc = h.store.docs.get('fix-chico');
+  assert.equal(leaseDoc.expireAt.getTime(), startMs + 240 * 60000);
+  assert.equal(fixDoc.expireAt.getTime(), startMs + LAST_KNOWN_MS);
+  assert.equal(leaseDoc.lat, undefined);
+  assert.equal(leaseDoc.lng, undefined);
+
+  // Simulate asynchronous Firestore TTL sweep 60 minutes later with ZERO intermediate reads
+  h.advance(60 * 60000);
+  for (const [id, doc] of [...h.store.docs.entries()]) {
+    if (doc?.expireAt instanceof Date && doc.expireAt.getTime() <= h.getNow()) {
+      h.store.docs.delete(id);
+    }
+  }
+  assert.equal(h.store.docs.has('fix-chico'), false);
+  assert.equal(h.store.docs.has('share-chico'), true);
+
+  // Returning participant keeps valid consent lease, shows no-recent-update, and resumes cleanly
+  const returned = await callJourney(h.journeyApi, '/state', { method: 'GET', cookie: chicoCookie });
+  assert.equal(returned.statusCode, 200);
+  assert.equal(returned.body.own.leaseId, leaseId);
+  assert.equal(returned.body.shares.find(s => s.role === 'chico').status, 'no-recent-update');
+  assert.equal(returned.body.shares.find(s => s.role === 'chico').fix, undefined);
+
+  const resumedFix = await callJourney(h.journeyApi, '/share/update', {
+    cookie: chicoCookie,
+    body: {
+      leaseId,
+      lat: 14.626,
+      lng: 121.085,
+      accuracyMeters: 25,
+      capturedAt: h.getNow(),
+      csrf: init.body.csrf,
+    },
+  });
+  assert.equal(resumedFix.statusCode, 200);
+  assert.equal(resumedFix.body.shares.find(s => s.role === 'chico').status, 'live');
 });
 
 test('event end and unconfigured room fail closed, and invite brute force is rate-limited', async () => {

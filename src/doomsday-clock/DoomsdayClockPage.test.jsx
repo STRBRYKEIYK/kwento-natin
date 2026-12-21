@@ -329,4 +329,141 @@ describe('useJourney lifecycle & expiry helpers', () => {
     expect(clearWatch).toHaveBeenCalledTimes(1);
     expect(stopCalls).toHaveLength(0);
   });
+
+  it('never calls geolocation on a fresh unauthenticated page', async () => {
+    const watchPosition = vi.fn(() => 1);
+    const getCurrentPosition = vi.fn();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async url => {
+        if (String(url).includes('/capabilities')) {
+          return { ok: true, json: async () => ({ sharingEnabled: true }) };
+        }
+        return { ok: false, status: 401, json: async () => ({ error: 'sign_in_required' }) };
+      }),
+    );
+    vi.stubGlobal('navigator', {
+      onLine: true,
+      geolocation: { watchPosition, clearWatch: vi.fn(), getCurrentPosition },
+    });
+
+    renderHook(() => useJourney());
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+    expect(watchPosition).not.toHaveBeenCalled();
+    expect(getCurrentPosition).not.toHaveBeenCalled();
+  });
+
+  it('suppresses multi-tab stop race and stale in-flight state until a new lease starts', async () => {
+    const channels = [];
+    class FakeBroadcastChannel {
+      constructor(name) {
+        this.name = name;
+        this.onmessage = null;
+        channels.push(this);
+      }
+      postMessage(data) {
+        for (const ch of channels) {
+          if (ch !== this && ch.name === this.name) ch.onmessage?.({ data });
+        }
+      }
+      close() {}
+    }
+    vi.stubGlobal('BroadcastChannel', FakeBroadcastChannel);
+
+    const now = Date.now();
+    let resolveDelayedState;
+    let stateCallCount = 0;
+    const watchPosition = vi.fn(() => 9);
+    const clearWatch = vi.fn();
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async url => {
+        const s = String(url);
+        if (s.includes('/capabilities')) return { ok: true, json: async () => ({ sharingEnabled: true }) };
+        if (s.includes('/share/start')) {
+          return {
+            ok: true,
+            json: async () => ({
+              now,
+              role: 'chico',
+              csrf: 'c',
+              sessionExpiresAt: now + 3600000,
+              own: { leaseId: 'lease-new', expiresAt: now + 3600000 },
+              shares: [{ role: 'chico', status: 'waiting', expiresAt: now + 3600000 }],
+            }),
+          };
+        }
+        if (s.includes('/share/stop')) {
+          return {
+            ok: true,
+            json: async () => ({ now, role: 'chico', csrf: 'c', sessionExpiresAt: now + 3600000, own: null, shares: [] }),
+          };
+        }
+        stateCallCount++;
+        if (stateCallCount === 1) {
+          return {
+            ok: true,
+            json: async () => ({
+              now,
+              role: 'chico',
+              csrf: 'c',
+              sessionExpiresAt: now + 3600000,
+              own: { leaseId: 'lease-old', expiresAt: now + 3600000 },
+              shares: [{ role: 'chico', status: 'waiting', expiresAt: now + 3600000 }],
+            }),
+          };
+        }
+        return new Promise(resolve => {
+          resolveDelayedState = () =>
+            resolve({
+              ok: true,
+              json: async () => ({
+                now,
+                role: 'chico',
+                csrf: 'c',
+                sessionExpiresAt: now + 3600000,
+                own: { leaseId: 'lease-old', expiresAt: now + 3600000 },
+                shares: [{ role: 'chico', status: 'waiting', expiresAt: now + 3600000 }],
+              }),
+            });
+        });
+      }),
+    );
+    vi.stubGlobal('navigator', {
+      onLine: true,
+      geolocation: { watchPosition, clearWatch },
+      permissions: { query: vi.fn(async () => ({ state: 'granted', onchange: null })) },
+    });
+
+    const { result } = renderHook(() => useJourney());
+    await waitFor(() => expect(watchPosition).toHaveBeenCalledTimes(1));
+
+    // Simulate Tab A broadcasting stop while an old lease response is racing
+    act(() => {
+      const tabA = new FakeBroadcastChannel('doomsday-journey');
+      tabA.postMessage({ type: 'stop', role: 'chico', leaseId: 'lease-old' });
+    });
+    expect(result.current.session?.own).toBeNull();
+    expect(clearWatch).toHaveBeenCalled();
+
+    // Even if a stale state response containing 'lease-old' arrives afterward, it must not restart collection
+    act(() => {
+      channels[0].onmessage?.({ data: { type: 'stopped', role: 'chico', leaseId: 'lease-old' } });
+    });
+    await waitFor(() => expect(resolveDelayedState).toBeTypeOf('function'));
+    await act(async () => {
+      resolveDelayedState();
+      await Promise.resolve();
+    });
+    expect(watchPosition).toHaveBeenCalledTimes(1);
+    expect(result.current.session?.own).toBeNull();
+
+    // Deliberate new sharing generation resumes cleanly
+    await act(async () => {
+      await result.current.start(240);
+    });
+    expect(watchPosition).toHaveBeenCalledTimes(2);
+    expect(result.current.session?.own?.leaseId).toBe('lease-new');
+  });
 });

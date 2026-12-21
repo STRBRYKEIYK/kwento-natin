@@ -56,6 +56,8 @@ export function useJourney() {
     pendingStop: false,
     lastSent: 0,
     generation: 0,
+    stateEpoch: 0,
+    revokedLeases: new Set(),
     anchor: null,
     acquiring: false,
     releaseLock: null,
@@ -80,17 +82,20 @@ export function useJourney() {
     if (r.mounted) setWatching(false);
   };
 
-  const adopt = data => {
+  const adopt = (data, requestEpoch = null) => {
     const r = ref.current;
     if (!r.mounted || r.pendingStop) return;
+    if (requestEpoch !== null && requestEpoch !== r.stateEpoch) return;
     if (Number.isFinite(data.now)) {
       r.anchor = { now: data.now, performance: performance.now() };
       setNow(data.now);
     }
     if (data.role) {
+      const revoked = Boolean(data.own?.leaseId && r.revokedLeases.has(data.own.leaseId));
+      const nextOwn = revoked ? null : data.own || null;
       const next = {
         role: data.role,
-        own: data.own || null,
+        own: nextOwn,
         sessionExpiresAt: data.sessionExpiresAt,
         csrf: data.csrf,
       };
@@ -99,7 +104,11 @@ export function useJourney() {
       }
       r.session = next;
       setSession(next);
-      setShares(expireShares(data.shares || [], synchronized()));
+      const rawShares = data.shares || [];
+      const sanitizedShares = revoked
+        ? rawShares.map(share => (share.role === data.role ? { role: share.role, status: 'not-sharing' } : share))
+        : rawShares;
+      setShares(expireShares(sanitizedShares, synchronized()));
       if (!next.own && !r.pendingStop) {
         setPermissionState(prev => (prev === 'denied' || prev === 'expired' || prev === 'stopped' ? prev : 'not-sharing'));
       }
@@ -145,16 +154,20 @@ export function useJourney() {
 
   const stop = async ({ broadcast = true } = {}) => {
     const r = ref.current;
+    const stoppedLeaseId = r.session?.own?.leaseId || null;
+    const stoppedRole = r.session?.role || null;
+    if (stoppedLeaseId) r.revokedLeases.add(stoppedLeaseId);
+    r.stateEpoch++;
     clearWatch();
     r.pendingStop = true;
-    if (broadcast) {
-      r.channel?.postMessage({ type: 'stop', role: r.session?.role });
-    }
     for (const controller of r.controllers) controller.abort();
+    if (broadcast && stoppedRole) {
+      r.channel?.postMessage({ type: 'stop', role: stoppedRole, leaseId: stoppedLeaseId });
+    }
     if (r.mounted) {
       setPermissionState('stopped');
       setSession(s => (s ? { ...s, own: null } : null));
-      setShares(prev => prev.map(share => (share.role === r.session?.role ? { role: share.role, status: 'not-sharing' } : share)));
+      setShares(prev => prev.map(share => (share.role === stoppedRole ? { role: share.role, status: 'not-sharing' } : share)));
     }
     if (!r.session) {
       r.pendingStop = false;
@@ -164,7 +177,10 @@ export function useJourney() {
       const data = await api('/share/stop', {});
       r.pendingStop = false;
       if (r.session) r.session = { ...r.session, own: null };
-      if (data?.role) adopt(data);
+      if (data?.role) adopt(data, r.stateEpoch);
+      if (broadcast && stoppedRole) {
+        r.channel?.postMessage({ type: 'stopped', role: stoppedRole, leaseId: stoppedLeaseId });
+      }
     } catch {
       if (r.mounted) {
         setError(
@@ -183,6 +199,7 @@ export function useJourney() {
       document.visibilityState === 'hidden' ||
       generation !== r.generation ||
       !r.session?.own ||
+      r.revokedLeases.has(r.session.own.leaseId) ||
       r.session.own.expiresAt <= current ||
       !navigator.onLine ||
       current - r.lastSent < 20000
@@ -192,6 +209,7 @@ export function useJourney() {
     r.lastSent = current;
     const deviceAge = Math.max(0, Date.now() - position.timestamp);
     if (deviceAge > 60000) return;
+    const epoch = r.stateEpoch;
     try {
       const data = await api('/share/update', {
         leaseId: r.session.own.leaseId,
@@ -200,7 +218,7 @@ export function useJourney() {
         accuracyMeters: position.coords.accuracy,
         capturedAt: Math.round(current - deviceAge),
       });
-      if (generation === r.generation) adopt(data);
+      if (generation === r.generation && epoch === r.stateEpoch) adopt(data, epoch);
     } catch (e) {
       if (e.status === 409 || e.status === 401) {
         clearWatch();
@@ -218,6 +236,7 @@ export function useJourney() {
       r.watch !== null ||
       r.acquiring ||
       !r.session?.own ||
+      r.revokedLeases.has(r.session.own.leaseId) ||
       r.session.own.expiresAt <= synchronized() ||
       document.visibilityState === 'hidden'
     ) {
@@ -251,7 +270,13 @@ export function useJourney() {
       }
     }
     const startWatch = () => {
-      if (!r.mounted || r.pendingStop || !r.session?.own || document.visibilityState === 'hidden') {
+      if (
+        !r.mounted ||
+        r.pendingStop ||
+        !r.session?.own ||
+        r.revokedLeases.has(r.session.own.leaseId) ||
+        document.visibilityState === 'hidden'
+      ) {
         r.releaseLock?.();
         r.releaseLock = null;
         return;
@@ -325,11 +350,16 @@ export function useJourney() {
       await stop({ broadcast: false });
       if (r.pendingStop) return;
     }
+    const epoch = r.stateEpoch;
     try {
       const data = await api('/state');
-      adopt(data);
-      await beginWatch();
+      if (epoch !== r.stateEpoch) return;
+      adopt(data, epoch);
+      if (epoch === r.stateEpoch && r.session?.own && !r.revokedLeases.has(r.session.own.leaseId)) {
+        await beginWatch();
+      }
     } catch (e) {
+      if (epoch !== r.stateEpoch) return;
       if (e.status === 401 || e.status === 410) forget();
       if (e.status !== 401 && r.mounted && e.name !== 'AbortError') setError(e.message);
     }
@@ -356,6 +386,7 @@ export function useJourney() {
     try {
       await api('/session', { code, acceptPrivateView: true });
       ref.current.pendingStop = false;
+      ref.current.stateEpoch++;
       await refresh();
     } catch (e) {
       setError(e.message);
@@ -385,10 +416,12 @@ export function useJourney() {
         }
       }
       const data = await api('/share/start', { durationMinutes, consentVersion: 1 });
-      ref.current.pendingStop = false;
-      ref.current.lastSent = 0;
-      adopt(data);
-      ref.current.channel?.postMessage({ type: 'start', role: data.role });
+      const r = ref.current;
+      r.pendingStop = false;
+      r.lastSent = 0;
+      r.stateEpoch++;
+      adopt(data, r.stateEpoch);
+      r.channel?.postMessage({ type: 'start', role: data.role, leaseId: data.own?.leaseId || null });
       clearWatch();
       await beginWatch(true);
     } catch (e) {
@@ -399,7 +432,8 @@ export function useJourney() {
   };
 
   const resume = async () => {
-    if (!ref.current.session?.own || ref.current.session.own.expiresAt <= synchronized()) return;
+    const r = ref.current;
+    if (!r.session?.own || r.revokedLeases.has(r.session.own.leaseId) || r.session.own.expiresAt <= synchronized()) return;
     setError('');
     clearWatch();
     await beginWatch(true);
@@ -409,6 +443,7 @@ export function useJourney() {
     setBusy(true);
     try {
       const role = ref.current.session?.role;
+      ref.current.stateEpoch++;
       await stop({ broadcast: false });
       await api('/logout', {});
       ref.current.pendingStop = false;
@@ -422,8 +457,10 @@ export function useJourney() {
   };
 
   const checkIn = async status => {
+    const epoch = ref.current.stateEpoch;
     try {
-      adopt(await api('/check-in', { status }));
+      const data = await api('/check-in', { status });
+      adopt(data, epoch);
     } catch (e) {
       setError(e.message);
     }
@@ -438,17 +475,25 @@ export function useJourney() {
         const msg = event.data;
         if (!msg || !r.session || msg.role !== r.session.role) return;
         if (msg.type === 'stop') {
+          if (msg.leaseId) r.revokedLeases.add(msg.leaseId);
+          r.stateEpoch++;
           clearWatch();
+          for (const c of r.controllers) c.abort();
           r.session = { ...r.session, own: null };
           setSession(s => (s ? { ...s, own: null } : null));
           setShares(prev => prev.map(share => (share.role === r.session?.role ? { role: share.role, status: 'not-sharing' } : share)));
           setPermissionState('stopped');
+        } else if (msg.type === 'stopped') {
+          if (msg.leaseId) r.revokedLeases.add(msg.leaseId);
           void refresh();
         } else if (msg.type === 'logout') {
+          r.stateEpoch++;
           forget();
           setPermissionState('not-sharing');
         } else if (msg.type === 'start') {
-          void refresh();
+          if (!msg.leaseId || !r.revokedLeases.has(msg.leaseId)) {
+            void refresh();
+          }
         }
       };
     } catch {
@@ -528,7 +573,6 @@ export function useJourney() {
       window.removeEventListener('offline', offline);
       window.removeEventListener('pagehide', pagehide);
       window.removeEventListener('pageshow', online);
-      // Do NOT send /share/stop on unmount; pausing local watch preserves lease for automatic resume.
       r.session = null;
     };
   }, []);

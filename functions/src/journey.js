@@ -2,7 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 
 export const JOURNEY_PATH = '/date/api/doomsday-clock/journey';
 export const JOURNEY_END = Date.parse('2026-12-23T23:59:59+08:00');
-const FOUR_HOURS = 14400000, SESSION_MS = 86400000;
+const SESSION_MS = 3 * 86400000;
 export const FRESH_MS = 120000, LAST_KNOWN_MS = 1800000;
 const ORIGINS = new Set(['https://chica.keicodes.dev','https://chica-keicodes-dev.web.app','https://chica-keicodes-dev.firebaseapp.com']);
 export const journeyDigest = value => createHash('sha256').update(value).digest('hex');
@@ -14,15 +14,40 @@ const active = (share, now) => share && share.expiresAt > now && share.leaseId;
 const fail = (status, code) => { const error = new Error(code); error.status = status; throw error; };
 const expiring = (data, expiresAt) => ({ ...data, expiresAt, expireAt: new Date(expiresAt) });
 
-export function projectShare(role, share, now) {
+// Consent lease (share-${role}) and ephemeral location fix (fix-${role}) live in
+// separate documents so a 30-minute fix TTL sweep can never delete an active lease.
+export function projectShare(role, share, fix, now) {
   if (!active(share, now)) return { role, status: 'not-sharing' };
   const base = { role, status: 'waiting', expiresAt: share.expiresAt, checkIn: share.checkIn || null };
-  const fix = share.lastFix;
-  if (!fix) return share.staleClearedAt ? { ...base, status: 'no-recent-update' } : base;
+  if (!fix || fix.leaseId !== share.leaseId) {
+    return share.hasFix ? { ...base, status: 'no-recent-update' } : base;
+  }
   const age = Math.max(now - fix.capturedAt, now - fix.receivedAt);
   if (age >= LAST_KNOWN_MS) return { ...base, status: 'no-recent-update' };
-  if (age >= FRESH_MS) return { ...base, status: 'last-known', fix: { lat: Math.round(fix.lat * 100) / 100, lng: Math.round(fix.lng * 100) / 100, accuracyMeters: Math.max(1000, fix.accuracyMeters), capturedAt: fix.capturedAt, receivedAt: fix.receivedAt } };
-  return { ...base, status: fix.accuracyMeters <= 1000 ? 'live' : 'approximate', fix: { ...fix } };
+  if (age >= FRESH_MS) {
+    return {
+      ...base,
+      status: 'last-known',
+      fix: {
+        lat: Math.round(fix.lat * 100) / 100,
+        lng: Math.round(fix.lng * 100) / 100,
+        accuracyMeters: Math.max(1000, fix.accuracyMeters),
+        capturedAt: fix.capturedAt,
+        receivedAt: fix.receivedAt,
+      },
+    };
+  }
+  return {
+    ...base,
+    status: fix.accuracyMeters <= 1000 ? 'live' : 'approximate',
+    fix: {
+      lat: fix.lat,
+      lng: fix.lng,
+      accuracyMeters: fix.accuracyMeters,
+      capturedAt: fix.capturedAt,
+      receivedAt: fix.receivedAt,
+    },
+  };
 }
 
 export function createJourneyApi({ store, now = Date.now, allowedOrigins = ORIGINS, reportError = () => {} }) {
@@ -50,16 +75,28 @@ export function createJourneyApi({ store, now = Date.now, allowedOrigins = ORIGI
     const newToken = path === '/session' ? secret() : null;
     const newSessionId = newToken ? `session-${journeyDigest(newToken)}` : 'session-none';
     try {
-      const result = await store.transact([sessionId,inviteId,attemptId,newSessionId,'member-chico','member-chica','share-chico','share-chica'], tx => {
+      const result = await store.transact([sessionId,inviteId,attemptId,newSessionId,'member-chico','member-chica','share-chico','share-chica','fix-chico','fix-chica'], tx => {
         const time = now(), config = tx.config;
         if (!config?.enabled || !config?.privacyVerified || !config.version) fail(503,'setup_required');
         if (time >= JOURNEY_END) fail(410,'event_ended');
         const cleanShares = {};
+        const cleanFixes = {};
         for (const role of ['chico','chica']) {
-          const id = `share-${role}`, share = tx.get(id);
-          if (share && !active(share,time)) { tx.delete(id); cleanShares[role] = null; }
-          else if (share?.lastFix && time - Math.min(share.lastFix.capturedAt,share.lastFix.receivedAt) >= LAST_KNOWN_MS) { const {lastFix,...rest} = share; rest.staleClearedAt = time; rest.expireAt = new Date(share.expiresAt); cleanShares[role] = rest; tx.set(id,rest); }
-          else cleanShares[role] = share;
+          const shareId = `share-${role}`, fixId = `fix-${role}`;
+          const share = tx.get(shareId), fix = tx.get(fixId);
+          if (share && !active(share,time)) {
+            tx.delete(shareId); tx.delete(fixId);
+            cleanShares[role] = null; cleanFixes[role] = null;
+          } else if (!share) {
+            if (fix) tx.delete(fixId);
+            cleanShares[role] = null; cleanFixes[role] = null;
+          } else if (fix && (fix.leaseId !== share.leaseId || time - Math.min(fix.capturedAt,fix.receivedAt) >= LAST_KNOWN_MS)) {
+            // Deleting an expired fix never touches the consent lease's expireAt.
+            tx.delete(fixId);
+            cleanShares[role] = share; cleanFixes[role] = null;
+          } else {
+            cleanShares[role] = share; cleanFixes[role] = fix || null;
+          }
         }
         if (path === '/session') {
           const attempts = tx.get(attemptId);
@@ -74,30 +111,52 @@ export function createJourneyApi({ store, now = Date.now, allowedOrigins = ORIGI
           tx.set(newSessionId,session);
           tx.set(`member-${invite.role}`,expiring({sessionId:newSessionId},expiresAt));
           tx.delete(`share-${invite.role}`);
+          tx.delete(`fix-${invite.role}`);
           return {status:200,sessionCreated:true,expiresAt};
         }
         const session = tx.get(sessionId);
         if (!session || session.expiresAt <= time || session.version !== config.version || !['chico','chica'].includes(session.role) || tx.get(`member-${session.role}`)?.sessionId !== sessionId) fail(401,'session_expired');
-        const role = session.role, shareId = `share-${role}`;
+        const role = session.role, shareId = `share-${role}`, fixId = `fix-${role}`;
         if (!read && req.body.csrf !== session.csrf) fail(403,'csrf');
         let ownShare = cleanShares[role];
-        if (path === '/logout') { tx.delete(sessionId); tx.delete(`member-${role}`); tx.delete(shareId); return {status:200,loggedOut:true}; }
-        if (path === '/share/stop') { tx.delete(shareId); ownShare = null; }
+        let ownFix = cleanFixes[role];
+        if (path === '/logout') {
+          tx.delete(sessionId); tx.delete(`member-${role}`); tx.delete(shareId); tx.delete(fixId);
+          return {status:200,loggedOut:true};
+        }
+        if (path === '/share/stop') {
+          tx.delete(shareId); tx.delete(fixId);
+          ownShare = null; ownFix = null;
+        }
         if (path === '/share/start') {
           if (req.body.consentVersion !== 1) fail(400,'consent_required');
           const duration = req.body.durationMinutes;
           if (![30,60,240].includes(duration)) fail(400,'invalid_duration');
           const expiresAt = Math.min(time+duration*60000,session.expiresAt,JOURNEY_END);
-          ownShare = expiring({leaseId:secret(),startedAt:time,consentVersion:1,lastFix:null},expiresAt);
+          ownShare = expiring({leaseId:secret(),startedAt:time,consentVersion:1,hasFix:false,checkIn:null},expiresAt);
+          ownFix = null;
           tx.set(shareId,ownShare);
+          tx.delete(fixId);
         }
         if (path === '/share/update') {
           if (!active(ownShare,time) || req.body.leaseId !== ownShare.leaseId) fail(409,'lease_expired');
           const {lat,lng,accuracyMeters,capturedAt} = req.body;
           if (![lat,lng,accuracyMeters,capturedAt].every(Number.isFinite) || Math.abs(lat)>90 || Math.abs(lng)>180 || accuracyMeters<0 || accuracyMeters>100000 || capturedAt>time+10000 || capturedAt<time-60000) fail(400,'invalid_fix');
-          if (ownShare.lastFix && (capturedAt<=ownShare.lastFix.capturedAt || time-ownShare.lastFix.receivedAt<15000)) fail(429,'update_too_soon');
-          ownShare = {...ownShare,staleClearedAt:null,lastFix:{lat,lng,accuracyMeters,capturedAt,receivedAt:time},expireAt:new Date(Math.min(ownShare.expiresAt,time+LAST_KNOWN_MS))};
-          tx.set(shareId,ownShare);
+          if (ownFix && (capturedAt<=ownFix.capturedAt || time-ownFix.receivedAt<15000)) fail(429,'update_too_soon');
+          ownFix = {
+            leaseId: ownShare.leaseId,
+            lat,
+            lng,
+            accuracyMeters,
+            capturedAt,
+            receivedAt: time,
+            expireAt: new Date(Math.min(ownShare.expiresAt, time + LAST_KNOWN_MS)),
+          };
+          tx.set(fixId, ownFix);
+          if (!ownShare.hasFix) {
+            ownShare = { ...ownShare, hasFix: true };
+            tx.set(shareId, ownShare);
+          }
         }
         if (path === '/check-in') {
           if (!active(ownShare,time)) fail(409,'lease_expired');
@@ -105,7 +164,18 @@ export function createJourneyApi({ store, now = Date.now, allowedOrigins = ORIGI
           ownShare = {...ownShare,checkIn:req.body.status}; tx.set(shareId,ownShare);
         }
         cleanShares[role] = ownShare;
-        return {status:200,body:{now:time,role,csrf:session.csrf,sessionExpiresAt:session.expiresAt,own:active(ownShare,time)?{leaseId:ownShare.leaseId,expiresAt:ownShare.expiresAt}:null,shares:['chico','chica'].map(member=>projectShare(member,cleanShares[member],time))}};
+        cleanFixes[role] = ownFix;
+        return {
+          status:200,
+          body:{
+            now:time,
+            role,
+            csrf:session.csrf,
+            sessionExpiresAt:session.expiresAt,
+            own:active(ownShare,time)?{leaseId:ownShare.leaseId,expiresAt:ownShare.expiresAt}:null,
+            shares:['chico','chica'].map(member=>projectShare(member,cleanShares[member],cleanFixes[member],time)),
+          },
+        };
       });
       if (result.sessionCreated) res.setHeader('Set-Cookie',cookie(newToken,Math.max(0,Math.floor((result.expiresAt-now())/1000))));
       if (result.loggedOut) res.setHeader('Set-Cookie',cookie('',0));
