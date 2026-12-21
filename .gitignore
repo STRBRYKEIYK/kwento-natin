@@ -1,5 +1,7 @@
 .local-photobooth/
 .local-angkutob/
+.local-doomsday-clock/
+/artifacts/doomsday-clock/
 .local-sidebyside/
 .local-gantsilyo/
 .local-fourth/
@@ -57,3 +59,4 @@ firebase-debug.*.log
 !/public/scenes/biyahe-ride-realistic.png
 !/public/scenes/biyahe-stop-realistic.png
 !/public/scenes/ukay-ukay-*.webp
+!/public/scenes/doomsday-clock/*.webp

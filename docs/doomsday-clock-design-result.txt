@@ -1,0 +1,33 @@
+THE DOOMSDAY CLOCK — COMPLETE IMPLEMENTATION RESULT
+===================================================
+
+IMPLEMENTATION OVERVIEW
+- Completed full-stack integration of THE DOOMSDAY CLOCK (/doomsday-clock/) with dual Classic Doctor Doom (obsidian/emerald/steel/silver) and God Emperor Doom (ivory/platinum/champagne gold) design tokens, real Manila clocks, authentic six-chapter story, uncropped official poster collectible pass, warm ivory letter, interactive local OpenStreetMap regional map, and hardened private two-participant journey API.
+
+KEY MODULES
+- src/pages/DoomsdayClockPage.jsx & src/pages/DoomsdayClockPage.css:
+  - Removed runtime mediaUrl import so the route no longer bundles the 685 KB media catalog chunk.
+  - Real HTML tabular digits centered inside responsive chronometer ring apertures (primary Dec 23 12:00 AM PHT and independent screening Dec 23 2:45 PM PHT), CSS metallic ring fallbacks, and phase-only polite aria-live announcements.
+  - Exact six chapters from src/doomsday-clock/content.js including curated public-safe December 21 Chapter 5 ("TWO MORE SLEEPS — Our excitement after Chica spoke with Mama") with zero private family dialogue.
+  - Verified booking pass (SM City Marikina, Cinema 4, G1 & G2, 2:45 PM PHT, popcorn & drinks, two classic cheeseburgers), uncropped official poster (`object-fit: contain`), and crosslinks to /doomsday-date/, /naka-reserve-sayo/, /ukay-ukay/, and /date/?open=dates&id=avengers-doomsday-2026.
+  - Verified 0 horizontal overflow, >= 44px controls, >= 16px body text, and zero broken images across 320, 375, 390, 430, 768, and 1440px in headless Chromium.
+- src/doomsday-clock/JourneyPanel.jsx, JourneyMap.jsx, map.js, & useJourney.js:
+  - Replaced disabled placeholder with live capability check, one-time private invitation code sign-in (password input + explicit agreement checkbox, never from URL), server-verified CHICOOO/CHICAAAA identity, plain-language consent disclosure, duration selector (30m/1h/4h default 4h), Share My Location / Not Now / Stop Sharing / Resume Sharing, optional self-reported check-ins, and accessible participant status cards.
+  - Automatic sharing resume inside an unexpired server lease when page is visible and browser permission remains granted; pauses cleanly on hidden/pagehide/unmount without revoking the server lease; denied permission stops and revokes immediately.
+  - Fixed BroadcastChannel multi-tab stop loop and unmount keepalive stop bug.
+  - Interactive SVG map uses locally simplified OpenStreetMap road geometry (public/scenes/doomsday-clock/manila-roads.json: 3,654 ways, 7,541 points, 338 KB raw / 48 KB gzipped) with © OpenStreetMap contributors attribution, zoom/pan/reset/fit controls, out-of-coverage notice, and zero external requests or raw coordinates rendered anywhere.
+- functions/src/doomsday-clock.js, journey.js, & journey-store.js:
+  - Hardened Sec-Fetch-Site checks, added Expires on logout cookie clear, fixed stale-cleared TTL reset so idle paused consent leases do not prematurely delete, tracked `staleClearedAt` so scrubbed fixes report `no-recent-update`, and returned 405 for non-GET `/capabilities`.
+  - `_privateDoomsdayJourneys` Firestore namespace protected via rules backup and deployment (`scripts/configure-doomsday-privacy.mjs --apply`).
+  - Setup script (`scripts/setup-doomsday-journey.mjs`) keeps separate one-time private invitations strictly inside gitignored `.local-doomsday-clock/` and never overwrites used invitations.
+- Build metadata & verification:
+  - Added spoiler-free `doomsday-clock` preview metadata with `noindex,nofollow,noarchive` and `no-referrer` in `scripts/build-one-eleven.mjs`.
+  - Added build checks for `doomsday-clock/index.html`, SVG thumbnail, 14 WebPs, and `manila-roads.json` (< 512 KB) in `scripts/verify-firebase-build.mjs`.
+  - Updated `src/pages/libraryData.test.js`, expanded `functions/test/doomsday-clock.test.js`, and added `src/doomsday-clock/DoomsdayClockPage.test.jsx`.
+
+VERIFICATION & RELEASE STATUS
+- `npm --prefix functions test`: 34/34 passed.
+- `npx vitest run` (Doomsday Clock, libraryData, NakaReserve, DoomsdayDate, UkayUkay): 42/42 passed.
+- `npm run build:firebase` & `npm run test:firebase`: passed (354 files, 119 MB).
+- Headless Chromium check across 320, 375, 390, 430, 768, 1440px: ALL_VIEWPORTS_PASSED.
+- Private invitation codes and research remain strictly outside Git and Hosting.

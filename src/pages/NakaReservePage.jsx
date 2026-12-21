@@ -359,6 +359,7 @@ export default function NakaReservePage() {
               <div className="nr-brass-rule" aria-hidden="true" />
 
               <div className="nr-actions nr-actions--finale">
+                <Link to="/doomsday-clock/" className="nr-btn nr-btn--secondary">Tingnan ang Doomsday Clock</Link>
                 <button type="button" className="nr-btn nr-btn--primary" onClick={story.replay}>
                   <span>{scene.action}</span>
                 </button>

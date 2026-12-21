@@ -4,6 +4,12 @@ import { mediaUrl } from '../functions/src/shared/media.js';
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const invitations = [
   {
+    path: 'doomsday-clock',
+    title: '11:11 PM · The Doomsday Clock',
+    description: 'Two people. One destination. Isang munting 11:11 keepsake para sa ating dalawa.',
+    image: 'https://chica.keicodes.dev/menu/img/doomsday-clock.svg',
+  },
+  {
     path: 'ukay-ukay',
     title: 'Ang Ukay-Ukay ni Chico • 11:11',
     description: 'Isang munting 11:11 fitting-room date para sa ating dalawa.',
@@ -222,7 +228,7 @@ for (const { path, title, description, image } of invitations) {
   .replace(/(<meta property="og:title" content=")[^"]*/, `$1${title}`)
   .replace(/(<meta property="og:description" content=")[^"]*/, `$1${description}`)
   .replace(/(<meta property="og:image" content=")[^"]*/, `$1${mediaUrl(image).replaceAll('&','&amp;')}`);
-  if (['angkutob', 'four-months', 'tahanan', 'plaka', 'family-bible', 'unfinished-list', 'sa-wakas', 'lutong-pagmamahal', 'kabisado', 'may-ilaw', 'care-package', 'musubi', 'dito-lang-ako', 'doomsday-date', 'pahinga-muna', 'maling-caption', 'naka-reserve-sayo', 'ukay-ukay'].includes(path)) page = page.replace('</head>', '    <meta name="robots" content="noindex,nofollow,noarchive" />\n    <meta name="referrer" content="no-referrer" />\n  </head>');
+  if (['angkutob', 'four-months', 'tahanan', 'plaka', 'family-bible', 'unfinished-list', 'sa-wakas', 'lutong-pagmamahal', 'kabisado', 'may-ilaw', 'care-package', 'musubi', 'dito-lang-ako', 'doomsday-date', 'pahinga-muna', 'maling-caption', 'naka-reserve-sayo', 'ukay-ukay', 'doomsday-clock'].includes(path)) page = page.replace('</head>', '    <meta name="robots" content="noindex,nofollow,noarchive" />\n    <meta name="referrer" content="no-referrer" />\n  </head>');
   const directory = new URL(`../dist/${path}/`, import.meta.url);
   await mkdir(directory, { recursive: true });
   await writeFile(new URL('index.html', directory), page);

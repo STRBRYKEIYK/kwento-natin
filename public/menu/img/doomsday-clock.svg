@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-label="The Doomsday Clock — dual emerald and gold chronometer">
+  <defs>
+    <radialGradient id="dc-bg" cx="50%" cy="42%" r="72%">
+      <stop offset="0%" stop-color="#173d2c" />
+      <stop offset="52%" stop-color="#091610" />
+      <stop offset="100%" stop-color="#040806" />
+    </radialGradient>
+    <linearGradient id="dc-ray-l" x1="120" y1="0" x2="540" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#42e096" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#42e096" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="dc-ray-r" x1="1080" y1="0" x2="660" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f4dca2" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#f4dca2" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="dc-ring-left" x1="380" y1="180" x2="600" y2="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4ce39b" />
+      <stop offset="45%" stop-color="#8ca398" />
+      <stop offset="100%" stop-color="#173828" />
+    </linearGradient>
+    <linearGradient id="dc-ring-right" x1="600" y1="180" x2="820" y2="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff4d6" />
+      <stop offset="45%" stop-color="#e1be74" />
+      <stop offset="100%" stop-color="#8f6c30" />
+    </linearGradient>
+    <radialGradient id="dc-aperture" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#0e1b18" />
+      <stop offset="70%" stop-color="#050a08" />
+      <stop offset="100%" stop-color="#020403" />
+    </radialGradient>
+    <linearGradient id="dc-rule" x1="260" y1="0" x2="940" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d9b56c" stop-opacity="0" />
+      <stop offset="50%" stop-color="#f4dca2" stop-opacity="0.82" />
+      <stop offset="100%" stop-color="#d9b56c" stop-opacity="0" />
+    </linearGradient>
+    <clipPath id="dc-half-left">
+      <rect x="0" y="0" width="600" height="900" />
+    </clipPath>
+    <clipPath id="dc-half-right">
+      <rect x="600" y="0" width="600" height="900" />
+    </clipPath>
+  </defs>
+
+  <rect width="1200" height="900" fill="url(#dc-bg)" />
+  <polygon points="0,0 520,0 600,440 160,640" fill="url(#dc-ray-l)" />
+  <polygon points="1200,0 680,0 600,440 1040,640" fill="url(#dc-ray-r)" />
+
+  <!-- Editorial double gilded frame -->
+  <rect x="46" y="42" width="1108" height="816" rx="22" fill="none" stroke="#d9b56c" stroke-opacity="0.34" stroke-width="1.8" />
+  <rect x="62" y="58" width="1076" height="784" rx="14" fill="none" stroke="#d9b56c" stroke-opacity="0.14" stroke-width="1" />
+
+  <text x="600" y="120" text-anchor="middle" font-family="'Courier New', monospace" font-size="18" letter-spacing="6" fill="#d9b56c">
+    11:11 PM · DECEMBER 21, 2026
+  </text>
+
+  <!-- Dual-realm chronometer centerpiece -->
+  <g transform="translate(0, 8)">
+    <!-- Soft outer halos -->
+    <circle cx="600" cy="396" r="222" fill="none" stroke="#4ce39b" stroke-opacity="0.18" stroke-width="18" clip-path="url(#dc-half-left)" />
+    <circle cx="600" cy="396" r="222" fill="none" stroke="#f4dca2" stroke-opacity="0.2" stroke-width="18" clip-path="url(#dc-half-right)" />
+
+    <!-- Main metallic split bezel -->
+    <circle cx="600" cy="396" r="204" fill="url(#dc-aperture)" stroke="url(#dc-ring-left)" stroke-width="16" clip-path="url(#dc-half-left)" />
+    <circle cx="600" cy="396" r="204" fill="url(#dc-aperture)" stroke="url(#dc-ring-right)" stroke-width="16" clip-path="url(#dc-half-right)" />
+
+    <!-- Inner hairline ring -->
+    <circle cx="600" cy="396" r="176" fill="none" stroke="#dce5df" stroke-opacity="0.35" stroke-width="1.5" clip-path="url(#dc-half-left)" />
+    <circle cx="600" cy="396" r="176" fill="none" stroke="#f4dca2" stroke-opacity="0.52" stroke-width="1.5" clip-path="url(#dc-half-right)" />
+
+    <!-- 24 crisp dial ticks -->
+    <g stroke-linecap="round">
+      <line x1="600" y1="224" x2="600" y2="246" stroke="#f4dca2" stroke-width="3" />
+      <line x1="600" y1="546" x2="600" y2="568" stroke="#f4dca2" stroke-width="3" />
+      <line x1="428" y1="396" x2="450" y2="396" stroke="#4ce39b" stroke-width="3" />
+      <line x1="750" y1="396" x2="772" y2="396" stroke="#f4dca2" stroke-width="3" />
+      <g stroke="#cbd6cf" stroke-opacity="0.62" stroke-width="1.8">
+        <line x1="600" y1="228" x2="600" y2="240" transform="rotate(30 600 396)" />
+        <line x1="600" y1="228" x2="600" y2="240" transform="rotate(60 600 396)" />
+        <line x1="600" y1="228" x2="600" y2="240" transform="rotate(120 600 396)" />
+        <line x1="600" y1="228" x2="600" y2="240" transform="rotate(150 600 396)" />
+        <line x1="600" y1="228" x2="600" y2="240" transform="rotate(210 600 396)" />
+        <line x1="600" y1="228" x2="600" y2="240" transform="rotate(240 600 396)" />
+        <line x1="600" y1="228" x2="600" y2="240" transform="rotate(300 600 396)" />
+        <line x1="600" y1="228" x2="600" y2="240" transform="rotate(330 600 396)" />
+      </g>
+    </g>
+
+    <!-- Cardinal spires -->
+    <polygon points="600,162 612,198 600,224 588,198" fill="#f4dca2" />
+    <polygon points="600,568 610,594 600,624 590,594" fill="#d9b56c" />
+    <polygon points="370,396 402,386 426,396 402,406" fill="#4ce39b" />
+    <polygon points="830,396 798,386 774,396 798,406" fill="#f4dca2" />
+
+    <!-- Two converging light paths inside aperture (no fake countdown digits) -->
+    <path d="M 488 518 Q 558 468 600 412" fill="none" stroke="#4ce39b" stroke-opacity="0.82" stroke-width="3.2" stroke-linecap="round" />
+    <path d="M 712 518 Q 642 468 600 412" fill="none" stroke="#f4dca2" stroke-opacity="0.88" stroke-width="3.2" stroke-linecap="round" />
+    <polygon points="600,382 608,402 628,410 608,418 600,438 592,418 572,410 592,402" fill="#fff4d6" />
+
+    <!-- Minimal symbolic 11:11 mark -->
+    <text x="600" y="348" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="38" letter-spacing="10" fill="#faf4e8" fill-opacity="0.92">
+      11:11
+    </text>
+  </g>
+
+  <!-- Title lockup -->
+  <text x="600" y="704" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="56" font-weight="700" letter-spacing="4" fill="#faf4e8">
+    THE DOOMSDAY CLOCK
+  </text>
+  <rect x="290" y="726" width="620" height="1.5" fill="url(#dc-rule)" />
+  <text x="600" y="772" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="29" letter-spacing="1.2" fill="#f4dca2">
+    Two people. One destination.
+  </text>
+  <text x="600" y="818" text-anchor="middle" font-family="'Courier New', monospace" font-size="15.5" letter-spacing="5" fill="#b4c4ba">
+    AVENGERS: DOOMSDAY · TWO SEATS WAITING
+  </text>
+</svg>

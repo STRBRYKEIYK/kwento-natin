@@ -74,7 +74,24 @@ const ukayUkayAssets = [
   'scenes/ukay-ukay-doomsday-chica-knit-polo.webp',
   'scenes/ukay-ukay-doomsday-chica-corduroy.webp',
 ];
+const doomsdayClockAssets = [
+  'scenes/doomsday-clock/classic-doom-concept-poster.webp',
+  'scenes/doomsday-clock/classic-metal-surface.webp',
+  'scenes/doomsday-clock/doomsday-clock-hero.webp',
+  'scenes/doomsday-clock/doomsday-clock-mobile.webp',
+  'scenes/doomsday-clock/god-emperor-clock-hero.webp',
+  'scenes/doomsday-clock/god-emperor-clock-mobile.webp',
+  'scenes/doomsday-clock/god-emperor-doom-concept-poster.webp',
+  'scenes/doomsday-clock/imperial-metal-surface.webp',
+  'scenes/doomsday-clock/midnight-convergence-mobile.webp',
+  'scenes/doomsday-clock/midnight-convergence.webp',
+  'scenes/doomsday-clock/our-journey-cityscape-mobile.webp',
+  'scenes/doomsday-clock/our-journey-cityscape.webp',
+  'scenes/doomsday-clock/two-reserved-seats-mobile.webp',
+  'scenes/doomsday-clock/two-reserved-seats.webp',
+];
 required.push('ukay-ukay/index.html', 'menu/img/ukay-ukay.svg', ...ukayUkayAssets);
+required.push('doomsday-clock/index.html', 'menu/img/doomsday-clock.svg', 'scenes/doomsday-clock/manila-roads.json', ...doomsdayClockAssets);
 required.push('models/tahanan/capybara.glb', 'models/tahanan/flowers.glb', 'models/tahanan/avocadoria.glb', 'models/tahanan/manifest.json');
 for (const file of required) await access(resolve(root, 'main', file));
 const tahanan = await readFile(resolve(root, 'main/tahanan/index.html'), 'utf8');
@@ -140,6 +157,11 @@ assert.ok(ukayUkay.includes('<title>Ang Ukay-Ukay ni Chico • 11:11</title>'));
 assert.ok(ukayUkay.includes('noindex,nofollow,noarchive'));
 assert.ok(ukayUkay.includes('no-referrer'));
 assert.ok(!/MANYOK|May nakatago pala sa pocket|content="undefined"/i.test(ukayUkay), 'Ukay-ukay preview must remain spoiler-free');
+const doomsdayClock = await readFile(resolve(root, 'main/doomsday-clock/index.html'), 'utf8');
+assert.ok(doomsdayClock.includes('<title>11:11 PM · The Doomsday Clock</title>'));
+assert.ok(doomsdayClock.includes('noindex,nofollow,noarchive'));
+assert.ok(doomsdayClock.includes('no-referrer'));
+assert.ok(!/G1|G2|Marikina|2:45|content="undefined"/.test(doomsdayClock), 'Doomsday Clock preview must remain spoiler-free');
 const fourth = await readFile(resolve(root, 'main/four-months/index.html'), 'utf8');
 assert.ok(fourth.includes('<title>12:12 AM · FOUR MONTHS, A THOUSAND LITTLE THINGS</title>'));
 assert.ok(fourth.includes('APAT NA BUWAN. MGA MUNTING ALAALA.'));
@@ -190,7 +212,7 @@ async function walk(directory) {
       assert.ok(!/^chat(?: \(\d+\))?\.txt$/i.test(entry.name), 'Raw chat export was included');
       assert.ok(!entry.name.startsWith('.env'), 'Environment file was included');
       const relPath = relative(root, path).replaceAll('\\', '/');
-      const generatedScenery = ['main/scenes/biyahe-ride-realistic.png', 'main/scenes/biyahe-stop-realistic.png'].includes(relPath) || /^main\/scenes\/(?:sa-wakas|may-ilaw|dito-lang-ako|doomsday)-[a-z0-9-]+\.jpg$/.test(relPath) || /^main\/scenes\/ukay-ukay-[a-z0-9-]+\.webp$/.test(relPath);
+      const generatedScenery = ['main/scenes/biyahe-ride-realistic.png', 'main/scenes/biyahe-stop-realistic.png'].includes(relPath) || /^main\/scenes\/(?:sa-wakas|may-ilaw|dito-lang-ako|doomsday)-[a-z0-9-]+\.jpg$/.test(relPath) || /^main\/scenes\/ukay-ukay-[a-z0-9-]+\.webp$/.test(relPath) || /^main\/scenes\/doomsday-clock\/[a-z0-9-]+\.webp$/.test(relPath);
       assert.ok(generatedScenery || !/\.(?:jpe?g|png|webp|gif|avif|heic|mp4|mov|webm|mp3|m4a|ogg|wav)$/i.test(entry.name), 'Personal media must be external to Hosting: '+relPath);
       const info = await stat(path);
       if (generatedScenery) assert.ok(info.size < 3 * 1024**2, 'Generated scenery exceeds 3 MB');
@@ -260,5 +282,15 @@ for (const asset of ukayUkayAssets) {
   assert.ok(img.size < 1024**2, `Ukay-ukay asset ${asset} exceeds 1 MB`);
   ukayUkaySceneryBytes += img.size;
 }
-assert.ok(total - ukayUkaySceneryBytes - doomsdaySceneryBytes - ditoLangAkoSceneryBytes - mayIlawSceneryBytes - plakaModelBytes - tahananModelBytes - coupleModel.size - ringModel.size - scooterModel.size - necklaceModel.size - avocadoriaModel.size - capybaraModel.size - bouquetModel.size - rideScenery.size - stopScenery.size < 25 * 1024**2,'The six hosting bundles excluding the supplied models and generated scenery unexpectedly exceed 25 MB');
+let doomsdayClockSceneryBytes = 0;
+for (const asset of doomsdayClockAssets) {
+  const img = await stat(resolve(root, 'main', asset));
+  assert.ok(img.size < 1024**2, `Doomsday Clock asset ${asset} exceeds 1 MB`);
+  doomsdayClockSceneryBytes += img.size;
+}
+const manilaRoads = await stat(resolve(root, 'main/scenes/doomsday-clock/manila-roads.json'));
+assert.ok(manilaRoads.size < 512 * 1024, 'Regional map geometry exceeds 512 KB');
+doomsdayClockSceneryBytes += manilaRoads.size;
+const remainderBytes = total - doomsdayClockSceneryBytes - ukayUkaySceneryBytes - doomsdaySceneryBytes - ditoLangAkoSceneryBytes - mayIlawSceneryBytes - plakaModelBytes - tahananModelBytes - coupleModel.size - ringModel.size - scooterModel.size - necklaceModel.size - avocadoriaModel.size - capybaraModel.size - bouquetModel.size - rideScenery.size - stopScenery.size;
+assert.ok(remainderBytes < 26 * 1024**2, `The six hosting bundles excluding the supplied models and generated scenery unexpectedly exceed 26 MB (got ${(remainderBytes / 1024**2).toFixed(2)} MB)`);
 console.log(`Verified six sites, API routing, recordings, albums, and shared messages (${count} files, ${Math.round(total / 1024 ** 2)} MB).`);

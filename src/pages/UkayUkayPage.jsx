@@ -1417,6 +1417,7 @@ export default function UkayUkayPage() {
                     onBackToLook={() => goToStep('reveal')}
                     onReplay={handleReplay}
                   />
+                  <Link to="/doomsday-clock/" className="uk-btn uk-btn--primary">Handa na ang outfit? Tingnan ang countdown</Link>
                 </div>
               </section>
             ) : null}
