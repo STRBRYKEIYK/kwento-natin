@@ -37,8 +37,8 @@ const ASSETS = {
 };
 
 const AUDIO_ASSETS = {
-  clockTick: mediaUrl('/assets/doomsday-clock/clock-tick.mp3'),
-  atmosphere: mediaUrl('/assets/doomsday-clock/doom-transition.mp3'),
+  clockTick: mediaUrl('/assets/doomsday-clock/doom-transition.mp3'),
+  atmosphere: mediaUrl('/assets/doomsday-clock/clock-tick.mp3'),
 };
 
 const CHAPTER_SCENES = {

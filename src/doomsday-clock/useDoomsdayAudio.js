@@ -4,9 +4,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  * Clean dual-track real MP3 audio engine for The Doomsday Clock.
  * Zero synthesized Web Audio drones, oscillators, or fake sound effects.
  *
- * - Scene 1 (`isClockScene`): loops `clockTrackUrl` (clock-tick.mp3) at 0.85 volume.
- * - Scenes 2–10: pauses clock tick and loops `ambientTrackUrl` (doom-transition.mp3)
- *   at 0.45 volume (softer 0.28 on the warm ivory Letter).
+ * - Scene 1 (`isClockScene`): loops `clockTrackUrl` (doom-transition.mp3) at 1.0 volume.
+ * - Scenes 2–10: pauses countdown track and loops `ambientTrackUrl` (clock-tick.mp3)
+ *   at 0.42 volume (softer 0.28 on the warm ivory Letter).
  * - ON by default whenever `Audio` is supported and at least one track URL exists.
  * - Gracefully handles browser cold-load autoplay blocks by unlocking on the first
  *   pointerdown/keydown gesture outside the Sound toggle button.
@@ -93,10 +93,10 @@ export function useDoomsdayAudio({
     }
 
     if (ambientEl) {
-      ambientEl.volume = letterSceneRef.current ? 0.28 : 0.45;
+      ambientEl.volume = letterSceneRef.current ? 0.28 : 0.42;
     }
     if (clockEl) {
-      clockEl.volume = 0.85;
+      clockEl.volume = 1.0;
     }
 
     if (!activeEl) return;
@@ -128,14 +128,14 @@ export function useDoomsdayAudio({
     if (clockEl) {
       clockEl.loop = true;
       clockEl.preload = 'auto';
-      clockEl.volume = 0.85;
+      clockEl.volume = 1.0;
     }
 
     const ambientEl = ambientTrackUrl ? new Audio(ambientTrackUrl) : null;
     if (ambientEl) {
       ambientEl.loop = true;
       ambientEl.preload = 'auto';
-      ambientEl.volume = letterSceneRef.current ? 0.28 : 0.45;
+      ambientEl.volume = letterSceneRef.current ? 0.28 : 0.42;
     }
 
     clockAudioRef.current = clockEl;

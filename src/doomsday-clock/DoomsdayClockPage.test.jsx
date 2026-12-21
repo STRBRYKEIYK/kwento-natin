@@ -186,15 +186,19 @@ describe('DoomsdayClockPage zero-scroll wizard', () => {
     const [clockEl, ambientEl] = instances;
     expect(clockEl.src).toContain('firebasestorage.googleapis.com');
     expect(ambientEl.src).toContain('firebasestorage.googleapis.com');
+    expect(clockEl.src).toContain('6c8aff25089f0a8f54fd400eacca859aaa7a219677d37d373dd036e6d6c9b5ba.mp3');
+    expect(ambientEl.src).toContain('82d7017de2d5e863caac609aedcf9b6324a528bcc59983628c457638fd0ca9b2.mp3');
+    expect(clockEl.volume).toBe(1.0);
     expect(clockEl.play).toHaveBeenCalled();
     expect(ambientEl.paused).toBe(true);
 
-    // Navigating to a chapter pauses clock tick and starts the ambient track.
+    // Navigating to a chapter pauses the countdown track and plays the softer secondary tick.
     fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
     fireEvent.click(screen.getByRole('button', { name: 'The Promise' }));
     expect(clockEl.paused).toBe(true);
     expect(ambientEl.play).toHaveBeenCalled();
     expect(ambientEl.paused).toBe(false);
+    expect(ambientEl.volume).toBe(0.42);
 
     // Muting pauses both tracks cleanly; re-enabling resumes the active track.
     fireEvent.click(soundBtn);
@@ -295,7 +299,10 @@ describe('JourneyPanel & JourneyMap focused views', () => {
       const s = String(url);
       if (s.includes('/capabilities')) return { ok: true, json: async () => ({ sharingEnabled: true }) };
       if (s.includes('/manila-roads.json')) return { ok: true, json: async () => SAMPLE_ROADS };
-      if (s.includes('/journey/session')) return { ok: true, json: async () => ({ ok: true }) };
+      if (s.includes('/journey/session')) {
+        expect(JSON.parse(opts.body).code).toBe('0123');
+        return { ok: true, json: async () => ({ ok: true }) };
+      }
       if (s.includes('/journey/state')) {
         if (mockFetch.mock.calls.filter(c => String(c[0]).includes('/journey/session')).length === 0) {
           return { ok: false, status: 401, json: async () => ({ error: 'sign_in_required' }) };
@@ -376,8 +383,10 @@ describe('JourneyPanel & JourneyMap focused views', () => {
     );
 
     const signInBtn = await screen.findByRole('button', { name: 'Sign In' });
+    expect(screen.getByLabelText('Private invitation code')).toHaveAttribute('maxLength', '4');
+    expect(screen.getByLabelText('Private invitation code')).toHaveAttribute('inputMode', 'numeric');
     fireEvent.change(screen.getByLabelText('Private invitation code'), {
-      target: { value: 'a'.repeat(43) },
+      target: { value: '0123' },
     });
     expect(signInBtn).toBeDisabled();
     fireEvent.click(screen.getByRole('checkbox'));
@@ -385,6 +394,7 @@ describe('JourneyPanel & JourneyMap focused views', () => {
     fireEvent.click(signInBtn);
 
     expect(await screen.findByText('CHICAAAA')).toBeInTheDocument();
+    expect(navigator.geolocation.watchPosition).not.toHaveBeenCalled();
     expect(await screen.findByText(/OpenStreetMap contributors/)).toBeInTheDocument();
     expect(container.textContent).not.toContain('14.63');
     expect(container.textContent).not.toContain('121.09');
