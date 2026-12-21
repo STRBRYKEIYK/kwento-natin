@@ -1,8 +1,9 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EVENT } from './content.js';
 import { useJourney } from './useJourney.js';
 import { DESTINATION, formatManilaTime, formatRelativeAge, haversineKm } from './map.js';
+import { computeCharBudget, splitTextIntoPages } from './pagination.js';
 
 const JourneyMap = lazy(() => import('./JourneyMap.jsx'));
 
@@ -39,16 +40,23 @@ const CHECK_IN_LABELS = {
 const PERMISSION_LABELS = {
   'not-sharing': 'Not sharing right now',
   waiting: 'Waiting for location fix…',
-  sharing: 'Sharing active while page is visible',
-  denied: 'Permission denied — sharing stopped',
-  timeout: 'Location timed out — will retry automatically',
-  unavailable: 'Location temporarily unavailable',
-  unsupported: 'Location sharing unsupported in this browser',
-  'needs-click': 'Tap Resume Sharing to reconnect location',
+  sharing: 'Active while page is visible',
+  denied: 'Permission denied — stopped',
+  timeout: 'Timed out — retrying automatically',
+  unavailable: 'Temporarily unavailable',
+  unsupported: 'Unsupported in this browser',
+  'needs-click': 'Tap Resume to reconnect',
   'another-tab': 'Active in another open tab',
   stopped: 'Sharing stopped',
   expired: 'Sharing window expired',
 };
+
+const CONSENT_PARAGRAPHS = [
+  'Only the other invited participant may view your latest location, accuracy, and update time — no route history is stored.',
+  'Live updates run only while this page is visible and browser permission remains granted, and resume automatically inside your chosen unexpired window.',
+  'Sharing ends automatically by December 23, 2026 at 11:59 PM PHT. On temporary disconnection, a coarse (~1 km) LAST KNOWN — NOT LIVE point may appear for up to 30 minutes before removal.',
+  'Tapping Stop Sharing or revoking permission deletes your point immediately. Map roads are served locally — no coordinates are sent to external map providers.',
+];
 
 function ParticipantCard({ share, now, isOwn }) {
   const roleLabel = share.role === 'chico' ? 'CHICOOO' : 'CHICAAAA';
@@ -59,11 +67,10 @@ function ParticipantCard({ share, now, isOwn }) {
   const accuracyKm =
     fix && Number.isFinite(fix.accuracyMeters)
       ? fix.accuracyMeters >= 1000
-        ? `~${(fix.accuracyMeters / 1000).toFixed(1)} km accuracy`
-        : `~${Math.round(fix.accuracyMeters)} m accuracy`
+        ? `~${(fix.accuracyMeters / 1000).toFixed(1)} km`
+        : `~${Math.round(fix.accuracyMeters)} m`
       : '';
-  const distKm =
-    fix ? haversineKm(fix.lat, fix.lng, DESTINATION.lat, DESTINATION.lng) : null;
+  const distKm = fix ? haversineKm(fix.lat, fix.lng, DESTINATION.lat, DESTINATION.lng) : null;
 
   return (
     <article
@@ -79,9 +86,7 @@ function ParticipantCard({ share, now, isOwn }) {
           <strong>{roleLabel}</strong>
           {isOwn ? <span className="dc-participant-you">YOU</span> : null}
         </span>
-        <span className={`dc-share-badge dc-share-badge--${share.status}`}>
-          {statusText}
-        </span>
+        <span className={`dc-share-badge dc-share-badge--${share.status}`}>{statusText}</span>
       </div>
 
       {share.checkIn && CHECK_IN_LABELS[share.checkIn] ? (
@@ -108,20 +113,46 @@ function ParticipantCard({ share, now, isOwn }) {
           {Number.isFinite(distKm) ? (
             <div>
               <dt>To cinema</dt>
-              <dd>~{distKm.toFixed(1)} km straight-line</dd>
+              <dd>~{distKm.toFixed(1)} km</dd>
             </div>
           ) : null}
         </dl>
       ) : (
         <p className="dc-participant-empty">
           {share.status === 'waiting'
-            ? 'Naka-on ang sharing window; naghihintay pa ng unang location fix.'
+            ? 'Naghihintay ng unang location fix.'
             : share.status === 'no-recent-update'
-              ? 'Walang bagong update sa nakalipas na 30 minuto — tinanggal na ang lumang point.'
+              ? 'Walang update sa nakalipas na 30 minuto.'
               : 'Walang naka-share na location ngayon.'}
         </p>
       )}
     </article>
+  );
+}
+
+function CityscapeCard({ artFailed, setArtFailed, compact = false }) {
+  return (
+    <figure className={`dc-journey-figure${compact ? ' is-compact' : ''}${artFailed ? ' is-fallback' : ''}`}>
+      {!artFailed ? (
+        <picture className="dc-journey-picture">
+          <source media="(min-width: 768px)" srcSet={CITYSCAPE_DESKTOP} width={1672} height={941} />
+          <img
+            src={CITYSCAPE_MOBILE}
+            width={941}
+            height={941}
+            alt="Original emerald-and-gold architectural illustration of two bridges converging toward a sunlit citadel"
+            loading="eager"
+            decoding="async"
+            className="dc-journey-img"
+            onError={() => setArtFailed(true)}
+          />
+        </picture>
+      ) : (
+        <div className="dc-journey-art-fallback" aria-hidden="true" />
+      )}
+      <div className="dc-journey-vignette" aria-hidden="true" />
+      <figcaption className="dc-journey-caption">An imagined convergence — not a map.</figcaption>
+    </figure>
   );
 }
 
@@ -131,17 +162,55 @@ function JourneyPanelView({
   headingRef = null,
   headingLevel = 'h2',
   onGoToScene = null,
+  viewport = null,
 }) {
   const [artFailed, setArtFailed] = useState(false);
   const [inviteCode, setInviteCode] = useState('');
   const [acceptPrivateView, setAcceptPrivateView] = useState(false);
   const [durationMinutes, setDurationMinutes] = useState(240);
   const [notNowDismissed, setNotNowDismissed] = useState(false);
+  const [unauthTab, setUnauthTab] = useState('access'); // 'access' | 'art'
+  const [signInStep, setSignInStep] = useState(0); // 0 = code, 1 = agree (only used at large font / short height)
+  const [roomTab, setRoomTab] = useState('map'); // 'map' | 'status' | 'share'
+  const [statusIndex, setStatusIndex] = useState(0);
+  const [consentPage, setConsentPage] = useState(0);
+
+  const stageW = viewport?.stageWidth || 900;
+  const stageH = viewport?.stageHeight || 620;
+  const fontSize = viewport?.rootFontSize || 16;
+  const fontScale = fontSize / 16;
+  const keyboardOpen = Boolean(viewport?.keyboardOpen);
+
+  const isWideSplit = stageW >= 900 && stageH >= 460 && !keyboardOpen && fontScale <= 1.25;
+  const isCompactAuth = stageH < 430 || fontScale >= 1.6;
+  const showSingleStatusCard = stageH < 500 || fontScale >= 1.45 || stageW < 360;
+  const sideBySideRoom = stageW >= 1040 && stageH >= 520 && fontScale <= 1.2;
 
   const destinationTime = String(event.showtimeLabel || '2:45 PM PHT')
     .replace(/\s*PHT$/i, '')
     .trim();
   const destinationLine = `${event.venue} · ${event.cinema} · ${destinationTime}`;
+
+  const consentPages = useMemo(() => {
+    const budget = computeCharBudget({
+      boxWidth: Math.min(stageW - 64, 680),
+      boxHeight: Math.max(120, stageH - 280),
+      fontSizePx: fontSize,
+      lineHeight: 1.5,
+      scaleFactor: 0.88,
+    });
+    return splitTextIntoPages(CONSENT_PARAGRAPHS, budget);
+  }, [stageW, stageH, fontSize]);
+
+  useEffect(() => {
+    if (consentPage > consentPages.length) setConsentPage(consentPages.length);
+  }, [consentPage, consentPages.length]);
+
+  useEffect(() => {
+    if (journey.session?.own && roomTab === 'share') {
+      setConsentPage(0);
+    }
+  }, [journey.session?.own, roomTab]);
 
   const handleSignIn = async e => {
     e.preventDefault();
@@ -149,6 +218,7 @@ function JourneyPanelView({
     if (!acceptPrivateView || !trimmed || journey.busy) return;
     await journey.signIn(trimmed);
     setInviteCode('');
+    setSignInStep(0);
   };
 
   const handleStartSharing = async () => {
@@ -157,7 +227,7 @@ function JourneyPanelView({
     await journey.start(Number(durationMinutes));
   };
 
-  const renderSceneJump = (sceneId, label, className = 'dc-btn dc-btn--gold-ghost') => {
+  const renderSceneJump = (sceneId, label, className = 'dc-btn dc-btn--gold-ghost dc-btn--sm') => {
     if (onGoToScene) {
       return (
         <button type="button" className={className} onClick={() => onGoToScene(sceneId)}>
@@ -176,7 +246,6 @@ function JourneyPanelView({
     ? journey.shares.find(s => s.role === journey.session.role)
     : null;
   const ownRoleLabel = journey.session?.role === 'chico' ? 'CHICOOO' : 'CHICAAAA';
-  const partnerRoleLabel = journey.session?.role === 'chico' ? 'CHICAAAA' : 'CHICOOO';
   const ownEndTime = journey.session?.own?.expiresAt
     ? formatManilaTime(journey.session.own.expiresAt)
     : '';
@@ -186,88 +255,109 @@ function JourneyPanelView({
     ['needs-click', 'timeout', 'unavailable'].includes(journey.permissionState);
 
   const HeadingTag = headingLevel === 'h1' ? 'h1' : 'h2';
+  const activeStatusShare = journey.shares[Math.min(statusIndex, Math.max(0, journey.shares.length - 1))];
 
   return (
     <section
       id="journey"
-      className="dc-section dc-journey-section"
+      className={`dc-journey-view${isWideSplit ? ' is-wide' : ''}${keyboardOpen ? ' is-kbd' : ''}`}
       aria-labelledby="dc-journey-heading"
     >
-      <div className="dc-container">
-        <div className="dc-journey-intro-grid">
-          <figure className={`dc-journey-figure${artFailed ? ' is-fallback' : ''}`}>
-            {!artFailed ? (
-              <picture className="dc-journey-picture">
-                <source
-                  media="(min-width: 768px)"
-                  srcSet={CITYSCAPE_DESKTOP}
-                  width={1672}
-                  height={941}
-                />
-                <img
-                  src={CITYSCAPE_MOBILE}
-                  width={941}
-                  height={941}
-                  alt="Original emerald-and-gold architectural illustration of two bridges converging toward a sunlit citadel"
-                  loading="lazy"
-                  decoding="async"
-                  className="dc-journey-img"
-                  onError={() => setArtFailed(true)}
-                />
-              </picture>
-            ) : (
-              <div className="dc-journey-art-fallback" aria-hidden="true" />
-            )}
-            <div className="dc-journey-vignette" aria-hidden="true" />
-            <figcaption className="dc-journey-caption">
-              An imagined convergence — not a map.
-            </figcaption>
-          </figure>
+      <div className="dc-journey-head">
+        <div className="dc-journey-head-text">
+          <HeadingTag
+            id="dc-journey-heading"
+            ref={headingRef}
+            tabIndex={headingRef ? -1 : undefined}
+            className="dc-journey-heading"
+          >
+            OUR JOURNEY
+          </HeadingTag>
+          {!keyboardOpen && fontScale < 1.6 ? (
+            <p className="dc-journey-sub">{destinationLine}</p>
+          ) : null}
         </div>
 
-        <div className="dc-journey-card">
-          <div className="dc-journey-card-head">
-            <p className="dc-eyebrow dc-eyebrow--gold">TWO PEOPLE · PRIVATE ROOM</p>
-            <HeadingTag
-              id="dc-journey-heading"
-              ref={headingRef}
-              tabIndex={headingRef ? -1 : undefined}
-              className="dc-section-title dc-journey-title"
+        {journey.capability === 'ready' && !journey.session && !isWideSplit && !keyboardOpen ? (
+          <div className="dc-subtabs" role="tablist" aria-label="Journey preview views">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={unauthTab === 'access'}
+              className={`dc-subtab${unauthTab === 'access' ? ' is-active' : ''}`}
+              onClick={() => setUnauthTab('access')}
             >
-              OUR JOURNEY
-            </HeadingTag>
-            <p className="dc-journey-subtitle">Two people. One destination.</p>
+              Access
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={unauthTab === 'art'}
+              className={`dc-subtab${unauthTab === 'art' ? ' is-active' : ''}`}
+              onClick={() => setUnauthTab('art')}
+            >
+              Scene Art
+            </button>
           </div>
+        ) : null}
 
-          <div className="dc-journey-destination" role="group" aria-label="Planned destination">
-            <span className="dc-journey-dest-label">DESTINATION</span>
-            <span className="dc-journey-dest-value">{destinationLine}</span>
+        {journey.capability === 'ready' && journey.session ? (
+          <div className="dc-room-head-controls">
+            <span className={`dc-identity-pill dc-identity-pill--${journey.session.role}`}>
+              <span
+                className={`dc-participant-glyph dc-participant-glyph--${journey.session.role}`}
+                aria-hidden="true"
+              />
+              {ownRoleLabel}
+            </span>
+            <button
+              type="button"
+              className="dc-btn dc-btn--gold-ghost dc-btn--sm"
+              onClick={journey.logout}
+              disabled={journey.busy}
+            >
+              Sign Out
+            </button>
           </div>
+        ) : null}
+      </div>
 
-          {journey.error ? (
-            <p className="dc-journey-alert" role="alert">
-              {journey.error}
+      {journey.error ? (
+        <p className="dc-journey-alert" role="alert">
+          {journey.error}
+        </p>
+      ) : null}
+
+      {/* Loading State */}
+      {journey.capability === 'loading' ? (
+        <div className={`dc-journey-body${isWideSplit ? ' dc-journey-body--split' : ''}`}>
+          {isWideSplit ? (
+            <CityscapeCard artFailed={artFailed} setArtFailed={setArtFailed} />
+          ) : null}
+          <div className="dc-journey-panel" role="status">
+            <p className="dc-journey-status-pill">
+              <span className="dc-journey-status-dot" aria-hidden="true" />
+              Checking private journey…
             </p>
-          ) : null}
-
-          {journey.capability === 'loading' ? (
-            <div className="dc-journey-state-box" role="status">
-              <p className="dc-journey-status-pill">
-                <span className="dc-journey-status-dot" aria-hidden="true" />
-                Checking private journey availability…
-              </p>
-              <p className="dc-journey-copy-text">
-                The countdown and letter remain open while we check private sharing.
-              </p>
-              <div className="dc-journey-links">
-                {renderSceneJump('clocks', 'Back to Clocks')}
-                {renderSceneJump('letter', 'Read the Letter')}
-              </div>
+            <p className="dc-journey-copy-text">
+              The countdown and letter remain open while we check private sharing.
+            </p>
+            <div className="dc-journey-links">
+              {renderSceneJump('clocks', 'Clocks')}
+              {renderSceneJump('letter', 'Letter')}
             </div>
-          ) : null}
+          </div>
+        </div>
+      ) : null}
 
-          {journey.capability === 'unavailable' ? (
-            <div className="dc-journey-state-box">
+      {/* Unavailable State */}
+      {journey.capability === 'unavailable' ? (
+        <div className={`dc-journey-body${isWideSplit ? ' dc-journey-body--split' : ''}`}>
+          {isWideSplit || (!isCompactAuth && unauthTab === 'art') ? (
+            <CityscapeCard artFailed={artFailed} setArtFailed={setArtFailed} />
+          ) : null}
+          {isWideSplit || unauthTab !== 'art' ? (
+            <div className="dc-journey-panel">
               <p className="dc-journey-status-pill">
                 <span className="dc-journey-status-dot" aria-hidden="true" />
                 Private sharing is not ready yet.
@@ -277,120 +367,230 @@ function JourneyPanelView({
                 two verified accounts are connected.
               </p>
               <div className="dc-journey-links">
-                <button type="button" className="dc-btn dc-btn--emerald" onClick={journey.retry}>
+                <button
+                  type="button"
+                  className="dc-btn dc-btn--emerald dc-btn--sm"
+                  onClick={journey.retry}
+                >
                   Retry
                 </button>
-                <Link to={event.plannerHref} className="dc-btn dc-btn--gold-ghost">
-                  Movie Date Planner
+                <Link to={event.plannerHref} className="dc-btn dc-btn--gold-ghost dc-btn--sm">
+                  Planner
                 </Link>
-                <a href={event.calendarHref} className="dc-btn dc-btn--gold-ghost">
-                  Shared Date Calendar
-                </a>
+                {renderSceneJump('letter', 'Skip to Letter')}
               </div>
             </div>
           ) : null}
+        </div>
+      ) : null}
 
-          {journey.capability === 'ready' && !journey.session ? (
-            <form className="dc-journey-signin" onSubmit={handleSignIn} noValidate>
-              <p className="dc-journey-copy-text">
-                Enter the separate one-time private invitation provided by Chico to open our
-                private room. Never paste your invitation code in a public URL. Sign-in does not
-                request GPS or start sharing.
-              </p>
+      {/* Unauthenticated Sign-In View */}
+      {journey.capability === 'ready' && !journey.session ? (
+        <div className={`dc-journey-body${isWideSplit ? ' dc-journey-body--split' : ''}`}>
+          {isWideSplit || (unauthTab === 'art' && !keyboardOpen) ? (
+            <CityscapeCard artFailed={artFailed} setArtFailed={setArtFailed} compact={!isWideSplit} />
+          ) : null}
 
-              <label className="dc-field" htmlFor="dc-invite-code">
-                <span className="dc-field-label">Private invitation code</span>
-                <input
-                  id="dc-invite-code"
-                  type="password"
-                  autoComplete="one-time-code"
-                  className="dc-input"
-                  value={inviteCode}
-                  onChange={e => setInviteCode(e.target.value)}
-                  placeholder="Enter your one-time invitation code"
-                  required
-                />
-              </label>
+          {isWideSplit || unauthTab === 'access' || keyboardOpen ? (
+            <form className="dc-journey-panel dc-journey-signin" onSubmit={handleSignIn} noValidate>
+              {!keyboardOpen && fontScale < 1.35 ? (
+                <p className="dc-journey-copy-text dc-journey-copy-text--tight">
+                  One-time private invitation code from Chico. Sign-in does not request GPS.
+                </p>
+              ) : null}
 
-              <label className="dc-checkbox-label" htmlFor="dc-accept-private-view">
-                <input
-                  id="dc-accept-private-view"
-                  type="checkbox"
-                  checked={acceptPrivateView}
-                  onChange={e => setAcceptPrivateView(e.target.checked)}
-                />
-                <span>
-                  I agree to open this private journey room with exactly the other invited
-                  participant.
-                </span>
-              </label>
+              {!isCompactAuth || signInStep === 0 ? (
+                <label className="dc-field" htmlFor="dc-invite-code">
+                  <span className="dc-field-label">Private invitation code</span>
+                  <input
+                    id="dc-invite-code"
+                    type="password"
+                    autoComplete="one-time-code"
+                    className="dc-input"
+                    value={inviteCode}
+                    onChange={e => setInviteCode(e.target.value)}
+                    placeholder="Enter invitation code"
+                    required
+                  />
+                </label>
+              ) : null}
+
+              {!isCompactAuth || signInStep === 1 ? (
+                <label className="dc-checkbox-label" htmlFor="dc-accept-private-view">
+                  <input
+                    id="dc-accept-private-view"
+                    type="checkbox"
+                    checked={acceptPrivateView}
+                    onChange={e => setAcceptPrivateView(e.target.checked)}
+                  />
+                  <span>
+                    I agree to open this private journey room with exactly the other invited
+                    participant.
+                  </span>
+                </label>
+              ) : null}
 
               <div className="dc-journey-links">
-                <button
-                  type="submit"
-                  className="dc-btn dc-btn--emerald"
-                  disabled={!acceptPrivateView || !inviteCode.trim() || journey.busy}
-                >
-                  {journey.busy ? 'Signing in…' : 'Sign In'}
-                </button>
-                {renderSceneJump('letter', 'Skip to Letter →')}
+                {isCompactAuth && signInStep === 0 ? (
+                  <button
+                    type="button"
+                    className="dc-btn dc-btn--emerald dc-btn--sm"
+                    disabled={!inviteCode.trim()}
+                    onClick={() => setSignInStep(1)}
+                  >
+                    Continue →
+                  </button>
+                ) : null}
+                {isCompactAuth && signInStep === 1 ? (
+                  <button
+                    type="button"
+                    className="dc-btn dc-btn--gold-ghost dc-btn--sm"
+                    onClick={() => setSignInStep(0)}
+                  >
+                    ← Code
+                  </button>
+                ) : null}
+                {!isCompactAuth || signInStep === 1 ? (
+                  <button
+                    type="submit"
+                    className="dc-btn dc-btn--emerald dc-btn--sm"
+                    disabled={!acceptPrivateView || !inviteCode.trim() || journey.busy}
+                  >
+                    {journey.busy ? 'Signing in…' : 'Sign In'}
+                  </button>
+                ) : null}
+                {!keyboardOpen ? renderSceneJump('letter', 'Skip to Letter') : null}
               </div>
             </form>
           ) : null}
+        </div>
+      ) : null}
 
-          {journey.capability === 'ready' && journey.session ? (
-            <div className="dc-journey-room">
-              <div className="dc-room-topbar">
-                <span className={`dc-identity-pill dc-identity-pill--${journey.session.role}`}>
-                  <span
-                    className={`dc-participant-glyph dc-participant-glyph--${journey.session.role}`}
-                    aria-hidden="true"
-                  />
-                  Signed in as {ownRoleLabel}
-                </span>
+      {/* Authenticated Room — Focused Named Views (Map / Status / Share) */}
+      {journey.capability === 'ready' && journey.session ? (
+        <div className="dc-journey-room">
+          <div className="dc-subtabs" role="tablist" aria-label="Private journey views">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={roomTab === 'map'}
+              className={`dc-subtab${roomTab === 'map' ? ' is-active' : ''}`}
+              onClick={() => setRoomTab('map')}
+            >
+              Map
+            </button>
+            {!sideBySideRoom ? (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={roomTab === 'status'}
+                className={`dc-subtab${roomTab === 'status' ? ' is-active' : ''}`}
+                onClick={() => setRoomTab('status')}
+              >
+                Status
+              </button>
+            ) : null}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={roomTab === 'share'}
+              className={`dc-subtab${roomTab === 'share' ? ' is-active' : ''}`}
+              onClick={() => setRoomTab('share')}
+            >
+              Share
+            </button>
+          </div>
 
-                <button
-                  type="button"
-                  className="dc-btn dc-btn--gold-ghost dc-btn--sm"
-                  onClick={journey.logout}
-                  disabled={journey.busy}
+          {roomTab === 'map' ? (
+            <div className={`dc-room-map-layout${sideBySideRoom ? ' is-split' : ''}`}>
+              <div className="dc-room-map-wrap">
+                <Suspense
+                  fallback={
+                    <div className="dc-map-fallback" role="status">
+                      <p className="dc-map-fallback-copy">Loading regional map…</p>
+                    </div>
+                  }
                 >
-                  Sign Out
-                </button>
+                  <JourneyMap shares={journey.shares} now={journey.now} />
+                </Suspense>
               </div>
+              {sideBySideRoom ? (
+                <div className="dc-room-side-status" aria-label="Participant sharing status cards">
+                  {journey.shares.map(share => (
+                    <ParticipantCard
+                      key={share.role}
+                      share={share}
+                      now={journey.now}
+                      isOwn={share.role === journey.session.role}
+                    />
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
 
-              <div className="dc-disclosure-box">
-                <p>
-                  <strong>Optional sharing disclosure:</strong> Only {partnerRoleLabel} may view
-                  your latest location, accuracy, and update time — no route history is stored.
-                  Live updates run only while this page is visible and browser permission remains
-                  granted, and resume automatically inside your chosen unexpired window.
-                </p>
-                <p>
-                  Sharing ends automatically by December 23, 2026 at 11:59 PM PHT. On temporary
-                  disconnection, a coarse (~1 km) <strong>LAST KNOWN — NOT LIVE</strong> point may
-                  be shown for up to 30 minutes before removal. Tapping Stop Sharing or revoking
-                  permission deletes your point immediately; if offline, remote removal finishes
-                  once reconnected or within the 30-minute fallback expiry. Map roads are served
-                  locally — no coordinates are sent to external map providers.
-                </p>
-              </div>
+          {roomTab === 'status' && !sideBySideRoom ? (
+            <div className="dc-journey-panel dc-status-view">
+              {showSingleStatusCard && activeStatusShare ? (
+                <>
+                  <ParticipantCard
+                    share={activeStatusShare}
+                    now={journey.now}
+                    isOwn={activeStatusShare.role === journey.session.role}
+                  />
+                  {journey.shares.length > 1 ? (
+                    <div className="dc-journey-links">
+                      <button
+                        type="button"
+                        className="dc-btn dc-btn--gold-ghost dc-btn--sm"
+                        onClick={() =>
+                          setStatusIndex(i => (i - 1 + journey.shares.length) % journey.shares.length)
+                        }
+                      >
+                        ← Previous
+                      </button>
+                      <button
+                        type="button"
+                        className="dc-btn dc-btn--gold-ghost dc-btn--sm"
+                        onClick={() => setStatusIndex(i => (i + 1) % journey.shares.length)}
+                      >
+                        Next →
+                      </button>
+                    </div>
+                  ) : null}
+                </>
+              ) : (
+                <div className="dc-participant-grid" aria-label="Participant sharing status cards">
+                  {journey.shares.map(share => (
+                    <ParticipantCard
+                      key={share.role}
+                      share={share}
+                      now={journey.now}
+                      isOwn={share.role === journey.session.role}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : null}
 
+          {roomTab === 'share' ? (
+            <div className="dc-journey-panel dc-share-view">
               {journey.session.own ? (
-                <div className="dc-active-lease">
+                <>
                   <div className="dc-active-lease-head">
                     <span className="dc-lease-time">
                       Sharing until <strong>{ownEndTime} PHT</strong>
                     </span>
                     <span className="dc-permission-pill">
-                      {PERMISSION_LABELS[journey.permissionState] || 'Sharing active'}
+                      {PERMISSION_LABELS[journey.permissionState] || 'Active'}
                     </span>
                   </div>
 
                   <div className="dc-active-lease-actions">
                     <button
                       type="button"
-                      className="dc-btn dc-btn--stop"
+                      className="dc-btn dc-btn--stop dc-btn--sm"
                       onClick={() => journey.stop()}
                       disabled={journey.busy}
                     >
@@ -399,20 +599,16 @@ function JourneyPanelView({
                     {needsManualResume ? (
                       <button
                         type="button"
-                        className="dc-btn dc-btn--emerald"
+                        className="dc-btn dc-btn--emerald dc-btn--sm"
                         onClick={journey.resume}
                       >
-                        Resume Sharing
+                        Resume
                       </button>
                     ) : null}
                   </div>
 
-                  <div
-                    className="dc-checkin-group"
-                    role="group"
-                    aria-label="Optional self-reported check-in"
-                  >
-                    <span className="dc-checkin-heading">Optional check-in (self-reported)</span>
+                  <div className="dc-checkin-group" role="group" aria-label="Self-reported check-in">
+                    <span className="dc-checkin-heading">Self-reported check-in</span>
                     <div className="dc-checkin-buttons">
                       {CHECK_IN_OPTIONS.map(option => {
                         const active = ownShare?.checkIn === option.value;
@@ -439,16 +635,52 @@ function JourneyPanelView({
                       ) : null}
                     </div>
                   </div>
-                </div>
-              ) : (
-                <div className="dc-consent-controls">
+                </>
+              ) : consentPage < consentPages.length ? (
+                <>
+                  <div className="dc-disclosure-box">
+                    {consentPages[consentPage].map((block, idx) => (
+                      <p key={idx}>{block.text}</p>
+                    ))}
+                  </div>
+                  <div className="dc-journey-links">
+                    {consentPage > 0 ? (
+                      <button
+                        type="button"
+                        className="dc-btn dc-btn--gold-ghost dc-btn--sm"
+                        onClick={() => setConsentPage(p => Math.max(0, p - 1))}
+                      >
+                        ← Back
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      className="dc-btn dc-btn--emerald dc-btn--sm"
+                      onClick={() => setConsentPage(p => p + 1)}
+                    >
+                      Continue →
+                    </button>
+                    <button
+                      type="button"
+                      className="dc-btn dc-btn--gold-ghost dc-btn--sm"
+                      onClick={() => setNotNowDismissed(true)}
+                    >
+                      Not Now
+                    </button>
+                  </div>
                   {notNowDismissed ? (
                     <p className="dc-not-now-note">
-                      Okay lang po! Hindi naka-on ang location sharing mo — pwede mo pa ring
-                      gamitin ang countdown, pass, at sulat kahit kailan.
+                      Okay lang po — hindi naka-on ang location sharing mo.
                     </p>
                   ) : null}
-
+                </>
+              ) : (
+                <>
+                  {notNowDismissed ? (
+                    <p className="dc-not-now-note">
+                      Okay lang po — hindi naka-on ang location sharing mo.
+                    </p>
+                  ) : null}
                   <div className="dc-duration-row">
                     <label htmlFor="dc-share-duration" className="dc-field-label">
                       Sharing duration
@@ -466,11 +698,17 @@ function JourneyPanelView({
                       ))}
                     </select>
                   </div>
-
                   <div className="dc-journey-links">
                     <button
                       type="button"
-                      className="dc-btn dc-btn--emerald"
+                      className="dc-btn dc-btn--gold-ghost dc-btn--sm"
+                      onClick={() => setConsentPage(Math.max(0, consentPages.length - 1))}
+                    >
+                      ← Disclosure
+                    </button>
+                    <button
+                      type="button"
+                      className="dc-btn dc-btn--emerald dc-btn--sm"
                       onClick={handleStartSharing}
                       disabled={journey.busy}
                     >
@@ -478,49 +716,18 @@ function JourneyPanelView({
                     </button>
                     <button
                       type="button"
-                      className="dc-btn dc-btn--gold-ghost"
+                      className="dc-btn dc-btn--gold-ghost dc-btn--sm"
                       onClick={() => setNotNowDismissed(true)}
                     >
                       NOT NOW
                     </button>
                   </div>
-                </div>
+                </>
               )}
-
-              <div className="dc-participant-grid" aria-label="Participant sharing status cards">
-                {journey.shares.map(share => (
-                  <ParticipantCard
-                    key={share.role}
-                    share={share}
-                    now={journey.now}
-                    isOwn={share.role === journey.session.role}
-                  />
-                ))}
-              </div>
-
-              <Suspense
-                fallback={
-                  <div className="dc-map-fallback" role="status">
-                    <p className="dc-map-fallback-copy">Loading interactive regional map…</p>
-                  </div>
-                }
-              >
-                <JourneyMap shares={journey.shares} now={journey.now} />
-              </Suspense>
-
-              <div className="dc-journey-links">
-                <Link to={event.plannerHref} className="dc-btn dc-btn--gold-ghost">
-                  Movie Date Planner
-                </Link>
-                <a href={event.calendarHref} className="dc-btn dc-btn--gold-ghost">
-                  Shared Date Calendar
-                </a>
-                {renderSceneJump('letter', 'Continue to Letter →')}
-              </div>
             </div>
           ) : null}
         </div>
-      </div>
+      ) : null}
     </section>
   );
 }

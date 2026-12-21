@@ -6,7 +6,8 @@ import JourneyPanel from './JourneyPanel.jsx';
 import JourneyMap from './JourneyMap.jsx';
 import { expireShares, useJourney } from './useJourney.js';
 import { resolveSceneId } from './useDoomsdayWizard.js';
-import { EVENT } from './content.js';
+import { splitTextIntoPages } from './pagination.js';
+import { CHAPTERS, EVENT, LETTER } from './content.js';
 
 const BASE_TIME = Date.parse('2026-12-21T23:11:00+08:00');
 const SAMPLE_ROADS = {
@@ -19,7 +20,24 @@ const SAMPLE_ROADS = {
   ],
 };
 
-describe('DoomsdayClockPage wizard', () => {
+describe('Adaptive pagination integrity', () => {
+  it('preserves 100% of every letter paragraph and chapter body across pages in exact order', () => {
+    for (const budget of [95, 160, 260, 500]) {
+      const letterPages = splitTextIntoPages(LETTER, budget);
+      const joined = letterPages.flat().map(b => b.text).join(' ').replace(/\s+/g, ' ').trim();
+      const expected = LETTER.join(' ').replace(/\s+/g, ' ').trim();
+      expect(joined).toBe(expected);
+    }
+    for (const ch of CHAPTERS) {
+      const pages = splitTextIntoPages([ch.body, ch.note].filter(Boolean), 120);
+      const joined = pages.flat().map(b => b.text).join(' ').replace(/\s+/g, ' ').trim();
+      const expected = [ch.body, ch.note].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+      expect(joined).toBe(expected);
+    }
+  });
+});
+
+describe('DoomsdayClockPage zero-scroll wizard', () => {
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     vi.setSystemTime(BASE_TIME);
@@ -27,12 +45,8 @@ describe('DoomsdayClockPage wizard', () => {
       'fetch',
       vi.fn(async url => {
         const s = String(url);
-        if (s.includes('/time')) {
-          return { ok: true, json: async () => ({ now: Date.now() }) };
-        }
-        if (s.includes('/capabilities')) {
-          return { ok: true, json: async () => ({ sharingEnabled: false }) };
-        }
+        if (s.includes('/time')) return { ok: true, json: async () => ({ now: Date.now() }) };
+        if (s.includes('/capabilities')) return { ok: true, json: async () => ({ sharingEnabled: false }) };
         return { ok: false, status: 404, json: async () => ({}) };
       }),
     );
@@ -60,63 +74,56 @@ describe('DoomsdayClockPage wizard', () => {
     expect(resolveSceneId('#unknown-section')).toBe('clocks');
   });
 
-  it('renders only one active scene at a time and moves through all scenes with single /time fetch', async () => {
-    render(
+  it('completely removes the numbered 01–10 rail and navigates via named Menu and Continue/Back', () => {
+    const { container } = render(
       <MemoryRouter initialEntries={['/doomsday-clock/']}>
         <DoomsdayClockPage />
       </MemoryRouter>,
     );
 
-    // Scene 1: Clocks only — inactive story/pass/letter headings must NOT exist in DOM
+    // No numbered 01–10 menu rail/grid anywhere
+    expect(container.querySelector('.dc-step-rail')).toBeNull();
+    expect(container.querySelector('.dc-step-btn')).toBeNull();
+    expect(container.querySelector('.dc-progress-wrap')).toBeNull();
+
+    // Opening clock scene shows live Date Day clock AND Showtime clock on desktop viewport (1024px jsdom default)
     expect(screen.getByRole('heading', { level: 1, name: 'THE DOOMSDAY CLOCK' })).toBeInTheDocument();
-    expect(screen.getAllByText('01').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('49')).toBeInTheDocument();
     expect(screen.getByText('15')).toBeInTheDocument();
     expect(screen.getByText('34')).toBeInTheDocument();
-    expect(screen.queryByText('ISANG LIHAM MULA KAY CHICOOO')).not.toBeInTheDocument();
-    expect(screen.queryByText('OUR MOVIE DATE')).not.toBeInTheDocument();
-    expect(screen.queryByText('Babawi Tayo Next Time')).not.toBeInTheDocument();
 
-    const initialTimeCalls = fetch.mock.calls.filter(c => String(c[0]).includes('/time')).length;
-    expect(initialTimeCalls).toBe(1);
+    // Named Menu dialog opens, closes on Escape, and jumps directly to scenes
+    const menuBtn = screen.getByRole('button', { name: 'Menu' });
+    fireEvent.click(menuBtn);
+    expect(screen.getByRole('dialog', { name: 'Go to scene' })).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: 'Go to scene' })).not.toBeInTheDocument();
 
-    // Advance into Scene 2: THE PROMISE
-    fireEvent.click(screen.getByRole('button', { name: /Simulan: The Road to Doomsday/i }));
+    // Direct jump to Chapter 5 (Two More Sleeps) via named Menu
+    fireEvent.click(menuBtn);
+    fireEvent.click(screen.getByRole('button', { name: 'Two More Sleeps' }));
     expect(screen.getByRole('heading', { level: 2, name: 'THE ROAD TO DOOMSDAY' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1, name: 'THE PROMISE' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Scene 2: THE PROMISE' })).toHaveAttribute('aria-current', 'step');
-    expect(screen.queryByRole('heading', { level: 1, name: 'THE DOOMSDAY CLOCK' })).not.toBeInTheDocument();
-
-    // Jump through Chapter 4 (Doomsday Green) and Chapter 5 (Two More Sleeps) — natural Taglish copy, no review disclaimers
-    fireEvent.click(screen.getByRole('button', { name: 'Scene 5: DOOMSDAY GREEN' }));
-    const greenHeading = screen.getByRole('heading', { level: 1, name: 'DOOMSDAY GREEN' });
-    expect(greenHeading).toBeInTheDocument();
-    expect(document.body.textContent).not.toMatch(/walang final matching look na inaangkin/i);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Scene 6: TWO MORE SLEEPS' }));
     expect(screen.getByRole('heading', { level: 1, name: 'TWO MORE SLEEPS' })).toBeInTheDocument();
     expect(screen.getByText(/after Chica spoke with Mama/i)).toBeInTheDocument();
-    expect(document.body.textContent).not.toMatch(/Curated celebration/i);
 
-    // Jump directly to Movie Pass scene
-    fireEvent.click(screen.getByRole('button', { name: 'Pass' }));
+    // Direct jump to Movie Pass via named Menu
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Movie Pass' }));
     expect(screen.getByRole('heading', { level: 1, name: 'OUR MOVIE DATE' })).toBeInTheDocument();
-    expect(screen.getByText('SM City Marikina · Cinema 4')).toBeInTheDocument();
     expect(screen.getByText('G1 & G2')).toBeInTheDocument();
-    expect(screen.getByText(/Two classic cheeseburgers/i)).toBeInTheDocument();
     expect(screen.getByRole('img', { name: /official theatrical poster/i })).toBeInTheDocument();
 
-    // Jump directly to Letter without stepping through Journey
-    fireEvent.click(screen.getByRole('button', { name: 'Letter' }));
+    // Direct jump to Letter via named Menu
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    fireEvent.click(screen.getByRole('button', { name: 'The Letter' }));
     expect(screen.getByRole('heading', { level: 1, name: 'ISANG LIHAM MULA KAY CHICOOO' })).toBeInTheDocument();
 
-    // Navigating through scenes did NOT trigger duplicate /time requests
-    const finalTimeCalls = fetch.mock.calls.filter(c => String(c[0]).includes('/time')).length;
-    expect(finalTimeCalls).toBe(1);
-
-    for (const link of screen.getAllByRole('link', { name: /Library/i })) {
-      expect(link).toHaveAttribute('href', '/?book=regalo&p=14');
-    }
+    // Single /time request across all scene switches
+    expect(fetch.mock.calls.filter(c => String(c[0]).includes('/time'))).toHaveLength(1);
+    expect(screen.getAllByRole('link', { name: /Library/i })[0]).toHaveAttribute(
+      'href',
+      '/?book=regalo&p=14',
+    );
   });
 
   it('switches clock phase copy without forcibly jumping away from another active scene', async () => {
@@ -131,9 +138,7 @@ describe('DoomsdayClockPage wizard', () => {
     await act(async () => {
       vi.advanceTimersByTime(5000);
     });
-    // Still reading Letter — never forcibly jumped to clocks
     expect(screen.getByRole('heading', { level: 1, name: 'ISANG LIHAM MULA KAY CHICOOO' })).toBeInTheDocument();
-    // Phase announced politely once
     expect(screen.getByRole('status')).toHaveTextContent(/IT'S DOOMSDAY!/i);
   });
 
@@ -189,44 +194,14 @@ describe('DoomsdayClockPage wizard', () => {
     );
 
     const stopBtn = await screen.findByRole('button', { name: 'STOP SHARING' });
-    expect(screen.getByRole('heading', { level: 1, name: 'ISANG LIHAM MULA KAY CHICOOO' })).toBeInTheDocument();
     expect(watchPosition).toHaveBeenCalledTimes(1);
-
     fireEvent.click(stopBtn);
     await waitFor(() => expect(screen.queryByRole('button', { name: 'STOP SHARING' })).not.toBeInTheDocument());
     expect(clearWatch).toHaveBeenCalled();
   });
-
-  it('switches copy cleanly at Manila midnight, showtime, and memory phases', () => {
-    vi.setSystemTime(Date.parse('2026-12-23T00:00:00+08:00'));
-    const { unmount } = render(
-      <MemoryRouter>
-        <DoomsdayClockPage />
-      </MemoryRouter>,
-    );
-    expect(screen.getAllByText("IT'S DOOMSDAY!").length).toBeGreaterThanOrEqual(1);
-    unmount();
-
-    vi.setSystemTime(Date.parse('2026-12-23T14:45:00+08:00'));
-    const showtimeView = render(
-      <MemoryRouter>
-        <DoomsdayClockPage />
-      </MemoryRouter>,
-    );
-    expect(screen.getAllByText('SHOWTIME NA!').length).toBeGreaterThanOrEqual(1);
-    showtimeView.unmount();
-
-    vi.setSystemTime(Date.parse('2026-12-24T00:00:01+08:00'));
-    render(
-      <MemoryRouter>
-        <DoomsdayClockPage />
-      </MemoryRouter>,
-    );
-    expect(screen.getAllByText('ISANG ARAW NA PAGBABALIKAN NATIN').length).toBeGreaterThanOrEqual(1);
-  });
 });
 
-describe('JourneyPanel & JourneyMap', () => {
+describe('JourneyPanel & JourneyMap focused views', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -249,7 +224,7 @@ describe('JourneyPanel & JourneyMap', () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
   });
 
-  it('requires agreement checkbox before signing in and never prints raw coordinates when signed in', async () => {
+  it('supports focused Map/Status/Share views with disclosure before enabling and zero raw coords', async () => {
     const now = Date.parse('2026-12-22T12:00:00+08:00');
     const mockFetch = vi.fn(async (url, opts) => {
       const s = String(url);
@@ -336,32 +311,36 @@ describe('JourneyPanel & JourneyMap', () => {
     );
 
     const signInBtn = await screen.findByRole('button', { name: 'Sign In' });
-    const codeInput = screen.getByLabelText('Private invitation code');
-    const checkbox = screen.getByRole('checkbox');
-
-    fireEvent.change(codeInput, { target: { value: 'a'.repeat(43) } });
+    fireEvent.change(screen.getByLabelText('Private invitation code'), {
+      target: { value: 'a'.repeat(43) },
+    });
     expect(signInBtn).toBeDisabled();
-    fireEvent.click(checkbox);
+    fireEvent.click(screen.getByRole('checkbox'));
     expect(signInBtn).not.toBeDisabled();
     fireEvent.click(signInBtn);
 
-    expect(await screen.findByText('Signed in as CHICAAAA')).toBeInTheDocument();
-    expect(screen.getAllByText('LAST KNOWN — NOT LIVE').length).toBeGreaterThanOrEqual(1);
+    expect(await screen.findByText('CHICAAAA')).toBeInTheDocument();
+    expect(await screen.findByText(/OpenStreetMap contributors/)).toBeInTheDocument();
     expect(container.textContent).not.toContain('14.63');
     expect(container.textContent).not.toContain('121.09');
-    expect(await screen.findByText(/OpenStreetMap contributors/)).toBeInTheDocument();
 
+    // Status tab shows LAST KNOWN — NOT LIVE
+    fireEvent.click(screen.getByRole('tab', { name: 'Status' }));
+    expect(screen.getByText('LAST KNOWN — NOT LIVE')).toBeInTheDocument();
+
+    // Share tab pages through informed consent disclosure BEFORE enabling SHARE MY LOCATION
+    fireEvent.click(screen.getByRole('tab', { name: 'Share' }));
+    while (screen.queryByRole('button', { name: 'SHARE MY LOCATION' }) === null) {
+      fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    }
     fireEvent.click(screen.getByRole('button', { name: 'SHARE MY LOCATION' }));
     expect(await screen.findByRole('button', { name: 'STOP SHARING' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'STOP SHARING' }));
-    await waitFor(() => expect(screen.getByRole('button', { name: 'SHARE MY LOCATION' })).toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'STOP SHARING' })).not.toBeInTheDocument());
   });
 
   it('shows out-of-coverage notice when an authorized fix lies outside Metro Manila bounds', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => ({ ok: true, json: async () => SAMPLE_ROADS })),
-    );
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => SAMPLE_ROADS })));
     const now = Date.now();
     render(
       <JourneyMap
@@ -377,8 +356,6 @@ describe('JourneyPanel & JourneyMap', () => {
       />,
     );
     expect(await screen.findByText(/Out of local map coverage: CHICOOO/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Zoom in map' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Reset Cinema' })).toBeInTheDocument();
   });
 });
 

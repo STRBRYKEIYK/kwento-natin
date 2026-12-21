@@ -24,3 +24,36 @@ VERIFICATION
 - `npm run build:firebase` & `npm run test:firebase`: passed (354 files, 119 MB).
 - Headless Chromium 8-mode audit (320×568, 375×812, 390×844, 430×932, 768×1024, 1440×900, 667×375 landscape, 390×844 at 130% font size): ALL_8_MODES_PASSED across all 10 scenes, Back/Forward, single `/time` fetch, global Stop Sharing from Letter, previous gifts, and zero raw coordinates.
 - Private research and one-time invitation codes remain strictly outside Git and Hosting.
+
+COMMIT 3 — ZERO-SCROLL 100dvh VIEWPORT-FIT REDESIGN & NUMBERED MENU REMOVAL
+- Completely removed the numbered `01–10` step-button rail/grid (`.dc-step-rail`, `.dc-step-btn`, `.dc-progress-wrap`, stacked category tabs) from mobile and desktop markup, CSS, and tests.
+- Replaced the chrome with a minimal sticky topbar (`← Library`, current named scene title, discreet named `Menu` overlay, hairline progress bar) and a compact bottom bar (`← Back` / `Letter` / `Continue →` / `Replay ↻`).
+- Refactored `.dc-page` into a finite `height: var(--dc-vvh, 100dvh)` shell using `visualViewport` tracking (`src/doomsday-clock/pagination.js`) so every scene, form, status view, and global `STOP SHARING` bar fits inside the visible viewport with zero vertical/horizontal page scrolling, zero nested text scrollboxes, zero `transform: scale`, and readable body text (`>= 16px`).
+- Clocks: dual Classic + Imperial dials side-by-side on generous desktop (`>= 920×460`, fontScale <= 1.25); explicit named `Date Day` / `Showtime` switch on compact screens; compact high-contrast timer mode on short landscape (`< 330px`) or enlarged text (`>= 1.55×`).
+- THE ROAD TO DOOMSDAY & Letter: adaptive pagination (`splitTextIntoPages`, `computeCharBudget`) splitting narrative/letter verbatim across consecutive pages with zero omissions, truncations, or mid-read word duplication. Adjusted budget calculation to reserve action-row height across every page, match `.dc-letter-body`'s actual `1.12rem` size, and wrap long uppercase words (`overflow-wrap: anywhere`) cleanly at 200% text.
+- OUR MOVIE DATE pass: side-by-side desktop layout; clean 3-tab `Poster` / `Details` / `Gifts` layout on mobile, short landscape, and enlarged text, with adaptive fact paging (1–2 facts per page when needed), horizontal landscape header, and uncropped official poster.
+- OUR JOURNEY (`src/doomsday-clock/JourneyPanel.jsx`): focused named views (`Access` / `Scene Art`, keyboard-safe 2-step Sign-In on short/enlarged viewports, authenticated `Map` / `Status` / `Share` tabs with paged informed consent disclosure BEFORE enabling location sharing, and single-card paging on compact `Status`).
+- Verification:
+  - `npx vitest run src/doomsday-clock/time.test.js src/doomsday-clock/DoomsdayClockPage.test.jsx`: 19/19 passed (plus earlier full 6-file run: 47/47 passed).
+  - `npm --prefix functions test`: 36/36 passed.
+  - `npm run build:firebase` & `npm run test:firebase`: passed (354 files, 119 MB).
+  - Repeatable headless Chromium audit (`node scripts/verify-doomsday-clock-viewport.mjs`): `ALL_16_MODES_VERTICAL_FIT_PASSED`:
+    - `320×568` PASS (steps=63)
+    - `360×640` PASS (steps=40)
+    - `375×667` PASS (steps=33)
+    - `390×844` PASS (steps=19)
+    - `430×932` PASS (steps=13)
+    - `667×375` landscape PASS (steps=80)
+    - `844×390` landscape PASS (steps=72)
+    - `768×1024` PASS (steps=11)
+    - `1024×768` PASS (steps=12)
+    - `1280×720` PASS (steps=12)
+    - `1366×768` PASS (steps=12)
+    - `1440×900` PASS (steps=11)
+    - `1920×1080` PASS (steps=11)
+    - `390×844` @ 130% text PASS (steps=19)
+    - `390×844` @ 200% text PASS (steps=64)
+    - `390×420` mobile keyboard simulation PASS
+  - Verified zero vertical/horizontal scroll, zero clipped cards, zero nested scrollers (outside intentional map pan surface), zero out-of-bounds or `<44px` controls, zero broken images, zero numbered rail, 100% verbatim chapter/letter text coverage in exact order, wheel scroll lock, named Menu navigation, and single `/time` fetch per viewport.
+- Operational note (separate from this presentation refactor): existing sessions created prior to `c47ff1e` retain their original 24-hour expiry window.
+- Private research, `.local-doomsday-clock/`, and one-time invitation codes remain strictly outside Git and Hosting.
