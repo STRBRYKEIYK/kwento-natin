@@ -90,6 +90,7 @@ describe('DoomsdayClockPage zero-scroll wizard', () => {
     const rootPage = container.querySelector('.dc-page');
     expect(rootPage).toHaveAttribute('data-realm', 'classic');
     expect(screen.getByRole('heading', { level: 1, name: 'THE DOOMSDAY CLOCK' })).toBeInTheDocument();
+    expect(screen.getAllByText('11').length).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText('49').length).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText('15').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('34').length).toBeGreaterThanOrEqual(1);
@@ -139,7 +140,7 @@ describe('DoomsdayClockPage zero-scroll wizard', () => {
   });
 
   it('switches clock phase copy without forcibly jumping away from another active scene', async () => {
-    vi.setSystemTime(Date.parse('2026-12-22T23:59:58+08:00'));
+    vi.setSystemTime(Date.parse('2026-12-23T10:59:58+08:00'));
     render(
       <MemoryRouter initialEntries={['/doomsday-clock/#letter']}>
         <DoomsdayClockPage />

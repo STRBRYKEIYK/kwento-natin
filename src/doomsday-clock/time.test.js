@@ -6,16 +6,16 @@ import { EVENT, CHAPTERS } from './content.js';
 describe('the two Manila event clocks', () => {
   it('shows the exact 11:11 reveal durations independently', () => {
     const state = clockState(Date.parse('2026-12-21T23:11:00+08:00'));
-    expect(state.day).toEqual({ days: 1, hours: 0, minutes: 49, seconds: 0, totalSeconds: 89340 });
+    expect(state.day).toEqual({ days: 1, hours: 11, minutes: 49, seconds: 0, totalSeconds: 128940 });
     expect(state.screening).toEqual({ days: 1, hours: 15, minutes: 34, seconds: 0, totalSeconds: 142440 });
     expect(state.phase).toBe('countdown');
   });
-  it('changes the first clock at Manila midnight and keeps the screening clock running', () => {
+  it('changes the first clock at Manila 11:00 AM and keeps the screening clock running', () => {
     expect(clockState(DAY_TARGET - 1000).day.totalSeconds).toBe(1);
     expect(clockState(DAY_TARGET - 1).phase).toBe('countdown');
     expect(clockState(DAY_TARGET).phase).toBe('date-day');
     expect(clockState(DAY_TARGET).day.totalSeconds).toBe(0);
-    expect(clockState(DAY_TARGET).screening).toMatchObject({ days: 0, hours: 14, minutes: 45, seconds: 0 });
+    expect(clockState(DAY_TARGET).screening).toMatchObject({ days: 0, hours: 3, minutes: 45, seconds: 0 });
   });
   it('clamps elapsed clocks and never asserts an actual arrival', () => {
     expect(clockState(SCREENING_TARGET - 1).phase).toBe('date-day');
@@ -24,7 +24,7 @@ describe('the two Manila event clocks', () => {
     expect(clockState(EVENT_END + 1).screening.totalSeconds).toBe(0);
   });
   it('uses explicit instants independent of the device timezone', () => {
-    expect(DAY_TARGET).toBe(Date.parse('2026-12-22T16:00:00Z'));
+    expect(DAY_TARGET).toBe(Date.parse('2026-12-23T03:00:00Z'));
     expect(SCREENING_TARGET).toBe(Date.parse(SHOWTIME));
     expect(EVENT.seats).toEqual(BOOKING.seats);
     expect(clockState(Date.parse('2026-12-21T10:11:00-05:00')).day).toEqual(clockState(Date.parse('2026-12-21T23:11:00+08:00')).day);

@@ -878,7 +878,7 @@ export default function DoomsdayClockPage() {
                   remaining={day}
                   desktopSrc={ASSETS.classicClockDesktop}
                   mobileSrc={ASSETS.classicClockMobile}
-                  apertureLabel="DEC 23 · 12:00 AM"
+                  apertureLabel="DEC 23 · 11:00 AM"
                   zeroTitle={classicZeroTitle}
                   zeroSubtitle="Dec 23 · Date Day"
                   compactMode={compactClockMode}
@@ -911,7 +911,7 @@ export default function DoomsdayClockPage() {
                   className={`dc-realm-tab dc-realm-tab--classic${clockTab === 'day' ? ' is-active' : ''}`}
                   onClick={() => handleClockRealmSelect('day')}
                 >
-                  <span className="dc-realm-name">Date Day · 12 AM</span>
+                  <span className="dc-realm-name">Date Day · 11 AM</span>
                   <RealmHudReadout remaining={day} zeroShort="DOOMSDAY!" />
                 </button>
                 <button
