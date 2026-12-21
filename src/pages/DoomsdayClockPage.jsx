@@ -383,7 +383,7 @@ export default function DoomsdayClockPage() {
   const [posterFailed, setPosterFailed] = useState(false);
   const prevPhaseRef = useRef(phase);
   const prevSceneRef = useRef(wizard.scene.id);
-  const prevSecRef = useRef(day.seconds);
+  const prevSecRef = useRef(day.totalSeconds);
 
   const activeChapter = wizard.scene.chapterId
     ? CHAPTERS.find(c => c.id === wizard.scene.chapterId) || null
@@ -406,7 +406,8 @@ export default function DoomsdayClockPage() {
               ? 'imperial'
               : 'classic';
 
-  const audio = useDoomsdayAudio(activeRealm);
+  const audio = useDoomsdayAudio(activeRealm, { isClockScene: wizard.scene.id === 'clocks' });
+  const activeTotalSeconds = clockTab === 'showtime' ? screening.totalSeconds : day.totalSeconds;
 
   const backHref = libraryHref('/doomsday-clock');
   const timeSourceLabel =
@@ -440,16 +441,16 @@ export default function DoomsdayClockPage() {
     }
   }, [phase, audio]);
 
-  // Subtle metallic chronometer tick ONLY when sound is enabled on Scene 1.
+  // Heavy echoing metronomic chronometer TICK / TOCK on Scene 1 when sound is enabled.
   useEffect(() => {
-    const currentSec = clockTab === 'showtime' ? screening.seconds : day.seconds;
+    const currentSec = clockTab === 'showtime' ? screening.totalSeconds : day.totalSeconds;
     if (currentSec !== prevSecRef.current) {
       prevSecRef.current = currentSec;
       if (wizard.scene.id === 'clocks' && currentSec >= 0) {
-        audio.playTick(clockTab === 'showtime' ? 'imperial' : 'classic');
+        audio.playTick(clockTab === 'showtime' ? 'imperial' : 'classic', currentSec);
       }
     }
-  }, [clockTab, day.seconds, screening.seconds, wizard.scene.id, audio]);
+  }, [clockTab, day.totalSeconds, screening.totalSeconds, wizard.scene.id, audio]);
 
   // Subtle forged-steel chime on scene transitions when sound is enabled.
   useEffect(() => {
@@ -732,7 +733,7 @@ export default function DoomsdayClockPage() {
                 className={`dc-chrome-btn dc-sound-btn${audio.enabled ? ' is-on' : ''}`}
                 aria-pressed={audio.enabled}
                 aria-label={audio.enabled ? 'Mute Doomsday ambience' : 'Enable Doomsday ambience'}
-                onClick={audio.toggle}
+                onClick={() => audio.toggle(activeTotalSeconds)}
               >
                 <SoundIcon enabled={audio.enabled} />
                 <span className="dc-sound-label">{audio.enabled ? 'Sound On' : 'Sound'}</span>

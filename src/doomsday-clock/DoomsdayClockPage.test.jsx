@@ -171,6 +171,11 @@ describe('DoomsdayClockPage zero-scroll wizard', () => {
       detune: makeParam(),
       gain: makeParam(),
       Q: makeParam(),
+      threshold: makeParam(),
+      knee: makeParam(),
+      ratio: makeParam(),
+      attack: makeParam(),
+      release: makeParam(),
       type: 'sine',
       buffer: null,
       loop: false,
@@ -180,14 +185,22 @@ describe('DoomsdayClockPage zero-scroll wizard', () => {
       this.state = 'suspended';
       this.sampleRate = 44100;
       this.destination = {};
-      this.resume = vi.fn(async () => {});
-      this.suspend = vi.fn(async () => {});
+      this.resume = vi.fn(async () => {
+        this.state = 'running';
+      });
+      this.suspend = vi.fn(async () => {
+        this.state = 'suspended';
+      });
       this.close = vi.fn(async () => {});
       this.createGain = vi.fn(makeNode);
       this.createOscillator = vi.fn(makeNode);
       this.createBiquadFilter = vi.fn(makeNode);
       this.createBufferSource = vi.fn(makeNode);
-      this.createBuffer = vi.fn(() => ({ getChannelData: () => new Float32Array(256) }));
+      this.createConvolver = vi.fn(makeNode);
+      this.createDynamicsCompressor = vi.fn(makeNode);
+      this.createBuffer = vi.fn((channels = 1, length = 256) => ({
+        getChannelData: () => new Float32Array(Math.min(length, 256)),
+      }));
     });
     vi.stubGlobal('AudioContext', MockAudioContext);
 
@@ -204,6 +217,12 @@ describe('DoomsdayClockPage zero-scroll wizard', () => {
     fireEvent.click(soundBtn);
     expect(soundBtn).toHaveAttribute('aria-pressed', 'true');
     expect(MockAudioContext).toHaveBeenCalledTimes(1);
+
+    // Advance 2 seconds to exercise alternating TICK / TOCK synthesis cleanly.
+    act(() => {
+      vi.advanceTimersByTime(2200);
+    });
+    expect(soundBtn).toHaveAttribute('aria-pressed', 'true');
 
     fireEvent.click(soundBtn);
     expect(soundBtn).toHaveAttribute('aria-pressed', 'false');

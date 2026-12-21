@@ -72,3 +72,10 @@ COMMIT 4 — FULL-BLEED AVENGERS: DOOMSDAY ATMOSPHERE, OFFICIAL POSTER & OPT-IN 
   - `node scripts/verify-doomsday-clock-viewport.mjs`: `ALL_16_MODES_VERTICAL_FIT_PASSED` (`320×568` 41 steps, `360×640` 26, `375×667` 24, `390×844` 17, `430×932` 13, `667×375` 71, `844×390` 47, `768×1024` 11, `1024×768` 12, `1280×720` 12, `1366×768` 12, `1440×900` 11, `1920×1080` 11, `390×844 @ 130%` 18, `390×844 @ 200%` 60, `390×420` keyboard).
   - Added `waitForVisibleImages` helper to `scripts/verify-doomsday-clock-viewport.mjs` so `VERIFY_LIVE=1` waits for remote CDN images reliably after React scene transitions.
   - Visually inspected desktop (`1440×900`) and mobile (`390×844`) Playwright screenshots confirming seamless feathered chronometer clouds, dead-center aperture digits, high contrast, zero box cutouts, and unobstructed mobile topbar titles.
+
+COMMIT 5 — DOOMSDAY LIVESTREAM ECHOING CLOCK TICK & CHAMBER AUDIO
+- Upgraded `src/doomsday-clock/useDoomsdayAudio.js` to capture the heavy, slow, metronomic countdown-clock feel of the Avengers: Doomsday livestream using 100% original browser-native Web Audio synthesis (zero copyrighted audio rips, zero external audio files):
+  - Synthesized darkened stereo chamber impulse response (`ConvolverNode`, ~2.4s tail) + master `DynamicsCompressorNode` limiting ceiling (with clean fallbacks when unavailable).
+  - Alternating heavy iron mechanical `TICK` / `TOCK` escapement strikes (dual resonant bandpass noise transient + metallic gear ping sent into chamber reverb) paired with a synchronized deep sub-bass pulse (`53–62 Hz -> 34 Hz` + `104–118 Hz` phone-speaker harmonic, subtle downbeat accent every 4th second) and faint golden sanctuary bell harmonic on Imperial Showtime ticks.
+  - Restrained uncanny D-minor ambient bed so the echoing clock tick leads cleanly on Scene 1; subtle intermittent faint static whispers and distant pitch-warped metallic textures scheduled every 6–13s ONLY on Scene 1 (never on story or letter).
+  - Immediate echoing tick fires when tapping `Sound` ON while on Scene 1 (`toggle(activeTotalSeconds)`).
