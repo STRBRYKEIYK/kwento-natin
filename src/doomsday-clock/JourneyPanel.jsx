@@ -130,9 +130,13 @@ function ParticipantCard({ share, now, isOwn }) {
   );
 }
 
-function CityscapeCard({ artFailed, setArtFailed, compact = false }) {
+function CityscapeBackdrop({ artFailed, setArtFailed, unobstructed = false }) {
   return (
-    <figure className={`dc-journey-figure${compact ? ' is-compact' : ''}${artFailed ? ' is-fallback' : ''}`}>
+    <figure
+      className={`dc-journey-backdrop${unobstructed ? ' is-unobstructed' : ''}${artFailed ? ' is-fallback' : ''}`}
+      aria-label={unobstructed ? 'Illustrative convergence cityscape artwork' : undefined}
+      aria-hidden={unobstructed ? undefined : 'true'}
+    >
       {!artFailed ? (
         <picture className="dc-journey-picture">
           <source media="(min-width: 768px)" srcSet={CITYSCAPE_DESKTOP} width={1672} height={941} />
@@ -257,12 +261,22 @@ function JourneyPanelView({
   const HeadingTag = headingLevel === 'h1' ? 'h1' : 'h2';
   const activeStatusShare = journey.shares[Math.min(statusIndex, Math.max(0, journey.shares.length - 1))];
 
+  const showFullBleedCityscape = !(journey.capability === 'ready' && journey.session);
+
   return (
     <section
       id="journey"
-      className={`dc-journey-view${isWideSplit ? ' is-wide' : ''}${keyboardOpen ? ' is-kbd' : ''}`}
+      className={`dc-journey-view${isWideSplit ? ' is-wide' : ''}${keyboardOpen ? ' is-kbd' : ''}${showFullBleedCityscape ? ' has-cityscape' : ''}`}
       aria-labelledby="dc-journey-heading"
     >
+      {showFullBleedCityscape ? (
+        <CityscapeBackdrop
+          artFailed={artFailed}
+          setArtFailed={setArtFailed}
+          unobstructed={!isWideSplit && unauthTab === 'art' && !keyboardOpen}
+        />
+      ) : null}
+
       <div className="dc-journey-head">
         <div className="dc-journey-head-text">
           <HeadingTag
@@ -330,10 +344,7 @@ function JourneyPanelView({
 
       {/* Loading State */}
       {journey.capability === 'loading' ? (
-        <div className={`dc-journey-body${isWideSplit ? ' dc-journey-body--split' : ''}`}>
-          {isWideSplit ? (
-            <CityscapeCard artFailed={artFailed} setArtFailed={setArtFailed} />
-          ) : null}
+        <div className="dc-journey-body">
           <div className="dc-journey-panel" role="status">
             <p className="dc-journey-status-pill">
               <span className="dc-journey-status-dot" aria-hidden="true" />
@@ -352,10 +363,7 @@ function JourneyPanelView({
 
       {/* Unavailable State */}
       {journey.capability === 'unavailable' ? (
-        <div className={`dc-journey-body${isWideSplit ? ' dc-journey-body--split' : ''}`}>
-          {isWideSplit || (!isCompactAuth && unauthTab === 'art') ? (
-            <CityscapeCard artFailed={artFailed} setArtFailed={setArtFailed} />
-          ) : null}
+        <div className="dc-journey-body">
           {isWideSplit || unauthTab !== 'art' ? (
             <div className="dc-journey-panel">
               <p className="dc-journey-status-pill">
@@ -386,11 +394,7 @@ function JourneyPanelView({
 
       {/* Unauthenticated Sign-In View */}
       {journey.capability === 'ready' && !journey.session ? (
-        <div className={`dc-journey-body${isWideSplit ? ' dc-journey-body--split' : ''}`}>
-          {isWideSplit || (unauthTab === 'art' && !keyboardOpen) ? (
-            <CityscapeCard artFailed={artFailed} setArtFailed={setArtFailed} compact={!isWideSplit} />
-          ) : null}
-
+        <div className="dc-journey-body">
           {isWideSplit || unauthTab === 'access' || keyboardOpen ? (
             <form className="dc-journey-panel dc-journey-signin" onSubmit={handleSignIn} noValidate>
               {!keyboardOpen && fontScale < 1.35 ? (

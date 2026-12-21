@@ -4,6 +4,7 @@ import { EVENT, CHAPTERS, LETTER } from '../doomsday-clock/content.js';
 import { useDoomsdayClock } from '../doomsday-clock/useDoomsdayClock.js';
 import { useJourney } from '../doomsday-clock/useJourney.js';
 import { useDoomsdayWizard } from '../doomsday-clock/useDoomsdayWizard.js';
+import { useDoomsdayAudio } from '../doomsday-clock/useDoomsdayAudio.js';
 import { formatManilaTime } from '../doomsday-clock/map.js';
 import {
   computeCharBudget,
@@ -25,41 +26,74 @@ const ASSETS = {
   convergenceMobile: `${ASSET_BASE}midnight-convergence-mobile.webp`,
   classicSurface: `${ASSET_BASE}classic-metal-surface.webp`,
   imperialSurface: `${ASSET_BASE}imperial-metal-surface.webp`,
+  classicCathedral: `${ASSET_BASE}classic-doom-concept-poster.webp`,
+  imperialSanctuary: `${ASSET_BASE}god-emperor-doom-concept-poster.webp`,
+  seatsDesktop: `${ASSET_BASE}two-reserved-seats.webp`,
+  seatsMobile: `${ASSET_BASE}two-reserved-seats-mobile.webp`,
+  cinemaBackdrop: '/scenes/doomsday-backdrop.jpg',
+  cinemaMarquee: '/scenes/doomsday-marquee.jpg',
   officialPoster: '/scenes/doomsday-official-poster.jpg',
 };
 
-const IMAGE_META = {
-  'two-reserved-seats.webp': {
+const CHAPTER_SCENES = {
+  promise: {
+    desktop: ASSETS.cinemaBackdrop,
+    mobile: ASSETS.cinemaBackdrop,
+    w: 1600,
+    h: 900,
+    mode: 'cover',
+    realm: 'classic',
+    alt: 'Atmospheric emerald gothic cinema theater backdrop',
+    caption: 'Illustrative grand theater — not actual Cinema 4.',
+  },
+  invitation: {
+    desktop: ASSETS.classicCathedral,
+    mobile: ASSETS.classicCathedral,
+    w: 724,
+    h: 1086,
+    mode: 'flank',
+    realm: 'classic',
+    showOfficialPoster: true,
+    alt: 'Original emerald architectural cathedral concept art',
+    caption: 'Official Avengers: Doomsday poster · architectural concept art.',
+  },
+  seats: {
+    desktop: ASSETS.seatsDesktop,
+    mobile: ASSETS.seatsMobile,
     w: 1672,
     h: 941,
-    mw: 999,
-    mh: 750,
+    mode: 'cover',
+    realm: 'classic',
     alt: 'Illustrative emerald velvet pair of cinema seats facing a glowing screen',
     caption: 'Illustrative cinema seats — not actual Cinema 4.',
   },
-  'classic-doom-concept-poster.webp': {
+  green: {
+    desktop: ASSETS.classicCathedral,
+    mobile: ASSETS.classicSurface,
     w: 724,
     h: 1086,
-    alt: 'Original emerald-and-obsidian architectural cathedral concept art',
+    mode: 'flank',
+    realm: 'classic',
+    alt: 'Towering emerald Latverian cathedral motif',
+    caption: 'Doomsday Green — architectural concept art.',
+  },
+  sleeps: {
+    desktop: ASSETS.imperialSanctuary,
+    mobile: ASSETS.imperialSanctuary,
+    w: 724,
+    h: 1086,
+    mode: 'flank',
+    realm: 'imperial',
+    alt: 'Radiant ivory-and-gold architectural sanctuary concept art',
     caption: 'Architectural concept art — not an official poster.',
   },
-  'classic-metal-surface.webp': {
-    w: 724,
-    h: 1086,
-    alt: 'Brushed emerald steel and etched marble texture',
-    caption: 'Doomsday Green motif.',
-  },
-  'god-emperor-doom-concept-poster.webp': {
-    w: 724,
-    h: 1086,
-    alt: 'Original ivory-and-gold architectural sanctuary concept art',
-    caption: 'Architectural concept art — not an official poster.',
-  },
-  'midnight-convergence.webp': {
+  convergence: {
+    desktop: ASSETS.convergenceDesktop,
+    mobile: ASSETS.convergenceMobile,
     w: 1672,
     h: 941,
-    mw: 941,
-    mh: 941,
+    mode: 'cover',
+    realm: 'convergence',
     alt: 'Emerald steel and imperial gold rings converging around a starry portal',
     caption: 'An imagined convergence.',
   },
@@ -85,7 +119,100 @@ const PHASE_COPY = {
 
 const pad2 = value => String(Math.max(0, Number.isFinite(value) ? Math.floor(value) : 0)).padStart(2, '0');
 
-function ClockDial({
+function SoundIcon({ enabled }) {
+  return (
+    <svg
+      className="dc-sound-icon"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
+      aria-hidden="true"
+    >
+      <path d="M11 5L6 9H2v6h4l5 4V5z" />
+      {enabled ? (
+        <>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+          <path d="M19 5a10 10 0 0 1 0 14" />
+        </>
+      ) : (
+        <>
+          <line x1="22" y1="9" x2="16" y2="15" />
+          <line x1="16" y1="9" x2="22" y2="15" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+function WorldBackdrop({ desktopSrc, mobileSrc, mode = 'cover', realm = 'classic' }) {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [desktopSrc, mobileSrc]);
+
+  if (!desktopSrc) {
+    return (
+      <div className={`dc-world-backdrop dc-world-backdrop--${realm}`} aria-hidden="true">
+        <div className="dc-world-atmosphere" />
+        <div className="dc-world-scrim" />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={`dc-world-backdrop dc-world-backdrop--${realm} is-mode-${mode}`}
+      aria-hidden="true"
+    >
+      {!failed ? (
+        <>
+          {/* Layer A: Seamless blurred ambient edge-to-edge bleed (never a flat box void) */}
+          <picture className="dc-world-bleed">
+            {mobileSrc && mobileSrc !== desktopSrc ? (
+              <source media="(max-width: 767px)" srcSet={mobileSrc} />
+            ) : null}
+            <img
+              src={desktopSrc}
+              alt=""
+              className="dc-world-bleed-img"
+              loading="eager"
+              decoding="async"
+              onError={() => setFailed(true)}
+            />
+          </picture>
+
+          {/* Layer B: Crisp feathered focal artwork integrated into the page itself */}
+          {mode !== 'bleed-only' ? (
+            <picture className={`dc-world-focal is-mode-${mode}`}>
+              {mobileSrc && mobileSrc !== desktopSrc ? (
+                <source media="(max-width: 767px)" srcSet={mobileSrc} />
+              ) : null}
+              <img
+                src={desktopSrc}
+                alt=""
+                className="dc-world-focal-img"
+                loading="eager"
+                decoding="async"
+                onError={() => setFailed(true)}
+              />
+            </picture>
+          ) : null}
+        </>
+      ) : null}
+
+      <div className="dc-world-atmosphere" />
+      <div className="dc-world-scrim" />
+    </div>
+  );
+}
+
+function PortalClock({
   variant,
   remaining,
   desktopSrc,
@@ -100,37 +227,41 @@ function ClockDial({
   const reached = remaining.totalSeconds === 0;
   const showDays = remaining.days > 0;
 
+  useEffect(() => {
+    setImgFailed(false);
+  }, [desktopSrc, mobileSrc]);
+
   if (compactMode) {
     return (
       <div
-        className={`dc-dial-compact dc-dial-compact--${variant}`}
+        className={`dc-portal-compact dc-portal-compact--${variant}`}
         role="timer"
         aria-label={ariaLabel}
       >
-        <span className="dc-dial-kicker">{apertureLabel}</span>
+        <span className="dc-portal-kicker">{apertureLabel}</span>
         {!reached ? (
-          <div className="dc-dial-compact-row">
+          <div className="dc-portal-compact-row">
             {showDays ? (
-              <span className="dc-dial-compact-unit">
+              <span className="dc-portal-compact-unit">
                 <strong>{pad2(remaining.days)}</strong>
                 <small>{remaining.days === 1 ? 'DAY' : 'DAYS'}</small>
               </span>
             ) : null}
-            <span className="dc-dial-compact-unit">
+            <span className="dc-portal-compact-unit">
               <strong>{pad2(remaining.hours)}</strong>
               <small>HRS</small>
             </span>
-            <span className="dc-dial-compact-unit">
+            <span className="dc-portal-compact-unit">
               <strong>{pad2(remaining.minutes)}</strong>
               <small>MIN</small>
             </span>
-            <span className="dc-dial-compact-unit">
+            <span className="dc-portal-compact-unit">
               <strong>{pad2(remaining.seconds)}</strong>
               <small>SEC</small>
             </span>
           </div>
         ) : (
-          <strong className="dc-dial-zero-title">{zeroTitle}</strong>
+          <strong className="dc-portal-zero-title">{zeroTitle}</strong>
         )}
       </div>
     );
@@ -138,65 +269,72 @@ function ClockDial({
 
   return (
     <div
-      className={`dc-dial-stage dc-dial-stage--${variant}${imgFailed ? ' is-art-fallback' : ''}`}
+      className={`dc-portal-stage dc-portal-stage--${variant}${imgFailed ? ' is-art-fallback' : ''}`}
       role="timer"
       aria-label={ariaLabel}
     >
       {!imgFailed ? (
-        <picture className="dc-dial-picture" aria-hidden="true">
-          <source media="(min-width: 768px)" srcSet={desktopSrc} width={1672} height={941} />
-          <img
-            src={mobileSrc}
-            width={941}
-            height={941}
-            alt=""
-            className="dc-dial-art"
-            loading="eager"
-            decoding="async"
-            onError={() => setImgFailed(true)}
-          />
-        </picture>
+        <div className={`dc-portal-ring-box dc-portal-ring-box--${variant}`} aria-hidden="true">
+          <picture className="dc-portal-picture">
+            <source
+              media="(min-width: 768px) and (min-aspect-ratio: 1/1)"
+              srcSet={desktopSrc}
+              width={1672}
+              height={941}
+            />
+            <img
+              src={mobileSrc}
+              width={941}
+              height={941}
+              alt=""
+              className="dc-portal-art"
+              loading="eager"
+              decoding="async"
+              onError={() => setImgFailed(true)}
+            />
+          </picture>
+        </div>
       ) : null}
 
-      <div className="dc-dial-aperture">
-        <div className="dc-dial-readout">
-          <span className="dc-dial-kicker">{apertureLabel}</span>
+      <div className="dc-portal-aperture">
+        <div className="dc-portal-readout">
+          <span className="dc-portal-kicker">{apertureLabel}</span>
           {!reached ? (
             <>
               {showDays ? (
-                <div className="dc-dial-days">
-                  <span className="dc-dial-days-num">{pad2(remaining.days)}</span>
-                  <span className="dc-dial-days-unit">
+                <div className="dc-portal-days">
+                  <span className="dc-portal-days-num">{pad2(remaining.days)}</span>
+                  <span className="dc-portal-days-unit">
                     {remaining.days === 1 ? 'DAY' : 'DAYS'}
                   </span>
                 </div>
               ) : null}
-              <div className="dc-dial-hms">
-                <div className="dc-dial-unit">
-                  <span className="dc-dial-num">{pad2(remaining.hours)}</span>
-                  <span className="dc-dial-lbl">HRS</span>
+              <div className="dc-portal-hms">
+                <div className="dc-portal-unit">
+                  <span className="dc-portal-num">{pad2(remaining.hours)}</span>
+                  <span className="dc-portal-lbl">HRS</span>
                 </div>
-                <span className="dc-dial-sep" aria-hidden="true">
+                <span className="dc-portal-sep" aria-hidden="true">
                   :
                 </span>
-                <div className="dc-dial-unit">
-                  <span className="dc-dial-num">{pad2(remaining.minutes)}</span>
-                  <span className="dc-dial-lbl">MIN</span>
+                <div className="dc-portal-unit">
+                  <span className="dc-portal-num">{pad2(remaining.minutes)}</span>
+                  <span className="dc-portal-lbl">MIN</span>
                 </div>
-                <span className="dc-dial-sep" aria-hidden="true">
+                <span className="dc-portal-sep" aria-hidden="true">
                   :
                 </span>
-                <div className="dc-dial-unit">
-                  <span className="dc-dial-num">{pad2(remaining.seconds)}</span>
-                  <span className="dc-dial-lbl">SEC</span>
+                <div className="dc-portal-unit">
+                  <span className="dc-portal-num">{pad2(remaining.seconds)}</span>
+                  <span className="dc-portal-lbl">SEC</span>
                 </div>
               </div>
             </>
           ) : (
-            <div className="dc-dial-zero">
-              <strong className="dc-dial-zero-title">{zeroTitle}</strong>
-              <span className="dc-dial-zero-digits">00 : 00 : 00</span>
-              <span className="dc-dial-zero-sub">{zeroSubtitle}</span>
+            <div className="dc-portal-zero">
+              <strong className="dc-portal-zero-title">{zeroTitle}</strong>
+              <span className="dc-portal-zero-digits">00 : 00 : 00</span>
+              <span className="dc-portal-zero-sub">{zeroSubtitle}</span>
             </div>
           )}
         </div>
@@ -205,59 +343,29 @@ function ClockDial({
   );
 }
 
-function ChapterArtwork({ image, imageMobile, chapterNumber }) {
-  const [failed, setFailed] = useState(false);
-  if (!image) return null;
-  const meta = IMAGE_META[image] || {
-    w: 1672,
-    h: 941,
-    alt: `Original artwork for chapter ${chapterNumber}`,
-    caption: 'Original decorative artwork.',
-  };
-  const desktopUrl = `${ASSET_BASE}${image}`;
-  const mobileUrl = imageMobile ? `${ASSET_BASE}${imageMobile}` : null;
-
+function RealmHudReadout({ remaining, zeroShort }) {
+  if (remaining.totalSeconds === 0) {
+    return <span className="dc-realm-time is-zero">{zeroShort}</span>;
+  }
   return (
-    <figure className={`dc-story-figure${failed ? ' is-fallback' : ''}`}>
-      <div className="dc-story-media-box">
-        {!failed ? (
-          mobileUrl ? (
-            <picture className="dc-story-picture">
-              <source media="(min-width: 768px)" srcSet={desktopUrl} width={meta.w} height={meta.h} />
-              <img
-                src={mobileUrl}
-                width={meta.mw || meta.w}
-                height={meta.mh || meta.h}
-                alt={meta.alt}
-                loading="eager"
-                decoding="async"
-                className="dc-story-img"
-                onError={() => setFailed(true)}
-              />
-            </picture>
-          ) : (
-            <img
-              src={desktopUrl}
-              width={meta.w}
-              height={meta.h}
-              alt={meta.alt}
-              loading="eager"
-              decoding="async"
-              className="dc-story-img"
-              onError={() => setFailed(true)}
-            />
-          )
-        ) : (
-          <div className="dc-story-fallback" aria-hidden="true" />
-        )}
-      </div>
-      <figcaption className="dc-story-caption">{meta.caption}</figcaption>
-    </figure>
+    <span className="dc-realm-time">
+      {remaining.days > 0 ? (
+        <>
+          <span>{pad2(remaining.days)}</span>
+          <small>d</small>{' '}
+        </>
+      ) : null}
+      <span>{pad2(remaining.hours)}</span>
+      <small>:</small>
+      <span>{pad2(remaining.minutes)}</span>
+      <small>:</small>
+      <span>{pad2(remaining.seconds)}</span>
+    </span>
   );
 }
 
 export default function DoomsdayClockPage() {
-  // Mounted ONCE at route level so timers and private sharing survive all scenes & subpages.
+  // Mounted ONCE at route level so timers, audio, and private sharing survive all scenes & subpages.
   const { day, screening, phase, timeSource } = useDoomsdayClock();
   const journey = useJourney();
   const wizard = useDoomsdayWizard();
@@ -267,13 +375,38 @@ export default function DoomsdayClockPage() {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [clockTab, setClockTab] = useState(() => (wizard.requestedShowtime ? 'showtime' : 'day'));
-  const [passTab, setPassTab] = useState('details'); // 'details' | 'gifts'
+  const [passTab, setPassTab] = useState('details'); // 'poster' | 'details' | 'gifts'
   const [passFactPage, setPassFactPage] = useState(0);
   const [storyScale, setStoryScale] = useState(1);
   const [letterScale, setLetterScale] = useState(1);
   const [phaseAnnouncement, setPhaseAnnouncement] = useState('');
   const [posterFailed, setPosterFailed] = useState(false);
   const prevPhaseRef = useRef(phase);
+  const prevSceneRef = useRef(wizard.scene.id);
+  const prevSecRef = useRef(day.seconds);
+
+  const activeChapter = wizard.scene.chapterId
+    ? CHAPTERS.find(c => c.id === wizard.scene.chapterId) || null
+    : null;
+  const chapterScene = activeChapter ? CHAPTER_SCENES[activeChapter.id] || CHAPTER_SCENES.promise : null;
+
+  // Determine active theatrical realm for cohesive world lighting, soundscape, and forged HUD accents.
+  const activeRealm =
+    wizard.scene.id === 'clocks'
+      ? clockTab === 'showtime'
+        ? 'imperial'
+        : 'classic'
+      : activeChapter
+        ? chapterScene.realm
+        : wizard.scene.id === 'pass'
+          ? 'cinema'
+          : wizard.scene.id === 'journey'
+            ? 'cityscape'
+            : wizard.scene.id === 'letter'
+              ? 'imperial'
+              : 'classic';
+
+  const audio = useDoomsdayAudio(activeRealm);
 
   const backHref = libraryHref('/doomsday-clock');
   const timeSourceLabel =
@@ -286,7 +419,7 @@ export default function DoomsdayClockPage() {
     document.title = '11:11 PM · The Doomsday Clock — Avengers: Doomsday';
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     const prevTheme = themeMeta?.getAttribute('content') || null;
-    if (themeMeta) themeMeta.setAttribute('content', '#050b08');
+    if (themeMeta) themeMeta.setAttribute('content', '#030806');
     return () => {
       document.title = prevTitle;
       if (themeMeta && prevTheme !== null) themeMeta.setAttribute('content', prevTheme);
@@ -301,8 +434,30 @@ export default function DoomsdayClockPage() {
     if (phase !== prevPhaseRef.current) {
       prevPhaseRef.current = phase;
       setPhaseAnnouncement(PHASE_COPY[phase]?.announcement || '');
+      if (phase === 'date-day' || phase === 'showtime') {
+        audio.playArrivalChord();
+      }
     }
-  }, [phase]);
+  }, [phase, audio]);
+
+  // Subtle metallic chronometer tick ONLY when sound is enabled on Scene 1.
+  useEffect(() => {
+    const currentSec = clockTab === 'showtime' ? screening.seconds : day.seconds;
+    if (currentSec !== prevSecRef.current) {
+      prevSecRef.current = currentSec;
+      if (wizard.scene.id === 'clocks' && currentSec >= 0) {
+        audio.playTick(clockTab === 'showtime' ? 'imperial' : 'classic');
+      }
+    }
+  }, [clockTab, day.seconds, screening.seconds, wizard.scene.id, audio]);
+
+  // Subtle forged-steel chime on scene transitions when sound is enabled.
+  useEffect(() => {
+    if (wizard.scene.id !== prevSceneRef.current) {
+      prevSceneRef.current = wizard.scene.id;
+      audio.playSceneStep();
+    }
+  }, [wizard.scene.id, audio]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -314,10 +469,6 @@ export default function DoomsdayClockPage() {
   }, [menuOpen]);
 
   // Reset adaptive scale factors whenever viewport size, font scale, or active scene changes.
-  const activeChapter = wizard.scene.chapterId
-    ? CHAPTERS.find(c => c.id === wizard.scene.chapterId) || null
-    : null;
-
   useEffect(() => {
     setStoryScale(1);
   }, [activeChapter?.id, viewport.stageWidth, viewport.stageHeight, viewport.rootFontSize]);
@@ -326,9 +477,7 @@ export default function DoomsdayClockPage() {
     setLetterScale(1);
   }, [viewport.stageWidth, viewport.stageHeight, viewport.rootFontSize]);
 
-  const showDualClocks =
-    viewport.stageWidth >= 920 && viewport.stageHeight >= 460 && viewport.fontScale <= 1.25;
-  const compactClockMode = viewport.stageHeight < 330 || viewport.fontScale >= 1.55;
+  const compactClockMode = viewport.stageHeight < 270 || viewport.fontScale >= 1.55;
   const isPassFullDesktop =
     viewport.stageWidth >= 780 && viewport.stageHeight >= 440 && viewport.fontScale <= 1.25;
   const passFactChunkSize =
@@ -338,9 +487,12 @@ export default function DoomsdayClockPage() {
         ? 2
         : 5;
   const isPassPagedFacts = !isPassFullDesktop && passFactChunkSize < 5;
-  const showStoryArtInline =
-    Boolean(activeChapter?.image) && viewport.stageHeight >= 390 && viewport.fontScale < 1.55;
-  const isStoryWide = viewport.stageWidth >= 768 && showStoryArtInline;
+  const showOfficialPosterInInvitation =
+    Boolean(chapterScene?.showOfficialPoster) &&
+    viewport.stageWidth >= 768 &&
+    viewport.stageHeight >= 420 &&
+    viewport.fontScale < 1.35;
+  const isStoryWide = viewport.stageWidth >= 768 && viewport.stageHeight >= 380 && viewport.fontScale < 1.45;
   const passHasThreeTabs = !isPassFullDesktop;
   const effectivePassTab = !passHasThreeTabs && passTab === 'poster' ? 'details' : passTab;
 
@@ -350,16 +502,15 @@ export default function DoomsdayClockPage() {
     const items = [{ text: activeChapter.body, kind: 'body' }];
     if (activeChapter.note) items.push({ text: activeChapter.note, kind: 'note' });
     const hasActionBtn = Boolean(activeChapter.href && activeChapter.linkLabel);
-    const textW = isStoryWide ? Math.floor(viewport.stageWidth * 0.52) : viewport.stageWidth - 58;
+    const textW = isStoryWide
+      ? Math.floor(viewport.stageWidth * (showOfficialPosterInInvitation ? 0.5 : 0.56))
+      : viewport.stageWidth - 52;
     const actionReserve = hasActionBtn ? 54 : 0;
-    const textH = isStoryWide
-      ? Math.max(72, viewport.stageHeight - 205 - actionReserve)
-      : Math.max(
-          56,
-          viewport.stageHeight -
-            (showStoryArtInline ? 310 : viewport.fontScale >= 1.5 ? 270 : 205) -
-            actionReserve,
-        );
+    const headerReserve = viewport.vh <= 440 && viewport.vw >= 560 ? 150 : 200;
+    const textH = Math.max(
+      48,
+      viewport.stageHeight - headerReserve - (viewport.fontScale >= 1.5 ? 60 : 0) - actionReserve,
+    );
     const budget = computeCharBudget({
       boxWidth: Math.min(textW, 600),
       boxHeight: textH,
@@ -371,7 +522,9 @@ export default function DoomsdayClockPage() {
   }, [
     activeChapter,
     isStoryWide,
-    showStoryArtInline,
+    showOfficialPosterInInvitation,
+    viewport.vw,
+    viewport.vh,
     viewport.stageWidth,
     viewport.stageHeight,
     viewport.rootFontSize,
@@ -423,7 +576,7 @@ export default function DoomsdayClockPage() {
     }
   }, [wizard.currentSubPage, clampedSubPage, wizard.scene.id, wizard.setSubPage]);
 
-  // DOM fit refiner: inspect inner card/body containers too so zero lines clip behind overflow:hidden.
+  // DOM fit refiner: inspect inner editorial/folio containers so zero lines clip.
   useLayoutEffect(() => {
     const el = stageRef.current;
     if (!el) return;
@@ -486,13 +639,60 @@ export default function DoomsdayClockPage() {
   }
   const safeFactPage = Math.min(passFactPage, factGroups.length - 1);
 
-  const chapterIdx = activeChapter ? CHAPTERS.findIndex(c => c.id === activeChapter.id) : -1;
-  const chapterTone =
-    activeChapter?.id === 'convergence'
-      ? 'convergence'
-      : chapterIdx % 2 === 1
-        ? 'imperial'
-        : 'classic';
+  const chapterTone = chapterScene?.realm || 'classic';
+
+  // Full-bleed world backdrop config — artwork IS the living page environment.
+  let backdropProps = { desktopSrc: null, mobileSrc: null, mode: 'bleed-only', realm: activeRealm };
+  if (wizard.scene.id === 'clocks') {
+    backdropProps =
+      clockTab === 'showtime'
+        ? {
+            desktopSrc: ASSETS.imperialClockDesktop,
+            mobileSrc: ASSETS.imperialClockMobile,
+            mode: 'bleed-only',
+            realm: 'imperial',
+          }
+        : {
+            desktopSrc: ASSETS.classicClockDesktop,
+            mobileSrc: ASSETS.classicClockMobile,
+            mode: 'bleed-only',
+            realm: 'classic',
+          };
+  } else if (chapterScene) {
+    backdropProps = {
+      desktopSrc: chapterScene.desktop,
+      mobileSrc: chapterScene.mobile,
+      mode: chapterScene.mode,
+      realm: chapterScene.realm,
+    };
+  } else if (wizard.scene.id === 'pass') {
+    backdropProps = {
+      desktopSrc: ASSETS.cinemaMarquee,
+      mobileSrc: ASSETS.cinemaMarquee,
+      mode: 'cover',
+      realm: 'cinema',
+    };
+  } else if (wizard.scene.id === 'letter') {
+    backdropProps = {
+      desktopSrc: ASSETS.imperialSanctuary,
+      mobileSrc: ASSETS.imperialSanctuary,
+      mode: 'cover',
+      realm: 'imperial',
+    };
+  } else if (wizard.scene.id === 'journey') {
+    backdropProps = {
+      desktopSrc: null,
+      mobileSrc: null,
+      mode: 'bleed-only',
+      realm: 'cityscape',
+    };
+  }
+
+  const handleClockRealmSelect = next => {
+    if (next === clockTab) return;
+    setClockTab(next);
+    audio.playRealmShift(next === 'showtime' ? 'imperial' : 'classic');
+  };
 
   const handleMenuGo = id => {
     setMenuOpen(false);
@@ -504,15 +704,18 @@ export default function DoomsdayClockPage() {
       className="dc-page"
       data-phase={phase}
       data-scene={wizard.scene.id}
+      data-realm={activeRealm}
       style={{ '--dc-vvh': `${viewport.vh}px` }}
       lang="tl"
     >
-      <div className="dc-ambient" aria-hidden="true" />
+      {/* Full-Bleed Seamless Environment Layer (bleeds behind header, stage, and footer) */}
+      <WorldBackdrop {...backdropProps} />
+
       <div className="dc-sr-only" role="status" aria-live="polite" aria-atomic="true">
         {globalAnnouncement}
       </div>
 
-      {/* Minimal Top Bar — NO numbered 01–10 rail */}
+      {/* Minimal Translucent Theatrical HUD Topbar */}
       <header className="dc-topbar">
         <div className="dc-topbar-inner">
           <Link to={backHref} className="dc-chrome-btn">
@@ -522,15 +725,30 @@ export default function DoomsdayClockPage() {
 
           <span className="dc-topbar-title">{wizard.scene.shortTitle}</span>
 
-          <button
-            type="button"
-            className="dc-chrome-btn"
-            aria-expanded={menuOpen}
-            aria-controls="dc-scene-menu"
-            onClick={() => setMenuOpen(open => !open)}
-          >
-            {menuOpen ? 'Close' : 'Menu'}
-          </button>
+          <div className="dc-topbar-right">
+            {audio.supported ? (
+              <button
+                type="button"
+                className={`dc-chrome-btn dc-sound-btn${audio.enabled ? ' is-on' : ''}`}
+                aria-pressed={audio.enabled}
+                aria-label={audio.enabled ? 'Mute Doomsday ambience' : 'Enable Doomsday ambience'}
+                onClick={audio.toggle}
+              >
+                <SoundIcon enabled={audio.enabled} />
+                <span className="dc-sound-label">{audio.enabled ? 'Sound On' : 'Sound'}</span>
+              </button>
+            ) : null}
+
+            <button
+              type="button"
+              className="dc-chrome-btn"
+              aria-expanded={menuOpen}
+              aria-controls="dc-scene-menu"
+              onClick={() => setMenuOpen(open => !open)}
+            >
+              {menuOpen ? 'Close' : 'Menu'}
+            </button>
+          </div>
         </div>
         <div className="dc-hairline-progress" aria-hidden="true">
           <div className="dc-hairline-fill" style={{ width: `${progressPct}%` }} />
@@ -579,7 +797,7 @@ export default function DoomsdayClockPage() {
             </div>
 
             <p className="dc-menu-note">
-              Original fan-inspired 11:11 gift · artwork is decorative, not official movie posters.
+              Original fan-inspired 11:11 gift · Avengers: Doomsday countdown &amp; keepsake.
             </p>
           </div>
         </div>
@@ -622,14 +840,21 @@ export default function DoomsdayClockPage() {
 
       {/* Finite Zero-Scroll Central Scene Stage */}
       <main ref={stageRef} className="dc-stage">
-        {/* Scene 1: Clocks */}
+        {/* Scene 1: Colossal Edge-to-Edge Doomsday Chronometer Portal + Dual-Realm Switcher HUD */}
         {wizard.scene.id === 'clocks' ? (
           <section
             key="clocks"
-            className={`dc-pane dc-pane--clocks${showDualClocks ? ' is-dual' : ''}`}
+            className="dc-pane dc-pane--clocks"
             aria-labelledby="dc-hero-title"
           >
             <div className="dc-clocks-head">
+              {viewport.stageHeight >= 410 && viewport.fontScale < 1.5 ? (
+                <p className="dc-clocks-eyebrow">
+                  <span className="dc-eyebrow-rule" aria-hidden="true" />
+                  <span>AVENGERS: DOOMSDAY · 11:11</span>
+                  <span className="dc-eyebrow-rule" aria-hidden="true" />
+                </p>
+              ) : null}
               <h1
                 id="dc-hero-title"
                 ref={wizard.headingRef}
@@ -638,62 +863,29 @@ export default function DoomsdayClockPage() {
               >
                 THE DOOMSDAY CLOCK
               </h1>
-              {viewport.stageHeight >= 420 && viewport.fontScale < 1.55 ? (
+              {viewport.stageHeight >= 440 && viewport.fontScale < 1.4 ? (
                 <p className="dc-clocks-sub">
-                  {phase === 'countdown'
-                    ? 'TWO PEOPLE. ONE DESTINATION.'
-                    : activePhase.title}
+                  {phase === 'countdown' ? 'TWO PEOPLE. ONE DESTINATION.' : activePhase.title}
                 </p>
               ) : null}
             </div>
 
-            {!showDualClocks ? (
-              <div className="dc-subtabs" role="tablist" aria-label="Select countdown clock">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={clockTab === 'day'}
-                  className={`dc-subtab${clockTab === 'day' ? ' is-active' : ''}`}
-                  onClick={() => setClockTab('day')}
-                >
-                  Date Day
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={clockTab === 'showtime'}
-                  className={`dc-subtab${clockTab === 'showtime' ? ' is-active' : ''}`}
-                  onClick={() => setClockTab('showtime')}
-                >
-                  Showtime
-                </button>
-              </div>
-            ) : null}
-
-            <div className={`dc-clocks-grid${showDualClocks ? ' is-dual' : ''}`}>
-              {showDualClocks || clockTab === 'day' ? (
-                <div className="dc-clock-card dc-clock-card--classic">
-                  <ClockDial
-                    variant="classic"
-                    remaining={day}
-                    desktopSrc={ASSETS.classicClockDesktop}
-                    mobileSrc={ASSETS.classicClockMobile}
-                    apertureLabel="DEC 23 · 12:00 AM"
-                    zeroTitle={classicZeroTitle}
-                    zeroSubtitle="Dec 23 · Date Day"
-                    compactMode={compactClockMode}
-                    ariaLabel={`Classic Doomsday countdown until ${EVENT.dayTargetLabel}`}
-                  />
-                  <p className="dc-clock-target">{EVENT.dayTargetLabel}</p>
-                </div>
-              ) : null}
-
-              {showDualClocks || clockTab === 'showtime' ? (
-                <div
-                  id="screening-clock"
-                  className="dc-clock-card dc-clock-card--imperial"
-                >
-                  <ClockDial
+            <div className="dc-portal-wrap">
+              {clockTab === 'day' ? (
+                <PortalClock
+                  variant="classic"
+                  remaining={day}
+                  desktopSrc={ASSETS.classicClockDesktop}
+                  mobileSrc={ASSETS.classicClockMobile}
+                  apertureLabel="DEC 23 · 12:00 AM"
+                  zeroTitle={classicZeroTitle}
+                  zeroSubtitle="Dec 23 · Date Day"
+                  compactMode={compactClockMode}
+                  ariaLabel={`Classic Doomsday countdown until ${EVENT.dayTargetLabel}`}
+                />
+              ) : (
+                <div id="screening-clock" className="dc-portal-anchor">
+                  <PortalClock
                     variant="imperial"
                     remaining={screening}
                     desktopSrc={ASSETS.imperialClockDesktop}
@@ -704,76 +896,84 @@ export default function DoomsdayClockPage() {
                     compactMode={compactClockMode}
                     ariaLabel={`Imperial screening countdown until Wednesday, December 23 at ${EVENT.showtimeLabel}`}
                   />
-                  <p className="dc-clock-target dc-clock-target--imperial">
-                    Until Wed · Dec 23 · {EVENT.showtimeLabel}
-                  </p>
                 </div>
-              ) : null}
+              )}
             </div>
 
-            <div className="dc-clocks-foot">
-              <span className="dc-source-pill">
-                <span
-                  className={`dc-source-dot${timeSource === 'server' ? ' is-synced' : ''}`}
-                  aria-hidden="true"
-                />
-                {timeSourceLabel}
-              </span>
-              {viewport.stageHeight >= 460 && viewport.fontScale < 1.4 ? (
-                <div className="dc-clocks-actions">
-                  <button
-                    type="button"
-                    className="dc-btn dc-btn--gold-ghost dc-btn--sm"
-                    onClick={() => wizard.go('journey')}
-                  >
-                    Our Journey
-                  </button>
-                  <button
-                    type="button"
-                    className="dc-btn dc-btn--gold-ghost dc-btn--sm"
-                    onClick={() => wizard.go('letter')}
-                  >
-                    Letter
-                  </button>
-                </div>
-              ) : null}
+            {/* Live Dual-Realm Switcher HUD (BOTH real clocks visible simultaneously) */}
+            <div className="dc-clocks-hud">
+              <div className="dc-realm-switcher" role="tablist" aria-label="Select countdown realm">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={clockTab === 'day'}
+                  className={`dc-realm-tab dc-realm-tab--classic${clockTab === 'day' ? ' is-active' : ''}`}
+                  onClick={() => handleClockRealmSelect('day')}
+                >
+                  <span className="dc-realm-name">Date Day · 12 AM</span>
+                  <RealmHudReadout remaining={day} zeroShort="DOOMSDAY!" />
+                </button>
+                <button
+                  type="button"
+                  id={clockTab === 'day' ? 'screening-clock' : undefined}
+                  role="tab"
+                  aria-selected={clockTab === 'showtime'}
+                  className={`dc-realm-tab dc-realm-tab--imperial${clockTab === 'showtime' ? ' is-active' : ''}`}
+                  onClick={() => handleClockRealmSelect('showtime')}
+                >
+                  <span className="dc-realm-name">Showtime · 2:45 PM</span>
+                  <RealmHudReadout remaining={screening} zeroShort="SHOWTIME!" />
+                </button>
+              </div>
+
+              <div className="dc-clocks-meta">
+                <span className="dc-source-pill">
+                  <span
+                    className={`dc-source-dot${timeSource === 'server' ? ' is-synced' : ''}`}
+                    aria-hidden="true"
+                  />
+                  {timeSourceLabel}
+                </span>
+                {viewport.stageHeight >= 490 && viewport.fontScale < 1.35 ? (
+                  <div className="dc-clocks-actions">
+                    <button
+                      type="button"
+                      className="dc-btn dc-btn--gold-ghost dc-btn--sm"
+                      onClick={() => wizard.go('journey')}
+                    >
+                      Our Journey
+                    </button>
+                    <button
+                      type="button"
+                      className="dc-btn dc-btn--gold-ghost dc-btn--sm"
+                      onClick={() => wizard.go('letter')}
+                    >
+                      Letter
+                    </button>
+                  </div>
+                ) : null}
+              </div>
             </div>
           </section>
         ) : null}
 
-        {/* Scenes 2–7: THE ROAD TO DOOMSDAY (Adaptive Paginated Chapters) */}
+        {/* Scenes 2–7: THE ROAD TO DOOMSDAY (Full-Bleed Film-Still Compositions) */}
         {activeChapter ? (
           <section
             key={activeChapter.id}
             className={`dc-pane dc-pane--story dc-pane--${chapterTone}`}
             aria-labelledby="dc-active-chapter-title"
           >
-            <img
-              src={chapterTone === 'imperial' ? ASSETS.imperialSurface : ASSETS.classicSurface}
-              width={724}
-              height={1086}
-              alt=""
-              aria-hidden="true"
-              className={`dc-surface-bg ${chapterTone === 'imperial' ? 'dc-surface-bg--imperial' : 'dc-surface-bg--classic'}`}
-            />
+            <div className={`dc-story-shell${isStoryWide ? ' is-wide' : ''}`}>
+              <div
+                ref={textBoxRef}
+                className={`dc-story-card dc-story-editorial dc-story-editorial--${chapterTone}`}
+              >
+                <div className="dc-story-banner">
+                  <h2 className="dc-road-title">THE ROAD TO DOOMSDAY</h2>
+                </div>
 
-            <div className="dc-story-shell">
-              <div className="dc-story-banner">
-                <h2 className="dc-road-title">THE ROAD TO DOOMSDAY</h2>
-              </div>
-
-              <div className={`dc-story-card dc-story-card--${chapterTone}${isStoryWide ? ' is-wide' : ''}`}>
-                {showStoryArtInline && (isStoryWide || clampedSubPage === 0) ? (
-                  <div className="dc-story-art-col">
-                    <ChapterArtwork
-                      image={activeChapter.image}
-                      imageMobile={activeChapter.imageMobile}
-                      chapterNumber={activeChapter.number}
-                    />
-                  </div>
-                ) : null}
-
-                <div ref={textBoxRef} className="dc-story-text-col">
+                <div className="dc-story-text-col">
                   <p className="dc-chapter-date">{activeChapter.date}</p>
                   <h1
                     id="dc-active-chapter-title"
@@ -814,7 +1014,27 @@ export default function DoomsdayClockPage() {
                     </div>
                   ) : null}
                 </div>
+
+                {viewport.stageHeight >= 400 && viewport.fontScale < 1.5 && chapterScene?.caption ? (
+                  <p className="dc-story-caption">{chapterScene.caption}</p>
+                ) : null}
               </div>
+
+              {showOfficialPosterInInvitation ? (
+                <figure className="dc-story-poster-flank">
+                  <div className="dc-story-poster-frame">
+                    <img
+                      src={ASSETS.officialPoster}
+                      width={250}
+                      height={371}
+                      alt="Avengers: Doomsday official theatrical poster"
+                      loading="eager"
+                      decoding="async"
+                      className="dc-story-poster-img"
+                    />
+                  </div>
+                </figure>
+              ) : null}
             </div>
           </section>
         ) : null}
@@ -971,7 +1191,7 @@ export default function DoomsdayClockPage() {
           </section>
         ) : null}
 
-        {/* Scene 9: Our Journey (Focused Named Views + Local Map) */}
+        {/* Scene 9: Our Journey (Full-Bleed Cityscape Console + Separate Real Local Map) */}
         {wizard.scene.id === 'journey' ? (
           <JourneyPanel
             event={EVENT}
@@ -983,7 +1203,7 @@ export default function DoomsdayClockPage() {
           />
         ) : null}
 
-        {/* Scene 10: Warm Ivory Letter (Paginated, Zero Scroll) */}
+        {/* Scene 10: Warm Ivory Letter (Paginated over Radiant Sanctuary Backdrop) */}
         {wizard.scene.id === 'letter' ? (
           <section
             key="letter"
@@ -1032,7 +1252,7 @@ export default function DoomsdayClockPage() {
         ) : null}
       </main>
 
-      {/* Compact Bottom Navigation Bar */}
+      {/* Compact Translucent Theatrical Bottom HUD */}
       <footer className="dc-bottom-bar" aria-label="Scene navigation">
         {wizard.sceneIndex > 0 || clampedSubPage > 0 ? (
           <button

@@ -1,7 +1,8 @@
 /* ──────────────────────────────────────────────────────────────────────────
-   THE DOOMSDAY CLOCK — Zero-Scroll 100dvh Cinematic Experience
-   Classic: obsidian, deep forest, emerald, blackened steel & brushed silver
-   Imperial: warm ivory, marble platinum & champagne gold
+   THE DOOMSDAY CLOCK — Full-Bleed Avengers: Doomsday Experience
+   Zero-Scroll 100dvh Theatrical Viewport · Forged Steel, Emerald & Gold
+   Classic: obsidian, Latverian forest, emerald storm & brushed platinum
+   Imperial: luminous ivory marble, platinum & champagne gold
    All rules strictly scoped to .dc-*
    ────────────────────────────────────────────────────────────────────────── */
 
@@ -11,7 +12,7 @@ body:has(.dc-page) {
   padding: 0;
   height: 100%;
   overflow: hidden;
-  background-color: #050a07;
+  background-color: #030806;
   color: #edf2ee;
 }
 
@@ -23,19 +24,24 @@ body:has(.dc-page) {
 }
 
 .dc-page {
-  --dc-obsidian: #050a07;
-  --dc-forest: #0d2118;
+  --dc-obsidian: #030806;
+  --dc-forest: #0a1f16;
   --dc-emerald: #1e965e;
   --dc-emerald-glow: #4ce39b;
-  --dc-silver: #dce5df;
-  --dc-silver-muted: #a6b7ad;
+  --dc-silver: #e2ebe5;
+  --dc-silver-muted: #aebfb5;
 
   --dc-ivory: #faf4e8;
-  --dc-gold: #d9b56c;
+  --dc-gold: #d4ad60;
   --dc-gold-bright: #f4dca2;
   --dc-gold-deep: #8f6c30;
-  --dc-ink-dark: #1d1914;
-  --dc-ink-muted: #524739;
+  --dc-ink-dark: #18130e;
+  --dc-ink-muted: #4b3f31;
+
+  --dc-hud-bg: rgba(3, 9, 6, 0.72);
+  --dc-hud-border: rgba(154, 186, 168, 0.24);
+  --dc-accent: var(--dc-emerald-glow);
+  --dc-accent-border: rgba(76, 227, 155, 0.5);
 
   --dc-font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
   --dc-font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
@@ -52,9 +58,7 @@ body:has(.dc-page) {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse 95% 55% at 50% 0%, rgba(28, 92, 62, 0.34) 0%, rgba(5, 10, 7, 0) 68%),
-    linear-gradient(180deg, #060d09 0%, #050a07 48%, #070d0a 100%);
+  background-color: var(--dc-obsidian);
   color: var(--dc-silver);
   font-family: var(--dc-font-sans);
   font-size: 1rem;
@@ -62,14 +66,30 @@ body:has(.dc-page) {
   -webkit-font-smoothing: antialiased;
 }
 
-.dc-ambient {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background:
-    radial-gradient(circle at 12% 24%, rgba(30, 150, 94, 0.08), transparent 40%),
-    radial-gradient(circle at 88% 66%, rgba(217, 181, 108, 0.08), transparent 42%);
+/* Realm-adaptive HUD tokens */
+.dc-page[data-realm='imperial'] {
+  --dc-hud-bg: rgba(15, 11, 7, 0.72);
+  --dc-hud-border: rgba(244, 220, 162, 0.34);
+  --dc-accent: var(--dc-gold-bright);
+  --dc-accent-border: rgba(244, 220, 162, 0.6);
+}
+
+.dc-page[data-realm='convergence'] {
+  --dc-hud-bg: rgba(6, 10, 12, 0.74);
+  --dc-hud-border: rgba(212, 173, 96, 0.32);
+  --dc-accent: var(--dc-gold-bright);
+  --dc-accent-border: rgba(212, 173, 96, 0.56);
+}
+
+.dc-page[data-realm='cinema'] {
+  --dc-hud-bg: rgba(5, 9, 7, 0.78);
+  --dc-hud-border: rgba(212, 173, 96, 0.28);
+  --dc-accent: var(--dc-gold-bright);
+}
+
+.dc-page[data-realm='cityscape'] {
+  --dc-hud-bg: rgba(5, 11, 9, 0.74);
+  --dc-hud-border: rgba(212, 173, 96, 0.28);
 }
 
 .dc-sr-only {
@@ -93,7 +113,151 @@ body:has(.dc-page) {
   outline-offset: 2px;
 }
 
-/* ── Buttons ─────────────────────────────────────────────────────────── */
+/* ── Full-Bleed Seamless World Backdrop ──────────────────────────────── */
+
+.dc-world-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: #030806;
+}
+
+.dc-world-backdrop--imperial {
+  background-color: #161009;
+}
+
+.dc-world-bleed {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.dc-world-bleed-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(34px) saturate(1.24) brightness(0.68);
+  transform: scale(1.14);
+  display: block;
+}
+
+.dc-world-backdrop--imperial .dc-world-bleed-img {
+  filter: blur(32px) saturate(1.18) brightness(0.76);
+}
+
+.dc-world-focal {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.dc-world-focal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+/* Portrait architectural concept posters blend seamlessly on the opposite half */
+@media (min-width: 768px) {
+  .dc-world-focal.is-mode-flank {
+    left: auto;
+    right: 0;
+    width: 62%;
+    -webkit-mask-image: linear-gradient(to left, #000 48%, rgba(0, 0, 0, 0.55) 74%, transparent 100%);
+    mask-image: linear-gradient(to left, #000 48%, rgba(0, 0, 0, 0.55) 74%, transparent 100%);
+  }
+
+  .dc-world-focal.is-mode-flank .dc-world-focal-img {
+    object-position: center 22%;
+  }
+}
+
+.dc-world-atmosphere {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 42%, rgba(30, 150, 94, 0.14), transparent 70%),
+    radial-gradient(ellipse 80% 40% at 50% 100%, rgba(2, 6, 4, 0.65), transparent 65%);
+  animation: dcBreathe 9s ease-in-out infinite alternate;
+}
+
+.dc-world-backdrop--imperial .dc-world-atmosphere {
+  background:
+    radial-gradient(ellipse 75% 55% at 50% 35%, rgba(244, 220, 162, 0.24), transparent 72%),
+    radial-gradient(ellipse 80% 45% at 50% 100%, rgba(16, 11, 6, 0.56), transparent 68%);
+}
+
+.dc-world-backdrop--convergence .dc-world-atmosphere {
+  background:
+    radial-gradient(circle at 18% 50%, rgba(30, 150, 94, 0.22), transparent 52%),
+    radial-gradient(circle at 82% 50%, rgba(244, 220, 162, 0.22), transparent 52%);
+}
+
+@keyframes dcBreathe {
+  0% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Reading scrims keep text ultra-legible with zero rectangular card cutout */
+.dc-world-scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 88% 82% at 50% 50%, rgba(3, 8, 6, 0.08) 0%, rgba(3, 8, 6, 0.68) 100%);
+}
+
+.dc-page[data-scene='clocks'] .dc-world-scrim {
+  background:
+    linear-gradient(180deg, rgba(2, 7, 5, 0.74) 0%, rgba(2, 7, 5, 0.14) 22%, rgba(2, 7, 5, 0.12) 72%, rgba(2, 7, 5, 0.86) 100%);
+}
+
+.dc-page[data-scene='clocks'][data-realm='imperial'] .dc-world-scrim {
+  background:
+    linear-gradient(180deg, rgba(16, 11, 5, 0.76) 0%, rgba(16, 11, 5, 0.16) 24%, rgba(16, 11, 5, 0.14) 72%, rgba(16, 11, 5, 0.88) 100%);
+}
+
+.dc-page[data-scene^='chapter-'] .dc-world-scrim {
+  background:
+    linear-gradient(180deg, rgba(2, 7, 5, 0.74) 0%, rgba(2, 7, 5, 0.56) 50%, rgba(2, 7, 5, 0.84) 100%);
+}
+
+.dc-page[data-scene='chapter-sleeps'] .dc-world-scrim {
+  background:
+    linear-gradient(180deg, rgba(248, 240, 222, 0.86) 0%, rgba(245, 234, 210, 0.78) 55%, rgba(235, 220, 190, 0.92) 100%);
+}
+
+@media (min-width: 768px) {
+  .dc-page[data-scene^='chapter-'] .dc-world-scrim {
+    background:
+      linear-gradient(90deg, rgba(2, 7, 5, 0.92) 0%, rgba(2, 7, 5, 0.78) 46%, rgba(2, 7, 5, 0.24) 78%, rgba(2, 7, 5, 0.42) 100%),
+      linear-gradient(180deg, rgba(2, 7, 5, 0.62) 0%, transparent 18%, transparent 82%, rgba(2, 7, 5, 0.72) 100%);
+  }
+
+  .dc-page[data-scene='chapter-sleeps'] .dc-world-scrim {
+    background:
+      linear-gradient(90deg, rgba(251, 245, 232, 0.96) 0%, rgba(248, 239, 218, 0.88) 44%, rgba(248, 239, 218, 0.22) 78%, rgba(248, 239, 218, 0.34) 100%),
+      linear-gradient(180deg, rgba(16, 11, 6, 0.22) 0%, transparent 16%, transparent 84%, rgba(16, 11, 6, 0.28) 100%);
+  }
+}
+
+.dc-page[data-scene='pass'] .dc-world-scrim {
+  background:
+    radial-gradient(ellipse 80% 72% at 50% 50%, rgba(3, 8, 6, 0.44) 0%, rgba(3, 8, 6, 0.86) 100%);
+}
+
+.dc-page[data-scene='letter'] .dc-world-scrim {
+  background:
+    radial-gradient(ellipse 82% 78% at 50% 50%, rgba(244, 220, 162, 0.22) 0%, rgba(14, 10, 6, 0.74) 100%);
+}
+
+/* ── Forged-Metal Architectural Buttons ──────────────────────────────── */
 
 .dc-btn {
   display: inline-flex;
@@ -103,60 +267,70 @@ body:has(.dc-page) {
   min-height: 44px;
   min-width: 44px;
   padding: 8px 18px;
-  border-radius: 999px;
+  border-radius: 4px;
   border: 1px solid transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
   font-family: var(--dc-font-sans);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 600;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   touch-action: manipulation;
-  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .dc-btn--sm {
   padding: 6px 14px;
-  font-size: 0.86rem;
+  font-size: 0.8rem;
 }
 
 .dc-btn--xs {
   padding: 4px 12px;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
 }
 
 .dc-btn--emerald {
-  background: linear-gradient(135deg, #1b7f50 0%, #0f472e 100%);
-  border-color: rgba(76, 227, 155, 0.56);
+  background: linear-gradient(180deg, #1d7f50 0%, #0d4029 100%);
+  border-color: rgba(76, 227, 155, 0.65);
   color: #f4fbf7;
+  box-shadow: inset 0 1px 0 rgba(164, 255, 212, 0.28), 0 0 18px rgba(30, 150, 94, 0.24);
+}
+
+.dc-page[data-realm='imperial'] .dc-btn--emerald {
+  background: linear-gradient(180deg, #a78038 0%, #634818 100%);
+  border-color: rgba(244, 220, 162, 0.78);
+  color: #fff9eb;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 199, 0.36), 0 0 18px rgba(212, 173, 96, 0.26);
 }
 
 .dc-btn--emerald:hover:not(:disabled) {
-  background: linear-gradient(135deg, #219961 0%, #135a3a 100%);
-  border-color: var(--dc-emerald-glow);
+  filter: brightness(1.12);
 }
 
 .dc-btn--gold-ghost {
-  background: rgba(14, 24, 19, 0.82);
-  border-color: rgba(217, 181, 108, 0.52);
+  background: rgba(6, 12, 9, 0.7);
+  border-color: rgba(212, 173, 96, 0.48);
   color: var(--dc-gold-bright);
+  backdrop-filter: blur(8px);
 }
 
 .dc-btn--gold-ghost:hover:not(:disabled) {
-  background: rgba(217, 181, 108, 0.16);
+  background: rgba(212, 173, 96, 0.16);
   border-color: var(--dc-gold-bright);
 }
 
 .dc-btn--stop {
-  background: linear-gradient(135deg, #9d2f2f 0%, #681b1b 100%);
-  border-color: rgba(255, 168, 168, 0.58);
+  background: linear-gradient(180deg, #a32e2e 0%, #611818 100%);
+  border-color: rgba(255, 168, 168, 0.62);
   color: #fff6f6;
   font-weight: 700;
 }
 
 .dc-btn:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
@@ -164,36 +338,60 @@ body:has(.dc-page) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 6px;
   min-height: 44px;
   min-width: 44px;
   padding: 0 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(196, 211, 202, 0.24);
-  background: rgba(13, 33, 24, 0.78);
-  color: var(--dc-silver);
+  border-radius: 4px;
+  border: 1px solid rgba(196, 211, 202, 0.28);
+  background: rgba(8, 18, 13, 0.66);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--dc-ivory);
   font-family: var(--dc-font-sans);
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+
+.dc-chrome-btn:hover {
+  border-color: var(--dc-accent-border);
 }
 
 .dc-chrome-btn--light {
-  background: rgba(255, 251, 243, 0.9);
-  border-color: rgba(20, 77, 53, 0.36);
+  background: rgba(255, 250, 239, 0.92);
+  border-color: rgba(20, 77, 53, 0.42);
   color: #144d35;
 }
 
-/* ── Compact Top Bar & Discreet Named Menu ───────────────────────────── */
+.dc-sound-btn.is-on {
+  border-color: var(--dc-accent-border);
+  background: rgba(30, 150, 94, 0.28);
+  color: #ffffff;
+}
+
+.dc-page[data-realm='imperial'] .dc-sound-btn.is-on {
+  background: rgba(212, 173, 96, 0.26);
+  border-color: var(--dc-gold-bright);
+}
+
+.dc-sound-icon {
+  flex-shrink: 0;
+}
+
+/* ── Compact Translucent Theatrical Topbar & Menu ────────────────────── */
 
 .dc-topbar {
   position: relative;
   z-index: 40;
   flex: 0 0 auto;
-  background: rgba(5, 10, 7, 0.94);
-  border-bottom: 1px solid rgba(217, 181, 108, 0.18);
+  background: var(--dc-hud-bg);
+  border-bottom: 1px solid var(--dc-hud-border);
+  backdrop-filter: blur(12px);
   padding-top: env(safe-area-inset-top);
 }
 
@@ -205,12 +403,19 @@ body:has(.dc-page) {
   padding: 4px max(12px, env(safe-area-inset-right)) 4px max(12px, env(safe-area-inset-left));
 }
 
+.dc-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .dc-topbar-title {
   text-align: center;
   font-family: var(--dc-font-display);
   font-size: 0.84rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--dc-gold-bright);
   white-space: nowrap;
   overflow: hidden;
@@ -220,12 +425,13 @@ body:has(.dc-page) {
 .dc-hairline-progress {
   width: 100%;
   height: 2px;
-  background: rgba(196, 211, 202, 0.14);
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .dc-hairline-fill {
   height: 100%;
   background: linear-gradient(90deg, var(--dc-emerald-glow) 0%, var(--dc-gold-bright) 100%);
+  box-shadow: 0 0 8px rgba(76, 227, 155, 0.5);
   transition: width 260ms ease;
 }
 
@@ -237,21 +443,21 @@ body:has(.dc-page) {
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(3, 7, 5, 0.82);
-  backdrop-filter: blur(8px);
+  background: rgba(2, 6, 4, 0.84);
+  backdrop-filter: blur(10px);
 }
 
 .dc-menu-sheet {
-  width: min(560px, 100%);
+  width: min(580px, 100%);
   max-height: calc(var(--dc-vvh, 100dvh) - 32px);
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 16px;
-  border-radius: 22px;
-  border: 1px solid rgba(217, 181, 108, 0.48);
-  background: linear-gradient(160deg, #0d2118 0%, #060d09 100%);
-  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72);
+  padding: 18px;
+  border-radius: 6px;
+  border: 1px solid rgba(212, 173, 96, 0.54);
+  background: linear-gradient(160deg, rgba(10, 28, 20, 0.96) 0%, rgba(4, 9, 7, 0.98) 100%);
+  box-shadow: 0 32px 72px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(244, 220, 162, 0.2);
 }
 
 .dc-menu-head {
@@ -263,9 +469,9 @@ body:has(.dc-page) {
 
 .dc-menu-heading {
   font-family: var(--dc-font-display);
-  font-size: 0.94rem;
+  font-size: 0.96rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.14em;
   color: var(--dc-gold-bright);
 }
 
@@ -278,20 +484,22 @@ body:has(.dc-page) {
 .dc-menu-item {
   min-height: 44px;
   padding: 8px 12px;
-  border-radius: 12px;
+  border-radius: 4px;
   border: 1px solid rgba(196, 211, 202, 0.22);
-  background: rgba(6, 13, 10, 0.78);
+  background: rgba(4, 10, 7, 0.82);
   color: var(--dc-ivory);
   font-family: var(--dc-font-sans);
-  font-size: 0.86rem;
+  font-size: 0.82rem;
   font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   text-align: center;
   cursor: pointer;
 }
 
 .dc-menu-item.is-current {
   border-color: var(--dc-gold-bright);
-  background: rgba(30, 150, 94, 0.34);
+  background: linear-gradient(135deg, rgba(30, 150, 94, 0.38), rgba(212, 173, 96, 0.2));
   color: #ffffff;
 }
 
@@ -313,8 +521,9 @@ body:has(.dc-page) {
   justify-content: space-between;
   gap: 8px;
   padding: 4px max(12px, env(safe-area-inset-right)) 4px max(12px, env(safe-area-inset-left));
-  background: linear-gradient(90deg, rgba(16, 48, 34, 0.96), rgba(40, 20, 20, 0.96));
+  background: linear-gradient(90deg, rgba(12, 42, 29, 0.94), rgba(44, 18, 18, 0.94));
   border-bottom: 1px solid rgba(76, 227, 155, 0.42);
+  backdrop-filter: blur(8px);
 }
 
 .dc-global-share-status {
@@ -347,8 +556,8 @@ body:has(.dc-page) {
 .dc-global-share-link {
   min-height: 44px;
   padding: 0 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(217, 181, 108, 0.5);
+  border-radius: 4px;
+  border: 1px solid rgba(212, 173, 96, 0.5);
   background: rgba(5, 11, 8, 0.72);
   color: var(--dc-gold-bright);
   font-family: var(--dc-font-sans);
@@ -357,7 +566,7 @@ body:has(.dc-page) {
   cursor: pointer;
 }
 
-/* ── Central Finite Stage (NO vertical/horizontal page scrolling) ────── */
+/* ── Central Finite Stage ────────────────────────────────────────────── */
 
 .dc-stage {
   position: relative;
@@ -375,60 +584,38 @@ body:has(.dc-page) {
   flex: 1 1 0;
   min-height: 0;
   width: 100%;
-  max-width: 1220px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: clamp(8px, 1.8dvh, 22px) max(14px, env(safe-area-inset-right)) clamp(8px, 1.8dvh, 20px) max(14px, env(safe-area-inset-left));
+  padding: clamp(6px, 1.4dvh, 18px) max(14px, env(safe-area-inset-right)) clamp(6px, 1.4dvh, 16px) max(14px, env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(8px, 1.6dvh, 18px);
+  gap: clamp(6px, 1.2dvh, 14px);
   overflow: hidden;
 }
 
-.dc-pane--story {
+.dc-pane--clocks {
   max-width: none;
+  padding-inline: 0;
+  justify-content: space-between;
+  gap: clamp(4px, 1dvh, 10px);
 }
 
-.dc-pane--imperial {
-  background: radial-gradient(ellipse 85% 65% at 50% 0%, rgba(255, 249, 236, 0.96) 0%, rgba(234, 221, 195, 0.96) 100%);
-  color: var(--dc-ink-dark);
+.dc-pane--story {
+  max-width: 1260px;
 }
 
-.dc-pane--convergence {
-  background:
-    radial-gradient(circle at 12% 18%, rgba(30, 150, 94, 0.24), transparent 48%),
-    radial-gradient(circle at 88% 82%, rgba(217, 181, 108, 0.22), transparent 50%),
-    #060c0a;
-}
-
-.dc-surface-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.dc-surface-bg--imperial {
-  opacity: 0.2;
-}
-
-.dc-surface-bg--classic {
-  opacity: 0.16;
-}
-
-/* Subtabs (Clock switch / Pass Details vs Gifts / Journey Map vs Status vs Share) */
+/* Subtabs (Pass views / Journey views) — forged metal segments */
 .dc-subtabs {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   padding: 3px;
-  border-radius: 999px;
-  border: 1px solid rgba(217, 181, 108, 0.34);
-  background: rgba(6, 13, 10, 0.78);
+  border-radius: 4px;
+  border: 1px solid rgba(212, 173, 96, 0.38);
+  background: rgba(5, 11, 8, 0.76);
+  backdrop-filter: blur(8px);
   flex: 0 0 auto;
 }
 
@@ -436,114 +623,183 @@ body:has(.dc-page) {
   min-height: 44px;
   min-width: 44px;
   padding: 0 14px;
-  border-radius: 999px;
+  border-radius: 3px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--dc-silver-muted);
   font-family: var(--dc-font-mono);
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
 }
 
 .dc-subtab.is-active {
-  background: linear-gradient(135deg, rgba(30, 150, 94, 0.48), rgba(217, 181, 108, 0.28));
-  border-color: rgba(244, 220, 162, 0.56);
+  background: linear-gradient(180deg, rgba(30, 150, 94, 0.42), rgba(14, 52, 34, 0.78));
+  border-color: rgba(76, 227, 155, 0.56);
   color: #ffffff;
 }
 
-/* ── Scene 1: Clocks ─────────────────────────────────────────────────── */
+.dc-page[data-realm='cinema'] .dc-subtab.is-active,
+.dc-page[data-realm='imperial'] .dc-subtab.is-active {
+  background: linear-gradient(180deg, rgba(212, 173, 96, 0.38), rgba(110, 78, 28, 0.7));
+  border-color: rgba(244, 220, 162, 0.65);
+}
+
+/* ── Scene 1: Colossal Edge-to-Edge Chronometer Portal ───────────────── */
 
 .dc-clocks-head {
-  text-align: center;
+  position: relative;
+  z-index: 2;
   flex: 0 0 auto;
+  text-align: center;
+  padding-inline: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.dc-clocks-eyebrow {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--dc-font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--dc-accent);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+.dc-eyebrow-rule {
+  display: inline-block;
+  width: clamp(18px, 4vw, 48px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--dc-accent), transparent);
 }
 
 .dc-clocks-title {
   margin: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font-family: var(--dc-font-display);
-  font-size: clamp(1.25rem, 3.6vw, 2.3rem);
+  font-size: clamp(1.25rem, 3.8vw, 2.55rem);
   font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: 0.08em;
-  color: var(--dc-ivory);
+  line-height: 1.08;
+  letter-spacing: 0.14em;
+  background: linear-gradient(180deg, #ffffff 0%, #c8d8ce 62%, #8fa598 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 16px rgba(0, 0, 0, 0.92));
+}
+
+.dc-page[data-realm='imperial'] .dc-clocks-title {
+  background: linear-gradient(180deg, #fffdf7 0%, #f4dca2 55%, #b98b3c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .dc-clocks-sub {
-  margin: 4px 0 0;
+  margin: 0;
   font-family: var(--dc-font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
+  font-size: 0.74rem;
+  letter-spacing: 0.2em;
   color: var(--dc-gold-bright);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
 }
 
-.dc-clocks-grid {
+.dc-portal-wrap {
+  position: relative;
   flex: 1 1 0;
   min-height: 0;
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(12px, 2.5vw, 32px);
+  overflow: hidden;
 }
 
-.dc-clocks-grid.is-dual {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: center;
-}
-
-.dc-clock-card {
+.dc-portal-anchor {
   width: 100%;
   height: 100%;
-  min-height: 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
 }
 
-.dc-dial-stage {
+.dc-portal-stage {
   position: relative;
-  height: min(100%, 420px);
-  max-width: 100%;
-  aspect-ratio: 1 / 1;
-  overflow: hidden;
-  container-type: size;
-  border-radius: 22px;
-  background: #020503;
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.6);
-}
-
-.dc-dial-stage--classic {
-  border: 1px solid rgba(76, 227, 155, 0.34);
-  background: radial-gradient(circle at center, #030604 0 43%, #192b22 44%, #3c5448 48%, #0c1712 53%, #030705 72%);
-}
-
-.dc-dial-stage--imperial {
-  border: 1px solid rgba(217, 181, 108, 0.58);
-  background: radial-gradient(circle at center, #070503 0 42%, #8d6d34 44%, #f4dca2 48%, #c9a259 53%, #ece1cc 72%);
-}
-
-.dc-dial-picture {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
 }
 
-.dc-dial-art {
+.dc-portal-ring-box {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 13%, #000 87%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 13%, #000 87%, transparent 100%);
+  mask-composite: intersect;
+}
+
+@media (min-width: 768px) and (min-aspect-ratio: 1/1) {
+  .dc-portal-ring-box {
+    width: auto;
+    height: 100%;
+    aspect-ratio: 16 / 9;
+    -webkit-mask-image:
+      linear-gradient(to right, transparent 0%, #000 20%, #000 80%, transparent 100%),
+      linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right, transparent 0%, #000 20%, #000 80%, transparent 100%),
+      linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    mask-composite: intersect;
+  }
+}
+
+.dc-portal-picture {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.dc-portal-art {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
   display: block;
 }
 
-.dc-dial-aperture {
+.dc-portal-stage.is-art-fallback {
+  background: radial-gradient(circle at center, #030705 0 38%, rgba(30, 150, 94, 0.36) 42%, transparent 66%);
+}
+
+.dc-portal-aperture {
   position: absolute;
   inset: 0;
   display: grid;
@@ -551,182 +807,251 @@ body:has(.dc-page) {
   pointer-events: none;
 }
 
-.dc-dial-readout {
-  width: min(64cqmin, 66%);
+.dc-portal-readout {
+  width: min(50cqmin, 54%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(2px, 1.8cqmin, 8px);
+  gap: clamp(2px, 1.8cqmin, 10px);
   text-align: center;
   color: #f4fbf7;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.96);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.98);
 }
 
-.dc-dial-kicker {
+.dc-portal-kicker {
   font-family: var(--dc-font-mono);
-  font-size: clamp(0.58rem, 3.2cqmin, 0.78rem);
+  font-size: clamp(0.56rem, 2.5cqmin, 0.86rem);
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.14em;
   color: var(--dc-emerald-glow);
 }
 
-.dc-dial-stage--imperial .dc-dial-kicker {
+.dc-portal-stage--imperial .dc-portal-kicker {
   color: var(--dc-gold-bright);
 }
 
-.dc-dial-days {
+.dc-portal-days {
   display: inline-flex;
   align-items: baseline;
-  gap: 5px;
+  gap: 6px;
   line-height: 1;
 }
 
-.dc-dial-days-num {
+.dc-portal-days-num {
   font-family: var(--dc-font-display);
-  font-size: clamp(1.2rem, 11.5cqmin, 3rem);
+  font-size: clamp(1.3rem, 11cqmin, 4.2rem);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: #ffffff;
 }
 
-.dc-dial-days-unit {
+.dc-portal-days-unit {
   font-family: var(--dc-font-mono);
-  font-size: clamp(0.56rem, 3.4cqmin, 0.85rem);
+  font-size: clamp(0.58rem, 3cqmin, 1rem);
   font-weight: 700;
+  letter-spacing: 0.12em;
   color: var(--dc-silver);
 }
 
-.dc-dial-hms {
+.dc-portal-hms {
   display: inline-flex;
   align-items: flex-start;
-  gap: clamp(2px, 1.4cqmin, 8px);
+  gap: clamp(2px, 1.5cqmin, 12px);
   font-variant-numeric: tabular-nums;
 }
 
-.dc-dial-unit {
+.dc-portal-unit {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: 2.1ch;
+  min-width: 2ch;
 }
 
-.dc-dial-num {
+.dc-portal-num {
   font-family: var(--dc-font-display);
-  font-size: clamp(0.95rem, 8.2cqmin, 2.1rem);
+  font-size: clamp(0.95rem, 7.6cqmin, 2.85rem);
   font-weight: 600;
   line-height: 1.05;
   color: #f4fbf7;
 }
 
-.dc-dial-stage--imperial .dc-dial-num {
+.dc-portal-stage--imperial .dc-portal-num {
   color: var(--dc-gold-bright);
 }
 
-.dc-dial-lbl {
+.dc-portal-lbl {
   font-family: var(--dc-font-mono);
-  font-size: clamp(0.5rem, 2.8cqmin, 0.68rem);
+  font-size: clamp(0.48rem, 2.2cqmin, 0.72rem);
+  letter-spacing: 0.1em;
   color: var(--dc-silver-muted);
 }
 
-.dc-dial-sep {
+.dc-portal-sep {
   font-family: var(--dc-font-display);
-  font-size: clamp(0.9rem, 7cqmin, 1.9rem);
+  font-size: clamp(0.9rem, 6.8cqmin, 2.5rem);
   line-height: 1;
-  color: rgba(76, 227, 155, 0.72);
+  color: rgba(76, 227, 155, 0.78);
 }
 
-.dc-dial-stage--imperial .dc-dial-sep {
-  color: rgba(244, 220, 162, 0.78);
+.dc-portal-stage--imperial .dc-portal-sep {
+  color: rgba(244, 220, 162, 0.86);
 }
 
-.dc-dial-zero {
+.dc-portal-zero {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
 }
 
-.dc-dial-zero-title {
+.dc-portal-zero-title {
   font-family: var(--dc-font-display);
-  font-size: clamp(0.78rem, 5cqmin, 1.2rem);
+  font-size: clamp(0.84rem, 4.8cqmin, 1.5rem);
   color: #ffffff;
 }
 
-.dc-dial-zero-digits {
+.dc-portal-zero-digits {
   font-family: var(--dc-font-mono);
-  font-size: clamp(0.7rem, 3.8cqmin, 0.96rem);
-  color: var(--dc-emerald-glow);
+  font-size: clamp(0.7rem, 3.4cqmin, 1.1rem);
+  color: var(--dc-accent);
 }
 
-.dc-dial-zero-sub {
-  font-size: clamp(0.6rem, 2.8cqmin, 0.78rem);
+.dc-portal-zero-sub {
+  font-size: clamp(0.6rem, 2.4cqmin, 0.84rem);
   color: var(--dc-silver-muted);
 }
 
-/* Compact high-contrast dial card for short landscape / 200% text */
-.dc-dial-compact {
-  width: min(100%, 440px);
-  padding: 12px 16px;
-  border-radius: 18px;
-  border: 1.5px solid rgba(76, 227, 155, 0.45);
-  background: linear-gradient(155deg, #0d2118 0%, #050a07 100%);
+/* Transparent atmospheric readout for ultra-short landscape / 200% text */
+.dc-portal-compact {
+  width: min(92%, 520px);
+  padding: 6px 12px;
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.96);
+}
+
+.dc-portal-compact-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dc-portal-compact-unit {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.dc-portal-compact-unit strong {
+  font-family: var(--dc-font-display);
+  font-size: clamp(1.25rem, 5vw, 2.2rem);
+  color: #ffffff;
+}
+
+.dc-portal-compact--imperial .dc-portal-compact-unit strong {
+  color: var(--dc-gold-bright);
+}
+
+.dc-portal-compact-unit small {
+  font-family: var(--dc-font-mono);
+  font-size: 0.72rem;
+  color: var(--dc-silver);
+}
+
+/* Live Dual-Realm Switcher HUD (BOTH live clocks always visible) */
+.dc-clocks-hud {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  width: min(720px, 100%);
+  padding-inline: 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
 }
 
-.dc-dial-compact--imperial {
-  border-color: rgba(217, 181, 108, 0.65);
-  background: linear-gradient(155deg, #2b2112 0%, #0d0a06 100%);
+.dc-realm-switcher {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
-.dc-dial-compact-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px 16px;
-  font-variant-numeric: tabular-nums;
-}
-
-.dc-dial-compact-unit {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 3px;
-}
-
-.dc-dial-compact-unit strong {
-  font-family: var(--dc-font-display);
-  font-size: clamp(1.2rem, 4vw, 1.8rem);
-  color: #ffffff;
-}
-
-.dc-dial-compact-unit small {
-  font-family: var(--dc-font-mono);
-  font-size: 0.7rem;
+.dc-realm-tab {
+  min-height: 50px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(196, 211, 202, 0.28);
+  background: rgba(5, 11, 8, 0.74);
+  backdrop-filter: blur(10px);
   color: var(--dc-silver-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.dc-clock-target {
-  margin: 0;
+.dc-realm-tab--classic.is-active {
+  border-color: rgba(76, 227, 155, 0.8);
+  background: linear-gradient(180deg, rgba(16, 62, 41, 0.84), rgba(5, 18, 12, 0.9));
+  color: #ffffff;
+  box-shadow: 0 0 22px rgba(30, 150, 94, 0.34), inset 0 1px 0 rgba(164, 255, 212, 0.32);
+}
+
+.dc-realm-tab--imperial.is-active {
+  border-color: rgba(244, 220, 162, 0.88);
+  background: linear-gradient(180deg, rgba(96, 70, 26, 0.86), rgba(26, 18, 8, 0.92));
+  color: #fffaf0;
+  box-shadow: 0 0 22px rgba(212, 173, 96, 0.36), inset 0 1px 0 rgba(255, 240, 199, 0.38);
+}
+
+.dc-realm-name {
   font-family: var(--dc-font-mono);
-  font-size: 0.76rem;
-  color: var(--dc-silver);
-  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-.dc-clock-target--imperial {
+.dc-realm-time {
+  font-family: var(--dc-font-display);
+  font-size: clamp(0.84rem, 2.4vw, 1.06rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--dc-ivory);
+}
+
+.dc-realm-tab--classic.is-active .dc-realm-time {
+  color: var(--dc-emerald-glow);
+}
+
+.dc-realm-tab--imperial.is-active .dc-realm-time {
   color: var(--dc-gold-bright);
 }
 
-.dc-clocks-foot {
-  flex: 0 0 auto;
+.dc-realm-time small {
+  font-family: var(--dc-font-mono);
+  font-size: 0.72em;
+  opacity: 0.8;
+}
+
+.dc-clocks-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px 14px;
+  gap: 8px 12px;
 }
 
 .dc-clocks-actions {
@@ -739,12 +1064,13 @@ body:has(.dc-page) {
   align-items: center;
   gap: 7px;
   padding: 4px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(196, 211, 202, 0.24);
-  background: rgba(13, 33, 24, 0.72);
-  color: var(--dc-silver-muted);
+  border-radius: 3px;
+  border: 1px solid rgba(196, 211, 202, 0.22);
+  background: rgba(5, 11, 8, 0.68);
+  color: var(--dc-silver);
   font-family: var(--dc-font-mono);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
+  backdrop-filter: blur(6px);
 }
 
 .dc-source-dot {
@@ -756,132 +1082,78 @@ body:has(.dc-page) {
 
 .dc-source-dot.is-synced {
   background: var(--dc-emerald-glow);
-  box-shadow: 0 0 8px rgba(76, 227, 155, 0.75);
+  box-shadow: 0 0 8px rgba(76, 227, 155, 0.8);
 }
 
-/* ── Scenes 2–7: THE ROAD TO DOOMSDAY ────────────────────────────────── */
+/* ── Scenes 2–7: Full-Bleed Film-Still Editorial Chapters ────────────── */
 
 .dc-story-shell {
   position: relative;
   z-index: 1;
-  width: min(1120px, 100%);
+  width: min(1160px, 100%);
   height: 100%;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  gap: clamp(8px, 1.5dvh, 16px);
+  gap: 16px;
+}
+
+.dc-story-shell.is-wide {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: 36px;
+}
+
+.dc-story-editorial {
+  width: 100%;
+  max-width: 660px;
+  max-height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.4dvh, 14px);
+  padding: clamp(6px, 1.2dvh, 12px) 0 clamp(6px, 1.2dvh, 12px) clamp(14px, 2.2vw, 24px);
+  border-left: 3px solid rgba(76, 227, 155, 0.72);
+  background: transparent;
+  overflow: hidden;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.88);
+}
+
+.dc-story-editorial--convergence {
+  border-left-color: rgba(244, 220, 162, 0.82);
+}
+
+.dc-story-editorial--imperial {
+  border-left-color: #8f6c30;
+  color: var(--dc-ink-dark);
+  text-shadow: none;
 }
 
 .dc-story-banner {
   flex: 0 0 auto;
-  text-align: center;
 }
 
 .dc-road-title {
   margin: 0;
   max-width: 100%;
   overflow-wrap: anywhere;
-  font-family: var(--dc-font-display);
-  font-size: clamp(1rem, 2.4vw, 1.55rem);
+  font-family: var(--dc-font-mono);
+  font-size: clamp(0.74rem, 1.4vw, 0.9rem);
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.2em;
+  color: var(--dc-emerald-glow);
+  line-height: 1.2;
+}
+
+.dc-story-editorial--convergence .dc-road-title {
   color: var(--dc-gold-bright);
-  line-height: 1.15;
 }
 
-.dc-pane--imperial .dc-road-title {
+.dc-story-editorial--imperial .dc-road-title {
   color: #164933;
-}
-
-.dc-story-card {
-  width: 100%;
-  max-height: 100%;
-  min-height: 0;
-  flex: 0 1 auto;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(10px, 1.8dvh, 20px);
-  padding: clamp(14px, 2.6vw, 32px);
-  border-radius: 22px;
-  border: 1px solid rgba(76, 227, 155, 0.24);
-  background: linear-gradient(155deg, rgba(13, 33, 24, 0.94), rgba(7, 14, 11, 0.96));
-  overflow: hidden;
-}
-
-.dc-story-card--imperial {
-  border-color: rgba(181, 139, 64, 0.56);
-  background: linear-gradient(150deg, rgba(252, 247, 236, 0.98), rgba(238, 226, 202, 0.98));
-  color: var(--dc-ink-dark);
-}
-
-.dc-story-card--convergence {
-  border-color: rgba(217, 181, 108, 0.52);
-  background:
-    radial-gradient(circle at 0% 0%, rgba(30, 150, 94, 0.22), transparent 52%),
-    radial-gradient(circle at 100% 100%, rgba(217, 181, 108, 0.22), transparent 52%),
-    rgba(7, 14, 12, 0.96);
-}
-
-.dc-story-card.is-wide {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.15fr);
-  align-items: center;
-  gap: 28px;
-}
-
-.dc-story-art-col {
-  min-height: 0;
-  display: flex;
-  justify-content: center;
-}
-
-.dc-story-figure {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  width: 100%;
-}
-
-.dc-story-media-box {
-  width: 100%;
-  height: clamp(110px, 24dvh, 220px);
-  border-radius: 14px;
-  overflow: hidden;
-  border: 1px solid rgba(217, 181, 108, 0.3);
-  background: #07100c;
-}
-
-.dc-story-card.is-wide .dc-story-media-box {
-  height: clamp(200px, 48dvh, 380px);
-}
-
-.dc-story-picture,
-.dc-story-img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.dc-story-fallback {
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(155deg, #123325, #070e0a);
-}
-
-.dc-story-caption {
-  font-size: 0.72rem;
-  line-height: 1.3;
-  text-align: center;
-  color: var(--dc-silver-muted);
-}
-
-.dc-story-card--imperial .dc-story-caption {
-  color: var(--dc-ink-muted);
 }
 
 .dc-story-text-col {
@@ -894,13 +1166,13 @@ body:has(.dc-page) {
 .dc-chapter-date {
   margin: 0;
   font-family: var(--dc-font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--dc-silver-muted);
+  color: var(--dc-silver);
 }
 
-.dc-story-card--imperial .dc-chapter-date {
+.dc-story-editorial--imperial .dc-chapter-date {
   color: var(--dc-ink-muted);
 }
 
@@ -910,28 +1182,28 @@ body:has(.dc-page) {
   overflow-wrap: anywhere;
   word-break: break-word;
   font-family: var(--dc-font-display);
-  font-size: clamp(1.05rem, 3.2vw, 2.2rem);
+  font-size: clamp(1.1rem, 3.6vw, 2.55rem);
   font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: 0.03em;
-  color: var(--dc-ivory);
+  line-height: 1.08;
+  letter-spacing: 0.05em;
+  color: #ffffff;
 }
 
-.dc-story-card--imperial .dc-chapter-title {
-  color: #18140f;
+.dc-story-editorial--imperial .dc-chapter-title {
+  color: #16110b;
 }
 
 .dc-chapter-subtitle {
   margin: 0;
   font-family: var(--dc-font-serif);
-  font-size: clamp(1.05rem, 2.2vw, 1.32rem);
+  font-size: clamp(1.08rem, 2.3vw, 1.48rem);
   font-style: italic;
   color: var(--dc-gold-bright);
-  line-height: 1.25;
+  line-height: 1.22;
 }
 
-.dc-story-card--imperial .dc-chapter-subtitle {
-  color: #6b501d;
+.dc-story-editorial--imperial .dc-chapter-subtitle {
+  color: #6b4e1a;
 }
 
 .dc-story-blocks {
@@ -944,26 +1216,26 @@ body:has(.dc-page) {
   margin: 0;
   font-size: 1rem;
   line-height: 1.58;
-  color: var(--dc-silver);
+  color: #eef5f0;
 }
 
-.dc-story-card--imperial .dc-chapter-copy {
-  color: #2c251d;
+.dc-story-editorial--imperial .dc-chapter-copy {
+  color: #241c13;
 }
 
 .dc-chapter-note {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   line-height: 1.45;
   font-style: italic;
   color: var(--dc-gold-bright);
-  border-left: 2px solid rgba(217, 181, 108, 0.58);
+  border-left: 2px solid rgba(244, 220, 162, 0.65);
   padding-left: 10px;
 }
 
-.dc-story-card--imperial .dc-chapter-note {
-  color: #1a4732;
-  border-left-color: rgba(20, 77, 53, 0.48);
+.dc-story-editorial--imperial .dc-chapter-note {
+  color: #144d35;
+  border-left-color: rgba(20, 77, 53, 0.54);
 }
 
 .dc-chapter-action {
@@ -973,26 +1245,68 @@ body:has(.dc-page) {
 .dc-chapter-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-height: 44px;
-  padding: 6px 16px;
-  border-radius: 999px;
-  border: 1px solid rgba(217, 181, 108, 0.52);
-  background: transparent;
+  padding: 6px 18px;
+  border-radius: 4px;
+  border: 1px solid rgba(244, 220, 162, 0.62);
+  background: rgba(4, 10, 7, 0.62);
   color: var(--dc-gold-bright);
   font-family: var(--dc-font-sans);
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
+  backdrop-filter: blur(8px);
 }
 
-.dc-story-card--imperial .dc-chapter-link {
-  border-color: rgba(20, 77, 53, 0.45);
+.dc-story-editorial--imperial .dc-chapter-link {
+  border-color: rgba(20, 77, 53, 0.55);
+  background: rgba(255, 250, 240, 0.72);
   color: #144d35;
 }
 
-/* ── Scene 8: Collectible Movie-Date Pass ────────────────────────────── */
+.dc-story-caption {
+  margin: 0;
+  font-family: var(--dc-font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: rgba(210, 224, 215, 0.78);
+}
+
+.dc-story-editorial--imperial .dc-story-caption {
+  color: rgba(65, 52, 36, 0.82);
+}
+
+/* Official Avengers: Doomsday poster flank inside Chapter 2 on desktop */
+.dc-story-poster-flank {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  max-height: 100%;
+}
+
+.dc-story-poster-frame {
+  height: min(440px, 64dvh);
+  aspect-ratio: 250 / 371;
+  padding: 6px;
+  border-radius: 4px;
+  background: linear-gradient(160deg, rgba(212, 173, 96, 0.68), rgba(14, 38, 26, 0.92));
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.78), 0 0 36px rgba(30, 150, 94, 0.25);
+}
+
+.dc-story-poster-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  background: #040906;
+}
+
+/* ── Scene 8: Collector's Premiere Pass ──────────────────────────────── */
 
 .dc-pass-head {
   flex: 0 0 auto;
@@ -1006,8 +1320,12 @@ body:has(.dc-page) {
   margin: 0;
   font-family: var(--dc-font-display);
   font-size: clamp(1.3rem, 3.2vw, 2.1rem);
-  color: var(--dc-ivory);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
+  background: linear-gradient(180deg, #fffdf7 0%, #f4dca2 62%, #b98b3c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 14px rgba(0, 0, 0, 0.9));
 }
 
 .dc-pass-card {
@@ -1020,16 +1338,18 @@ body:has(.dc-page) {
   align-items: center;
   gap: 12px;
   padding: clamp(14px, 2.8vw, 28px);
-  border-radius: 22px;
-  background: linear-gradient(145deg, #fbf5e9 0%, #f1e5cd 54%, #e8d8b9 100%);
+  border-radius: 6px;
+  background: linear-gradient(145deg, rgba(251, 245, 233, 0.97) 0%, rgba(240, 227, 201, 0.97) 58%, rgba(229, 211, 176, 0.97) 100%);
   color: var(--dc-ink-dark);
   border: 2px solid var(--dc-gold);
-  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.58);
+  box-shadow:
+    0 28px 68px rgba(0, 0, 0, 0.72),
+    inset 0 0 0 1px rgba(143, 108, 48, 0.34);
 }
 
 .dc-pass-card.is-desktop {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-columns: 224px minmax(0, 1fr);
   align-items: center;
   gap: 28px;
 }
@@ -1046,13 +1366,14 @@ body:has(.dc-page) {
   max-width: 100%;
   aspect-ratio: 250 / 371;
   padding: 5px;
-  border-radius: 12px;
-  background: #0d2118;
-  border: 1.5px solid rgba(143, 108, 48, 0.65);
+  border-radius: 4px;
+  background: linear-gradient(160deg, #0e2c1e, #050a07);
+  border: 1.5px solid rgba(143, 108, 48, 0.78);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
 }
 
 .dc-pass-card.is-desktop .dc-pass-poster-frame {
-  height: min(320px, 52dvh);
+  height: min(328px, 52dvh);
 }
 
 .dc-pass-poster-img {
@@ -1060,8 +1381,18 @@ body:has(.dc-page) {
   height: 100%;
   object-fit: contain;
   display: block;
-  border-radius: 8px;
   background: #060c09;
+}
+
+.dc-pass-poster-fallback {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  color: var(--dc-gold-bright);
+  font-family: var(--dc-font-display);
+  text-align: center;
 }
 
 .dc-pass-details-col {
@@ -1077,6 +1408,7 @@ body:has(.dc-page) {
   font-family: var(--dc-font-display);
   font-size: clamp(1.1rem, 2.8vw, 1.85rem);
   font-weight: 700;
+  letter-spacing: 0.06em;
   color: #15120e;
   text-align: center;
 }
@@ -1091,9 +1423,9 @@ body:has(.dc-page) {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px 14px;
   padding: 10px 12px;
-  border-radius: 14px;
-  background: rgba(255, 252, 245, 0.78);
-  border: 1px dashed rgba(143, 108, 48, 0.5);
+  border-radius: 4px;
+  background: rgba(255, 252, 245, 0.82);
+  border: 1px dashed rgba(143, 108, 48, 0.56);
 }
 
 .dc-pass-fact--wide {
@@ -1104,7 +1436,7 @@ body:has(.dc-page) {
   font-family: var(--dc-font-mono);
   font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   color: #6b501d;
 }
 
@@ -1151,9 +1483,9 @@ body:has(.dc-page) {
   justify-content: center;
   min-height: 44px;
   padding: 6px 10px;
-  border-radius: 12px;
-  border: 1px solid rgba(20, 77, 53, 0.34);
-  background: rgba(255, 255, 255, 0.72);
+  border-radius: 4px;
+  border: 1px solid rgba(20, 77, 53, 0.38);
+  background: rgba(255, 255, 255, 0.78);
   color: #113b29;
   font-size: 0.84rem;
   font-weight: 600;
@@ -1161,10 +1493,11 @@ body:has(.dc-page) {
   text-align: center;
 }
 
-/* ── Scene 9: Our Journey Focused Views & Full-Flex Local Map ────────── */
+/* ── Scene 9: Our Journey (Full-Bleed Cityscape Console + Local Map) ── */
 
 .dc-journey-view {
-  width: min(1160px, 100%);
+  position: relative;
+  width: 100%;
   height: 100%;
   min-height: 0;
   flex: 1 1 0;
@@ -1177,9 +1510,74 @@ body:has(.dc-page) {
   overflow: hidden;
 }
 
+.dc-journey-backdrop {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #060d0a;
+}
+
+.dc-journey-picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.dc-journey-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.dc-journey-art-fallback {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #0b2419, #3a2d18);
+}
+
+.dc-journey-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 84% 78% at 50% 50%, rgba(3, 8, 6, 0.28) 0%, rgba(3, 8, 6, 0.72) 100%),
+    linear-gradient(180deg, rgba(3, 8, 6, 0.68) 0%, transparent 24%, rgba(3, 8, 6, 0.74) 100%);
+  pointer-events: none;
+}
+
+.dc-journey-backdrop.is-unobstructed .dc-journey-vignette {
+  background: linear-gradient(180deg, rgba(3, 8, 6, 0.56) 0%, transparent 26%, rgba(3, 8, 6, 0.62) 100%);
+}
+
+.dc-journey-caption {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 8px;
+  font-family: var(--dc-font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--dc-ivory);
+  text-align: center;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+}
+
+.dc-journey-head,
+.dc-journey-alert,
+.dc-journey-body,
+.dc-journey-room {
+  position: relative;
+  z-index: 1;
+  width: min(1160px, 100%);
+}
+
 .dc-journey-head {
   flex: 0 0 auto;
-  width: 100%;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1194,9 +1592,10 @@ body:has(.dc-page) {
 .dc-journey-heading {
   margin: 0;
   font-family: var(--dc-font-display);
-  font-size: clamp(1.15rem, 2.8vw, 1.7rem);
+  font-size: clamp(1.15rem, 2.8vw, 1.8rem);
+  letter-spacing: 0.12em;
   color: var(--dc-ivory);
-  letter-spacing: 0.08em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.92);
 }
 
 .dc-journey-sub {
@@ -1204,6 +1603,7 @@ body:has(.dc-page) {
   font-family: var(--dc-font-mono);
   font-size: 0.74rem;
   color: var(--dc-gold-bright);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92);
 }
 
 .dc-room-head-controls {
@@ -1214,12 +1614,11 @@ body:has(.dc-page) {
 
 .dc-journey-alert {
   flex: 0 0 auto;
-  width: 100%;
   margin: 0;
   padding: 8px 12px;
-  border-radius: 12px;
+  border-radius: 4px;
   border: 1px solid rgba(255, 179, 138, 0.52);
-  background: rgba(84, 34, 24, 0.58);
+  background: rgba(84, 34, 24, 0.78);
   color: #ffece2;
   font-size: 0.86rem;
 }
@@ -1227,78 +1626,22 @@ body:has(.dc-page) {
 .dc-journey-body {
   flex: 1 1 0;
   min-height: 0;
-  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 12px;
-}
-
-.dc-journey-body--split {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  align-items: center;
-  gap: 24px;
-}
-
-.dc-journey-figure {
-  position: relative;
-  margin: 0;
-  width: 100%;
-  max-height: 100%;
-  border-radius: 20px;
-  overflow: hidden;
-  border: 1px solid rgba(217, 181, 108, 0.34);
-  background: #09130f;
-}
-
-.dc-journey-figure.is-compact {
-  max-width: 440px;
-}
-
-.dc-journey-picture {
-  display: block;
-  width: 100%;
-  height: clamp(160px, 42dvh, 380px);
-}
-
-.dc-journey-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.dc-journey-art-fallback {
-  height: 220px;
-  background: linear-gradient(135deg, #0b2419, #3a2d18);
-}
-
-.dc-journey-vignette {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(5, 10, 7, 0.88) 0%, transparent 45%);
-  pointer-events: none;
-}
-
-.dc-journey-caption {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 10px;
-  font-family: var(--dc-font-mono);
-  font-size: 0.74rem;
-  color: var(--dc-ivory);
-  text-align: center;
+  padding-bottom: 18px;
 }
 
 .dc-journey-panel {
-  width: min(560px, 100%);
+  width: min(520px, 100%);
   padding: clamp(14px, 2.6vw, 24px);
-  border-radius: 20px;
-  border: 1px solid rgba(217, 181, 108, 0.36);
-  background: linear-gradient(160deg, rgba(14, 30, 23, 0.94), rgba(7, 13, 10, 0.96));
+  border-radius: 6px;
+  border: 1px solid rgba(212, 173, 96, 0.48);
+  background: linear-gradient(160deg, rgba(6, 15, 11, 0.84), rgba(4, 9, 7, 0.9));
+  backdrop-filter: blur(14px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(244, 220, 162, 0.16);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1312,9 +1655,9 @@ body:has(.dc-page) {
   align-items: center;
   gap: 8px;
   padding: 6px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(217, 181, 108, 0.44);
-  background: rgba(217, 181, 108, 0.12);
+  border-radius: 3px;
+  border: 1px solid rgba(212, 173, 96, 0.44);
+  background: rgba(212, 173, 96, 0.12);
   color: var(--dc-gold-bright);
   font-family: var(--dc-font-mono);
   font-size: 0.78rem;
@@ -1359,9 +1702,9 @@ body:has(.dc-page) {
   width: 100%;
   min-height: 44px;
   padding: 8px 12px;
-  border-radius: 12px;
-  border: 1px solid rgba(217, 181, 108, 0.44);
-  background: rgba(5, 11, 8, 0.9);
+  border-radius: 4px;
+  border: 1px solid rgba(212, 173, 96, 0.5);
+  background: rgba(4, 9, 7, 0.92);
   color: var(--dc-ivory);
   font-family: var(--dc-font-sans);
   font-size: 1rem;
@@ -1401,18 +1744,18 @@ body:has(.dc-page) {
   gap: 8px;
   min-height: 44px;
   padding: 0 12px;
-  border-radius: 999px;
+  border-radius: 4px;
   font-family: var(--dc-font-mono);
   font-size: 0.78rem;
   font-weight: 700;
   border: 1px solid rgba(76, 227, 155, 0.48);
-  background: rgba(16, 48, 34, 0.72);
+  background: rgba(16, 48, 34, 0.76);
   color: var(--dc-ivory);
 }
 
 .dc-identity-pill--chica {
   border-color: rgba(244, 220, 162, 0.62);
-  background: rgba(68, 52, 24, 0.56);
+  background: rgba(68, 52, 24, 0.62);
 }
 
 .dc-participant-glyph {
@@ -1435,7 +1778,6 @@ body:has(.dc-page) {
 .dc-journey-room {
   flex: 1 1 0;
   min-height: 0;
-  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1477,9 +1819,9 @@ body:has(.dc-page) {
   min-height: 0;
   width: 100%;
   height: 100%;
-  border-radius: 18px;
-  border: 1px solid rgba(217, 181, 108, 0.42);
-  background: #070d0a;
+  border-radius: 6px;
+  border: 1px solid rgba(212, 173, 96, 0.42);
+  background: #050a08;
   padding: 8px 10px;
   display: flex;
   flex-direction: column;
@@ -1499,8 +1841,8 @@ body:has(.dc-page) {
   min-height: 44px;
   min-width: 44px;
   padding: 0 10px;
-  border-radius: 10px;
-  border: 1px solid rgba(217, 181, 108, 0.38);
+  border-radius: 4px;
+  border: 1px solid rgba(212, 173, 96, 0.38);
   background: rgba(14, 30, 23, 0.88);
   color: var(--dc-ivory);
   font-family: var(--dc-font-mono);
@@ -1518,10 +1860,10 @@ body:has(.dc-page) {
   flex: 1 1 0;
   min-height: 80px;
   width: 100%;
-  border-radius: 12px;
+  border-radius: 4px;
   overflow: hidden;
   border: 1px solid rgba(196, 211, 202, 0.2);
-  background: #060b09;
+  background: #050a08;
   touch-action: none;
 }
 
@@ -1598,16 +1940,7 @@ body:has(.dc-page) {
 
 .dc-legend-glyph--dest {
   border-radius: 50%;
-  background: #fff6df;
-  box-shadow: 0 0 0 2px #d9b56c;
-}
-
-.dc-map-coverage-note {
-  margin: 0;
-  flex: 0 0 auto;
-  font-size: 0.78rem;
-  color: var(--dc-gold-bright);
-  text-align: center;
+  border: 2px solid var(--dc-gold-bright);
 }
 
 .dc-map-attribution {
@@ -1630,8 +1963,8 @@ body:has(.dc-page) {
 
 .dc-map-fallback {
   padding: 16px;
-  border-radius: 14px;
-  border: 1px dashed rgba(217, 181, 108, 0.42);
+  border-radius: 4px;
+  border: 1px dashed rgba(212, 173, 96, 0.42);
   text-align: center;
 }
 
@@ -1665,9 +1998,9 @@ body:has(.dc-page) {
 .dc-participant-card {
   width: 100%;
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: 4px;
   border: 1px solid rgba(196, 211, 202, 0.22);
-  background: rgba(6, 13, 10, 0.86);
+  background: rgba(6, 13, 10, 0.88);
   text-align: left;
   display: flex;
   flex-direction: column;
@@ -1675,12 +2008,12 @@ body:has(.dc-page) {
 }
 
 .dc-participant-card--chica {
-  border-color: rgba(217, 181, 108, 0.36);
+  border-color: rgba(212, 173, 96, 0.36);
 }
 
 .dc-participant-card.is-last-known {
   border-color: rgba(244, 186, 96, 0.72);
-  background: rgba(44, 31, 12, 0.52);
+  background: rgba(44, 31, 12, 0.56);
 }
 
 .dc-participant-head {
@@ -1704,13 +2037,13 @@ body:has(.dc-page) {
   font-family: var(--dc-font-mono);
   font-size: 0.68rem;
   padding: 1px 6px;
-  border-radius: 999px;
+  border-radius: 3px;
   background: rgba(255, 255, 255, 0.14);
 }
 
 .dc-share-badge {
   padding: 3px 9px;
-  border-radius: 999px;
+  border-radius: 3px;
   font-family: var(--dc-font-mono);
   font-size: 0.7rem;
   font-weight: 700;
@@ -1719,7 +2052,7 @@ body:has(.dc-page) {
 }
 
 .dc-share-badge--live {
-  background: rgba(30, 150, 94, 0.28);
+  background: rgba(30, 150, 94, 0.3);
   color: var(--dc-emerald-glow);
 }
 
@@ -1737,8 +2070,8 @@ body:has(.dc-page) {
 
 .dc-checkin-pill {
   padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(217, 181, 108, 0.2);
+  border-radius: 3px;
+  background: rgba(212, 173, 96, 0.2);
   color: var(--dc-gold-bright);
   font-family: var(--dc-font-mono);
   font-size: 0.7rem;
@@ -1780,9 +2113,9 @@ body:has(.dc-page) {
 .dc-disclosure-box {
   width: 100%;
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: 4px;
   border: 1px solid rgba(196, 211, 202, 0.24);
-  background: rgba(5, 11, 8, 0.72);
+  background: rgba(5, 11, 8, 0.78);
   text-align: left;
   font-size: 0.94rem;
   line-height: 1.5;
@@ -1816,7 +2149,7 @@ body:has(.dc-page) {
 
 .dc-permission-pill {
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: 3px;
   border: 1px solid rgba(196, 211, 202, 0.24);
   font-family: var(--dc-font-mono);
   font-size: 0.72rem;
@@ -1849,9 +2182,9 @@ body:has(.dc-page) {
 .dc-checkin-btn {
   min-height: 44px;
   padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(217, 181, 108, 0.42);
-  background: rgba(5, 11, 8, 0.72);
+  border-radius: 4px;
+  border: 1px solid rgba(212, 173, 96, 0.44);
+  background: rgba(5, 11, 8, 0.76);
   color: var(--dc-silver);
   font-family: var(--dc-font-mono);
   font-size: 0.74rem;
@@ -1860,7 +2193,7 @@ body:has(.dc-page) {
 }
 
 .dc-checkin-btn.is-active {
-  background: rgba(217, 181, 108, 0.26);
+  background: rgba(212, 173, 96, 0.26);
   border-color: var(--dc-gold-bright);
   color: var(--dc-ivory);
 }
@@ -1879,7 +2212,7 @@ body:has(.dc-page) {
   color: var(--dc-gold-bright);
 }
 
-/* ── Scene 10: Warm Ivory Letter (Paginated Zero-Scroll) ─────────────── */
+/* ── Scene 10: Warm Ivory Letter (Double-Hairline Gold Folio) ────────── */
 
 .dc-letter-folio {
   width: min(740px, 100%);
@@ -1888,19 +2221,21 @@ body:has(.dc-page) {
   flex: 0 1 auto;
   display: flex;
   flex-direction: column;
-  border-radius: 22px;
-  background: linear-gradient(160deg, #fcf7ec 0%, #f3e9d4 100%);
+  border-radius: 6px;
+  background: linear-gradient(160deg, rgba(252, 247, 236, 0.96) 0%, rgba(241, 230, 206, 0.97) 100%);
   color: var(--dc-ink-dark);
-  border: 1.5px solid rgba(217, 181, 108, 0.78);
-  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.56);
+  border: 1.5px solid rgba(212, 173, 96, 0.86);
+  box-shadow:
+    0 28px 68px rgba(0, 0, 0, 0.65),
+    inset 0 0 0 1px rgba(143, 108, 48, 0.28);
   overflow: hidden;
 }
 
 .dc-letter-head {
   flex: 0 0 auto;
   padding: 12px clamp(16px, 3.5vw, 34px);
-  border-bottom: 1px solid rgba(143, 108, 48, 0.26);
-  background: rgba(217, 181, 108, 0.14);
+  border-bottom: 1px solid rgba(143, 108, 48, 0.28);
+  background: rgba(212, 173, 96, 0.14);
   text-align: center;
 }
 
@@ -1912,7 +2247,7 @@ body:has(.dc-page) {
   font-size: clamp(1rem, 2.8vw, 1.55rem);
   font-weight: 700;
   line-height: 1.2;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
   color: #18140f;
 }
 
@@ -1947,7 +2282,7 @@ body:has(.dc-page) {
 .dc-letter-actions {
   flex: 0 0 auto;
   padding: 10px 18px 14px;
-  border-top: 1px solid rgba(143, 108, 48, 0.22);
+  border-top: 1px solid rgba(143, 108, 48, 0.24);
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -1959,15 +2294,17 @@ body:has(.dc-page) {
   align-items: center;
   min-height: 44px;
   padding: 6px 16px;
-  border-radius: 999px;
-  border: 1px solid rgba(20, 77, 53, 0.42);
+  border-radius: 4px;
+  border: 1px solid rgba(20, 77, 53, 0.48);
   color: #144d35;
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   text-decoration: none;
 }
 
-/* ── Bottom Navigation Bar ───────────────────────────────────────────── */
+/* ── Bottom Translucent Theatrical HUD Bar ───────────────────────────── */
 
 .dc-bottom-bar {
   position: relative;
@@ -1978,8 +2315,9 @@ body:has(.dc-page) {
   align-items: center;
   gap: 8px;
   padding: 6px max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-  border-top: 1px solid rgba(217, 181, 108, 0.2);
-  background: rgba(5, 10, 7, 0.94);
+  border-top: 1px solid var(--dc-hud-border);
+  background: var(--dc-hud-bg);
+  backdrop-filter: blur(12px);
 }
 
 .dc-foot-btn:first-child {
@@ -1992,13 +2330,21 @@ body:has(.dc-page) {
 
 .dc-foot-status {
   font-family: var(--dc-font-mono);
-  font-size: 0.74rem;
-  letter-spacing: 0.06em;
-  color: var(--dc-silver-muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dc-silver);
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Mobile icon-only Sound button keeps scene titles unobstructed */
+@media (max-width: 480px) {
+  .dc-sound-label {
+    display: none;
+  }
 }
 
 /* Narrow / tiny phone tweaks */
@@ -2024,12 +2370,30 @@ body:has(.dc-page) {
     padding: 6px 8px;
     font-size: 0.78rem;
   }
+
+  .dc-realm-name {
+    font-size: 0.62rem;
+    letter-spacing: 0.04em;
+  }
+
+  .dc-realm-time {
+    font-size: 0.78rem;
+  }
 }
 
 /* Short landscape optimization (667x375, 844x390) */
 @media (max-height: 440px) and (min-width: 560px) {
-  .dc-dial-stage {
-    height: min(100%, 220px);
+  .dc-pane--clocks {
+    gap: 4px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .dc-realm-tab {
+    min-height: 44px;
+    padding: 4px 10px;
+    flex-direction: row;
+    gap: 10px;
   }
 
   .dc-pane--pass {
@@ -2097,6 +2461,7 @@ body:has(.dc-page) {
   .dc-page *,
   .dc-page *::before,
   .dc-page *::after {
+    animation: none !important;
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }

@@ -86,11 +86,23 @@ describe('DoomsdayClockPage zero-scroll wizard', () => {
     expect(container.querySelector('.dc-step-btn')).toBeNull();
     expect(container.querySelector('.dc-progress-wrap')).toBeNull();
 
-    // Opening clock scene shows live Date Day clock AND Showtime clock on desktop viewport (1024px jsdom default)
+    // Opening clock scene shows live Date Day portal AND BOTH live clocks in the Dual-Realm HUD
+    const rootPage = container.querySelector('.dc-page');
+    expect(rootPage).toHaveAttribute('data-realm', 'classic');
     expect(screen.getByRole('heading', { level: 1, name: 'THE DOOMSDAY CLOCK' })).toBeInTheDocument();
-    expect(screen.getByText('49')).toBeInTheDocument();
-    expect(screen.getByText('15')).toBeInTheDocument();
-    expect(screen.getByText('34')).toBeInTheDocument();
+    expect(screen.getAllByText('49').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText('15').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('34').length).toBeGreaterThanOrEqual(1);
+
+    // Switching to Showtime transforms the entire page into the God Emperor imperial realm
+    fireEvent.click(screen.getByRole('tab', { name: /Showtime/i }));
+    expect(rootPage).toHaveAttribute('data-realm', 'imperial');
+    expect(screen.getAllByText('15').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText('34').length).toBeGreaterThanOrEqual(2);
+
+    // Switch back to Date Day (Classic Doom emerald realm)
+    fireEvent.click(screen.getByRole('tab', { name: /Date Day/i }));
+    expect(rootPage).toHaveAttribute('data-realm', 'classic');
 
     // Named Menu dialog opens, closes on Escape, and jumps directly to scenes
     const menuBtn = screen.getByRole('button', { name: 'Menu' });
@@ -140,6 +152,61 @@ describe('DoomsdayClockPage zero-scroll wizard', () => {
     });
     expect(screen.getByRole('heading', { level: 1, name: 'ISANG LIHAM MULA KAY CHICOOO' })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent(/IT'S DOOMSDAY!/i);
+  });
+
+  it('toggles opt-in Doomsday Web Audio ambience cleanly when AudioContext is available', () => {
+    const makeParam = () => ({
+      value: 0,
+      setValueAtTime: vi.fn(),
+      linearRampToValueAtTime: vi.fn(),
+      exponentialRampToValueAtTime: vi.fn(),
+      cancelScheduledValues: vi.fn(),
+    });
+    const makeNode = () => ({
+      connect: vi.fn(),
+      disconnect: vi.fn(),
+      start: vi.fn(),
+      stop: vi.fn(),
+      frequency: makeParam(),
+      detune: makeParam(),
+      gain: makeParam(),
+      Q: makeParam(),
+      type: 'sine',
+      buffer: null,
+      loop: false,
+    });
+    const MockAudioContext = vi.fn(function MockAudioContext() {
+      this.currentTime = 0;
+      this.state = 'suspended';
+      this.sampleRate = 44100;
+      this.destination = {};
+      this.resume = vi.fn(async () => {});
+      this.suspend = vi.fn(async () => {});
+      this.close = vi.fn(async () => {});
+      this.createGain = vi.fn(makeNode);
+      this.createOscillator = vi.fn(makeNode);
+      this.createBiquadFilter = vi.fn(makeNode);
+      this.createBufferSource = vi.fn(makeNode);
+      this.createBuffer = vi.fn(() => ({ getChannelData: () => new Float32Array(256) }));
+    });
+    vi.stubGlobal('AudioContext', MockAudioContext);
+
+    render(
+      <MemoryRouter initialEntries={['/doomsday-clock/']}>
+        <DoomsdayClockPage />
+      </MemoryRouter>,
+    );
+
+    const soundBtn = screen.getByRole('button', { name: /Enable Doomsday ambience/i });
+    expect(soundBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(MockAudioContext).not.toHaveBeenCalled();
+
+    fireEvent.click(soundBtn);
+    expect(soundBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(MockAudioContext).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(soundBtn);
+    expect(soundBtn).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('keeps global STOP SHARING bar visible and functional from non-Journey scenes', async () => {

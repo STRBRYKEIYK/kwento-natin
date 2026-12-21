@@ -88,6 +88,23 @@ if (!LIVE_URL) {
   baseUrl = `http://127.0.0.1:${server.address().port}`;
 }
 
+async function waitForVisibleImages(page) {
+  await page.evaluate(() =>
+    Promise.all(
+      [...document.querySelectorAll('.dc-page img')]
+        .filter(img => img.getBoundingClientRect().width > 0 && !img.complete)
+        .map(
+          img =>
+            new Promise(res => {
+              img.addEventListener('load', res, { once: true });
+              img.addEventListener('error', res, { once: true });
+              setTimeout(res, 10000);
+            }),
+        ),
+    ),
+  );
+}
+
 async function assertFitsViewport(page, label) {
   const result = await page.evaluate(() => {
     const ih = window.innerHeight;
@@ -201,7 +218,8 @@ try {
       let pageTextSeen = new Set();
 
       while (safety++ < 120) {
-        await page.waitForTimeout(90);
+        await page.waitForTimeout(100);
+        await waitForVisibleImages(page);
         const state = await page.evaluate(() => {
           const scene = document.querySelector('.dc-page')?.getAttribute('data-scene') || '';
           const h1 = document.querySelector('h1')?.textContent?.trim() || '';
