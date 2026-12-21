@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { CLOCK_PATH, createDoomsdayClockApi } from '../src/doomsday-clock.js';
+import { hashJourneyPin } from '../src/journey-pin.js';
 import {
   createJourneyApi,
   FRESH_MS,
@@ -27,7 +28,7 @@ function makeMemoryStore(config = { enabled: true, privacyVerified: true, versio
     },
     async transact(ids, action) {
       const writes = new Map();
-      const result = action({
+      const result = await action({
         config: currentConfig,
         get: id => docs.get(id),
         set: (id, value) => writes.set(id, structuredClone(value)),
@@ -116,6 +117,79 @@ function setupHarness(startTime = Date.parse('2026-12-22T12:00:00+08:00')) {
     },
   };
 }
+
+const TEST_PINS = { chico: '0123', chica: '9876' };
+async function seedFixedPins(h) {
+  for (const role of ['chico', 'chica']) {
+    const salt = randomBytes(16).toString('hex');
+    h.store.docs.set(`pin-${role}`, {
+      role, version: 'v1', salt, codeHash: await hashJourneyPin(TEST_PINS[role], salt), expiresAt: JOURNEY_END,
+    });
+  }
+}
+
+test('fixed PINs work directly and repeatedly for both roles without prior invitations', async () => {
+  const h = setupHarness();
+  await seedFixedPins(h);
+  h.store.docs.delete(`invite-${journeyDigest(h.chicoCode)}`);
+  h.store.docs.delete(`invite-${journeyDigest(h.chicaCode)}`);
+  for (const role of ['chico', 'chica']) {
+    const login = await callJourney(h.journeyApi, '/session', {
+      body: { code: TEST_PINS[role], acceptPrivateView: true, role: role === 'chico' ? 'chica' : 'chico' },
+    });
+    assert.equal(login.statusCode, 200);
+    assert.match(login.headers['Set-Cookie'], /HttpOnly/);
+    assert.match(login.headers['Set-Cookie'], /Secure/);
+    const cookie = extractCookie(login);
+    const state = await callJourney(h.journeyApi, '/state', { method: 'GET', cookie });
+    assert.equal(state.body.role, role);
+    assert.equal(state.body.own, null);
+    assert.equal(h.store.docs.get(`pin-${role}`).usedAt, undefined);
+    assert.equal(h.store.docs.get(`pin-${role}`).code, undefined);
+    assert.notEqual(h.store.docs.get(`pin-${role}`).codeHash, TEST_PINS[role]);
+    const out = await callJourney(h.journeyApi, '/logout', { cookie, body: { csrf: state.body.csrf } });
+    assert.equal(out.statusCode, 200);
+    const again = await callJourney(h.journeyApi, '/session', { body: { code: TEST_PINS[role], acceptPrivateView: true } });
+    assert.equal(again.statusCode, 200);
+    assert.notEqual(extractCookie(again), cookie);
+  }
+});
+
+test('fixed PIN sign-in retains leading zeros, agreement, origin and version checks', async () => {
+  const h = setupHarness();
+  await seedFixedPins(h);
+  for (const code of [123, '123', '12345', null, 'abcd']) {
+    const invalid = await callJourney(h.journeyApi, '/session', { body: { code, acceptPrivateView: true } });
+    assert.equal(invalid.statusCode, 401);
+  }
+  const noAgree = await callJourney(h.journeyApi, '/session', { body: { code: TEST_PINS.chico, acceptPrivateView: false } });
+  assert.equal(noAgree.statusCode, 401);
+  const wrongOrigin = await callJourney(h.journeyApi, '/session', {
+    origin: 'https://evil.example', body: { code: TEST_PINS.chico, acceptPrivateView: true },
+  });
+  assert.equal(wrongOrigin.statusCode, 403);
+  const old = h.store.docs.get('pin-chico');
+  h.store.docs.set('pin-chico', { ...old, version: 'old-version' });
+  const rotated = await callJourney(h.journeyApi, '/session', { body: { code: TEST_PINS.chico, acceptPrivateView: true } });
+  assert.equal(rotated.statusCode, 401);
+});
+
+test('fixed PIN failures have an event-wide limit even across different IP addresses', async () => {
+  const h = setupHarness();
+  await seedFixedPins(h);
+  for (let i = 0; i < 10; i++) {
+    const wrong = await callJourney(h.journeyApi, '/session', {
+      ip: `198.51.100.${i + 1}`, body: { code: '1111', acceptPrivateView: true },
+    });
+    assert.equal(wrong.statusCode, 401);
+  }
+  const blocked = await callJourney(h.journeyApi, '/session', {
+    ip: '198.51.100.99', body: { code: TEST_PINS.chico, acceptPrivateView: true },
+  });
+  assert.equal(blocked.statusCode, 429);
+  assert.equal(blocked.body.error, 'pin_locked');
+  assert.equal(blocked.headers['Set-Cookie'], undefined);
+});
 
 test('public time is non-sensitive, deterministic and never cacheable', async () => {
   const api = createDoomsdayClockApi({ now: () => 123456 });

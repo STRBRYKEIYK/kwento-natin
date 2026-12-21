@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { SHARING_DURATIONS_MINUTES } from './shared/journey-policy.js';
+import { verifyJourneyPin } from './journey-pin.js';
 
 export const JOURNEY_PATH = '/date/api/doomsday-clock/journey';
 export const JOURNEY_END = Date.parse('2026-12-23T23:59:59+08:00');
@@ -69,14 +70,15 @@ export function createJourneyApi({ store, now = Date.now, allowedOrigins = ORIGI
     const token = readCookie(req);
     if (path !== '/session' && !isToken(token)) return res.status(401).json({error:'sign_in_required'});
     const code = req.body?.code;
-    if (path === '/session' && (!isToken(code) || req.body?.acceptPrivateView !== true)) return res.status(401).json({error:'invalid_invitation'});
+    const fixedPin = typeof code === 'string' && /^\d{4}$/.test(code);
+    if (path === '/session' && ((!fixedPin && !isToken(code)) || req.body?.acceptPrivateView !== true)) return res.status(401).json({error:'invalid_invitation'});
     const sessionId = isToken(token) ? `session-${journeyDigest(token)}` : 'session-none';
-    const inviteId = path === '/session' ? `invite-${journeyDigest(code)}` : 'invite-none';
+    const inviteId = path === '/session' && !fixedPin ? `invite-${journeyDigest(code)}` : 'invite-none';
     const attemptId = `attempt-${journeyDigest(String(req.ip || req.socket?.remoteAddress || 'unknown'))}`;
     const newToken = path === '/session' ? secret() : null;
     const newSessionId = newToken ? `session-${journeyDigest(newToken)}` : 'session-none';
     try {
-      const result = await store.transact([sessionId,inviteId,attemptId,newSessionId,'member-chico','member-chica','share-chico','share-chica','fix-chico','fix-chica'], tx => {
+      const result = await store.transact([sessionId,inviteId,attemptId,newSessionId,'member-chico','member-chica','share-chico','share-chica','fix-chico','fix-chica','pin-chico','pin-chica','pin-attempts'], async tx => {
         const time = now(), config = tx.config;
         if (!config?.enabled || !config?.privacyVerified || !config.version) fail(503,'setup_required');
         if (time >= JOURNEY_END) fail(410,'event_ended');
@@ -104,15 +106,31 @@ export function createJourneyApi({ store, now = Date.now, allowedOrigins = ORIGI
           const count = attempts?.expiresAt > time ? attempts.count : 0;
           if (count >= 12) return {status:429,error:'try_later'};
           tx.set(attemptId, expiring({count:count+1},time+900000));
-          const invite = tx.get(inviteId);
-          if (!invite || invite.usedAt || invite.version !== config.version || invite.expiresAt <= time || !['chico','chica'].includes(invite.role)) return {status:401,error:'invalid_invitation'};
+          let role;
+          if (fixedPin) {
+            const failures = tx.get('pin-attempts');
+            // An event-wide failure budget also limits guesses from rotating IPs.
+            const failedCount = failures?.version === config.version ? failures.count : 0;
+            if (failedCount >= 10) return {status:429,error:'pin_locked'};
+            const records = { chico: tx.get('pin-chico'), chica: tx.get('pin-chica') };
+            if (!records.chico || !records.chica) return {status:503,error:'setup_required'};
+            role = await verifyJourneyPin(code, records, config.version, time);
+            if (!role) {
+              tx.set('pin-attempts', expiring({count:failedCount+1,version:config.version},JOURNEY_END));
+              return {status:401,error:'invalid_invitation'};
+            }
+          } else {
+            const invite = tx.get(inviteId);
+            if (!invite || invite.usedAt || invite.version !== config.version || invite.expiresAt <= time || !['chico','chica'].includes(invite.role)) return {status:401,error:'invalid_invitation'};
+            role = invite.role;
+            tx.set(inviteId,{...invite,usedAt:time});
+          }
           const expiresAt = Math.min(time+SESSION_MS,JOURNEY_END);
-          const session = expiring({role:invite.role,version:config.version,csrf:secret()},expiresAt);
-          tx.set(inviteId,{...invite,usedAt:time});
+          const session = expiring({role,version:config.version,csrf:secret()},expiresAt);
           tx.set(newSessionId,session);
-          tx.set(`member-${invite.role}`,expiring({sessionId:newSessionId},expiresAt));
-          tx.delete(`share-${invite.role}`);
-          tx.delete(`fix-${invite.role}`);
+          tx.set(`member-${role}`,expiring({sessionId:newSessionId},expiresAt));
+          tx.delete(`share-${role}`);
+          tx.delete(`fix-${role}`);
           return {status:200,sessionCreated:true,expiresAt};
         }
         const session = tx.get(sessionId);

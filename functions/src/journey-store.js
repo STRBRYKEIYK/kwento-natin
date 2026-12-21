@@ -12,7 +12,7 @@ export function createJourneyStore(db) {
         const snapshots = await transaction.getAll(root, ...refs);
         const records = new Map(unique.map((id, i) => [id, snapshots[i + 1].data()]));
         const writes = new Map();
-        const value = action({ config: snapshots[0].data(), get: id => records.get(id), set: (id, data) => writes.set(id, data), delete: id => writes.set(id, null) });
+        const value = await action({ config: snapshots[0].data(), get: id => records.get(id), set: (id, data) => writes.set(id, data), delete: id => writes.set(id, null) });
         for (const [id, data] of writes) {
           const ref = root.collection('dcEphemeral').doc(id);
           if (data === null) transaction.delete(ref);

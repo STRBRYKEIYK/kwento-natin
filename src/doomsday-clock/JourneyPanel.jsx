@@ -392,7 +392,7 @@ function JourneyPanelView({
             <form className="dc-journey-panel dc-journey-signin" onSubmit={handleSignIn} noValidate>
               {!keyboardOpen && fontScale < 1.35 ? (
                 <p className="dc-journey-copy-text dc-journey-copy-text--tight">
-                  One-time private invitation code from Chico. Sign-in does not request GPS.
+                  Enter your four-digit private code. Sign-in does not request GPS.
                 </p>
               ) : null}
 
@@ -402,11 +402,14 @@ function JourneyPanelView({
                   <input
                     id="dc-invite-code"
                     type="password"
-                    autoComplete="one-time-code"
+                    autoComplete="current-password"
+                    inputMode="numeric"
+                    pattern="[0-9]{4}"
+                    maxLength={4}
                     className="dc-input"
                     value={inviteCode}
                     onChange={e => setInviteCode(e.target.value)}
-                    placeholder="Enter invitation code"
+                    placeholder="Enter your 4-digit code"
                     required
                   />
                 </label>

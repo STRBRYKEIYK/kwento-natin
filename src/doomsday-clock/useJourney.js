@@ -3,8 +3,9 @@ import { DEFAULT_SHARING_MINUTES } from '../../functions/src/shared/journey-poli
 
 const PATH = '/date/api/doomsday-clock/journey';
 const MESSAGES = {
-  sign_in_required: 'Enter your separate private invitation to open the journey.',
-  invalid_invitation: 'That invitation is invalid, expired, or already used. Ask Chico for a new one.',
+  sign_in_required: 'Enter your four-digit private code to open the journey.',
+  invalid_invitation: 'That private code is incorrect or unavailable. Check the code and try again.',
+  pin_locked: 'Too many incorrect code attempts. Ask Chico to reset private sign-in.',
   setup_required: 'Private journey setup is not ready yet.',
   event_ended: 'This event’s sharing window has ended.',
   session_expired: 'Your private session has expired. Sign in with a new invitation.',
