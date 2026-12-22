@@ -29,43 +29,43 @@ function writeSavedGuess(value) {
 }
 
 export function DoomsdayTimelineBar({ nowMs, secretStatus, variant = 'dark' }) {
-  const dayLabel = formatShortCountdown(DAY_START_MS, nowMs, 'Date Day!');
+  const dayLabel = formatShortCountdown(DAY_START_MS, nowMs, 'DATE DAY!');
   const secretLabel =
     secretStatus === 'ready'
-      ? 'Ready!'
+      ? 'READY!'
       : secretStatus === 'revealed'
-        ? 'Opened!'
-        : formatShortCountdown(UNLOCK_MS, nowMs, 'Verifying…');
-  const movieLabel = formatShortCountdown(SHOWTIME_MS, nowMs, 'Showtime!');
+        ? 'OPENED!'
+        : formatShortCountdown(UNLOCK_MS, nowMs, 'VERIFYING…');
+  const movieLabel = formatShortCountdown(SHOWTIME_MS, nowMs, 'SHOWTIME!');
 
   const nodes = [
     {
       id: 'day',
       time: '11:00 AM PHT',
-      title: 'Date Day Begins',
+      title: 'DATE DAY BEGINS',
       status: dayLabel,
       to: '/doomsday-clock/',
-      cta: 'Doomsday Clock →',
+      cta: 'DOOMSDAY CLOCK →',
       active: false,
       done: nowMs >= DAY_START_MS,
     },
     {
       id: 'secret',
       time: '2:00 PM PHT',
-      title: 'The Doomsday Secret',
+      title: 'THE DOOMSDAY SECRET',
       status: secretLabel,
       to: null,
-      cta: secretStatus === 'revealed' ? 'Unlocked below' : secretStatus === 'ready' ? 'Ready to open' : 'Server-locked',
+      cta: secretStatus === 'revealed' ? 'UNLOCKED BELOW' : secretStatus === 'ready' ? 'READY TO OPEN' : 'SERVER-LOCKED',
       active: true,
       done: secretStatus === 'ready' || secretStatus === 'revealed',
     },
     {
       id: 'showtime',
       time: '2:45 PM PHT',
-      title: 'Avengers: Doomsday',
+      title: 'AVENGERS: DOOMSDAY',
       status: movieLabel,
       to: '/doomsday-clock/#screening-clock',
-      cta: 'Screening Clock →',
+      cta: 'SCREENING CLOCK →',
       active: false,
       done: nowMs >= SHOWTIME_MS,
     },
@@ -146,7 +146,7 @@ export default function DoomsdayVaultExtras({ clock }) {
             CLASSIFIED VAULT DOSSIER
           </h2>
           <p className="ds-dossier-sub">
-            Tatlong munting clues &amp; kwento habang hinihintay ang 2:00 PM unlock.
+            TATLONG MUNTING CLUES &amp; KWENTO HABANG HINIHINTAY ANG 2:00 PM UNLOCK.
           </p>
         </div>
 
@@ -188,7 +188,7 @@ export default function DoomsdayVaultExtras({ clock }) {
             GUESS WHAT&apos;S INSIDE?
           </h2>
           <p className="ds-dossier-sub">
-            I-seal mo muna yung hula mo, asawaaaa — tingnan natin bukas sa 2:00 PM kung tumama ka!
+            I-SEAL MO MUNA YUNG HULA MO, ASAWAAAA — TINGNAN NATIN BUKAS SA 2:00 PM KUNG TUMAMA KA!
           </p>
         </div>
 
@@ -204,7 +204,7 @@ export default function DoomsdayVaultExtras({ clock }) {
                 setEditing(true);
               }}
             >
-              Change guess
+              CHANGE GUESS
             </button>
           </div>
         ) : (
@@ -232,7 +232,7 @@ export default function DoomsdayVaultExtras({ clock }) {
               className="ds-guess-input"
               value={draftGuess}
               onChange={event => setDraftGuess(event.target.value)}
-              placeholder="Ano kaya sa tingin mo yung nasa loob?"
+              placeholder="ANO KAYA SA TINGIN MO YUNG NASA LOOB?"
             />
 
             <div className="ds-guess-actions">
@@ -249,7 +249,7 @@ export default function DoomsdayVaultExtras({ clock }) {
                   className="ds-guess-cancel"
                   onClick={() => setEditing(false)}
                 >
-                  Cancel
+                  CANCEL
                 </button>
               ) : null}
             </div>

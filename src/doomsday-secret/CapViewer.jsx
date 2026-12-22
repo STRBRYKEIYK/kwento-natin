@@ -107,17 +107,17 @@ export default function CapViewer({ model, onFallbackToPhotos }) {
 
       {!loaded && !failed ? (
         <div className="ds-viewer-status" role="status">
-          <span>Loading 3D view… {progress}%</span>
+          <span>LOADING 3D VIEW… {progress}%</span>
           <progress value={progress} max="100" aria-label="Loading 3D view" />
         </div>
       ) : null}
 
       {failed ? (
         <div className="ds-viewer-fallback" role="alert">
-          <p>Hindi ma-load ang 3D view sa device na ito. Pwede mo pa ring tingnan lahat ng photos.</p>
+          <p>HINDI MA-LOAD ANG 3D VIEW SA DEVICE NA ITO. PWEDE MO PA RING TINGNAN LAHAT NG PHOTOS.</p>
           <div className="ds-viewer-fallback-actions">
             <button type="button" className="ds-retry-btn ds-retry-btn--dark" onClick={retry}>
-              Subukan ulit
+              SUBUKAN ULIT
             </button>
             {onFallbackToPhotos ? (
               <button
@@ -125,7 +125,7 @@ export default function CapViewer({ model, onFallbackToPhotos }) {
                 className="ds-retry-btn ds-retry-btn--dark"
                 onClick={onFallbackToPhotos}
               >
-                Balik sa Photos
+                BALIK SA PHOTOS
               </button>
             ) : null}
           </div>
@@ -133,9 +133,9 @@ export default function CapViewer({ model, onFallbackToPhotos }) {
       ) : null}
 
       <div className="ds-viewer-controls">
-        <span>{loaded ? 'Drag to rotate · Pinch to zoom' : 'Interactive 360° preview'}</span>
+        <span>{loaded ? 'DRAG TO ROTATE · PINCH TO ZOOM' : 'INTERACTIVE 360° PREVIEW'}</span>
         <button type="button" className="ds-viewer-reset" onClick={resetView} disabled={!loaded}>
-          Reset view
+          RESET VIEW
         </button>
       </div>
     </div>

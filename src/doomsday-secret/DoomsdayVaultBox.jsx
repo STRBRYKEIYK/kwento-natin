@@ -513,7 +513,7 @@ export default function DoomsdayVaultBox({ ready }) {
         {ready ? 'SEAL UNLOCKED · READY TO OPEN' : 'CLASSIFIED RELIQUARY · SEALED'}
       </span>
       <span className="ds-vault-hint">
-        {webglReady ? 'Drag to rotate & inspect vault' : 'Sealed until December 23 · 2:00 PM PHT'}
+        {webglReady ? 'DRAG TO ROTATE & INSPECT VAULT' : 'SEALED UNTIL DECEMBER 23 · 2:00 PM PHT'}
       </span>
     </div>
   );

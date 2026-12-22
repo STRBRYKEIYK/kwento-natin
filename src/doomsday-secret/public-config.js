@@ -43,7 +43,7 @@ export const LOCKED_COPY = Object.freeze({
     'PATI TULOY AKO NAGING SPOILER KANINA! BUT SECRET PA RIN KUNG ANO YUNG NASA LOOB.',
   verifyingTitle: 'WAIT LANG POO, VERIFYING THE REVEAL TIME…',
   offlineMessage: 'CONNECT ULIT POO PARA MABUKSAN NATIN ANG SURPRISE.',
-  recheckLabel: 'Check again',
+  recheckLabel: 'CHECK AGAIN',
 });
 
 export const DOSSIER_FILES = Object.freeze([
@@ -52,51 +52,51 @@ export const DOSSIER_FILES = Object.freeze([
     code: 'FILE 01',
     date: 'DEC 19',
     title: 'THE COLOR SHE CHOSE',
-    tag: 'Verified Clue',
-    body: 'Ikaw mismo ang nag-suggest ng Doomsday Green para sa movie date natin dahil alam mong favorite color ko yun. May clue na sa kulay ng secret… pero hanggang doon muna! HSHSHSHHSSH!',
-    note: 'Color theme: Emerald · Deep Forest · Champagne Gold',
+    tag: 'VERIFIED CLUE',
+    body: 'IKAW MISMO ANG NAG-SUGGEST NG DOOMSDAY GREEN PARA SA MOVIE DATE NATIN DAHIL ALAM MONG FAVORITE COLOR KO YUN. MAY CLUE NA SA KULAY NG SECRET… PERO HANGGANG DOON MUNA! HSHSHSHHSSH!',
+    note: 'COLOR THEME: EMERALD · DEEP FOREST · CHAMPAGNE GOLD',
   },
   {
     id: 'spoilers',
     code: 'FILE 02',
     date: 'DEC 22',
     title: 'TWO SPOILERS, ONE DATE',
-    tag: 'Classified Log',
-    body: 'Kanina pinakita mo yung white gift box na may golden ribbon na saktong dumating para bukas — tapos nagpa-silip din ako ng bag! Pareho tayong hindi mapigilan ang excitement. Pero this time, seryoso na: secret muna ang laman hanggang 2:00 PM!',
-    note: 'Status: Two surprises waiting for tomorrow',
+    tag: 'CLASSIFIED LOG',
+    body: 'KANINA PINAKITA MO YUNG WHITE GIFT BOX NA MAY GOLDEN RIBBON NA SAKTONG DUMATING PARA BUKAS — TAPOS NAGPA-SILIP DIN AKO NG BAG! PAREHO TAYONG HINDI MAPIGILAN ANG EXCITEMENT. PERO THIS TIME, SERYOSO NA: SECRET MUNA ANG LAMAN HANGGANG 2:00 PM!',
+    note: 'STATUS: TWO SURPRISES WAITING FOR TOMORROW',
   },
   {
     id: 'rules',
     code: 'FILE 03',
     date: 'DEC 23 · 2:00 PM',
     title: 'RULES OF THE VAULT',
-    tag: 'Protocol',
-    body: '1. Walang spoiler bago mag-2:00 PM PHT. 2. Walang pilitan o pressure — ang pinakamahalaga ay komportable at masaya ka bukas. 3. Buksan natin sa 2:00 PM, 45 minutes bago ang screening!',
-    note: 'Server-enforced unlock · Asia/Manila (UTC+8)',
+    tag: 'PROTOCOL',
+    body: '1. WALANG SPOILER BAGO MAG-2:00 PM PHT. 2. WALANG PILITAN O PRESSURE — ANG PINAKAMAHALAGA AY KOMPORTABLE AT MASAYA KA BUKAS. 3. BUKSAN NATIN SA 2:00 PM, 45 MINUTES BAGO ANG SCREENING!',
+    note: 'SERVER-ENFORCED UNLOCK · ASIA/MANILA (UTC+8)',
   },
 ]);
 
 export const GUESS_PROMPTS = Object.freeze([
-  'Something Doomsday Green 💚',
-  'Something matching para sa ating dalawa',
-  'Isang munting keepsake para sa date bukas',
+  'SOMETHING DOOMSDAY GREEN 💚',
+  'SOMETHING MATCHING PARA SA ATING DALAWA',
+  'ISANG MUNTING KEEPSAKE PARA SA DATE BUKAS',
 ]);
 
 export const WAITING_LETTER = Object.freeze({
   eyebrow: 'NIGHT-BEFORE DISPATCH · 11:11 PM',
   title: 'HABANG NAGHIHINTAY SA 2:00 PM',
   paragraphs: [
-    'Asawaaaa koooo, natutuwa talaga ako habang ginagawa ko itong munting vault para sa’yo. Isang simpleng paraan lang para i-celebrate yung excitement natin para bukas — at syempre, para subukan kong huwag mag-spoil kahit minsan! HSHSHSHHSSH!',
-    'Matulog ka nang mahimbing ngayong gabi, mahal koooo. Bukas at exactly 2:00 PM PHT, balikan natin ito — pindutin mo yung gold clasp, at makikita mo na yung inihanda ng Chicoooo mo para sa napakaganda niyang asawaaaa.',
-    'Excited na akong makasama ka ulit bukas, mahal na mahal kita! 💚❤️',
+    'ASAWAAAA KOOOO, NATUTUWA TALAGA AKO HABANG GINAGAWA KO ITONG MUNTING VAULT PARA SA’YO. ISANG SIMPLENG PARAAN LANG PARA I-CELEBRATE YUNG EXCITEMENT NATIN PARA BUKAS — AT SYEMPRE, PARA SUBUKAN KONG HUWAG MAG-SPOIL KAHIT MINSAN! HSHSHSHHSSH!',
+    'MATULOG KA NANG MAHIMBING NGAYONG GABI, MAHAL KOOOO. BUKAS AT EXACTLY 2:00 PM PHT, BALIKAN NATIN ITO — PINDUTIN MO YUNG GOLD CLASP, AT MAKIKITA MO NA YUNG INIHANDA NG CHICOOOO MO PARA SA NAPAKAGANDA NIYANG ASAWAAAA.',
+    'EXCITED NA AKONG MAKASAMA KA ULIT BUKAS, MAHAL NA MAHAL KITA! 💚❤️',
   ],
 });
 
 export const CHAPTER_LINKS = Object.freeze([
-  { to: '/doomsday-clock/', label: 'Doomsday Clock', note: 'Dual countdown' },
-  { to: '/ukay-ukay/', label: 'Ang Ukay-Ukay ni Chico', note: 'Outfit ideas' },
-  { to: '/naka-reserve-sayo/', label: "Naka-Reserve Sa'yo", note: 'Seats & letter' },
-  { to: '/doomsday-date/', label: 'Movie Date', note: 'Screening details' },
+  { to: '/doomsday-clock/', label: 'DOOMSDAY CLOCK', note: 'DUAL COUNTDOWN' },
+  { to: '/ukay-ukay/', label: 'ANG UKAY-UKAY NI CHICO', note: 'OUTFIT IDEAS' },
+  { to: '/naka-reserve-sayo/', label: "NAKA-RESERVE SA'YO", note: 'SEATS & LETTER' },
+  { to: '/doomsday-date/', label: 'MOVIE DATE', note: 'SCREENING DETAILS' },
 ]);
 
 export function computeRemaining(unlockAtMs, nowMs) {

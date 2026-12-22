@@ -104,7 +104,7 @@ export default function LockedGiftScene({
                 <p>{revealState.errorMessage}</p>
                 {isReady ? (
                   <button type="button" className="ds-retry-btn" onClick={onRequestReveal}>
-                    Subukan ulit
+                    SUBUKAN ULIT
                   </button>
                 ) : null}
               </div>
@@ -116,7 +116,7 @@ export default function LockedGiftScene({
       <section className="ds-note-section" aria-label="Personal note">
         <p className="ds-teaser-quote">“{LOCKED_COPY.teaserNote}”</p>
         <p className="ds-teaser-meta">
-          Unlock schedule: <strong>{LOCKED_COPY.unlockDateLine}</strong> · Separate from the 2:45 PM screening timer.
+          UNLOCK SCHEDULE: <strong>{LOCKED_COPY.unlockDateLine}</strong> · SEPARATE FROM THE 2:45 PM SCREENING TIMER.
         </p>
       </section>
 
@@ -130,8 +130,8 @@ export default function LockedGiftScene({
           </Link>
         ))}
         <Link to={backHref} className="ds-chapter-card ds-chapter-card--ghost">
-          <span className="ds-chapter-card-label">Library ni Chico</span>
-          <span className="ds-chapter-card-note">Back to shelf</span>
+          <span className="ds-chapter-card-label">LIBRARY NI CHICO</span>
+          <span className="ds-chapter-card-note">BACK TO SHELF</span>
         </Link>
       </nav>
     </main>

@@ -83,7 +83,7 @@ describe('DoomsdaySecretPage', () => {
     const { container } = mount();
 
     await waitFor(() => {
-      expect(screen.getByText('Verified Philippine time')).toBeInTheDocument();
+      expect(screen.getByText('VERIFIED PHILIPPINE TIME')).toBeInTheDocument();
     });
 
     expect(screen.getByRole('heading', { level: 1, name: 'THE DOOMSDAY SECRET' })).toBeInTheDocument();
@@ -94,10 +94,10 @@ describe('DoomsdaySecretPage', () => {
     const btn = screen.getByRole('button', { name: /REVEAL SURPRISE/i });
     expect(btn).toBeDisabled();
     expect(screen.getByText(/MABUBUKSAN BUKAS, EXACTLY 2:00 PM PHT/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Library' })).toHaveAttribute('href', '/?book=regalo&p=15');
+    expect(screen.getByRole('link', { name: 'LIBRARY' })).toHaveAttribute('href', '/?book=regalo&p=15');
     expect(screen.getByRole('button', { name: 'Play ambience' })).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getByText('AVENGERS: DOOMSDAY TIMELINE')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Screening Clock →' })).toHaveAttribute('href', '/doomsday-clock/#screening-clock');
+    expect(screen.getByRole('link', { name: 'SCREENING CLOCK →' })).toHaveAttribute('href', '/doomsday-clock/#screening-clock');
 
     // Interactive Classified Vault Dossier
     expect(screen.getByRole('heading', { level: 3, name: 'THE COLOR SHE CHOSE' })).toBeInTheDocument();
@@ -147,10 +147,10 @@ describe('DoomsdaySecretPage', () => {
 
     mount();
     await waitFor(() => {
-      expect(screen.getByText(/Offline — time unverified/i)).toBeInTheDocument();
+      expect(screen.getByText(/OFFLINE — TIME UNVERIFIED/i)).toBeInTheDocument();
     });
     expect(screen.getByRole('button', { name: /REVEAL SURPRISE/i })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Check again' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'CHECK AGAIN' })).toBeInTheDocument();
   });
 
   it('does not auto-open at 2:00 PM; explicit click opens ceremony, gallery, diptych, letter, and optional 3D toggle', async () => {
@@ -213,15 +213,15 @@ describe('DoomsdaySecretPage', () => {
       expect(screen.getByText('TWO SYNTHETIC SPOILERS')).toBeInTheDocument();
       expect(screen.getByText('Synthetic Letter Title')).toBeInTheDocument();
       expect(screen.getByText('Synthetic paragraph one.')).toBeInTheDocument();
-      expect(screen.getByRole('tab', { name: 'Photos' })).toHaveAttribute('aria-selected', 'true');
-      expect(screen.getByRole('tab', { name: '360° 3D View' })).toBeInTheDocument();
+      expect(screen.getByRole('tab', { name: 'PHOTOS' })).toHaveAttribute('aria-selected', 'true');
+      expect(screen.getByRole('tab', { name: '360° 3D VIEW' })).toBeInTheDocument();
 
       // Switch gallery view thumbnail
       fireEvent.click(screen.getByRole('button', { name: 'Front' }));
       expect(screen.getByRole('button', { name: 'Front' })).toHaveAttribute('aria-pressed', 'true');
 
       // Replay reveal works without re-locking or losing state
-      fireEvent.click(screen.getByRole('button', { name: 'Replay reveal' }));
+      fireEvent.click(screen.getByRole('button', { name: 'REPLAY REVEAL' }));
       expect(screen.getByRole('heading', { level: 1, name: 'TEST DUO EXHIBIT' })).toBeInTheDocument();
     } finally {
       window.matchMedia = originalMatchMedia;
@@ -286,9 +286,9 @@ describe('DoomsdaySecretPage', () => {
 
       // Skip ceremony animation immediately
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: 'Skip animation' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'SKIP ANIMATION' })).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByRole('button', { name: 'Skip animation' }));
+      fireEvent.click(screen.getByRole('button', { name: 'SKIP ANIMATION' }));
 
       await waitFor(() => {
         expect(screen.getByRole('heading', { level: 1, name: 'TEST DUO EXHIBIT' })).toBeInTheDocument();
@@ -325,6 +325,6 @@ describe('DoomsdaySecretPage', () => {
       expect(screen.getByRole('alert')).toHaveTextContent(/Hindi pa nabuksan ang vault/i);
     });
     expect(screen.getByRole('button', { name: /REVEAL SURPRISE/i })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Subukan ulit' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'SUBUKAN ULIT' })).toBeInTheDocument();
   });
 });

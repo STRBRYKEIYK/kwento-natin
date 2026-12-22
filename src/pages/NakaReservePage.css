@@ -49,9 +49,9 @@ body:has(.nr-page) {
   --nr-seat-scale: 0.97;
   --nr-ambient-color: rgba(121, 42, 64, 0.26);
 
-  --nr-font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-  --nr-font-plate: 'Cinzel', Georgia, serif;
-  --nr-font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --nr-font-serif: 'Barlow Condensed', 'Chakra Petch', sans-serif;
+  --nr-font-plate: 'Orbitron', 'Barlow Condensed', sans-serif;
+  --nr-font-sans: 'Chakra Petch', 'DM Sans', system-ui, sans-serif;
 
   position: relative;
   width: 100%;
@@ -61,6 +61,7 @@ body:has(.nr-page) {
     radial-gradient(ellipse 90% 60% at 50% 0%, #2a141d 0%, rgba(18, 12, 16, 0.95) 58%, var(--nr-bg-deep) 100%);
   color: var(--nr-ivory);
   font-family: var(--nr-font-sans);
+  text-transform: uppercase;
   font-size: 16px;
   line-height: 1.65;
   padding-bottom: max(2.5rem, env(safe-area-inset-bottom));

@@ -61,14 +61,14 @@ export default function AuthorizedProductGallery({ items = [], productLabel = ''
               onError={() => markFailed(active.id)}
             />
             <span className="ds-gallery-zoom-hint" aria-hidden="true">
-              Tap to zoom
+              TAP TO ZOOM
             </span>
           </button>
         ) : (
           <div className="ds-gallery-fallback" role="alert">
-            <p>Hindi ma-load ang larawan ngayon.</p>
+            <p>HINDI MA-LOAD ANG LARAWAN NGAYON.</p>
             <button type="button" className="ds-retry-btn ds-retry-btn--dark" onClick={() => retryImage(active.id)}>
-              Subukan ulit
+              SUBUKAN ULIT
             </button>
           </div>
         )}
@@ -126,7 +126,7 @@ export default function AuthorizedProductGallery({ items = [], productLabel = ''
                 zoomBtnRef.current?.focus();
               }}
             >
-              Close ×
+              CLOSE ×
             </button>
             <img
               src={activeSrc}

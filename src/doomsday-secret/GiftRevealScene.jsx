@@ -57,7 +57,7 @@ export default function GiftRevealScene({
           <p className="ds-ceremony-kicker">{reveal.eyebrow || 'REVEALING'}</p>
           <p className="ds-ceremony-title">{reveal.pairHeadline || 'ONE FOR YOU. ONE FOR ME.'}</p>
           <button type="button" className="ds-skip-btn" onClick={onSkipCeremony}>
-            Skip animation
+            SKIP ANIMATION
           </button>
         </div>
       </main>
@@ -73,7 +73,7 @@ export default function GiftRevealScene({
         </h1>
         {reveal.pairSubhead ? <p className="ds-reveal-sub">{reveal.pairSubhead}</p> : null}
         <button type="button" className="ds-replay-btn" onClick={onReplayReveal}>
-          Replay reveal
+          REPLAY REVEAL
         </button>
       </header>
 
@@ -88,7 +88,7 @@ export default function GiftRevealScene({
               className={`ds-mode-tab${viewMode === 'photos' ? ' is-active' : ''}`}
               onClick={() => setViewMode('photos')}
             >
-              Photos
+              PHOTOS
             </button>
             <button
               type="button"
@@ -97,7 +97,7 @@ export default function GiftRevealScene({
               className={`ds-mode-tab${viewMode === '3d' ? ' is-active' : ''}`}
               onClick={() => setViewMode('3d')}
             >
-              360° 3D View
+              360° 3D VIEW
             </button>
           </div>
         ) : null}
@@ -131,7 +131,7 @@ export default function GiftRevealScene({
           <p className="ds-section-eyebrow">CHICAAAA&apos;S 11:11 GUESS</p>
           <p className="ds-guess-compare-quote">“{savedGuess}”</p>
           <p className="ds-guess-compare-sub">
-            Eto yung hula mo kagabi — tumama ba, asawaaaa?
+            ETO YUNG HULA MO KAGABI — TUMAMA BA, ASAWAAAA?
           </p>
         </section>
       ) : null}
@@ -233,8 +233,8 @@ export default function GiftRevealScene({
           </Link>
         ))}
         <Link to={backHref} className="ds-chapter-card ds-chapter-card--imperial">
-          <span className="ds-chapter-card-label">Library ni Chico</span>
-          <span className="ds-chapter-card-note">Back to shelf</span>
+          <span className="ds-chapter-card-label">LIBRARY NI CHICO</span>
+          <span className="ds-chapter-card-note">BACK TO SHELF</span>
         </Link>
       </nav>
     </main>

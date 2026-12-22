@@ -133,7 +133,7 @@ export default function DoomsdaySecretPage() {
       <header className="ds-topbar">
         <Link to={backHref} className="ds-top-link">
           <span aria-hidden="true">←</span>
-          <span>Library</span>
+          <span>LIBRARY</span>
         </Link>
 
         <span className="ds-top-stamp">
@@ -150,12 +150,12 @@ export default function DoomsdaySecretPage() {
             onClick={toggleSound}
           >
             <SoundIcon enabled={soundOn} />
-            <span className="ds-hide-tiny">{soundOn ? 'On' : 'Sound'}</span>
+            <span className="ds-hide-tiny">{soundOn ? 'ON' : 'SOUND'}</span>
           </button>
 
           <Link to="/doomsday-clock/" className="ds-top-link">
-            <span className="ds-hide-tiny">Doomsday </span>
-            <span>Clock</span>
+            <span className="ds-hide-tiny">DOOMSDAY </span>
+            <span>CLOCK</span>
             <span aria-hidden="true">→</span>
           </Link>
         </div>

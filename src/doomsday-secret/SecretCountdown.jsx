@@ -4,16 +4,16 @@ export default function SecretCountdown({ status, verifyingBoundary, remaining }
   const showDays = remaining.days > 0;
   const pct = Math.round(Math.min(1, Math.max(0, remaining.progressRatio)) * 100);
 
-  let badgeText = 'Verified Philippine time';
+  let badgeText = 'VERIFIED PHILIPPINE TIME';
   let badgeTone = 'verified';
   if (status === 'checking' || verifyingBoundary) {
-    badgeText = 'Verifying reveal time…';
+    badgeText = 'VERIFYING REVEAL TIME…';
     badgeTone = 'verifying';
   } else if (status === 'unverified') {
-    badgeText = 'Offline — time unverified';
+    badgeText = 'OFFLINE — TIME UNVERIFIED';
     badgeTone = 'offline';
   } else if (status === 'ready') {
-    badgeText = 'Unlocked · 2:00 PM PHT reached';
+    badgeText = 'UNLOCKED · 2:00 PM PHT REACHED';
     badgeTone = 'ready';
   }
 
