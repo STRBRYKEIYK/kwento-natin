@@ -16,6 +16,7 @@ export const WIZARD_SCENES = Object.freeze([
 
 const HASH_ALIASES = {
   '#clocks': 'clocks',
+  '#secret-clock': 'clocks',
   '#screening-clock': 'clocks',
   '#story': 'chapter-promise',
   '#chapter-promise': 'chapter-promise',
@@ -48,6 +49,7 @@ export function useDoomsdayWizard() {
   const [sceneAnnouncement, setSceneAnnouncement] = useState('');
   const [subPages, setSubPages] = useState({});
   const requestedShowtime = location.hash?.toLowerCase() === '#screening-clock';
+  const requestedSecret = location.hash?.toLowerCase() === '#secret-clock';
 
   useEffect(() => {
     const isDeliberate =
@@ -80,14 +82,19 @@ export function useDoomsdayWizard() {
       if (typeof options.subPage === 'number') {
         setSubPage(resolved, options.subPage);
       }
-      if (resolved === scene.id && targetId !== '#screening-clock') {
+      if (resolved === scene.id && targetId !== '#screening-clock' && targetId !== '#secret-clock') {
         headingRef.current?.focus?.({ preventScroll: true });
         return;
       }
       navigate({
         pathname: location.pathname,
         search: location.search,
-        hash: targetId === '#screening-clock' ? '#screening-clock' : `#${resolved}`,
+        hash:
+          targetId === '#screening-clock'
+            ? '#screening-clock'
+            : targetId === '#secret-clock'
+              ? '#secret-clock'
+              : `#${resolved}`,
       });
     },
     [navigate, location.pathname, location.search, scene.id, setSubPage],
@@ -133,6 +140,7 @@ export function useDoomsdayWizard() {
     currentSubPage,
     setSubPage,
     requestedShowtime,
+    requestedSecret,
     headingRef,
     sceneAnnouncement,
     go,

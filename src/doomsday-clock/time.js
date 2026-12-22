@@ -1,6 +1,7 @@
 import { EVENT } from './content.js';
 
 export const DAY_TARGET = Date.parse(EVENT.dayStart);
+export const SECRET_TARGET = Date.parse(EVENT.secretUnlock);
 export const SCREENING_TARGET = Date.parse(EVENT.screeningStart);
 export const EVENT_END = Date.parse(EVENT.endsAt);
 
@@ -13,7 +14,10 @@ export function remaining(target, now) {
 export function clockState(now) {
   return {
     now,
-    day: remaining(DAY_TARGET, now), screening: remaining(SCREENING_TARGET, now),
+    day: remaining(DAY_TARGET, now),
+    secret: remaining(SECRET_TARGET, now),
+    secretReady: now >= SECRET_TARGET,
+    screening: remaining(SCREENING_TARGET, now),
     phase: now > EVENT_END ? 'memory' : now >= SCREENING_TARGET ? 'showtime' : now >= DAY_TARGET ? 'date-day' : 'countdown',
   };
 }

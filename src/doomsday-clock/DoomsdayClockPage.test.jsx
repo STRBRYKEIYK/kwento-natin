@@ -60,6 +60,7 @@ describe('DoomsdayClockPage zero-scroll wizard', () => {
   it('resolves all supported deep-link hashes and falls back safely for unknown hashes', () => {
     expect(resolveSceneId('')).toBe('clocks');
     expect(resolveSceneId('#clocks')).toBe('clocks');
+    expect(resolveSceneId('#secret-clock')).toBe('clocks');
     expect(resolveSceneId('#screening-clock')).toBe('clocks');
     expect(resolveSceneId('#story')).toBe('chapter-promise');
     expect(resolveSceneId('#chapter-promise')).toBe('chapter-promise');
@@ -121,6 +122,7 @@ describe('DoomsdayClockPage zero-scroll wizard', () => {
 
     // Direct jump to Movie Pass via named Menu
     fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    expect(screen.getByRole('link', { name: /The Doomsday Secret/i })).toHaveAttribute('href', '/doomsday-secret/');
     fireEvent.click(screen.getByRole('button', { name: 'Movie Pass' }));
     expect(screen.getByRole('heading', { level: 1, name: 'OUR MOVIE DATE' })).toBeInTheDocument();
     expect(screen.getByText('G1 & G2')).toBeInTheDocument();

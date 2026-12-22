@@ -372,7 +372,7 @@ function RealmHudReadout({ remaining, zeroShort }) {
 
 export default function DoomsdayClockPage() {
   // Mounted ONCE at route level so timers, audio, and private sharing survive all scenes & subpages.
-  const { day, screening, phase, timeSource } = useDoomsdayClock();
+  const { day, secret, secretReady, screening, phase, timeSource } = useDoomsdayClock();
   const journey = useJourney();
   const wizard = useDoomsdayWizard();
   const stageRef = useRef(null);
@@ -380,7 +380,9 @@ export default function DoomsdayClockPage() {
   const viewport = useViewportMetrics(stageRef);
 
   const [menuOpen, setMenuOpen] = useState(false);
-  const [clockTab, setClockTab] = useState(() => (wizard.requestedShowtime ? 'showtime' : 'day'));
+  const [clockTab, setClockTab] = useState(() =>
+    wizard.requestedShowtime ? 'showtime' : wizard.requestedSecret ? 'secret' : 'day',
+  );
   const [passTab, setPassTab] = useState('details'); // 'poster' | 'details' | 'gifts'
   const [passFactPage, setPassFactPage] = useState(0);
   const [storyScale, setStoryScale] = useState(1);
@@ -399,7 +401,9 @@ export default function DoomsdayClockPage() {
     wizard.scene.id === 'clocks'
       ? clockTab === 'showtime'
         ? 'imperial'
-        : 'classic'
+        : clockTab === 'secret'
+          ? 'convergence'
+          : 'classic'
       : activeChapter
         ? chapterScene.realm
         : wizard.scene.id === 'pass'
@@ -437,7 +441,8 @@ export default function DoomsdayClockPage() {
 
   useEffect(() => {
     if (wizard.requestedShowtime) setClockTab('showtime');
-  }, [wizard.requestedShowtime]);
+    else if (wizard.requestedSecret) setClockTab('secret');
+  }, [wizard.requestedShowtime, wizard.requestedSecret]);
 
   useEffect(() => {
     if (phase !== prevPhaseRef.current) {
@@ -480,6 +485,11 @@ export default function DoomsdayClockPage() {
     viewport.stageHeight >= 420 &&
     viewport.fontScale < 1.35;
   const isStoryWide = viewport.stageWidth >= 768 && viewport.stageHeight >= 380 && viewport.fontScale < 1.45;
+  const showThreeClockTabs = viewport.stageWidth >= 520 && viewport.fontScale < 1.35;
+  const effectiveClockTab = !showThreeClockTabs && clockTab === 'secret' ? 'day' : clockTab;
+  const secretShortTimer = secretReady
+    ? 'READY!'
+    : `${pad2(secret.hours)}:${pad2(secret.minutes)}:${pad2(secret.seconds)}`;
   const passHasThreeTabs = !isPassFullDesktop;
   const effectivePassTab = !passHasThreeTabs && passTab === 'poster' ? 'details' : passTab;
 
@@ -632,19 +642,26 @@ export default function DoomsdayClockPage() {
   let backdropProps = { desktopSrc: null, mobileSrc: null, mode: 'bleed-only', realm: activeRealm };
   if (wizard.scene.id === 'clocks') {
     backdropProps =
-      clockTab === 'showtime'
+      effectiveClockTab === 'showtime'
         ? {
             desktopSrc: ASSETS.imperialClockDesktop,
             mobileSrc: ASSETS.imperialClockMobile,
             mode: 'bleed-only',
             realm: 'imperial',
           }
-        : {
-            desktopSrc: ASSETS.classicClockDesktop,
-            mobileSrc: ASSETS.classicClockMobile,
-            mode: 'bleed-only',
-            realm: 'classic',
-          };
+        : effectiveClockTab === 'secret'
+          ? {
+              desktopSrc: ASSETS.convergenceDesktop,
+              mobileSrc: ASSETS.convergenceMobile,
+              mode: 'bleed-only',
+              realm: 'convergence',
+            }
+          : {
+              desktopSrc: ASSETS.classicClockDesktop,
+              mobileSrc: ASSETS.classicClockMobile,
+              mode: 'bleed-only',
+              realm: 'classic',
+            };
   } else if (chapterScene) {
     backdropProps = {
       desktopSrc: chapterScene.desktop,
@@ -785,11 +802,16 @@ export default function DoomsdayClockPage() {
             <p className="dc-menu-note">
               Original fan-inspired 11:11 gift · Avengers: Doomsday countdown &amp; keepsake.
             </p>
-            <div style={{ marginTop: '0.65rem', textAlign: 'center' }}>
-              <Link to={EVENT.secretHref} className="dc-pass-link" onClick={() => setMenuOpen(false)}>
-                May Munting Surprise Para Bukas →
-              </Link>
-            </div>
+            <Link
+              to={EVENT.secretHref}
+              className={`dc-menu-secret-link${secretReady ? ' is-ready' : ''}`}
+              onClick={() => setMenuOpen(false)}
+            >
+              <span>The Doomsday Secret</span>
+              <span className="dc-menu-secret-time">
+                {secretReady ? 'READY! →' : `${secretShortTimer} →`}
+              </span>
+            </Link>
           </div>
         </div>
       ) : null}
@@ -862,7 +884,7 @@ export default function DoomsdayClockPage() {
             </div>
 
             <div className="dc-portal-wrap">
-              {clockTab === 'day' ? (
+              {effectiveClockTab === 'day' ? (
                 <PortalClock
                   variant="classic"
                   remaining={day}
@@ -874,6 +896,20 @@ export default function DoomsdayClockPage() {
                   compactMode={compactClockMode}
                   ariaLabel={`Classic Doomsday countdown until ${EVENT.dayTargetLabel}`}
                 />
+              ) : effectiveClockTab === 'secret' ? (
+                <div id="secret-clock" className="dc-portal-anchor">
+                  <PortalClock
+                    variant="convergence"
+                    remaining={secret}
+                    desktopSrc={ASSETS.convergenceDesktop}
+                    mobileSrc={ASSETS.convergenceMobile}
+                    apertureLabel="DEC 23 · 2:00 PM"
+                    zeroTitle="SECRET READY!"
+                    zeroSubtitle="Open The Doomsday Secret"
+                    compactMode={compactClockMode}
+                    ariaLabel={`Doomsday Secret unlock countdown until ${EVENT.secretTargetLabel}`}
+                  />
+                </div>
               ) : (
                 <div id="screening-clock" className="dc-portal-anchor">
                   <PortalClock
@@ -891,25 +927,42 @@ export default function DoomsdayClockPage() {
               )}
             </div>
 
-            {/* Live Dual-Realm Switcher HUD (BOTH real clocks visible simultaneously) */}
+            {/* Live Dual/Triple-Realm Switcher HUD */}
             <div className="dc-clocks-hud">
-              <div className="dc-realm-switcher" role="tablist" aria-label="Select countdown realm">
+              <div
+                className={`dc-realm-switcher${showThreeClockTabs ? ' has-three' : ''}`}
+                role="tablist"
+                aria-label="Select countdown realm"
+              >
                 <button
                   type="button"
                   role="tab"
-                  aria-selected={clockTab === 'day'}
-                  className={`dc-realm-tab dc-realm-tab--classic${clockTab === 'day' ? ' is-active' : ''}`}
+                  aria-selected={effectiveClockTab === 'day'}
+                  className={`dc-realm-tab dc-realm-tab--classic${effectiveClockTab === 'day' ? ' is-active' : ''}`}
                   onClick={() => handleClockRealmSelect('day')}
                 >
                   <span className="dc-realm-name">Date Day · 11 AM</span>
                   <RealmHudReadout remaining={day} zeroShort="DOOMSDAY!" />
                 </button>
+                {showThreeClockTabs ? (
+                  <button
+                    type="button"
+                    id={effectiveClockTab !== 'secret' ? 'secret-clock' : undefined}
+                    role="tab"
+                    aria-selected={effectiveClockTab === 'secret'}
+                    className={`dc-realm-tab dc-realm-tab--convergence${effectiveClockTab === 'secret' ? ' is-active' : ''}`}
+                    onClick={() => handleClockRealmSelect('secret')}
+                  >
+                    <span className="dc-realm-name">Secret · 2 PM</span>
+                    <RealmHudReadout remaining={secret} zeroShort="READY!" />
+                  </button>
+                ) : null}
                 <button
                   type="button"
-                  id={clockTab === 'day' ? 'screening-clock' : undefined}
+                  id={effectiveClockTab !== 'showtime' ? 'screening-clock' : undefined}
                   role="tab"
-                  aria-selected={clockTab === 'showtime'}
-                  className={`dc-realm-tab dc-realm-tab--imperial${clockTab === 'showtime' ? ' is-active' : ''}`}
+                  aria-selected={effectiveClockTab === 'showtime'}
+                  className={`dc-realm-tab dc-realm-tab--imperial${effectiveClockTab === 'showtime' ? ' is-active' : ''}`}
                   onClick={() => handleClockRealmSelect('showtime')}
                 >
                   <span className="dc-realm-name">Showtime · 2:45 PM</span>
@@ -927,6 +980,20 @@ export default function DoomsdayClockPage() {
                 </span>
                 {viewport.stageHeight >= 490 && viewport.fontScale < 1.35 ? (
                   <div className="dc-clocks-actions">
+                    {viewport.stageWidth >= 430 || viewport.fontScale < 1.2 ? (
+                      <Link
+                        to={EVENT.secretHref}
+                        className={`dc-btn dc-btn--secret dc-btn--sm${secretReady ? ' is-ready' : ''}`}
+                      >
+                        {viewport.stageWidth >= 430
+                          ? secretReady
+                            ? '✦ Secret Ready →'
+                            : `Secret · ${secretShortTimer}`
+                          : secretReady
+                            ? 'Secret →'
+                            : 'Secret'}
+                      </Link>
+                    ) : null}
                     <button
                       type="button"
                       className="dc-btn dc-btn--gold-ghost dc-btn--sm"
@@ -1174,8 +1241,8 @@ export default function DoomsdayClockPage() {
                       <a href={EVENT.calendarHref} className="dc-pass-link">
                         Shared Date Calendar
                       </a>
-                      <Link to={EVENT.secretHref} className="dc-pass-link">
-                        The Doomsday Secret
+                      <Link to={EVENT.secretHref} className="dc-pass-link dc-pass-link--secret">
+                        The Doomsday Secret · {secretReady ? 'Ready to open →' : '2:00 PM PHT'}
                       </Link>
                     </div>
                   ) : null}

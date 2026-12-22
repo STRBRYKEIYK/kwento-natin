@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clockState, DAY_TARGET, SCREENING_TARGET, EVENT_END, remaining, synchronizedNow } from './time.js';
+import { clockState, DAY_TARGET, SECRET_TARGET, SCREENING_TARGET, EVENT_END, remaining, synchronizedNow } from './time.js';
 import { SHOWTIME, BOOKING } from '../naka-reserve/content.js';
 import { EVENT, CHAPTERS } from './content.js';
 
@@ -7,8 +7,20 @@ describe('the two Manila event clocks', () => {
   it('shows the exact 11:11 reveal durations independently', () => {
     const state = clockState(Date.parse('2026-12-21T23:11:00+08:00'));
     expect(state.day).toEqual({ days: 1, hours: 11, minutes: 49, seconds: 0, totalSeconds: 128940 });
+    expect(state.secret).toEqual({ days: 1, hours: 14, minutes: 49, seconds: 0, totalSeconds: 139740 });
+    expect(state.secretReady).toBe(false);
     expect(state.screening).toEqual({ days: 1, hours: 15, minutes: 34, seconds: 0, totalSeconds: 142440 });
     expect(state.phase).toBe('countdown');
+  });
+  it('flips secretReady at 2:00 PM PHT independently of the 11:00 AM and 2:45 PM clocks', () => {
+    expect(SECRET_TARGET).toBe(Date.parse('2026-12-23T06:00:00Z'));
+    expect(clockState(SECRET_TARGET - 1).secretReady).toBe(false);
+    expect(clockState(SECRET_TARGET - 1).secret.totalSeconds).toBe(1);
+    const unlocked = clockState(SECRET_TARGET);
+    expect(unlocked.secretReady).toBe(true);
+    expect(unlocked.secret.totalSeconds).toBe(0);
+    expect(unlocked.screening).toMatchObject({ days: 0, hours: 0, minutes: 45, seconds: 0 });
+    expect(unlocked.phase).toBe('date-day');
   });
   it('changes the first clock at Manila 11:00 AM and keeps the screening clock running', () => {
     expect(clockState(DAY_TARGET - 1000).day.totalSeconds).toBe(1);

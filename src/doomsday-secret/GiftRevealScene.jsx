@@ -1,15 +1,25 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CHAPTER_LINKS } from './public-config.js';
+import { CHAPTER_LINKS, PREDICTION_STORAGE_KEY } from './public-config.js';
 import AuthorizedProductGallery from './AuthorizedProductGallery.jsx';
 import SecretLetter from './SecretLetter.jsx';
+import { DoomsdayTimelineBar } from './DoomsdayVaultExtras.jsx';
 
 // Strictly lazy-loaded ONLY after authorized reveal & user tab selection.
 const CapViewer = lazy(() => import('./CapViewer.jsx'));
 
+function readSavedGuess() {
+  try {
+    return window.localStorage?.getItem(PREDICTION_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
 export default function GiftRevealScene({
   stage, // 'revealing' | 'revealed'
   reveal,
+  nowMs,
   onSkipCeremony,
   onReplayReveal,
   backHref,
@@ -17,6 +27,7 @@ export default function GiftRevealScene({
   const [viewMode, setViewMode] = useState('photos'); // 'photos' | '3d'
   const headingRef = useRef(null);
   const prevStageRef = useRef(stage);
+  const savedGuess = useMemo(() => readSavedGuess(), []);
 
   useEffect(() => {
     if (stage === 'revealed' && prevStageRef.current !== 'revealed') {
@@ -114,6 +125,17 @@ export default function GiftRevealScene({
         </div>
       </section>
 
+      {/* Optional Guess Comparison if Chica Sealed a Prediction Before 2 PM */}
+      {savedGuess ? (
+        <section className="ds-guess-compare" aria-label="Your 11:11 prediction">
+          <p className="ds-section-eyebrow">CHICAAAA&apos;S 11:11 GUESS</p>
+          <p className="ds-guess-compare-quote">“{savedGuess}”</p>
+          <p className="ds-guess-compare-sub">
+            Eto yung hula mo kagabi — tumama ba, asawaaaa?
+          </p>
+        </section>
+      ) : null}
+
       {/* Matching Pair Visualization */}
       {pairFirst ? (
         <section className="ds-pair-section" aria-labelledby="ds-pair-heading">
@@ -198,6 +220,9 @@ export default function GiftRevealScene({
 
       {/* Full Romantic Letter */}
       <SecretLetter title={reveal.letterTitle} paragraphs={reveal.letterParagraphs} />
+
+      {/* Synchronized Dec 23 Timeline (Imperial Theme) */}
+      <DoomsdayTimelineBar nowMs={nowMs} secretStatus="revealed" variant="imperial" />
 
       {/* Connected Chapters */}
       <nav className="ds-chapters-nav ds-chapters-nav--imperial" aria-label="Continue the Doomsday journey">

@@ -322,6 +322,26 @@ body:has(.dc-page) {
   border-color: var(--dc-gold-bright);
 }
 
+.dc-btn--secret {
+  background: linear-gradient(135deg, rgba(20, 62, 43, 0.9) 0%, rgba(11, 26, 20, 0.94) 55%, rgba(78, 57, 22, 0.88) 100%);
+  border-color: rgba(212, 173, 96, 0.72);
+  color: var(--dc-gold-bright);
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 1px 0 rgba(244, 220, 162, 0.25), 0 0 16px rgba(76, 227, 155, 0.16);
+}
+
+.dc-btn--secret.is-ready {
+  background: linear-gradient(135deg, #dabb79 0%, #c19b53 55%, #9d7843 100%);
+  border-color: #fff0c9;
+  color: #16241b;
+  box-shadow: 0 0 22px rgba(244, 220, 162, 0.42);
+}
+
+.dc-btn--secret:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
 .dc-btn--stop {
   background: linear-gradient(180deg, #a32e2e 0%, #611818 100%);
   border-color: rgba(255, 168, 168, 0.62);
@@ -509,6 +529,42 @@ body:has(.dc-page) {
   line-height: 1.4;
   text-align: center;
   color: var(--dc-silver-muted);
+}
+
+.dc-menu-secret-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 4px;
+  border: 1px solid rgba(212, 173, 96, 0.56);
+  background: linear-gradient(135deg, rgba(16, 54, 37, 0.84) 0%, rgba(10, 22, 17, 0.94) 60%, rgba(62, 46, 18, 0.78) 100%);
+  color: var(--dc-gold-bright);
+  font-family: var(--dc-font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.dc-menu-secret-link.is-ready {
+  background: linear-gradient(135deg, #dabb79 0%, #c19b53 100%);
+  color: #16241b;
+  border-color: #fff0c9;
+}
+
+.dc-menu-secret-link:hover {
+  filter: brightness(1.1);
+}
+
+.dc-menu-secret-time {
+  font-family: var(--dc-font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 /* Global Active-Sharing Privacy Bar */
@@ -826,7 +882,8 @@ body:has(.dc-page) {
   color: var(--dc-emerald-glow);
 }
 
-.dc-portal-stage--imperial .dc-portal-kicker {
+.dc-portal-stage--imperial .dc-portal-kicker,
+.dc-portal-stage--convergence .dc-portal-kicker {
   color: var(--dc-gold-bright);
 }
 
@@ -875,7 +932,8 @@ body:has(.dc-page) {
   color: #f4fbf7;
 }
 
-.dc-portal-stage--imperial .dc-portal-num {
+.dc-portal-stage--imperial .dc-portal-num,
+.dc-portal-stage--convergence .dc-portal-num {
   color: var(--dc-gold-bright);
 }
 
@@ -893,7 +951,8 @@ body:has(.dc-page) {
   color: rgba(76, 227, 155, 0.78);
 }
 
-.dc-portal-stage--imperial .dc-portal-sep {
+.dc-portal-stage--imperial .dc-portal-sep,
+.dc-portal-stage--convergence .dc-portal-sep {
   color: rgba(244, 220, 162, 0.86);
 }
 
@@ -983,6 +1042,10 @@ body:has(.dc-page) {
   gap: 8px;
 }
 
+.dc-realm-switcher.has-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .dc-realm-tab {
   min-height: 50px;
   padding: 6px 10px;
@@ -1015,6 +1078,13 @@ body:has(.dc-page) {
   box-shadow: 0 0 22px rgba(212, 173, 96, 0.36), inset 0 1px 0 rgba(255, 240, 199, 0.38);
 }
 
+.dc-realm-tab--convergence.is-active {
+  border-color: rgba(212, 173, 96, 0.86);
+  background: linear-gradient(135deg, rgba(16, 62, 41, 0.86) 0%, rgba(22, 26, 20, 0.92) 52%, rgba(92, 67, 25, 0.88) 100%);
+  color: #fffaf0;
+  box-shadow: 0 0 22px rgba(212, 173, 96, 0.3), 0 0 16px rgba(76, 227, 155, 0.18), inset 0 1px 0 rgba(244, 220, 162, 0.34);
+}
+
 .dc-realm-name {
   font-family: var(--dc-font-mono);
   font-size: 0.68rem;
@@ -1036,7 +1106,8 @@ body:has(.dc-page) {
   color: var(--dc-emerald-glow);
 }
 
-.dc-realm-tab--imperial.is-active .dc-realm-time {
+.dc-realm-tab--imperial.is-active .dc-realm-time,
+.dc-realm-tab--convergence.is-active .dc-realm-time {
   color: var(--dc-gold-bright);
 }
 
@@ -1056,7 +1127,10 @@ body:has(.dc-page) {
 
 .dc-clocks-actions {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
 }
 
 .dc-source-pill {
@@ -1491,6 +1565,13 @@ body:has(.dc-page) {
   font-weight: 600;
   text-decoration: none;
   text-align: center;
+}
+
+.dc-pass-link--secret {
+  grid-column: 1 / -1;
+  border-color: rgba(157, 120, 67, 0.58);
+  background: linear-gradient(135deg, rgba(16, 56, 39, 0.12), rgba(218, 187, 121, 0.24));
+  color: #16241b;
 }
 
 /* ── Scene 9: Our Journey (Full-Bleed Cityscape Console + Local Map) ── */

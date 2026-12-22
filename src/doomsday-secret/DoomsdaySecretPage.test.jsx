@@ -95,6 +95,25 @@ describe('DoomsdaySecretPage', () => {
     expect(btn).toBeDisabled();
     expect(screen.getByText(/MABUBUKSAN BUKAS, EXACTLY 2:00 PM PHT/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Library' })).toHaveAttribute('href', '/?book=regalo&p=15');
+    expect(screen.getByRole('button', { name: 'Play ambience' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByText('AVENGERS: DOOMSDAY TIMELINE')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Screening Clock →' })).toHaveAttribute('href', '/doomsday-clock/#screening-clock');
+
+    // Interactive Classified Vault Dossier
+    expect(screen.getByRole('heading', { level: 3, name: 'THE COLOR SHE CHOSE' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: /FILE 02/i }));
+    expect(screen.getByRole('heading', { level: 3, name: 'TWO SPOILERS, ONE DATE' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: /FILE 03/i }));
+    expect(screen.getByRole('heading', { level: 3, name: 'RULES OF THE VAULT' })).toBeInTheDocument();
+
+    // Interactive 11:11 Guess Seal
+    fireEvent.change(screen.getByLabelText('Type your guess for the surprise'), {
+      target: { value: 'Isang Doomsday keepsake' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'SEAL MY GUESS' }));
+    expect(screen.getByText('SEALED FOR 2:00 PM CHECK')).toBeInTheDocument();
+    expect(screen.getByText('“Isang Doomsday keepsake”')).toBeInTheDocument();
+
     const forbidden = new RegExp(
       ['cGVuc2hvcHBl', 'ZG9vbSBkb2VzIG5vdCBiZWc=', 'bWF0Y2hpbmcgY2Fw']
         .map(b => atob(b))
@@ -169,6 +188,7 @@ describe('DoomsdaySecretPage', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
 
+    window.localStorage.setItem('chica.doomsday-secret.guess', 'Something green');
     try {
       mount();
       await waitFor(() => {
@@ -186,6 +206,8 @@ describe('DoomsdaySecretPage', () => {
       await waitFor(() => {
         expect(screen.getByRole('heading', { level: 1, name: 'TEST DUO EXHIBIT' })).toBeInTheDocument();
       });
+
+      expect(screen.getByText('“Something green”')).toBeInTheDocument();
 
       expect(screen.getByText('Synthetic Keepsake Item')).toBeInTheDocument();
       expect(screen.getByText('TWO SYNTHETIC SPOILERS')).toBeInTheDocument();

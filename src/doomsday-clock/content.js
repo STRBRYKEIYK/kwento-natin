@@ -2,10 +2,12 @@ import { BOOKING, SHOWTIME } from '../naka-reserve/content.js';
 
 export const EVENT = Object.freeze({
   dayStart: '2026-12-23T11:00:00+08:00',
+  secretUnlock: '2026-12-23T14:00:00+08:00',
   screeningStart: SHOWTIME,
   endsAt: '2026-12-23T23:59:59+08:00',
   dateLabel: 'Wednesday · December 23, 2026',
   dayTargetLabel: 'Until Wednesday · December 23 · 11:00 AM PHT',
+  secretTargetLabel: 'Until Wednesday · December 23 · 2:00 PM PHT',
   showtimeLabel: '2:45 PM PHT',
   venue: BOOKING.venue, cinema: BOOKING.cinema, seats: BOOKING.seats,
   calendarHref: '/date/?open=dates&id=avengers-doomsday-2026',
