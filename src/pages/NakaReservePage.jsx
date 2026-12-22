@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { SCENES, BOOKING, LETTER_PARAGRAPHS } from '../naka-reserve/content.js';
 import { useReservationStory } from '../naka-reserve/useReservationStory.js';
 import NakaReserveScene from './NakaReserveScene.jsx';
+import '../styles/doomsday-type.css';
 import './NakaReservePage.css';
 
 export default function NakaReservePage() {

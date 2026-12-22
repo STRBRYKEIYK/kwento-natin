@@ -476,43 +476,70 @@ body:has(.nr-page) {
   margin: 0 0 1.25rem;
   max-width: 100%;
   min-width: 0;
-  font-family: var(--nr-font-serif);
-  font-weight: 500;
-  font-size: clamp(1.95rem, 8vw, 3.6rem);
-  line-height: 1.06;
-  letter-spacing: -0.01em;
+  font-family: var(--av-font-avengers);
+  font-style: italic;
+  font-weight: 900;
+  font-size: clamp(2.1rem, 8.2vw, 3.8rem);
+  line-height: 1.02;
+  letter-spacing: 0.04em;
+  padding-inline: 0.1em;
   color: var(--nr-ivory);
-  text-shadow: 0 8px 34px rgba(0, 0, 0, 0.45);
+  background-image: var(--av-metal-velvet-brass);
+  background-size: 100% 1.02em;
+  background-repeat: repeat-y;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 0.6px rgba(18, 9, 13, 0.72);
+  filter: var(--av-filter-velvet-brass);
+  text-shadow: none;
   overflow-wrap: break-word;
 }
 
 .nr-title--hero {
-  font-size: clamp(2.3rem, 10vw, 5.2rem);
-  letter-spacing: -0.015em;
+  font-size: clamp(2.5rem, 10.2vw, 5.2rem);
+  letter-spacing: 0.04em;
   margin-bottom: 1rem;
 }
 
 .nr-title--premiere {
-  font-size: clamp(2.2rem, 8.8vw, 4.4rem);
+  font-size: clamp(2.35rem, 9vw, 4.4rem);
   margin-bottom: 0;
 }
 
 .nr-title--finale {
-  font-family: var(--nr-font-plate);
-  font-weight: 500;
-  font-size: clamp(1.65rem, 6.8vw, 3.1rem);
-  letter-spacing: 0.06em;
-  line-height: 1.15;
+  font-family: var(--av-font-avengers);
+  font-style: italic;
+  font-weight: 900;
+  font-size: clamp(2.15rem, 7.6vw, 3.7rem);
+  letter-spacing: 0.07em;
+  line-height: 1.02;
+  padding-inline: 0.1em;
   color: var(--nr-ivory);
+  background-image: var(--av-metal-steel);
+  background-size: 100% 1.02em;
+  background-repeat: repeat-y;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 0.65px rgba(8, 20, 14, 0.72);
+  filter: var(--av-filter-steel);
+  text-shadow: none;
   margin-bottom: 0.55rem;
 }
 
 .nr-finale-subtitle {
+  display: inline-block;
   margin: 0;
+  padding: 0.25rem 0.65rem;
+  border-top: 1px solid transparent;
+  border-bottom: 1px solid transparent;
+  border-image: var(--av-rule-gold) 1;
   max-width: 100%;
-  font-family: var(--nr-font-serif);
-  font-style: italic;
-  font-size: clamp(1.4rem, 5.2vw, 2rem);
+  font-family: var(--av-font-doomsday);
+  font-weight: 700;
+  font-size: clamp(1.05rem, 3.8vw, 1.45rem);
+  letter-spacing: 0.14em;
   color: var(--nr-brass);
   line-height: 1.25;
   overflow-wrap: break-word;

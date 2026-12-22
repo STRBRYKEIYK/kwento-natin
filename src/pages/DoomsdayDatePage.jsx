@@ -23,6 +23,7 @@ import {
 import { InviteGate } from '../doomsday/components/InviteGate.jsx';
 import { TicketPreview } from '../doomsday/components/TicketPreview.jsx';
 import { SeatZonePreview } from '../doomsday/components/SeatZonePreview.jsx';
+import '../styles/doomsday-type.css';
 import './DoomsdayDatePage.css';
 
 const HOURS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];

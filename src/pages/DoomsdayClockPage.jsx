@@ -14,6 +14,7 @@ import {
 } from '../doomsday-clock/pagination.js';
 import JourneyPanel from '../doomsday-clock/JourneyPanel.jsx';
 import { libraryHref } from './libraryData.js';
+import '../styles/doomsday-type.css';
 import './DoomsdayClockPage.css';
 
 const ASSET_BASE = '/scenes/doomsday-clock/';

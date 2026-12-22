@@ -7,6 +7,7 @@ import { useReleaseClock } from '../doomsday-secret/useReleaseClock.js';
 import { useReveal } from '../doomsday-secret/useReveal.js';
 import LockedGiftScene from '../doomsday-secret/LockedGiftScene.jsx';
 import GiftRevealScene from '../doomsday-secret/GiftRevealScene.jsx';
+import '../styles/doomsday-type.css';
 import '../doomsday-secret/doomsday-secret.css';
 
 const AMBIENCE_URL = mediaUrl('/assets/doomsday-clock/clock-tick.mp3');
