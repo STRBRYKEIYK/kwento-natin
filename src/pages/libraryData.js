@@ -70,6 +70,7 @@ export const LIB = [
     { title: 'Maling Caption, Tamang Tao', time: '11:11', blurb: "MAY MALI POOO SA MGA PICTURE KANINA, ASAWAAAA. PAKITULUNGAN NGA PO YUNG CHICOOO MO — MULA SA MANSANAS AT SAGING HANGGANG SA 11:11 LETTER PARA SA'YO.", href: '/maling-caption', made: '2026-12-18', stamp: 'DEC 18', img: '/menu/img/maling-caption.svg', iw: 1200, ih: 900 },
     { title: 'Ang Ukay-Ukay ni Chico', time: '11:11', blurb: 'IKAW ANG OFFICIAL STYLIST NG CHICOOO MO NGAYONG GABI. PILI KA NG DAMIT SA FITTING ROOM NATIN — TAPOS MAY MUNTING SURPRISE SA POCKET KO.', href: '/ukay-ukay', made: '2026-12-20', stamp: 'DEC 20', img: '/menu/img/ukay-ukay.svg', iw: 1200, ih: 900 },
     { title: 'The Doomsday Clock', time: '11:11', blurb: 'MULA SA BABAWI TAYO NEXT TIME HANGGANG SA DALAWANG UPUAN. DALAWANG ORASAN, ANIM NA YUGTO, AT ISANG ARAW NA SABAY NATING INAABANGAN.', href: '/doomsday-clock', made: '2026-12-21', stamp: 'DEC 21', img: '/menu/img/doomsday-clock.svg', iw: 1200, ih: 900 },
+    { title: 'The Doomsday Secret', time: '11:11', blurb: 'ISANG MUNTING SURPRISE NA MAY SARILING ORAS. MABUBUKSAN SA DECEMBER 23, 2:00 PM PHT — SECRET MUNA KUNG ANO ANG NASA LOOB.', href: '/doomsday-secret', made: '2026-12-22', stamp: 'DEC 22', img: '/menu/img/doomsday-secret.svg', iw: 1200, ih: 900 },
   ] },
 ];
 

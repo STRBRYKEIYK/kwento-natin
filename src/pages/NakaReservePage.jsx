@@ -360,6 +360,7 @@ export default function NakaReservePage() {
 
               <div className="nr-actions nr-actions--finale">
                 <Link to="/doomsday-clock/" className="nr-btn nr-btn--secondary">Tingnan ang Doomsday Clock</Link>
+                <Link to="/doomsday-secret/" className="nr-btn nr-btn--secondary">May Munting Surprise</Link>
                 <button type="button" className="nr-btn nr-btn--primary" onClick={story.replay}>
                   <span>{scene.action}</span>
                 </button>

@@ -9,7 +9,7 @@ export const EVENT = Object.freeze({
   showtimeLabel: '2:45 PM PHT',
   venue: BOOKING.venue, cinema: BOOKING.cinema, seats: BOOKING.seats,
   calendarHref: '/date/?open=dates&id=avengers-doomsday-2026',
-  plannerHref: '/doomsday-date/', reservationHref: '/naka-reserve-sayo/', wardrobeHref: '/ukay-ukay/',
+  plannerHref: '/doomsday-date/', reservationHref: '/naka-reserve-sayo/', wardrobeHref: '/ukay-ukay/', secretHref: '/doomsday-secret/',
 });
 
 // Curated public-safe paraphrases derived from verified project records and the

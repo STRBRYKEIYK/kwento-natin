@@ -30,6 +30,23 @@
               "value": "no-cache"
             }
           ]
+        },
+        {
+          "source": "/date/api/doomsday-secret/**",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "private, no-store, max-age=0"
+            },
+            {
+              "key": "Pragma",
+              "value": "no-cache"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            }
+          ]
         }
       ],
       "redirects": [
@@ -154,6 +171,23 @@
               "value": "no-cache"
             }
           ]
+        },
+        {
+          "source": "/date/api/doomsday-secret/**",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "private, no-store, max-age=0"
+            },
+            {
+              "key": "Pragma",
+              "value": "no-cache"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            }
+          ]
         }
       ],
       "redirects": [
@@ -274,6 +308,23 @@
               "value": "no-cache"
             }
           ]
+        },
+        {
+          "source": "/date/api/doomsday-secret/**",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "private, no-store, max-age=0"
+            },
+            {
+              "key": "Pragma",
+              "value": "no-cache"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            }
+          ]
         }
       ],
       "redirects": [
@@ -390,6 +441,23 @@
               "value": "no-cache"
             }
           ]
+        },
+        {
+          "source": "/date/api/doomsday-secret/**",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "private, no-store, max-age=0"
+            },
+            {
+              "key": "Pragma",
+              "value": "no-cache"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            }
+          ]
         }
       ],
       "redirects": [
@@ -492,6 +560,23 @@
               "value": "no-cache"
             }
           ]
+        },
+        {
+          "source": "/date/api/doomsday-secret/**",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "private, no-store, max-age=0"
+            },
+            {
+              "key": "Pragma",
+              "value": "no-cache"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            }
+          ]
         }
       ],
       "redirects": [
@@ -592,6 +677,23 @@
             {
               "key": "Pragma",
               "value": "no-cache"
+            }
+          ]
+        },
+        {
+          "source": "/date/api/doomsday-secret/**",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "private, no-store, max-age=0"
+            },
+            {
+              "key": "Pragma",
+              "value": "no-cache"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
             }
           ]
         }

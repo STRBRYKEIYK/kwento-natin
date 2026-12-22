@@ -17,7 +17,7 @@ describe('library shelf', () => {
   });
 
   it('keeps every keepsake exactly once, with no repeated title', () => {
-    expect(ALL).toHaveLength(56);
+    expect(ALL).toHaveLength(57);
     expect(new Set(ALL.map(page => page.href)).size).toBe(ALL.length);
     expect(new Set(ALL.map(page => page.title.toLowerCase())).size).toBe(ALL.length);
   });
@@ -76,7 +76,7 @@ describe('book contents', () => {
     expect(hrefsOf('lambing')).toEqual(['/oras', '/555', '/1212-stars', '/aircon', '/matamis', '/tabi', '/hapon', '/yakap', '/tahanan']);
   });
   it('REGALO holds the gifts', () => {
-    expect(hrefsOf('regalo')).toEqual(['/vouchers', '/regalo/garden', '/regalo/moments', '/regalo/chicaaa', '/avocadoria', '/gantsilyo', '/care-package', '/musubi', '/dito-lang-ako', '/doomsday-date', '/pahinga-muna', '/maling-caption', '/ukay-ukay', '/doomsday-clock']);
+    expect(hrefsOf('regalo')).toEqual(['/vouchers', '/regalo/garden', '/regalo/moments', '/regalo/chicaaa', '/avocadoria', '/gantsilyo', '/care-package', '/musubi', '/dito-lang-ako', '/doomsday-date', '/pahinga-muna', '/maling-caption', '/ukay-ukay', '/doomsday-clock', '/doomsday-secret']);
   });
 });
 
@@ -88,6 +88,7 @@ describe('links back into the library', () => {
     expect(libraryHref('/naka-reserve-sayo')).toBe('/?book=liham&p=6');
     expect(libraryHref('/ukay-ukay')).toBe('/?book=regalo&p=13');
     expect(libraryHref('/doomsday-clock')).toBe('/?book=regalo&p=14');
+    expect(libraryHref('/doomsday-secret')).toBe('/?book=regalo&p=15');
     expect(libraryHref('/nowhere')).toBe('/');
   });
 
@@ -95,12 +96,12 @@ describe('links back into the library', () => {
     expect(resolveLibraryTarget('sulat', 3)).toEqual({ id: 'alaala', page: 1 });
     expect(resolveLibraryTarget('oras', 7)).toEqual({ id: 'pangarap', page: 2 });
     expect(resolveLibraryTarget('oras', 0)).toEqual({ id: 'lambing', page: 0 });
-    expect(resolveLibraryTarget('regalo', 99)).toEqual({ id: 'regalo', page: 14 });
+    expect(resolveLibraryTarget('regalo', 99)).toEqual({ id: 'regalo', page: 15 });
     expect(resolveLibraryTarget('nope', 1)).toBeNull();
   });
 
   it('uses the generated back links in the keepsake pages', () => {
-    for (const [file, href] of [['KwintasPage', '/kwintas'], ['LettersPage', '/letters'], ['PhotoboothPage', '/photobooth'], ['TicketsPage', '/tickets'], ['FamilyBiblePage', '/family-bible'], ['UnfinishedListPage', '/unfinished-list'], ['SaWakasPage', '/sa-wakas'], ['CarePackagePage', '/care-package'], ['MusubiPage', '/musubi'], ['DitoLangAkoPage', '/dito-lang-ako'], ['DoomsdayDatePage', '/doomsday-date'], ['PahingaMunaPage', '/pahinga-muna'], ['MalingCaptionPage', '/maling-caption'], ['UkayUkayPage', '/ukay-ukay'], ['DoomsdayClockPage', '/doomsday-clock']]) {
+    for (const [file, href] of [['KwintasPage', '/kwintas'], ['LettersPage', '/letters'], ['PhotoboothPage', '/photobooth'], ['TicketsPage', '/tickets'], ['FamilyBiblePage', '/family-bible'], ['UnfinishedListPage', '/unfinished-list'], ['SaWakasPage', '/sa-wakas'], ['CarePackagePage', '/care-package'], ['MusubiPage', '/musubi'], ['DitoLangAkoPage', '/dito-lang-ako'], ['DoomsdayDatePage', '/doomsday-date'], ['PahingaMunaPage', '/pahinga-muna'], ['MalingCaptionPage', '/maling-caption'], ['UkayUkayPage', '/ukay-ukay'], ['DoomsdayClockPage', '/doomsday-clock'], ['DoomsdaySecretPage', '/doomsday-secret']]) {
       expect(read(`src/pages/${file}.jsx`)).toContain(`libraryHref('${href}')`);
     }
   });

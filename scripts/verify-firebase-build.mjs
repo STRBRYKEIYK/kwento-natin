@@ -92,6 +92,7 @@ const doomsdayClockAssets = [
 ];
 required.push('ukay-ukay/index.html', 'menu/img/ukay-ukay.svg', ...ukayUkayAssets);
 required.push('doomsday-clock/index.html', 'menu/img/doomsday-clock.svg', 'scenes/doomsday-clock/manila-roads.json', ...doomsdayClockAssets);
+required.push('doomsday-secret/index.html', 'menu/img/doomsday-secret.svg');
 required.push('models/tahanan/capybara.glb', 'models/tahanan/flowers.glb', 'models/tahanan/avocadoria.glb', 'models/tahanan/manifest.json');
 for (const file of required) await access(resolve(root, 'main', file));
 const tahanan = await readFile(resolve(root, 'main/tahanan/index.html'), 'utf8');
@@ -162,6 +163,17 @@ assert.ok(doomsdayClock.includes('<title>11:11 PM · The Doomsday Clock</title>'
 assert.ok(doomsdayClock.includes('noindex,nofollow,noarchive'));
 assert.ok(doomsdayClock.includes('no-referrer'));
 assert.ok(!/G1|G2|Marikina|2:45|content="undefined"/.test(doomsdayClock), 'Doomsday Clock preview must remain spoiler-free');
+const doomsdaySecret = await readFile(resolve(root, 'main/doomsday-secret/index.html'), 'utf8');
+assert.ok(doomsdaySecret.includes('<title>11:11 PM · The Doomsday Secret</title>'));
+assert.ok(doomsdaySecret.includes('noindex,nofollow,noarchive'));
+assert.ok(doomsdaySecret.includes('no-referrer'));
+const FORBIDDEN_RE = new RegExp(
+  ['cGVuc2hvcHBl', 'ZG9vbSBkb2VzIG5vdCBiZWc=', 'bWF0Y2hpbmcgY2Fw', 'dmFyc2l0eSBjYXA=', 'd2FzaGVkX2dyZWVuX2NhcA==']
+    .map(b => Buffer.from(b, 'base64').toString('utf8'))
+    .join('|'),
+  'i',
+);
+assert.ok(!FORBIDDEN_RE.test(doomsdaySecret) && !doomsdaySecret.includes('content="undefined"'), 'Doomsday Secret preview must remain spoiler-free');
 const fourth = await readFile(resolve(root, 'main/four-months/index.html'), 'utf8');
 assert.ok(fourth.includes('<title>12:12 AM · FOUR MONTHS, A THOUSAND LITTLE THINGS</title>'));
 assert.ok(fourth.includes('APAT NA BUWAN. MGA MUNTING ALAALA.'));
@@ -212,6 +224,13 @@ async function walk(directory) {
       assert.ok(!/^chat(?: \(\d+\))?\.txt$/i.test(entry.name), 'Raw chat export was included');
       assert.ok(!entry.name.startsWith('.env'), 'Environment file was included');
       const relPath = relative(root, path).replaceAll('\\', '/');
+      if (relPath.startsWith('main/') && /\.(?:html|js|mjs|css|json|svg)$/i.test(entry.name)) {
+        const text = await readFile(path, 'utf8');
+        assert.ok(
+          !FORBIDDEN_RE.test(text),
+          `Spoiler leak detected in public build file: ${relPath}`,
+        );
+      }
       const generatedScenery = ['main/scenes/biyahe-ride-realistic.png', 'main/scenes/biyahe-stop-realistic.png'].includes(relPath) || /^main\/scenes\/(?:sa-wakas|may-ilaw|dito-lang-ako|doomsday)-[a-z0-9-]+\.jpg$/.test(relPath) || /^main\/scenes\/ukay-ukay-[a-z0-9-]+\.webp$/.test(relPath) || /^main\/scenes\/doomsday-clock\/[a-z0-9-]+\.webp$/.test(relPath);
       assert.ok(generatedScenery || !/\.(?:jpe?g|png|webp|gif|avif|heic|mp4|mov|webm|mp3|m4a|ogg|wav)$/i.test(entry.name), 'Personal media must be external to Hosting: '+relPath);
       const info = await stat(path);

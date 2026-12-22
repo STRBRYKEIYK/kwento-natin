@@ -785,6 +785,11 @@ export default function DoomsdayClockPage() {
             <p className="dc-menu-note">
               Original fan-inspired 11:11 gift · Avengers: Doomsday countdown &amp; keepsake.
             </p>
+            <div style={{ marginTop: '0.65rem', textAlign: 'center' }}>
+              <Link to={EVENT.secretHref} className="dc-pass-link" onClick={() => setMenuOpen(false)}>
+                May Munting Surprise Para Bukas →
+              </Link>
+            </div>
           </div>
         </div>
       ) : null}
@@ -1169,6 +1174,9 @@ export default function DoomsdayClockPage() {
                       <a href={EVENT.calendarHref} className="dc-pass-link">
                         Shared Date Calendar
                       </a>
+                      <Link to={EVENT.secretHref} className="dc-pass-link">
+                        The Doomsday Secret
+                      </Link>
                     </div>
                   ) : null}
                 </div>

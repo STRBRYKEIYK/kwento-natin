@@ -422,6 +422,7 @@ export default function DoomsdayDatePage() {
 
             <div className="dm-locked-actions">
               <Link className="dm-btn dm-btn-gold" to="/doomsday-clock/">Tingnan ang Doomsday Clock</Link>
+              <Link className="dm-btn dm-btn-ghost" to="/doomsday-secret/">May Munting Surprise</Link>
               <a
                 className="dm-btn dm-btn-gold"
                 href={`/date/api/cal?id=${DOOMSDAY_CALENDAR_ID}&f=google`}

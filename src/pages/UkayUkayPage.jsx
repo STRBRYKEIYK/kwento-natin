@@ -1418,6 +1418,7 @@ export default function UkayUkayPage() {
                     onReplay={handleReplay}
                   />
                   <Link to="/doomsday-clock/" className="uk-btn uk-btn--primary">Handa na ang outfit? Tingnan ang countdown</Link>
+                  <Link to="/doomsday-secret/" className="uk-btn uk-btn--secondary">May Idadagdag na Surprise</Link>
                 </div>
               </section>
             ) : null}

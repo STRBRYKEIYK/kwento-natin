@@ -14,6 +14,8 @@ import { createCarePackageStore } from './care-package-store.js';
 import { createDoomsdayApi, DOOMSDAY_PATH } from './doomsday.js';
 import { createDoomsdayStore } from './doomsday-store.js';
 import { createDoomsdayClockApi, CLOCK_PATH } from './doomsday-clock.js';
+import { createDoomsdaySecretApi, SECRET_PATH } from './doomsday-secret.js';
+import { createDoomsdaySecretStore } from './doomsday-secret-store.js';
 import { createJourneyApi } from './journey.js';
 import { createJourneyStore } from './journey-store.js';
 
@@ -27,11 +29,16 @@ const carePackageApi = createCarePackageApi({ store: createCarePackageStore(db, 
 const doomsdayStore = createDoomsdayStore(db);
 const journeyStore = createJourneyStore(db);
 const doomsdayClockApi = createDoomsdayClockApi({journeyStore,journeyApi:createJourneyApi({store:journeyStore})});
+const doomsdaySecretApi = createDoomsdaySecretApi({
+  store: createDoomsdaySecretStore(db, bucket),
+  reportError: error => console.error('Doomsday secret API unavailable:', error.name),
+});
 let api;
 let doomsdayApi;
 
 export const chicaApi = onRequest({ region: 'asia-southeast1', memory: '256MiB', minInstances: 0, maxInstances: 1, concurrency: 20, timeoutSeconds: 60, secrets: [notificationConfig], invoker: 'public' }, (req, res) => {
   const path = (req.originalUrl || req.url || '').split('?')[0];
+  if (path === SECRET_PATH || path.startsWith(`${SECRET_PATH}/`)) return doomsdaySecretApi(req, res);
   if (path === CLOCK_PATH || path.startsWith(`${CLOCK_PATH}/`)) return doomsdayClockApi(req, res);
   if (path === KEEPSAKE_PATH || path.startsWith(`${KEEPSAKE_PATH}/`)) return keepsakeApi(req, res);
   if (path === CARE_PACKAGE_PATH || path.startsWith(`${CARE_PACKAGE_PATH}/`)) return carePackageApi(req, res);
