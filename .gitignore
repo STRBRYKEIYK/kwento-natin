@@ -62,3 +62,4 @@ firebase-debug.*.log
 !/public/scenes/biyahe-stop-realistic.png
 !/public/scenes/ukay-ukay-*.webp
 !/public/scenes/doomsday-clock/*.webp
+!/public/scenes/bound-together/*.webp
