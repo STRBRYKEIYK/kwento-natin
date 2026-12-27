@@ -17,7 +17,7 @@ export function FarmhouseShowcase() {
       <div className="lt-shell">
         <div className="lt-section-head">
           <p className="lt-eyebrow">{eyebrow}</p>
-          <h2 id="lt-farmhouse-title" className="lt-section-title">
+          <h2 id="lt-farmhouse-title" className="lt-section-title lt-section-title--ink">
             {title}
           </h2>
           <p className="lt-concept-badge">{conceptBadge}</p>

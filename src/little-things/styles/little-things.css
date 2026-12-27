@@ -207,7 +207,8 @@ body.lt-body-active {
 }
 
 .lt-section--cream .lt-eyebrow,
-.lt-section--cream-alt .lt-eyebrow {
+.lt-section--cream-alt .lt-eyebrow,
+.lt-section--farmhouse .lt-eyebrow {
   color: var(--lt-gold-600);
 }
 
@@ -1394,10 +1395,10 @@ body.lt-body-active {
 .lt-packed-item__label {
   font-family: var(--lt-font-serif);
   font-weight: 600;
-  font-size: clamp(0.84rem, 3.1vw, 1.02rem);
+  font-size: clamp(0.76rem, 3vw, 1.02rem);
   line-height: 1.15;
   color: var(--lt-forest-900);
-  overflow-wrap: anywhere;
+  letter-spacing: -0.01em;
 }
 
 .lt-packed-detail {
