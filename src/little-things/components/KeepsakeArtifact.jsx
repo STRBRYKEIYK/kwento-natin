@@ -45,6 +45,7 @@ export function KeepsakeArtifact({ keepsake, index, onInspect }) {
                 width={activeAsset.width}
                 height={activeAsset.height}
                 alt={activeAsset.alt}
+                className={activeAsset.fit === 'contain' ? 'is-contain' : undefined}
                 style={activeAsset.objectPosition ? { objectPosition: activeAsset.objectPosition } : undefined}
                 loading="lazy"
                 decoding="async"
@@ -54,9 +55,9 @@ export function KeepsakeArtifact({ keepsake, index, onInspect }) {
                   type="button"
                   className="lt-artifact__photo-toggle"
                   onClick={togglePhoto}
-                  aria-label={`Switch photo for ${keepsake.title} (showing ${photoIndex + 1} of 2)`}
+                  aria-label={`IPALIT ANG LITRATO PARA SA ${keepsake.title} (${photoIndex + 1} SA 2)`}
                 >
-                  Photo {photoIndex + 1}/2 · Next ↻
+                  LITRATO {photoIndex + 1}/2 · SUNOD ↻
                 </button>
               ) : null}
             </div>
@@ -76,15 +77,15 @@ export function KeepsakeArtifact({ keepsake, index, onInspect }) {
                 onClick={toggleFlip}
                 aria-pressed={flipped}
               >
-                Turn over ↻
+                BALIKTARIN ↻
               </button>
               <button
                 type="button"
                 className="lt-btn-outline"
                 onClick={() => onInspect(index)}
-                aria-label={`Inspect ${keepsake.title} closer`}
+                aria-label={`TINGNAN NANG MALAPITAN: ${keepsake.title}`}
               >
-                Inspect closer
+                TINGNAN
               </button>
             </div>
           </div>
@@ -108,15 +109,15 @@ export function KeepsakeArtifact({ keepsake, index, onInspect }) {
                 onClick={toggleFlip}
                 aria-pressed={flipped}
               >
-                ↺ Back to photo
+                ↺ BALIK SA LITRATO
               </button>
               <button
                 type="button"
                 className="lt-btn-outline"
                 onClick={() => onInspect(index)}
-                aria-label={`Open full view of ${keepsake.title}`}
+                aria-label={`BUKSAN ANG BUONG LARAWAN: ${keepsake.title}`}
               >
-                Full view
+                BUONG LARAWAN
               </button>
             </div>
           </div>

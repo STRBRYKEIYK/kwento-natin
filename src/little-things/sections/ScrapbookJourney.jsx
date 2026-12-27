@@ -118,10 +118,10 @@ export default function ScrapbookJourney({ onReturnTop, onRevisitLetter }) {
 
             <div className="lt-end-nav">
               <button type="button" className="lt-btn-outline lt-btn-outline--light" onClick={onRevisitLetter}>
-                Re-read the letter
+                BASAHIN ULIT ANG LIHAM
               </button>
               <button type="button" className="lt-btn-outline lt-btn-outline--light" onClick={onReturnTop}>
-                Return to 11:11 PM
+                BALIK SA 11:11 PM
               </button>
             </div>
           </motion.div>

@@ -7,10 +7,10 @@ import { motion } from 'framer-motion';
 export function VintageEnvelope({
   stage = 'sealed',
   onOpen,
-  toLabel = 'For Chica',
-  fromLabel = 'From Your Chico · Dec 27, 2026',
-  cardTitle = 'A Letter of Gratitude',
-  cardSubtitle = 'Chapter One · December 27, 2026',
+  toLabel = 'PARA KAY CHICA',
+  fromLabel = 'MULA SA CHICOOO MO · DEC 27, 2026',
+  cardTitle = 'LIHAM NG PASASALAMAT',
+  cardSubtitle = 'KABANATA ISA · DECEMBER 27, 2026',
 }) {
   const isBreaking = stage === 'breaking';
   const isOpened = stage === 'opened';

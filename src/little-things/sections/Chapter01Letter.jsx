@@ -29,7 +29,7 @@ export function Chapter01Letter() {
           <div className="lt-letter-tape" aria-hidden="true" />
 
           <header className="lt-letter-header">
-            <span className="lt-letter-origin">Banna · Manila · Always Kept</span>
+            <span className="lt-letter-origin">BANNA · MANILA · LAGING INIINGATAN</span>
             <span className="lt-postmark" aria-label={`Postmark ${postmark}`}>
               <svg viewBox="0 0 112 112" aria-hidden="true">
                 <circle cx="56" cy="56" r="50" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 2" />

@@ -50,7 +50,7 @@ export function KeepsakeModal({ items, activeIndex, onClose, onSelectIndex }) {
           className="lt-modal"
           role="dialog"
           aria-modal="true"
-          aria-label={`Keepsake: ${current.title}`}
+          aria-label={`ALAALA: ${current.title}`}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -75,9 +75,9 @@ export function KeepsakeModal({ items, activeIndex, onClose, onSelectIndex }) {
                 type="button"
                 className="lt-modal__close"
                 onClick={onClose}
-                aria-label="Close keepsake viewer"
+                aria-label="ISARA ANG LARAWAN"
               >
-                Close ×
+                ISARA ×
               </button>
             </div>
 
@@ -99,7 +99,7 @@ export function KeepsakeModal({ items, activeIndex, onClose, onSelectIndex }) {
                   className={`lt-shot-pill ${shotIndex === 0 ? 'is-active' : ''}`}
                   onClick={() => setShotIndex(0)}
                 >
-                  {current.primaryLabel || 'Photo 1'}
+                  {current.primaryLabel || 'LITRATO 1'}
                 </button>
                 <button
                   type="button"
@@ -108,7 +108,7 @@ export function KeepsakeModal({ items, activeIndex, onClose, onSelectIndex }) {
                   className={`lt-shot-pill ${shotIndex === 1 ? 'is-active' : ''}`}
                   onClick={() => setShotIndex(1)}
                 >
-                  {current.secondaryLabel || 'Photo 2'}
+                  {current.secondaryLabel || 'LITRATO 2'}
                 </button>
               </div>
             ) : null}
@@ -126,14 +126,14 @@ export function KeepsakeModal({ items, activeIndex, onClose, onSelectIndex }) {
                   className="lt-btn-outline"
                   onClick={() => onSelectIndex((activeIndex - 1 + items.length) % items.length)}
                 >
-                  ← Previous
+                  ← NAKARAAN
                 </button>
                 <button
                   type="button"
                   className="lt-btn-outline"
                   onClick={() => onSelectIndex((activeIndex + 1) % items.length)}
                 >
-                  Next →
+                  SUSUNOD →
                 </button>
               </div>
             ) : null}

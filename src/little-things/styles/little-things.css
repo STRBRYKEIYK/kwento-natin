@@ -50,6 +50,7 @@ body.lt-body-active {
   background-color: var(--lt-forest-900);
   color: var(--lt-on-dark);
   font-family: var(--lt-font-sans);
+  text-transform: uppercase;
   position: relative;
 }
 
@@ -876,7 +877,7 @@ body.lt-body-active {
 .lt-artifact__inner {
   position: relative;
   width: 100%;
-  min-height: 455px;
+  min-height: 495px;
   transform-style: preserve-3d;
   transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -965,6 +966,11 @@ body.lt-body-active {
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.lt-artifact__media img.is-contain {
+  object-fit: contain;
+  background: #ede3cf;
 }
 
 .lt-artifact__photo-toggle {
@@ -1975,7 +1981,7 @@ body.lt-body-active {
   }
 
   .lt-artifact__inner {
-    min-height: 410px;
+    min-height: 485px;
   }
 
   .lt-route-controls {

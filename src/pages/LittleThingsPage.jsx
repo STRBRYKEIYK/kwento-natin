@@ -175,7 +175,7 @@ export default function LittleThingsPage() {
                     onClick={handleOpenEnvelope}
                     disabled={envelopeStage === 'breaking'}
                   >
-                    {envelopeStage === 'breaking' ? 'Breaking wax seal…' : opening.openButton}
+                    {envelopeStage === 'breaking' ? 'BINUBUKSAN…' : opening.openButton}
                   </button>
                 </div>
               ) : (
@@ -185,7 +185,7 @@ export default function LittleThingsPage() {
                     className="lt-primary-btn lt-primary-btn--ghost"
                     onClick={handleRevisitLetter}
                   >
-                    Read Chapter One ↓
+                    BASAHIN ANG KABANATA ISA ↓
                   </button>
                 </div>
               )}
@@ -198,7 +198,7 @@ export default function LittleThingsPage() {
               <Suspense
                 fallback={
                   <div className="lt-loading" role="status" aria-live="polite">
-                    Unfolding the scrapbook…
+                    BINUBUKSAN ANG SCRAPBOOK…
                   </div>
                 }
               >

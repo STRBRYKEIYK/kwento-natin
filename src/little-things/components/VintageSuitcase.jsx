@@ -52,7 +52,7 @@ export function VintageSuitcase() {
             aria-controls="lt-suitcase-interior"
           >
             <span className="lt-brass-clasp" aria-hidden="true" />
-            <span>{isOpen ? 'Close the suitcase' : 'Unlatch & open the suitcase'}</span>
+            <span>{isOpen ? 'ISARA ANG MALETA' : 'BUKSAN ANG MALETA'}</span>
             <span className="lt-brass-clasp" aria-hidden="true" />
           </button>
 
@@ -135,7 +135,7 @@ export function VintageSuitcase() {
                           className="lt-btn-outline lt-btn-outline--light"
                           onClick={() => setShowAltStrip(prev => !prev)}
                         >
-                          {showAltStrip ? 'View after-date strip' : 'Peek at our other strip'}
+                          {showAltStrip ? 'TINGNAN ANG AFTER-DATE STRIP' : 'SILIPIN ANG ISA PANG STRIP'}
                         </button>
                       ) : null}
                     </div>
@@ -144,7 +144,7 @@ export function VintageSuitcase() {
               </motion.div>
             ) : (
               <div className="lt-suitcase__sealed-preview">
-                <p>Four keepsakes packed gently inside — tap the brass latches above to look through.</p>
+                <p>APAT NA MUNTING ALAALA ANG NAKATABI SA LOOB — PINDUTIN ANG MGA LOCK SA ITAAS PARA BUKSAN.</p>
                 <div className="lt-suitcase__pills" aria-hidden="true">
                   {items.map(item => (
                     <span key={item.id}>{item.label}</span>

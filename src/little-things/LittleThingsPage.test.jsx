@@ -31,16 +31,16 @@ describe('LittleThingsPage — The Little Things I Keep (11:11 PM Digital Scrapb
     vi.restoreAllMocks();
   });
 
-  it('renders the 11:11 PM sealed envelope opening with zero countdown, login, or form', () => {
+  it('renders the 11:11 PM sealed envelope opening in FULL ALL CAPS with zero countdown, login, or form', () => {
     renderPage();
 
     expect(document.title).toBe(EXPERIENCE_CONFIG.browserTitle);
     expect(screen.getAllByText('11:11 PM').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('THE LITTLE THINGS I KEEP')).toBeInTheDocument();
-    expect(screen.getByText('A Little Piece of You, Wherever I Go.')).toBeInTheDocument();
+    expect(screen.getByText('A LITTLE PIECE OF YOU, WHEREVER I GO.')).toBeInTheDocument();
     expect(
       screen.getByText(
-        /Some moments are small enough to fit in a pocket, yet precious enough to keep in my heart\./i,
+        /SOME MOMENTS ARE SMALL ENOUGH TO FIT IN A POCKET, YET PRECIOUS ENOUGH TO KEEP IN MY HEART\./i,
       ),
     ).toBeInTheDocument();
     expect(
@@ -52,7 +52,7 @@ describe('LittleThingsPage — The Little Things I Keep (11:11 PM Digital Scrapb
     expect(document.querySelector('textarea')).toBeNull();
   });
 
-  it('unfolds Chapter One verbatim and renders all interactive chapters after opening the envelope', async () => {
+  it('unfolds Chapter One verbatim and renders all Tagalog ALL CAPS interactive chapters after opening the envelope', async () => {
     renderPage();
 
     fireEvent.click(
@@ -81,39 +81,39 @@ describe('LittleThingsPage — The Little Things I Keep (11:11 PM Digital Scrapb
 
     // Wait for lazy-loaded ScrapbookJourney (Chapters 2-5 + Final Prayer)
     await waitFor(() => {
-      expect(screen.getByText('The Little Memories of Today')).toBeInTheDocument();
+      expect(screen.getByText('MGA MUNTING ALAALA NGAYONG ARAW')).toBeInTheDocument();
     });
 
     // Chapter Two — all 6 keepsakes
     for (const title of [
-      'The Sweetest Breakfast',
-      'A Royal Little Delivery',
-      "CHICOOOBARA's Photoshoot",
-      'A Birthday Card Worth Keeping',
-      'Alagang Chicooo',
-      'Our Experimental Dinner',
+      'THE SWEETEST BREAKFAST',
+      'A ROYAL LITTLE DELIVERY',
+      "CHICOOOBARA'S PHOTOSHOOT",
+      'A BIRTHDAY CARD WORTH KEEPING',
+      'ALAGANG CHICOOO',
+      'OUR EXPERIMENTAL DINNER',
     ]) {
       expect(screen.getAllByText(title).length).toBeGreaterThanOrEqual(1);
     }
 
-    // Flip first keepsake, test 2-shot toggle on real photo keepsake, and inspect modal
-    const flipButtons = screen.getAllByRole('button', { name: /Turn over/i });
+    // Flip first keepsake, test 2-shot toggle + Naka mention, and inspect modal
+    const flipButtons = screen.getAllByRole('button', { name: /BALIKTARIN/i });
     fireEvent.click(flipButtons[0]);
     expect(flipButtons[0]).toHaveAttribute('aria-pressed', 'true');
 
+    expect(screen.getByText(/SI NAKA \(ANG BLUE-HAIRED DOLL NA NAKA-NGANGA!\)/i)).toBeInTheDocument();
     const chicoToggle = screen.getByRole('button', {
-      name: /Switch photo for CHICOOOBARA's Photoshoot/i,
+      name: /IPALIT ANG LITRATO PARA SA CHICOOOBARA'S PHOTOSHOOT/i,
     });
-    expect(screen.getByText(/with Naka, the blue-haired doll \(naka-nganga!\)/i)).toBeInTheDocument();
     fireEvent.click(chicoToggle);
-    expect(chicoToggle).toHaveTextContent('Photo 2/2');
+    expect(chicoToggle).toHaveTextContent('LITRATO 2/2');
 
-    fireEvent.click(screen.getByRole('button', { name: /Inspect A Birthday Card Worth Keeping closer/i }));
+    fireEvent.click(screen.getByRole('button', { name: /TINGNAN NANG MALAPITAN: A BIRTHDAY CARD WORTH KEEPING/i }));
     expect(
-      screen.getByRole('dialog', { name: /Keepsake: A Birthday Card Worth Keeping/i }),
+      screen.getByRole('dialog', { name: /ALAALA: A BIRTHDAY CARD WORTH KEEPING/i }),
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('tab', { name: /Café Mary Grace tag/i }));
-    expect(screen.getByAltText(/gold cord and round gift tag/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: /CAFÉ MARY GRACE TAG/i }));
+    expect(screen.getByAltText(/GINTONG TALI AT BILOG NA GIFT TAG/i)).toBeInTheDocument();
     fireEvent.keyDown(window, { key: 'Escape' });
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -125,25 +125,25 @@ describe('LittleThingsPage — The Little Things I Keep (11:11 PM Digital Scrapb
         'SAAN MAN AKO MAKARATING, MAY MUNTING BAHAGI NG PAGMAMAHAL MO NA DALA-DALA KO.',
       ),
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Unlatch & open the suitcase/i }));
+    fireEvent.click(screen.getByRole('button', { name: /BUKSAN ANG MALETA/i }));
     for (const label of [
-      'Photobooth Pictures',
-      'Travel Essentials',
-      'Sunflower Crochet',
+      'PHOTOBOOTH PICTURES',
+      'TRAVEL ESSENTIALS',
+      'SUNFLOWER CROCHET',
       'CHICAAABARAAA',
     ]) {
       expect(screen.getByRole('tab', { name: new RegExp(label, 'i') })).toBeInTheDocument();
     }
     fireEvent.click(screen.getByRole('tab', { name: /CHICAAABARAAA/i }));
     await waitFor(() => {
-      expect(screen.getByText(/softest little piece of home/i)).toBeInTheDocument();
+      expect(screen.getByText(/PINAKAMALAMBOT NA MUNTING BAHAGI NG TAHANAN/i)).toBeInTheDocument();
     });
 
     // Chapter Four — Three Days in Ilocos
-    expect(screen.getByText('Three Days in Ilocos')).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Dec 28/i })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Dec 29/i })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Dec 30/i })).toBeInTheDocument();
+    expect(screen.getByText('TATLONG ARAW SA ILOCOS')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /DEC 28/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /DEC 29/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /DEC 30/i })).toBeInTheDocument();
     expect(
       screen.getByText('MAMIMISS KITA SA TATLONG ARAW NA NASA ILOCOS AKO, ASAWAAA KOOOO.'),
     ).toBeInTheDocument();
@@ -157,10 +157,10 @@ describe('LittleThingsPage — The Little Things I Keep (11:11 PM Digital Scrapb
     ).toBeInTheDocument();
 
     // Chapter Five — Our Little Farmhouse
-    expect(screen.getByText('Our Little Farmhouse')).toBeInTheDocument();
-    expect(screen.getByText('Imagined Future Concept')).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Garage for Choco/i })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Veranda & Coffee/i })).toBeInTheDocument();
+    expect(screen.getByText('ANG MUNTING FARMHOUSE NATIN')).toBeInTheDocument();
+    expect(screen.getByText('PINAPANGARAP NA KONSEPTO LANG')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /GARAHE PARA KAY CHOCO/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /VERANDA AT KAPE/i })).toBeInTheDocument();
     expect(
       screen.getByText('MAY ISANG MUNTING PANGARAP AKONG GUSTONG BUUIN NANG PAUNTI-UNTI.'),
     ).toBeInTheDocument();
@@ -176,7 +176,7 @@ describe('LittleThingsPage — The Little Things I Keep (11:11 PM Digital Scrapb
     ).toBeInTheDocument();
 
     // Final Chapter — Tonight's Prayer
-    expect(screen.getByText("Tonight's Prayer")).toBeInTheDocument();
+    expect(screen.getByText('PANALANGIN NGAYONG GABI')).toBeInTheDocument();
     expect(
       screen.getByText(
         /DALANGIN KO NGAYONG GABI ANG KAGALINGAN NI PAPA, ANG KALAKASAN NI MAMA/i,
@@ -196,8 +196,8 @@ describe('LittleThingsPage — The Little Things I Keep (11:11 PM Digital Scrapb
     expect(
       screen.getByText('I LOVEEEEEE YOUUUUUUUU SOOOO MUCHHHHHH ASAWAAAAAAA KOOOOOOO!'),
     ).toBeInTheDocument();
-    expect(screen.getByText('Always with love,')).toBeInTheDocument();
-    expect(screen.getByText('Your Chico.')).toBeInTheDocument();
+    expect(screen.getByText('ALWAYS WITH LOVE,')).toBeInTheDocument();
+    expect(screen.getByText('YOUR CHICO.')).toBeInTheDocument();
 
     // Still no form or response requirement anywhere
     expect(document.querySelector('form')).toBeNull();
