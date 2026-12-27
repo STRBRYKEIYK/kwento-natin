@@ -104,6 +104,7 @@ describe('LittleThingsPage — The Little Things I Keep (11:11 PM Digital Scrapb
     const chicoToggle = screen.getByRole('button', {
       name: /Switch photo for CHICOOOBARA's Photoshoot/i,
     });
+    expect(screen.getByText(/with Naka, the blue-haired doll \(naka-nganga!\)/i)).toBeInTheDocument();
     fireEvent.click(chicoToggle);
     expect(chicoToggle).toHaveTextContent('Photo 2/2');
 

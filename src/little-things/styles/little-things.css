@@ -875,7 +875,7 @@ body.lt-body-active {
 .lt-artifact__inner {
   position: relative;
   width: 100%;
-  min-height: 430px;
+  min-height: 455px;
   transform-style: preserve-3d;
   transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
 }

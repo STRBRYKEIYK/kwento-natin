@@ -72,14 +72,15 @@ export const STORY_CONTENT = Object.freeze({
         stamp: 'REAL PHOTOS · 2 SHOTS',
         date: 'Dec 27, 2026',
         title: "CHICOOOBARA's Photoshoot",
-        shortCaption: 'Your adorable photos of the capybara plush sitting beside the pasta.',
+        shortCaption:
+          'Your adorable photos of the capybara plush sitting beside the pasta — with Naka, the blue-haired doll (naka-nganga!), peeking right behind.',
         asset: ASSETS.chicobaraPasta,
         secondaryAsset: ASSETS.chicobaraBag,
         primaryLabel: 'With the pasta boxes',
         secondaryLabel: 'With the Grab bag',
-        backTitle: 'The Most Distinguished Guest',
+        backTitle: 'The Most Distinguished Guests',
         backNote:
-          'Seeing CHICOOOBARA patiently posing right beside the truffle pasta melted my heart immediately. You have a gentle way of turning even a quiet lunch into something adorable enough to save forever.',
+          'Seeing CHICOOOBARA patiently posing right beside the truffle pasta — with Naka peeking right behind with that adorable naka-nganga expression — melted my heart immediately. You have a gentle way of turning even a quiet lunch into something adorable enough to save forever.',
         detailTag: 'Plushie Frame',
       },
       {
