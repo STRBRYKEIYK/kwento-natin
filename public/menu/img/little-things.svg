@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-label="11:11 PM — THE LITTLE THINGS I KEEP">
+  <defs>
+    <radialGradient id="lt-bg" cx="50%" cy="42%" r="72%">
+      <stop offset="0%" stop-color="#21382d" />
+      <stop offset="52%" stop-color="#13221b" />
+      <stop offset="100%" stop-color="#0b1510" />
+    </radialGradient>
+    <radialGradient id="lt-halo" cx="50%" cy="42%" r="46%">
+      <stop offset="0%" stop-color="#e8d2a2" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#c9a96e" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="lt-paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbf6ec" />
+      <stop offset="60%" stop-color="#f2e8d5" />
+      <stop offset="100%" stop-color="#e5d7be" />
+    </linearGradient>
+    <linearGradient id="lt-flap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fdf9f1" />
+      <stop offset="100%" stop-color="#e8dbc3" />
+    </linearGradient>
+    <linearGradient id="lt-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f4e0b2" />
+      <stop offset="50%" stop-color="#c9a96e" />
+      <stop offset="100%" stop-color="#8b6b3a" />
+    </linearGradient>
+    <radialGradient id="lt-seal" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#f3dfae" />
+      <stop offset="58%" stop-color="#c49e58" />
+      <stop offset="100%" stop-color="#6e5026" />
+    </radialGradient>
+    <linearGradient id="lt-rule" x1="260" y1="0" x2="940" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#c9a96e" stop-opacity="0" />
+      <stop offset="50%" stop-color="#e8d2a2" stop-opacity="0.88" />
+      <stop offset="100%" stop-color="#c9a96e" stop-opacity="0" />
+    </linearGradient>
+    <filter id="lt-shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="24" stdDeviation="26" flood-color="#050a08" flood-opacity="0.65" />
+    </filter>
+  </defs>
+
+  <rect width="1200" height="900" fill="url(#lt-bg)" />
+  <circle cx="600" cy="390" r="320" fill="url(#lt-halo)" />
+
+  <!-- Subtle corner botanical accents -->
+  <g stroke="#c9a96e" stroke-opacity="0.22" stroke-width="1.2" fill="none">
+    <path d="M92 92 C128 96 150 118 154 154" />
+    <path d="M1108 92 C1072 96 1050 118 1046 154" />
+    <path d="M92 808 C128 804 150 782 154 746" />
+    <path d="M1108 808 C1072 804 1050 782 1046 746" />
+  </g>
+
+  <!-- Double antique-gold hairline border -->
+  <rect x="44" y="40" width="1112" height="820" rx="18" fill="none" stroke="#c9a96e" stroke-opacity="0.4" stroke-width="1.5" />
+  <rect x="60" y="56" width="1080" height="788" rx="12" fill="none" stroke="#e8d2a2" stroke-opacity="0.18" stroke-width="1" />
+
+  <text x="600" y="132" text-anchor="middle" font-family="'DM Sans', 'Segoe UI', sans-serif" font-size="16" letter-spacing="6.5" fill="#d9be88">
+    11:11 PM · DECEMBER 27, 2026
+  </text>
+
+  <!-- Warm cream sealed stationery envelope with antique-gold 11:11 wax seal -->
+  <g transform="translate(0, 6)" filter="url(#lt-shadow)">
+    <rect x="355" y="232" width="490" height="310" rx="8" fill="url(#lt-paper)" stroke="url(#lt-gold)" stroke-opacity="0.65" stroke-width="2" />
+    <polygon points="355,232 600,404 355,542" fill="#e9dcc4" opacity="0.92" />
+    <polygon points="845,232 600,404 845,542" fill="#e4d6bb" opacity="0.92" />
+    <polygon points="355,542 600,388 845,542" fill="#efe3cd" stroke="#c9a96e" stroke-opacity="0.34" stroke-width="1" />
+    <!-- Top flap -->
+    <polygon points="355,232 845,232 600,418" fill="url(#lt-flap)" stroke="url(#lt-gold)" stroke-opacity="0.62" stroke-width="1.5" />
+    <!-- Pressed gold sprig beside seal -->
+    <path d="M518 418 C496 392 480 374 470 356" stroke="#7d8f75" stroke-opacity="0.55" stroke-width="1.5" fill="none" />
+    <ellipse cx="482" cy="376" rx="9" ry="4" transform="rotate(-38 482 376)" fill="#587059" fill-opacity="0.45" />
+    <ellipse cx="496" cy="394" rx="8" ry="3.5" transform="rotate(-24 496 394)" fill="#587059" fill-opacity="0.42" />
+    <!-- Embossed antique-gold wax seal -->
+    <circle cx="600" cy="408" r="50" fill="url(#lt-seal)" />
+    <circle cx="600" cy="408" r="41" fill="none" stroke="#3c2b12" stroke-opacity="0.42" stroke-width="1.4" />
+    <circle cx="600" cy="408" r="36" fill="none" stroke="#f8e8c2" stroke-opacity="0.35" stroke-width="0.8" />
+    <text x="600" y="415" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-weight="700" font-size="22" letter-spacing="2.4" fill="#23190c">
+      11:11
+    </text>
+  </g>
+
+  <text x="600" y="654" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-weight="600" font-size="54" letter-spacing="5" fill="#f7f0e2">
+    THE LITTLE THINGS I KEEP
+  </text>
+
+  <rect x="280" y="684" width="640" height="1.5" fill="url(#lt-rule)" />
+
+  <text x="600" y="732" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-style="italic" font-size="30" letter-spacing="0.8" fill="#e8d2a2">
+    A Little Piece of You, Wherever I Go.
+  </text>
+
+  <text x="600" y="790" text-anchor="middle" font-family="'DM Sans', 'Segoe UI', sans-serif" font-size="13" letter-spacing="5.5" fill="#c9a96e" fill-opacity="0.82">
+    FOR CHICA · FROM YOUR CHICO
+  </text>
+</svg>

@@ -102,10 +102,27 @@ const boundTogetherAssets = [
   'scenes/bound-together/future-home-morning.webp',
   'scenes/bound-together/future-hands-dusk.webp',
 ];
+const littleThingsAssets = [
+  'scenes/little-things/keepsake-oatmeal.webp',
+  'scenes/little-things/real-grab-pasta-bag.webp',
+  'scenes/little-things/real-chicobara-pasta-boxes.webp',
+  'scenes/little-things/real-chicobara-bag.webp',
+  'scenes/little-things/real-birthday-card-open.webp',
+  'scenes/little-things/real-birthday-card-tag.webp',
+  'scenes/little-things/keepsake-experimental-dinner.webp',
+  'scenes/little-things/suitcase-essentials.webp',
+  'scenes/little-things/suitcase-sunflower-crochet.webp',
+  'scenes/little-things/ilocos-roadtrip.webp',
+  'scenes/little-things/farmhouse-hero.webp',
+  'scenes/little-things/farmhouse-veranda.webp',
+  'scenes/little-things/farmhouse-interior.webp',
+  'scenes/little-things/farmhouse-garage-choco.webp',
+];
 required.push('ukay-ukay/index.html', 'menu/img/ukay-ukay.svg', ...ukayUkayAssets);
 required.push('doomsday-clock/index.html', 'menu/img/doomsday-clock.svg', 'scenes/doomsday-clock/manila-roads.json', ...doomsdayClockAssets);
 required.push('doomsday-secret/index.html', 'menu/img/doomsday-secret.svg');
 required.push('bound-together/index.html', 'menu/img/bound-together.svg', 'models/matthew-19-26.glb', 'models/philippians-4-13.glb', ...boundTogetherAssets);
+required.push('little-things/index.html', 'menu/img/little-things.svg', ...littleThingsAssets);
 required.push('models/tahanan/capybara.glb', 'models/tahanan/flowers.glb', 'models/tahanan/avocadoria.glb', 'models/tahanan/manifest.json');
 for (const file of required) await access(resolve(root, 'main', file));
 const tahanan = await readFile(resolve(root, 'main/tahanan/index.html'), 'utf8');
@@ -196,6 +213,11 @@ const BOUND_SPOILER_RE = /Bound Together by Faith|Matthew 19:26|Philippians 4:13
 assert.ok(!BOUND_SPOILER_RE.test(boundTogether), 'Stage One metadata must not leak reveal details');
 const boundTogetherThumb = await readFile(resolve(root, 'main/menu/img/bound-together.svg'), 'utf8');
 assert.ok(!BOUND_SPOILER_RE.test(boundTogetherThumb), 'Stage One thumbnail must not leak reveal details');
+const littleThings = await readFile(resolve(root, 'main/little-things/index.html'), 'utf8');
+assert.ok(littleThings.includes('<title>11:11 PM · THE LITTLE THINGS I KEEP</title>'));
+assert.ok(littleThings.includes('noindex,nofollow,noarchive'));
+assert.ok(littleThings.includes('no-referrer'));
+assert.ok(!littleThings.includes('content="undefined"'));
 const fourth = await readFile(resolve(root, 'main/four-months/index.html'), 'utf8');
 assert.ok(fourth.includes('<title>12:12 AM · FOUR MONTHS, A THOUSAND LITTLE THINGS</title>'));
 assert.ok(fourth.includes('APAT NA BUWAN. MGA MUNTING ALAALA.'));
@@ -253,7 +275,7 @@ async function walk(directory) {
           `Spoiler leak detected in public build file: ${relPath}`,
         );
       }
-      const generatedScenery = ['main/scenes/biyahe-ride-realistic.png', 'main/scenes/biyahe-stop-realistic.png'].includes(relPath) || /^main\/scenes\/(?:sa-wakas|may-ilaw|dito-lang-ako|doomsday)-[a-z0-9-]+\.jpg$/.test(relPath) || /^main\/scenes\/ukay-ukay-[a-z0-9-]+\.webp$/.test(relPath) || /^main\/scenes\/doomsday-clock\/[a-z0-9-]+\.webp$/.test(relPath) || /^main\/scenes\/bound-together\/[a-z0-9-]+\.webp$/.test(relPath);
+      const generatedScenery = ['main/scenes/biyahe-ride-realistic.png', 'main/scenes/biyahe-stop-realistic.png'].includes(relPath) || /^main\/scenes\/(?:sa-wakas|may-ilaw|dito-lang-ako|doomsday)-[a-z0-9-]+\.jpg$/.test(relPath) || /^main\/scenes\/ukay-ukay-[a-z0-9-]+\.webp$/.test(relPath) || /^main\/scenes\/doomsday-clock\/[a-z0-9-]+\.webp$/.test(relPath) || /^main\/scenes\/bound-together\/[a-z0-9-]+\.webp$/.test(relPath) || /^main\/scenes\/little-things\/[a-z0-9-]+\.webp$/.test(relPath);
       assert.ok(generatedScenery || !/\.(?:jpe?g|png|webp|gif|avif|heic|mp4|mov|webm|mp3|m4a|ogg|wav)$/i.test(entry.name), 'Personal media must be external to Hosting: '+relPath);
       const info = await stat(path);
       if (generatedScenery) assert.ok(info.size < 3 * 1024**2, 'Generated scenery exceeds 3 MB');
@@ -343,6 +365,12 @@ for (const modelName of ['matthew-19-26.glb', 'philippians-4-13.glb']) {
   assert.ok(model.size < 5 * 1024**2, `Bracelet model ${modelName} exceeds 5 MB`);
   boundTogetherAssetsBytes += model.size;
 }
-const remainderBytes = total - boundTogetherAssetsBytes - doomsdayClockSceneryBytes - ukayUkaySceneryBytes - doomsdaySceneryBytes - ditoLangAkoSceneryBytes - mayIlawSceneryBytes - plakaModelBytes - tahananModelBytes - coupleModel.size - ringModel.size - scooterModel.size - necklaceModel.size - avocadoriaModel.size - capybaraModel.size - bouquetModel.size - rideScenery.size - stopScenery.size;
+let littleThingsAssetsBytes = 0;
+for (const asset of littleThingsAssets) {
+  const img = await stat(resolve(root, 'main', asset));
+  assert.ok(img.size < 1024**2, `Little Things asset ${asset} exceeds 1 MB`);
+  littleThingsAssetsBytes += img.size;
+}
+const remainderBytes = total - littleThingsAssetsBytes - boundTogetherAssetsBytes - doomsdayClockSceneryBytes - ukayUkaySceneryBytes - doomsdaySceneryBytes - ditoLangAkoSceneryBytes - mayIlawSceneryBytes - plakaModelBytes - tahananModelBytes - coupleModel.size - ringModel.size - scooterModel.size - necklaceModel.size - avocadoriaModel.size - capybaraModel.size - bouquetModel.size - rideScenery.size - stopScenery.size;
 assert.ok(remainderBytes < 26 * 1024**2, `The six hosting bundles excluding the supplied models and generated scenery unexpectedly exceed 26 MB (got ${(remainderBytes / 1024**2).toFixed(2)} MB)`);
 console.log(`Verified six sites, API routing, recordings, albums, and shared messages (${count} files, ${Math.round(total / 1024 ** 2)} MB).`);

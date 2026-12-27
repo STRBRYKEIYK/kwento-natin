@@ -56,6 +56,7 @@ const UkayUkayPage = lazy(() => import('./pages/UkayUkayPage.jsx'));
 const DoomsdayClockPage = lazy(() => import('./pages/DoomsdayClockPage.jsx'));
 const DoomsdaySecretPage = lazy(() => import('./pages/DoomsdaySecretPage.jsx'));
 const BoundTogetherPage = lazy(() => import('./pages/BoundTogetherPage.jsx'));
+const LittleThingsPage = lazy(() => import('./pages/LittleThingsPage.jsx'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage.jsx'));
 
 createRoot(document.getElementById('root')).render(
@@ -117,6 +118,8 @@ createRoot(document.getElementById('root')).render(
         <Route path="/doomsday-secret/" element={<DoomsdaySecretPage />} />
         <Route path="/bound-together" element={<BoundTogetherPage />} />
         <Route path="/bound-together/" element={<BoundTogetherPage />} />
+        <Route path="/little-things" element={<LittleThingsPage />} />
+        <Route path="/little-things/" element={<LittleThingsPage />} />
           <Route path="/avocadoria" element={<AvocadoriaPage modelStage={({ opened, onOpen }) => <AvocadoriaModel opened={opened} onOpen={onOpen} />} />} />
           <Route path="/angkutob" element={<AngKutobRoute />} />
           <Route path="/four-months" element={<FourthMonthsaryPage />} />

@@ -63,3 +63,4 @@ firebase-debug.*.log
 !/public/scenes/ukay-ukay-*.webp
 !/public/scenes/doomsday-clock/*.webp
 !/public/scenes/bound-together/*.webp
+!/public/scenes/little-things/*.webp

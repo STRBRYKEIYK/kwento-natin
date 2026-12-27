@@ -4,6 +4,12 @@ import { mediaUrl } from '../functions/src/shared/media.js';
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const invitations = [
   {
+    path: 'little-things',
+    title: '11:11 PM · THE LITTLE THINGS I KEEP',
+    description: 'A Little Piece of You, Wherever I Go. Some moments are small enough to fit in a pocket, yet precious enough to keep in my heart.',
+    image: 'https://chica.keicodes.dev/menu/img/little-things.svg',
+  },
+  {
     path: 'bound-together',
     title: '11:11 · Some Things Are Worth Waiting For',
     description: 'Some things are worth waiting for. A quiet little surprise waiting for 11:11 PM PHT.',
@@ -240,7 +246,7 @@ for (const { path, title, description, image } of invitations) {
   .replace(/(<meta property="og:title" content=")[^"]*/, `$1${title}`)
   .replace(/(<meta property="og:description" content=")[^"]*/, `$1${description}`)
   .replace(/(<meta property="og:image" content=")[^"]*/, `$1${mediaUrl(image).replaceAll('&','&amp;')}`);
-  if (['angkutob', 'four-months', 'tahanan', 'plaka', 'family-bible', 'unfinished-list', 'sa-wakas', 'lutong-pagmamahal', 'kabisado', 'may-ilaw', 'care-package', 'musubi', 'dito-lang-ako', 'doomsday-date', 'pahinga-muna', 'maling-caption', 'naka-reserve-sayo', 'ukay-ukay', 'doomsday-clock', 'doomsday-secret', 'bound-together'].includes(path)) page = page.replace('</head>', '    <meta name="robots" content="noindex,nofollow,noarchive" />\n    <meta name="referrer" content="no-referrer" />\n  </head>');
+  if (['angkutob', 'four-months', 'tahanan', 'plaka', 'family-bible', 'unfinished-list', 'sa-wakas', 'lutong-pagmamahal', 'kabisado', 'may-ilaw', 'care-package', 'musubi', 'dito-lang-ako', 'doomsday-date', 'pahinga-muna', 'maling-caption', 'naka-reserve-sayo', 'ukay-ukay', 'doomsday-clock', 'doomsday-secret', 'bound-together', 'little-things'].includes(path)) page = page.replace('</head>', '    <meta name="robots" content="noindex,nofollow,noarchive" />\n    <meta name="referrer" content="no-referrer" />\n  </head>');
   const directory = new URL(`../dist/${path}/`, import.meta.url);
   await mkdir(directory, { recursive: true });
   await writeFile(new URL('index.html', directory), page);
