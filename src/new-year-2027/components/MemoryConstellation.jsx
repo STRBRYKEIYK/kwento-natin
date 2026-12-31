@@ -39,6 +39,7 @@ export function MemoryConstellation() {
         <div className="ny27-constellation-stage" role="region" aria-label="Interactive memory constellation map">
           <svg
             viewBox="0 0 1000 460"
+            preserveAspectRatio="none"
             className="ny27-constellation-svg"
             role="presentation"
             aria-hidden="true"

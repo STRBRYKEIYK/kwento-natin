@@ -33,7 +33,7 @@
   color: var(--ny-text);
   font-family: var(--ny-font-sans);
   line-height: 1.65;
-  padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
 }
 
 .ny27-page *,
@@ -87,6 +87,48 @@
 
 .ny27-topbar > * {
   pointer-events: auto;
+}
+
+.ny27-topbar .back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 14px 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(233, 190, 131, 0.34);
+  background: rgba(8, 13, 28, 0.72);
+  backdrop-filter: blur(8px);
+  color: var(--ny-moon);
+  font-family: var(--ny-font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.ny27-topbar .back-link svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.ny27-topbar .back-link:hover {
+  border-color: var(--ny-gold-hi);
+  background: rgba(16, 26, 50, 0.88);
+  color: var(--ny-gold-hi);
+}
+
+.ny27-topbar .back-link:focus-visible {
+  outline: 2px solid var(--ny-gold-hi);
+  outline-offset: 3px;
 }
 
 .ny27-topbar__stamp {
@@ -262,7 +304,7 @@
 }
 
 .ny27-room--sunrise {
-  background: linear-gradient(180deg, #1b2240 0%, #4b3854 34%, #b27b68 68%, #e9be83 100%);
+  background: linear-gradient(180deg, #1b2240 0%, #4b3854 32%, #a87565 62%, #d9ad78 86%, #181114 100%);
 }
 
 .ny27-room__wall {
@@ -314,10 +356,10 @@
 
 .ny27-window__moon {
   position: absolute;
-  top: 20%;
-  right: 24%;
-  width: clamp(46px, 8vw, 72px);
-  height: clamp(46px, 8vw, 72px);
+  top: 10%;
+  right: 14%;
+  width: clamp(42px, 7vw, 68px);
+  height: clamp(42px, 7vw, 68px);
   border-radius: 50%;
   box-shadow:
     -14px 8px 0 0 var(--ny-moon),
@@ -808,13 +850,13 @@
 
 .ny27-skip-intro {
   position: fixed;
-  top: calc(54px + env(safe-area-inset-top, 0px));
+  top: calc(56px + env(safe-area-inset-top, 0px));
   right: clamp(14px, 3vw, 28px);
   z-index: 70;
   padding: 6px 14px;
   border-radius: 999px;
   border: 1px solid var(--ny-border);
-  background: rgba(6, 11, 25, 0.72);
+  background: rgba(6, 11, 25, 0.84);
   color: var(--ny-moon);
   font-size: 0.75rem;
   letter-spacing: 0.1em;
@@ -835,9 +877,10 @@
 }
 
 .ny27-intro__copy {
-  padding: clamp(18px, 3vw, 28px) clamp(14px, 3vw, 28px);
-  border-radius: 20px;
-  background: radial-gradient(circle, rgba(6, 11, 25, 0.62) 0%, rgba(6, 11, 25, 0.28) 100%);
+  padding: clamp(20px, 3vw, 30px) clamp(16px, 3.2vw, 32px);
+  border-radius: 22px;
+  background: radial-gradient(circle, rgba(6, 11, 25, 0.78) 0%, rgba(6, 11, 25, 0.48) 100%);
+  backdrop-filter: blur(4px);
 }
 
 .ny27-intro__title {
@@ -997,7 +1040,6 @@
   position: relative;
   width: 100%;
   aspect-ratio: 1000 / 460;
-  min-height: 240px;
   border-radius: 22px;
   border: 1px solid var(--ny-border);
   background: radial-gradient(circle at 60% 36%, rgba(25, 42, 79, 0.65) 0%, rgba(6, 11, 25, 0.88) 76%);
@@ -1006,6 +1048,8 @@
 }
 
 .ny27-constellation-svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: block;
@@ -1141,11 +1185,38 @@
   width: min(760px, 100%);
   max-height: 90svh;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(233, 190, 131, 0.42) rgba(6, 11, 25, 0.4);
   padding: clamp(20px, 3.6vw, 34px);
   border-radius: 20px;
   background: linear-gradient(180deg, #101a32 0%, #090f20 100%);
   border: 1px solid rgba(233, 190, 131, 0.38);
   box-shadow: 0 32px 80px rgba(0, 0, 0, 0.68);
+}
+
+.ny27-memory-modal::-webkit-scrollbar,
+.ny27-letter-sheet::-webkit-scrollbar {
+  width: 8px;
+}
+
+.ny27-memory-modal::-webkit-scrollbar-track {
+  background: rgba(6, 11, 25, 0.45);
+  border-radius: 999px;
+}
+
+.ny27-memory-modal::-webkit-scrollbar-thumb {
+  background: rgba(233, 190, 131, 0.4);
+  border-radius: 999px;
+}
+
+.ny27-letter-sheet::-webkit-scrollbar-track {
+  background: rgba(180, 140, 82, 0.12);
+  border-radius: 999px;
+}
+
+.ny27-letter-sheet::-webkit-scrollbar-thumb {
+  background: rgba(140, 96, 44, 0.38);
+  border-radius: 999px;
 }
 
 .ny27-memory-modal.is-featured {
@@ -1594,6 +1665,23 @@
   gap: 18px;
 }
 
+@media (min-width: 860px) {
+  .ny27-envelopes-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .ny27-envelopes-grid > .ny27-envelope:nth-child(1),
+  .ny27-envelopes-grid > .ny27-envelope:nth-child(2),
+  .ny27-envelopes-grid > .ny27-envelope:nth-child(3) {
+    grid-column: span 2;
+  }
+
+  .ny27-envelopes-grid > .ny27-envelope:nth-child(4),
+  .ny27-envelopes-grid > .ny27-envelope:nth-child(5) {
+    grid-column: span 3;
+  }
+}
+
 .ny27-envelope {
   position: relative;
   padding: 0;
@@ -1680,6 +1768,8 @@
   width: min(680px, 100%);
   max-height: 90svh;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(140, 96, 44, 0.38) rgba(180, 140, 82, 0.12);
   padding: clamp(22px, 4vw, 42px);
   border-radius: 14px;
   background: var(--ny-paper);
@@ -2479,6 +2569,7 @@
   font-size: clamp(2rem, 5vw, 2.8rem);
   color: var(--ny-gold-hi);
   line-height: 1.2;
+  white-space: nowrap;
 }
 
 .ny27-sunrise__actions {
@@ -2500,16 +2591,16 @@
   bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   z-index: 80;
-  width: min(760px, calc(100vw - 16px));
+  width: min(980px, calc(100vw - 16px));
 }
 
 .ny27-dock__inner {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   padding: 6px 8px;
   border-radius: 999px;
-  background: rgba(8, 13, 28, 0.88);
+  background: rgba(8, 13, 28, 0.9);
   border: 1px solid rgba(233, 190, 131, 0.28);
   backdrop-filter: blur(12px);
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
@@ -2518,7 +2609,9 @@
 .ny27-dock__chapters {
   display: flex;
   align-items: center;
-  gap: 4px;
+  justify-content: space-between;
+  gap: 3px;
+  padding: 3px 4px;
   overflow-x: auto;
   scrollbar-width: none;
   flex: 1;
@@ -2532,16 +2625,20 @@
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-height: 36px;
-  padding: 4px 10px;
+  gap: 4px;
+  min-height: 34px;
+  padding: 4px 8px;
   border-radius: 999px;
   border: 0;
   background: transparent;
   color: var(--ny-muted);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   cursor: pointer;
   white-space: nowrap;
+}
+
+.ny27-dock__pill:focus-visible {
+  outline-offset: 1px;
 }
 
 .ny27-dock__pill.is-active {
@@ -2556,14 +2653,14 @@
 .ny27-dock__roman {
   font-family: var(--ny-font-display);
   font-weight: 700;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
 }
 
 .ny27-dock__label {
   display: none;
 }
 
-@media (min-width: 760px) {
+@media (min-width: 960px) {
   .ny27-dock__label {
     display: inline;
   }
@@ -2633,17 +2730,19 @@
 /* ---------- Dev Preview Bar (DEV builds only) ---------- */
 .ny27-dev-bar {
   position: fixed;
-  left: 12px;
-  top: calc(56px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(68px + env(safe-area-inset-bottom, 0px));
   z-index: 90;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 4px;
   max-width: calc(100vw - 24px);
   padding: 5px 8px;
   border-radius: 10px;
-  background: rgba(16, 24, 44, 0.9);
+  background: rgba(16, 24, 44, 0.94);
   border: 1px solid rgba(255, 216, 163, 0.36);
 }
 
@@ -2705,9 +2804,40 @@
 }
 
 @media (max-width: 480px) {
+  .ny27-clock-grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    flex-wrap: nowrap;
+    width: 100%;
+    max-width: 340px;
+    padding: 16px 10px;
+    gap: 2px;
+  }
+
   .ny27-clock-cell {
-    min-width: 58px;
-    padding-right: 12px;
+    min-width: 0;
+    padding-right: 0;
+  }
+
+  .ny27-clock-cell__digit {
+    font-size: clamp(1.9rem, 9.2vw, 3rem);
+  }
+
+  .ny27-clock-cell__label {
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+  }
+
+  .ny27-clock-cell__sep {
+    right: -5px;
+    top: 0.02em;
+    font-size: clamp(1.4rem, 6vw, 2rem);
+  }
+
+  .ny27-dock__pill {
+    padding: 4px 5px;
+    min-height: 32px;
   }
 
   .ny27-window {
