@@ -96,6 +96,22 @@ describe('NewYear2027Page', () => {
     // Act X — First Sunrise finale
     expect(screen.getByText(/THE YEAR MAY CHANGE,/i)).toBeInTheDocument();
     expect(screen.getByText(/Happy New Year, my beautiful love\./i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Replay midnight transition/i })).toBeInTheDocument();
+
+    // Countdown Replay — 1-Minute Clock mode
+    await user.click(screen.getByRole('button', { name: /Replay 1-Minute Clock/i }));
+    expect(screen.getByText(/Replaying Our Final Minute/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Jump to final 10s/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Jump to final 10s/i }));
+    expect(screen.getByRole('dialog', { name: /Replaying final ten seconds countdown/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Exit replay/i }));
+    expect(screen.queryByRole('dialog', { name: /Replaying final ten seconds countdown/i })).not.toBeInTheDocument();
+
+    // Countdown Replay — Direct 10s replay
+    await user.click(screen.getByRole('button', { name: /Replay 10s Countdown → Midnight/i }));
+    expect(screen.getByRole('dialog', { name: /Replaying final ten seconds countdown/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Exit replay/i }));
+
+    // Star morph replay link still available
+    expect(screen.getByRole('button', { name: /Replay star morph only/i })).toBeInTheDocument();
   });
 });

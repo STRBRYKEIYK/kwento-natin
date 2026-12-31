@@ -33,6 +33,8 @@ export function NewYearLetter() {
         </h2>
 
         <div className={`ny27-gold-envelope ${isUnlocked ? 'is-unlocked' : 'is-locked'}`}>
+          <span className="ny27-gold-envelope__shimmer" aria-hidden="true" />
+          <span className="ny27-gold-envelope__border" aria-hidden="true" />
           <div className="ny27-gold-envelope__flap" aria-hidden="true" />
           <div className="ny27-gold-envelope__face">
             <span className="ny27-gold-envelope__stamp">{ACT_VII_NEW_YEAR_LETTER.timestamp}</span>

@@ -36,6 +36,10 @@ function readBool(key) {
   }
 }
 
+function perfNow() {
+  return typeof globalThis.performance?.now === 'function' ? globalThis.performance.now() : Date.now();
+}
+
 export function ExperienceProvider({ children }) {
   const countdownEngine = useCountdownEngine();
   const { countdown, isDevPreviewAvailable, devPresetId, setDevPreset } = countdownEngine;
@@ -54,6 +58,13 @@ export function ExperienceProvider({ children }) {
   const [hasOpenedNewYearLetter, setHasOpenedNewYearLetter] = useState(false);
   const [announcement, setAnnouncement] = useState('');
 
+  // Post-midnight production-safe Countdown Replay state ('none' | 'final-minute' | 'final-ten')
+  const [replayMode, setReplayMode] = useState('none');
+  const [replayRemainingSec, setReplayRemainingSec] = useState(0);
+  const [replayRemainingMs, setReplayRemainingMs] = useState(0);
+  const replayEndPerfRef = useRef(0);
+  const replayLastTickRef = useRef(null);
+
   // Guard against duplicate midnight transitions in the active session.
   const hasTriggeredMidnightRef = useRef(countdown.isMidnightReached);
   const wasPreMidnightRef = useRef(!countdown.isMidnightReached);
@@ -63,7 +74,11 @@ export function ExperienceProvider({ children }) {
     () => CHAPTERS.find(c => c.id === activeAct) || CHAPTERS[0],
     [activeAct],
   );
-  const audioScene = isTransitionPlaying ? 'celebration' : activeChapter.audioScene;
+  const audioScene = isTransitionPlaying
+    ? 'celebration'
+    : replayMode !== 'none'
+      ? 'countdown'
+      : activeChapter.audioScene;
   const audio = useAudioController(audioScene);
 
   // Detect live crossing from pre-midnight to midnight (once per crossing).
@@ -72,6 +87,10 @@ export function ExperienceProvider({ children }) {
       wasPreMidnightRef.current = true;
       hasTriggeredMidnightRef.current = false;
       setTenSecondDismissed(false);
+      // Safety: never leave replay active before real midnight
+      setReplayMode('none');
+      setReplayRemainingSec(0);
+      setReplayRemainingMs(0);
       return;
     }
 
@@ -90,16 +109,51 @@ export function ExperienceProvider({ children }) {
     }
   }, [countdown.isMidnightReached, hasCompletedTransition, audio]);
 
-  // Subtle ticking in Act II / V final minute when audio is enabled.
+  // Smooth monotonic countdown replay ticker (post-midnight only).
+  useEffect(() => {
+    if (replayMode === 'none') return undefined;
+
+    const timer = window.setInterval(() => {
+      const remMs = Math.max(0, replayEndPerfRef.current - perfNow());
+      const remSec = Math.ceil(remMs / 1000);
+      setReplayRemainingMs(remMs);
+      setReplayRemainingSec(remSec);
+
+      if (audio.enabled && replayLastTickRef.current !== remSec && remSec > 0) {
+        replayLastTickRef.current = remSec;
+        audio.playClockTick();
+      }
+
+      if (replayMode === 'final-minute' && remSec <= 10 && remSec > 0) {
+        setReplayMode('final-ten');
+        setAnnouncement('Entering final ten seconds of countdown replay.');
+      }
+
+      if (remMs <= 0) {
+        window.clearInterval(timer);
+        setReplayMode('none');
+        setReplayRemainingSec(0);
+        setReplayRemainingMs(0);
+        replayLastTickRef.current = null;
+        setIsTransitionPlaying(true);
+        audio.playChime();
+        setAnnouncement('Happy New Year! Replaying the 2026 to 2027 midnight transition.');
+      }
+    }, 100);
+
+    return () => window.clearInterval(timer);
+  }, [replayMode, audio]);
+
+  // Subtle ticking in Act V live final minute when audio is enabled.
   const lastTickSecondRef = useRef(null);
   useEffect(() => {
-    if (!audio.enabled) return;
+    if (!audio.enabled || replayMode !== 'none') return;
     if (activeAct !== 'act-5' || countdown.isMidnightReached || !countdown.isFinalMinute) return;
     if (lastTickSecondRef.current !== countdown.seconds) {
       lastTickSecondRef.current = countdown.seconds;
       audio.playClockTick();
     }
-  }, [audio, activeAct, countdown.isMidnightReached, countdown.isFinalMinute, countdown.seconds]);
+  }, [audio, activeAct, replayMode, countdown.isMidnightReached, countdown.isFinalMinute, countdown.seconds]);
 
   const markMemoryVisited = useCallback(id => {
     setVisitedMemories(prev => {
@@ -148,6 +202,7 @@ export function ExperienceProvider({ children }) {
   }, [completeIntro, scrollToAct]);
 
   const replayMidnightTransition = useCallback(() => {
+    setReplayMode('none');
     setIsTransitionPlaying(true);
     audio.playChime();
     setAnnouncement('Replaying the transition from 2026 to 2027.');
@@ -160,6 +215,44 @@ export function ExperienceProvider({ children }) {
     }
   }, [scrollToAct]);
 
+  const startCountdownReplay = useCallback((seconds = 10) => {
+    if (!countdown.isMidnightReached) return;
+    const clamped = seconds > 10 ? 60 : 10;
+    const mode = clamped > 10 ? 'final-minute' : 'final-ten';
+    setIsTransitionPlaying(false);
+    setTenSecondDismissed(false);
+    replayEndPerfRef.current = perfNow() + clamped * 1000;
+    replayLastTickRef.current = clamped;
+    setReplayRemainingMs(clamped * 1000);
+    setReplayRemainingSec(clamped);
+    setReplayMode(mode);
+    if (audio.enabled) audio.playClockTick();
+    if (mode === 'final-minute') {
+      window.requestAnimationFrame(() => scrollToAct('act-5'));
+      setAnnouncement('Replaying the final minute countdown to 2027.');
+    } else {
+      setAnnouncement('Replaying the final ten seconds countdown to 2027.');
+    }
+  }, [countdown.isMidnightReached, audio, scrollToAct]);
+
+  const jumpReplayToFinalTen = useCallback(() => {
+    if (replayMode !== 'final-minute') return;
+    replayEndPerfRef.current = perfNow() + 10_000;
+    replayLastTickRef.current = 10;
+    setReplayRemainingMs(10_000);
+    setReplayRemainingSec(10);
+    setReplayMode('final-ten');
+    setAnnouncement('Jumped to final ten seconds of replay.');
+  }, [replayMode]);
+
+  const stopCountdownReplay = useCallback(() => {
+    setReplayMode('none');
+    setReplayRemainingSec(0);
+    setReplayRemainingMs(0);
+    replayLastTickRef.current = null;
+    setAnnouncement('Countdown replay closed.');
+  }, []);
+
   const experienceState = useMemo(() => deriveExperienceState({
     introComplete,
     activeAct,
@@ -169,13 +262,16 @@ export function ExperienceProvider({ children }) {
     hasOpenedNewYearLetter,
   }), [introComplete, activeAct, countdown, isTransitionPlaying, hasCompletedTransition, hasOpenedNewYearLetter]);
 
-  // Show the dedicated T-10 cinematic overlay only when she is viewing the countdown
-  // OR explicitly opted in — and never forcibly interrupt an open letter.
+  // Show the dedicated T-10 cinematic overlay for active replay OR live final 10s
+  // (never forcibly interrupting an open letter during live countdown).
+  const isReplayTenOverlay = replayMode === 'final-ten' && !isTransitionPlaying;
   const shouldShowFinalTenOverlay = Boolean(
-    countdown.isFinalTenSeconds &&
-    !tenSecondDismissed &&
-    !isTransitionPlaying &&
-    ((activeAct === 'act-5' && !isReadingLetter) || tenSecondOptIn),
+    isReplayTenOverlay || (
+      countdown.isFinalTenSeconds &&
+      !tenSecondDismissed &&
+      !isTransitionPlaying &&
+      ((activeAct === 'act-5' && !isReadingLetter) || tenSecondOptIn)
+    ),
   );
 
   const shouldShowFinalTenBanner = Boolean(
@@ -205,12 +301,25 @@ export function ExperienceProvider({ children }) {
     arrivedPostMidnight: arrivedPostMidnightRef.current,
     replayMidnightTransition,
     finishMidnightTransition,
+    replayMode,
+    replayRemainingSec,
+    replayRemainingMs,
+    startCountdownReplay,
+    jumpReplayToFinalTen,
+    stopCountdownReplay,
     hasOpenedNewYearLetter,
     setHasOpenedNewYearLetter,
     shouldShowFinalTenOverlay,
     shouldShowFinalTenBanner,
+    isReplayTenOverlay,
     optInFinalTen: () => { setTenSecondOptIn(true); setTenSecondDismissed(false); },
-    dismissFinalTen: () => { setTenSecondDismissed(true); setTenSecondOptIn(false); },
+    dismissFinalTen: () => {
+      if (isReplayTenOverlay) stopCountdownReplay();
+      else {
+        setTenSecondDismissed(true);
+        setTenSecondOptIn(false);
+      }
+    },
     audio,
     performance,
     announcement,
@@ -235,9 +344,16 @@ export function ExperienceProvider({ children }) {
     hasCompletedTransition,
     replayMidnightTransition,
     finishMidnightTransition,
+    replayMode,
+    replayRemainingSec,
+    replayRemainingMs,
+    startCountdownReplay,
+    jumpReplayToFinalTen,
+    stopCountdownReplay,
     hasOpenedNewYearLetter,
     shouldShowFinalTenOverlay,
     shouldShowFinalTenBanner,
+    isReplayTenOverlay,
     audio,
     performance,
     announcement,

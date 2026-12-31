@@ -25,9 +25,21 @@ export function RoomOfLetters() {
 
   return (
     <section id="ny27-act-4" className="ny27-act ny27-act-letters" aria-labelledby="ny27-letters-heading">
-      {/* Golden string lights */}
-      <div className="ny27-string-lights" aria-hidden="true">
-        <span /><span /><span /><span /><span /><span /><span /><span /><span />
+      {/* Curved catenary fairy-light garland */}
+      <div className="ny27-garland" aria-hidden="true">
+        <svg viewBox="0 0 1200 72" preserveAspectRatio="none" className="ny27-garland__svg">
+          <path d="M-20 8 Q300 70 600 18 Q900 70 1220 8" fill="none" stroke="rgba(233,190,131,0.34)" strokeWidth="1.4" />
+          {[
+            [60, 22], [150, 34], [240, 42], [330, 42], [420, 36], [510, 26],
+            [600, 19], [690, 26], [780, 36], [870, 42], [960, 42], [1050, 34], [1140, 22],
+          ].map(([cx, cy], i) => (
+            <g key={i}>
+              <circle cx={cx} cy={cy + 6} r="14" fill="rgba(255,216,163,0.16)" />
+              <circle cx={cx} cy={cy + 6} r="4.2" fill="#ffe7bc" />
+              <rect x={cx - 2} y={cy} width="4" height="3.5" rx="1" fill="#8b6633" />
+            </g>
+          ))}
+        </svg>
       </div>
 
       <div className="ny27-container">

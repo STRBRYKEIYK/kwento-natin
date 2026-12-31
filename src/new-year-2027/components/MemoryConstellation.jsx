@@ -44,6 +44,15 @@ export function MemoryConstellation() {
             role="presentation"
             aria-hidden="true"
           >
+            <defs>
+              <radialGradient id="ny27-milky" cx="52%" cy="46%" r="58%">
+                <stop offset="0%" stopColor="rgba(233,190,131,0.14)" />
+                <stop offset="45%" stopColor="rgba(96,120,180,0.08)" />
+                <stop offset="100%" stopColor="rgba(6,11,25,0)" />
+              </radialGradient>
+            </defs>
+            <ellipse cx="520" cy="230" rx="460" ry="185" fill="url(#ny27-milky)" />
+
             {/* Subtle ambient stars */}
             {Array.from({ length: 42 }, (_, i) => (
               <circle
@@ -95,7 +104,9 @@ export function MemoryConstellation() {
                 aria-label={`Memory ${mem.number}: ${mem.title} (${mem.dateLabel})`}
               >
                 <span className="ny27-star-node__halo" aria-hidden="true" />
-                <span className="ny27-star-node__core" aria-hidden="true" />
+                <span className="ny27-star-node__core" aria-hidden="true">
+                  {visited || mem.featured ? <span className="ny27-star-node__spark">✦</span> : null}
+                </span>
                 <span className="ny27-star-node__label">
                   <span className="ny27-star-node__num">{mem.number}</span>
                   <span>{mem.shortLabel}</span>

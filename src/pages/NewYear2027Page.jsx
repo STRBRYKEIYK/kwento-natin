@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { MotionConfig } from 'framer-motion';
+import { MotionConfig, motion, useScroll, useSpring } from 'framer-motion';
 import { BackLink } from '../library/BackLink.jsx';
 import { libraryHref } from './libraryData.js';
 import { DEV_PREVIEW_PRESETS, EXPERIENCE_CONFIG } from '../new-year-2027/config/experienceConfig.js';
@@ -32,6 +32,8 @@ function NewYear2027Shell() {
   } = useExperience();
 
   const backHref = useMemo(() => libraryHref('/new-year-2027'), []);
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 150, damping: 28, restDelta: 0.001 });
 
   // Track which act is currently in view for navigation highlight & audio crossfades.
   useEffect(() => {
@@ -55,6 +57,9 @@ function NewYear2027Shell() {
   return (
     <div className={`ny27-page ny27-state-${experienceState.toLowerCase()}`} lang="en">
       <AccessibilityManager />
+      <div className="ny27-scroll-progress" aria-hidden="true">
+        <motion.span className="ny27-scroll-progress__bar" style={{ scaleX: smoothProgress }} />
+      </div>
 
       <header className="ny27-topbar">
         <BackLink to={backHref} label="Library" />

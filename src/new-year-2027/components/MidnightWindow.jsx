@@ -122,9 +122,11 @@ export function MidnightWindow({ mode = 'midnight', children }) {
         <div className="ny27-window__mullions">
           <span className="ny27-window__mullion-v" />
           <span className="ny27-window__mullion-h" />
+          <span className="ny27-window__glass-sheen" />
         </div>
       </div>
 
+      {mode === 'sunrise' ? <div className="ny27-room__sunbeams" aria-hidden="true" /> : null}
       <div className={`ny27-room__ray ny27-room__ray--${mode}`} aria-hidden="true" />
       <div className="ny27-room__grain" aria-hidden="true" />
 

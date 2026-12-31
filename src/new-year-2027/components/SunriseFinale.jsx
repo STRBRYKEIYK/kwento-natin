@@ -4,7 +4,7 @@ import { MidnightWindow } from './MidnightWindow.jsx';
 import { WritingDeskScene } from './WritingDeskScene.jsx';
 
 export function SunriseFinale() {
-  const { scrollToAct } = useExperience();
+  const { scrollToAct, startCountdownReplay } = useExperience();
 
   return (
     <section id="ny27-act-10" className="ny27-act ny27-act-sunrise" aria-labelledby="ny27-finale-heading">
@@ -24,10 +24,13 @@ export function SunriseFinale() {
             <p className="ny27-sunrise__signature">{ACT_X_FINALE.signature}</p>
 
             <div className="ny27-sunrise__actions">
+              <button type="button" className="ny27-btn ny27-btn--gold" onClick={() => startCountdownReplay(10)}>
+                Replay countdown
+              </button>
               <button type="button" className="ny27-btn ny27-btn--ghost" onClick={() => scrollToAct('act-3')}>
                 Revisit our memories
               </button>
-              <button type="button" className="ny27-btn ny27-btn--gold" onClick={() => scrollToAct('act-7')}>
+              <button type="button" className="ny27-btn ny27-btn--ghost" onClick={() => scrollToAct('act-7')}>
                 Read my midnight letter again
               </button>
               <button type="button" className="ny27-btn ny27-btn--link" onClick={() => scrollToAct('act-1')}>
