@@ -4,6 +4,12 @@ import { mediaUrl } from '../functions/src/shared/media.js';
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const invitations = [
   {
+    path: 'new-year-2027',
+    title: 'My Last 11:11, My First 12:00 — From 2026 to 2027, With You.',
+    description: 'From our last 11:11 of 2026 to our first 12:00 of 2027 — ten chapters of memories, love letters, midnight countdown, and prayer for CHICAAAA.',
+    image: 'https://chica.keicodes.dev/menu/img/new-year-2027.svg',
+  },
+  {
     path: 'little-things',
     title: '11:11 PM · THE LITTLE THINGS I KEEP',
     description: 'A Little Piece of You, Wherever I Go. Some moments are small enough to fit in a pocket, yet precious enough to keep in my heart.',
@@ -246,7 +252,7 @@ for (const { path, title, description, image } of invitations) {
   .replace(/(<meta property="og:title" content=")[^"]*/, `$1${title}`)
   .replace(/(<meta property="og:description" content=")[^"]*/, `$1${description}`)
   .replace(/(<meta property="og:image" content=")[^"]*/, `$1${mediaUrl(image).replaceAll('&','&amp;')}`);
-  if (['angkutob', 'four-months', 'tahanan', 'plaka', 'family-bible', 'unfinished-list', 'sa-wakas', 'lutong-pagmamahal', 'kabisado', 'may-ilaw', 'care-package', 'musubi', 'dito-lang-ako', 'doomsday-date', 'pahinga-muna', 'maling-caption', 'naka-reserve-sayo', 'ukay-ukay', 'doomsday-clock', 'doomsday-secret', 'bound-together', 'little-things'].includes(path)) page = page.replace('</head>', '    <meta name="robots" content="noindex,nofollow,noarchive" />\n    <meta name="referrer" content="no-referrer" />\n  </head>');
+  if (['angkutob', 'four-months', 'tahanan', 'plaka', 'family-bible', 'unfinished-list', 'sa-wakas', 'lutong-pagmamahal', 'kabisado', 'may-ilaw', 'care-package', 'musubi', 'dito-lang-ako', 'doomsday-date', 'pahinga-muna', 'maling-caption', 'naka-reserve-sayo', 'ukay-ukay', 'doomsday-clock', 'doomsday-secret', 'bound-together', 'little-things', 'new-year-2027'].includes(path)) page = page.replace('</head>', '    <meta name="robots" content="noindex,nofollow,noarchive" />\n    <meta name="referrer" content="no-referrer" />\n  </head>');
   const directory = new URL(`../dist/${path}/`, import.meta.url);
   await mkdir(directory, { recursive: true });
   await writeFile(new URL('index.html', directory), page);

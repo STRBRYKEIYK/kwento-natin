@@ -123,6 +123,7 @@ required.push('doomsday-clock/index.html', 'menu/img/doomsday-clock.svg', 'scene
 required.push('doomsday-secret/index.html', 'menu/img/doomsday-secret.svg');
 required.push('bound-together/index.html', 'menu/img/bound-together.svg', 'models/matthew-19-26.glb', 'models/philippians-4-13.glb', ...boundTogetherAssets);
 required.push('little-things/index.html', 'menu/img/little-things.svg', ...littleThingsAssets);
+required.push('new-year-2027/index.html', 'menu/img/new-year-2027.svg');
 required.push('models/tahanan/capybara.glb', 'models/tahanan/flowers.glb', 'models/tahanan/avocadoria.glb', 'models/tahanan/manifest.json');
 for (const file of required) await access(resolve(root, 'main', file));
 const tahanan = await readFile(resolve(root, 'main/tahanan/index.html'), 'utf8');
@@ -218,6 +219,11 @@ assert.ok(littleThings.includes('<title>11:11 PM · THE LITTLE THINGS I KEEP</ti
 assert.ok(littleThings.includes('noindex,nofollow,noarchive'));
 assert.ok(littleThings.includes('no-referrer'));
 assert.ok(!littleThings.includes('content="undefined"'));
+const newYear2027 = await readFile(resolve(root, 'main/new-year-2027/index.html'), 'utf8');
+assert.ok(newYear2027.includes('<title>My Last 11:11, My First 12:00 — From 2026 to 2027, With You.</title>'));
+assert.ok(newYear2027.includes('noindex,nofollow,noarchive'));
+assert.ok(newYear2027.includes('no-referrer'));
+assert.ok(!newYear2027.includes('content="undefined"'));
 const fourth = await readFile(resolve(root, 'main/four-months/index.html'), 'utf8');
 assert.ok(fourth.includes('<title>12:12 AM · FOUR MONTHS, A THOUSAND LITTLE THINGS</title>'));
 assert.ok(fourth.includes('APAT NA BUWAN. MGA MUNTING ALAALA.'));
