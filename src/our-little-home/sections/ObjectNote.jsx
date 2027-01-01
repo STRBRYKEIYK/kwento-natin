@@ -1,11 +1,19 @@
 export function ObjectNote({ activeObject, roomLabel, assetErrors, onImageError }) {
   return (
-    <div className="olh-object-note" role="status" aria-live="polite" aria-atomic="true">
+    <div
+      className={`olh-object-note${activeObject ? ' is-filled' : ''}`}
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    >
       {activeObject ? (
         <div key={activeObject.id} className="olh-object-note__body">
-          <p className="olh-object-note__eyebrow">
-            {roomLabel} · {activeObject.label}
-          </p>
+          <div className="olh-object-note__head">
+            <span className="olh-object-note__dot" aria-hidden="true" />
+            <p className="olh-object-note__eyebrow">
+              {roomLabel} · {activeObject.label}
+            </p>
+          </div>
           <p className="olh-object-note__text">{activeObject.note}</p>
           {activeObject.caption ? (
             <p className="olh-object-note__caption">{activeObject.caption}</p>

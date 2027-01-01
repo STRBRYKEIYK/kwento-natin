@@ -82,6 +82,7 @@ export const HOME_CONTENT = Object.freeze({
       Object.freeze({
         id: 'today-chico',
         label: "Chico's room",
+        timeStamp: '11:55 AM · MY ROOM',
         detail: 'Finished a little earlier, warm light over folded cloth.',
         image: makeTodayImage(
           'today-chico',
@@ -91,6 +92,7 @@ export const HOME_CONTENT = Object.freeze({
       Object.freeze({
         id: 'today-chica',
         label: "Chica's room",
+        timeStamp: '3:56 PM · YOUR ROOM',
         detail: 'Still putting things in order with steady care.',
         image: makeTodayImage(
           'today-chica',
@@ -150,6 +152,7 @@ export const HOME_CONTENT = Object.freeze({
   rooms: Object.freeze([
     Object.freeze({
       id: 'bedroom',
+      number: '01',
       label: 'Bedroom',
       sceneTitle: 'The bedroom',
       mood: 'Rest, fresh sheets, and quiet mornings.',
@@ -165,18 +168,21 @@ export const HOME_CONTENT = Object.freeze({
         Object.freeze({
           id: 'water',
           label: 'Glass of water',
+          hotspot: Object.freeze({ x: 23, y: 60 }),
           note: 'DRINK WATER POOO, ASAWAAAA KOOOO. 🥹',
           caption: 'A small bedside reminder of the way we look after each other.',
         }),
         Object.freeze({
           id: 'capybaras',
           label: 'Capybaras',
+          hotspot: Object.freeze({ x: 49, y: 56 }),
           note: 'MAY PWESTO NA RIN PARA KINA CHICOOOBARA AT CHICAAABARAAA!',
           caption: 'CHICOOOBARA belongs to Chica · CHICAAABARAAA belongs to Chico.',
         }),
         Object.freeze({
           id: 'lamp',
           label: 'Lamp',
+          hotspot: Object.freeze({ x: 18, y: 51 }),
           note: 'PAHINGA KA NA POO. MAY BUKAS PA.',
           caption: 'Warm light at the end of an ordinary day.',
         }),
@@ -184,6 +190,7 @@ export const HOME_CONTENT = Object.freeze({
     }),
     Object.freeze({
       id: 'kitchen',
+      number: '02',
       label: 'Kitchen',
       sceneTitle: 'The kitchen',
       mood: 'Warm mornings and learning side by side.',
@@ -199,18 +206,21 @@ export const HOME_CONTENT = Object.freeze({
         Object.freeze({
           id: 'mugs',
           label: 'Two mugs',
+          hotspot: Object.freeze({ x: 42, y: 74 }),
           note: "ISANG TIMPLA PARA SA'YO, ISANG TIMPLA PARA SA'KIN.",
           caption: 'Shared quietly before the day starts.',
         }),
         Object.freeze({
           id: 'plate',
           label: 'Breakfast plate',
+          hotspot: Object.freeze({ x: 61, y: 80 }),
           note: 'KAIN KA POO MUNA, MAHAL KOOOO.',
           caption: 'Simple care made into a habit.',
         }),
         Object.freeze({
           id: 'recipe',
           label: 'Small recipe card',
+          hotspot: Object.freeze({ x: 35.5, y: 51 }),
           note: 'SUMUBOK TAYO NG BAGONG RECIPE, TAYONG DALAWA.',
           caption: 'Room to laugh when the seasoning is off.',
         }),
@@ -218,6 +228,7 @@ export const HOME_CONTENT = Object.freeze({
     }),
     Object.freeze({
       id: 'living',
+      number: '03',
       label: 'Living room',
       sceneTitle: 'The living room / terrace',
       mood: 'Unhurried stories and peaceful silence.',
@@ -233,18 +244,21 @@ export const HOME_CONTENT = Object.freeze({
         Object.freeze({
           id: 'sofa',
           label: 'Sofa',
+          hotspot: Object.freeze({ x: 35, y: 66 }),
           note: 'KWENTO KA LANG POO. NAKIKINIG ANG CHICOOOO MOOO.',
           caption: 'A place where no story feels too small.',
         }),
         Object.freeze({
           id: 'window',
           label: 'Window',
+          hotspot: Object.freeze({ x: 78, y: 42 }),
           note: 'MUNTING PAHINGA HABANG PALUBOG ANG ARAW.',
           caption: 'Soft dusk breeze from a simple terrace.',
         }),
         Object.freeze({
           id: 'plant',
           label: 'Plant',
+          hotspot: Object.freeze({ x: 65, y: 66 }),
           note: 'MGA BAGAY NA INAALAGAAN, UNTI-UNTING LUMALAGO.',
           caption: 'Quiet patience, watered day by day.',
         }),
@@ -252,6 +266,7 @@ export const HOME_CONTENT = Object.freeze({
     }),
     Object.freeze({
       id: 'prayer',
+      number: '04',
       label: 'Prayer corner',
       sceneTitle: 'The prayer corner',
       mood: 'Humble trust in His timing.',
@@ -271,12 +286,14 @@ export const HOME_CONTENT = Object.freeze({
         Object.freeze({
           id: 'bible',
           label: 'Bible',
+          hotspot: Object.freeze({ x: 56, y: 52 }),
           note: 'MAY THE LORD GUIDE OUR STEPS.',
           caption: 'Proverbs 16:9 · Learning to plan with open hands.',
         }),
         Object.freeze({
           id: 'bracelets',
           label: 'Two bracelets',
+          hotspot: Object.freeze({ x: 60, y: 36 }),
           note: 'OUR MATCHING REMINDERS — MATTHEW 19:26 AT PHILIPPIANS 4:13.',
           caption: 'Matthew 19:26 belongs to Chico · Philippians 4:13 belongs to Chica.',
           media: Object.freeze({
@@ -289,6 +306,7 @@ export const HOME_CONTENT = Object.freeze({
         Object.freeze({
           id: 'notebook',
           label: 'Notebook',
+          hotspot: Object.freeze({ x: 70, y: 59 }),
           note: 'MGA PANALANGING IPINAGKAKATIWALA NATIN KAY LORD.',
           caption: 'Quiet pages for gratitude, patience, and prayer.',
         }),

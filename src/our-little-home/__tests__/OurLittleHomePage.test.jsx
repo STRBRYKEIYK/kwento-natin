@@ -170,6 +170,23 @@ describe('OurLittleHomePage', () => {
     expect(screen.getByText(/MAHAL NA MAHAL NA MAHAL KITAAAA, ASAWAAAAAAA KOOOOOOOO\./i)).toBeInTheDocument();
   });
 
+  it('syncs interactive photo hotspots with the object note panel and detail buttons', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    const region = screen.getByRole('region', { name: /The bedroom/i });
+    const hotspot = within(region).getByRole('button', { name: 'Inspect Capybaras in the room' });
+    const chip = within(region).getByRole('button', { name: 'Capybaras' });
+
+    expect(hotspot).toHaveAttribute('aria-pressed', 'false');
+    expect(chip).toHaveAttribute('aria-pressed', 'false');
+
+    await user.click(hotspot);
+    expect(hotspot).toHaveAttribute('aria-pressed', 'true');
+    expect(chip).toHaveAttribute('aria-pressed', 'true');
+    expect(within(region).getByRole('status')).toHaveTextContent(/CHICOOOBARA belongs to Chica/i);
+  });
+
   it('wires hero and room skip CTAs to scroll to target sections', async () => {
     const user = userEvent.setup();
     renderPage();

@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo } from 'react';
-import { MotionConfig } from 'framer-motion';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { MotionConfig, motion, useScroll, useSpring } from 'framer-motion';
 import { BackLink } from '../library/BackLink.jsx';
 import { libraryHref } from './libraryData.js';
 import { HOME_META } from '../our-little-home/homeContent.js';
@@ -32,6 +32,14 @@ export default function OurLittleHomePage() {
   const backHref = useMemo(() => libraryHref('/our-little-home'), []);
   const explorer = useRoomExplorer();
   const ambience = useHomeAmbience();
+  const [scrolled, setScrolled] = useState(false);
+
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 160,
+    damping: 30,
+    restDelta: 0.001,
+  });
 
   useEffect(() => {
     const prevTitle = document.title;
@@ -58,6 +66,15 @@ export default function OurLittleHomePage() {
         descMeta.setAttribute('content', prevDesc);
       }
     };
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 48);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   // Honor direct fragment links like /our-little-home/#letter cleanly on mount.
@@ -94,7 +111,10 @@ export default function OurLittleHomePage() {
           Skip to main content
         </a>
 
-        <header className="olh-topbar">
+        <header className={`olh-topbar${scrolled ? ' is-scrolled' : ' is-over-hero'}`}>
+          <div className="olh-progress" aria-hidden="true">
+            <motion.span className="olh-progress__bar" style={{ scaleX: smoothProgress }} />
+          </div>
           <BackLink to={backHref} label="Library" />
           <div className="olh-topbar__meta">
             <span className="olh-topbar__stamp">{HOME_META.dateLabel}</span>
@@ -104,7 +124,9 @@ export default function OurLittleHomePage() {
               aria-pressed={ambience.playing}
               onClick={ambience.toggle}
             >
-              <span aria-hidden="true">{ambience.playing ? '❚❚' : '♪'}</span>
+              <span aria-hidden="true" className="olh-sound-btn__icon">
+                {ambience.playing ? '❚❚' : '♪'}
+              </span>
               <span>{soundLabel}</span>
             </button>
           </div>

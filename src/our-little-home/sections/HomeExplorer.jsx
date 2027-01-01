@@ -17,6 +17,10 @@ export function HomeExplorer({
   onScrollTo,
 }) {
   const { house } = HOME_CONTENT;
+  const activeIndex = Math.max(
+    0,
+    rooms.findIndex(room => room.id === activeRoomId),
+  );
 
   return (
     <section id={house.sectionId} className="olh-section olh-house" aria-labelledby="olh-house-heading">
@@ -32,8 +36,9 @@ export function HomeExplorer({
 
         <nav className="olh-room-nav" aria-label="Choose a room to explore">
           <div className="olh-room-nav__list">
-            {rooms.map(room => {
+            {rooms.map((room, index) => {
               const selected = room.id === activeRoomId;
+              const num = room.number || String(index + 1).padStart(2, '0');
               return (
                 <button
                   key={room.id}
@@ -42,7 +47,10 @@ export function HomeExplorer({
                   aria-pressed={selected}
                   onClick={() => onSelectRoom(room.id)}
                 >
-                  {room.label}
+                  <span className="olh-room-btn__num" aria-hidden="true">
+                    {num}
+                  </span>
+                  <span>{room.label}</span>
                 </button>
               );
             })}
@@ -74,6 +82,8 @@ export function HomeExplorer({
         >
           <RoomScene
             room={activeRoom}
+            totalRooms={rooms.length}
+            roomIndex={activeIndex}
             activeObjectId={activeObjectId}
             hasError={Boolean(assetErrors[activeRoom.image.key])}
             onImageError={onImageError}
@@ -81,7 +91,9 @@ export function HomeExplorer({
           />
 
           <div key={activeRoom.id} className="olh-room-copy">
-            <p className="olh-room-copy__label">An imagined space · Lord willing</p>
+            <p className="olh-room-copy__label">
+              {activeRoom.number || String(activeIndex + 1).padStart(2, '0')} · An imagined space · Lord willing
+            </p>
             <h3 id="olh-active-room-title" className="olh-room-copy__title">
               {activeRoom.sceneTitle}
             </h3>
