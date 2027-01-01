@@ -118,12 +118,37 @@ const littleThingsAssets = [
   'scenes/little-things/farmhouse-interior.webp',
   'scenes/little-things/farmhouse-garage-choco.webp',
 ];
+const ourLittleHomeAssets = [
+  'scenes/our-little-home/hero-480.webp',
+  'scenes/our-little-home/hero-768.webp',
+  'scenes/our-little-home/hero-1200.webp',
+  'scenes/our-little-home/hero-mobile-480.webp',
+  'scenes/our-little-home/hero-mobile-768.webp',
+  'scenes/our-little-home/hero-og.jpg',
+  'scenes/our-little-home/today-chico-480.webp',
+  'scenes/our-little-home/today-chico-768.webp',
+  'scenes/our-little-home/today-chica-480.webp',
+  'scenes/our-little-home/today-chica-768.webp',
+  'scenes/our-little-home/bedroom-480.webp',
+  'scenes/our-little-home/bedroom-768.webp',
+  'scenes/our-little-home/bedroom-1200.webp',
+  'scenes/our-little-home/kitchen-480.webp',
+  'scenes/our-little-home/kitchen-768.webp',
+  'scenes/our-little-home/kitchen-1200.webp',
+  'scenes/our-little-home/living-480.webp',
+  'scenes/our-little-home/living-768.webp',
+  'scenes/our-little-home/living-1200.webp',
+  'scenes/our-little-home/prayer-480.webp',
+  'scenes/our-little-home/prayer-768.webp',
+  'scenes/our-little-home/prayer-1200.webp',
+];
 required.push('ukay-ukay/index.html', 'menu/img/ukay-ukay.svg', ...ukayUkayAssets);
 required.push('doomsday-clock/index.html', 'menu/img/doomsday-clock.svg', 'scenes/doomsday-clock/manila-roads.json', ...doomsdayClockAssets);
 required.push('doomsday-secret/index.html', 'menu/img/doomsday-secret.svg');
 required.push('bound-together/index.html', 'menu/img/bound-together.svg', 'models/matthew-19-26.glb', 'models/philippians-4-13.glb', ...boundTogetherAssets);
 required.push('little-things/index.html', 'menu/img/little-things.svg', ...littleThingsAssets);
 required.push('new-year-2027/index.html', 'menu/img/new-year-2027.svg');
+required.push('our-little-home/index.html', 'menu/img/our-little-home.svg', ...ourLittleHomeAssets);
 required.push('models/tahanan/capybara.glb', 'models/tahanan/flowers.glb', 'models/tahanan/avocadoria.glb', 'models/tahanan/manifest.json');
 for (const file of required) await access(resolve(root, 'main', file));
 const tahanan = await readFile(resolve(root, 'main/tahanan/index.html'), 'utf8');
@@ -224,6 +249,11 @@ assert.ok(newYear2027.includes('<title>My Last 11:11, My First 12:00 — From 20
 assert.ok(newYear2027.includes('noindex,nofollow,noarchive'));
 assert.ok(newYear2027.includes('no-referrer'));
 assert.ok(!newYear2027.includes('content="undefined"'));
+const ourLittleHome = await readFile(resolve(root, 'main/our-little-home/index.html'), 'utf8');
+assert.ok(ourLittleHome.includes('<title>A Little Home for Us</title>'));
+assert.ok(ourLittleHome.includes('noindex,nofollow,noarchive'));
+assert.ok(ourLittleHome.includes('no-referrer'));
+assert.ok(!ourLittleHome.includes('content="undefined"'));
 const fourth = await readFile(resolve(root, 'main/four-months/index.html'), 'utf8');
 assert.ok(fourth.includes('<title>12:12 AM · FOUR MONTHS, A THOUSAND LITTLE THINGS</title>'));
 assert.ok(fourth.includes('APAT NA BUWAN. MGA MUNTING ALAALA.'));
@@ -281,7 +311,7 @@ async function walk(directory) {
           `Spoiler leak detected in public build file: ${relPath}`,
         );
       }
-      const generatedScenery = ['main/scenes/biyahe-ride-realistic.png', 'main/scenes/biyahe-stop-realistic.png'].includes(relPath) || /^main\/scenes\/(?:sa-wakas|may-ilaw|dito-lang-ako|doomsday)-[a-z0-9-]+\.jpg$/.test(relPath) || /^main\/scenes\/ukay-ukay-[a-z0-9-]+\.webp$/.test(relPath) || /^main\/scenes\/doomsday-clock\/[a-z0-9-]+\.webp$/.test(relPath) || /^main\/scenes\/bound-together\/[a-z0-9-]+\.webp$/.test(relPath) || /^main\/scenes\/little-things\/[a-z0-9-]+\.webp$/.test(relPath);
+      const generatedScenery = ['main/scenes/biyahe-ride-realistic.png', 'main/scenes/biyahe-stop-realistic.png'].includes(relPath) || /^main\/scenes\/(?:sa-wakas|may-ilaw|dito-lang-ako|doomsday)-[a-z0-9-]+\.jpg$/.test(relPath) || /^main\/scenes\/ukay-ukay-[a-z0-9-]+\.webp$/.test(relPath) || /^main\/scenes\/doomsday-clock\/[a-z0-9-]+\.webp$/.test(relPath) || /^main\/scenes\/bound-together\/[a-z0-9-]+\.webp$/.test(relPath) || /^main\/scenes\/little-things\/[a-z0-9-]+\.webp$/.test(relPath) || /^main\/scenes\/our-little-home\/[a-z0-9-]+\.(?:webp|jpg)$/.test(relPath);
       assert.ok(generatedScenery || !/\.(?:jpe?g|png|webp|gif|avif|heic|mp4|mov|webm|mp3|m4a|ogg|wav)$/i.test(entry.name), 'Personal media must be external to Hosting: '+relPath);
       const info = await stat(path);
       if (generatedScenery) assert.ok(info.size < 3 * 1024**2, 'Generated scenery exceeds 3 MB');
@@ -377,6 +407,12 @@ for (const asset of littleThingsAssets) {
   assert.ok(img.size < 1024**2, `Little Things asset ${asset} exceeds 1 MB`);
   littleThingsAssetsBytes += img.size;
 }
-const remainderBytes = total - littleThingsAssetsBytes - boundTogetherAssetsBytes - doomsdayClockSceneryBytes - ukayUkaySceneryBytes - doomsdaySceneryBytes - ditoLangAkoSceneryBytes - mayIlawSceneryBytes - plakaModelBytes - tahananModelBytes - coupleModel.size - ringModel.size - scooterModel.size - necklaceModel.size - avocadoriaModel.size - capybaraModel.size - bouquetModel.size - rideScenery.size - stopScenery.size;
+let ourLittleHomeAssetsBytes = 0;
+for (const asset of ourLittleHomeAssets) {
+  const img = await stat(resolve(root, 'main', asset));
+  assert.ok(img.size < 512 * 1024, `Our Little Home asset ${asset} exceeds 512 KB`);
+  ourLittleHomeAssetsBytes += img.size;
+}
+const remainderBytes = total - ourLittleHomeAssetsBytes - littleThingsAssetsBytes - boundTogetherAssetsBytes - doomsdayClockSceneryBytes - ukayUkaySceneryBytes - doomsdaySceneryBytes - ditoLangAkoSceneryBytes - mayIlawSceneryBytes - plakaModelBytes - tahananModelBytes - coupleModel.size - ringModel.size - scooterModel.size - necklaceModel.size - avocadoriaModel.size - capybaraModel.size - bouquetModel.size - rideScenery.size - stopScenery.size;
 assert.ok(remainderBytes < 26 * 1024**2, `The six hosting bundles excluding the supplied models and generated scenery unexpectedly exceed 26 MB (got ${(remainderBytes / 1024**2).toFixed(2)} MB)`);
 console.log(`Verified six sites, API routing, recordings, albums, and shared messages (${count} files, ${Math.round(total / 1024 ** 2)} MB).`);

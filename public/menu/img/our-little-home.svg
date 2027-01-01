@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-label="A Little Home for Us — January 1, 2027 · 11:11 PM">
+  <defs>
+    <radialGradient id="olh-sky" cx="50%" cy="38%" r="74%">
+      <stop offset="0%" stop-color="#3a2f29" />
+      <stop offset="56%" stop-color="#261f1c" />
+      <stop offset="100%" stop-color="#191412" />
+    </radialGradient>
+    <radialGradient id="olh-lamp-left" cx="50%" cy="50%" r="54%">
+      <stop offset="0%" stop-color="#fff0cc" stop-opacity="0.95" />
+      <stop offset="48%" stop-color="#ebcb91" stop-opacity="0.82" />
+      <stop offset="100%" stop-color="#bc8b48" stop-opacity="0.28" />
+    </radialGradient>
+    <radialGradient id="olh-window-aura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ebcb91" stop-opacity="0.28" />
+      <stop offset="60%" stop-color="#bc8b48" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#bc8b48" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="olh-rule" x1="250" y1="0" x2="950" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ebcb91" stop-opacity="0" />
+      <stop offset="50%" stop-color="#ebcb91" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#ebcb91" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="olh-door" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6e4f37" />
+      <stop offset="100%" stop-color="#483324" />
+    </linearGradient>
+  </defs>
+
+  <!-- Night cocoa canvas -->
+  <rect width="1200" height="900" fill="url(#olh-sky)" />
+
+  <!-- Subtle warm ground glow -->
+  <ellipse cx="600" cy="492" rx="340" ry="96" fill="url(#olh-window-aura)" />
+
+  <!-- Double hairline frame -->
+  <rect x="44" y="40" width="1112" height="820" rx="20" fill="none" stroke="#ebcb91" stroke-opacity="0.38" stroke-width="1.5" />
+  <rect x="60" y="56" width="1080" height="788" rx="14" fill="none" stroke="#fff9ef" stroke-opacity="0.14" stroke-width="1" />
+
+  <!-- Eyebrow -->
+  <text x="600" y="126" text-anchor="middle" font-family="'Inter', 'Segoe UI', sans-serif" font-size="15" font-weight="500" letter-spacing="6" fill="#ebcb91">
+    11:11 PM  ·  JANUARY 1, 2027
+  </text>
+
+  <!-- Minimal modest home elevation -->
+  <g transform="translate(0, 14)">
+    <!-- Soft roof silhouette -->
+    <path d="M292 276 L600 176 L908 276 L888 286 L600 194 L312 286 Z" fill="#435645" fill-opacity="0.52" stroke="#ebcb91" stroke-opacity="0.4" stroke-width="1.4" />
+    <!-- Facade outline -->
+    <rect x="332" y="280" width="536" height="222" rx="2" fill="#2c2420" stroke="#ebcb91" stroke-opacity="0.34" stroke-width="1.4" />
+
+    <!-- Left glowing window -->
+    <circle cx="436" cy="366" r="88" fill="url(#olh-window-aura)" />
+    <rect x="386" y="316" width="100" height="106" rx="4" fill="url(#olh-lamp-left)" stroke="#ebcb91" stroke-opacity="0.85" stroke-width="2" />
+    <line x1="436" y1="316" x2="436" y2="422" stroke="#5b4331" stroke-width="2.4" />
+    <line x1="386" y1="369" x2="486" y2="369" stroke="#5b4331" stroke-width="2.4" />
+    <rect x="378" y="422" width="116" height="8" rx="2" fill="#6b523e" />
+
+    <!-- Center arched wooden doorway -->
+    <path d="M548 502 L548 364 A52 52 0 0 1 652 364 L652 502 Z" fill="url(#olh-door)" stroke="#ebcb91" stroke-opacity="0.65" stroke-width="2" />
+    <path d="M560 502 L560 368 A40 40 0 0 1 640 368 L640 502" fill="none" stroke="#ebcb91" stroke-opacity="0.28" stroke-width="1.2" />
+    <circle cx="634" cy="432" r="4.5" fill="#ebcb91" />
+    <!-- Porch step -->
+    <rect x="530" y="502" width="140" height="10" rx="2" fill="#5e493a" />
+
+    <!-- Right glowing window -->
+    <circle cx="764" cy="366" r="88" fill="url(#olh-window-aura)" />
+    <rect x="714" y="316" width="100" height="106" rx="4" fill="url(#olh-lamp-left)" stroke="#ebcb91" stroke-opacity="0.85" stroke-width="2" />
+    <line x1="764" y1="316" x2="764" y2="422" stroke="#5b4331" stroke-width="2.4" />
+    <line x1="714" y1="369" x2="814" y2="369" stroke="#5b4331" stroke-width="2.4" />
+    <rect x="706" y="422" width="116" height="8" rx="2" fill="#6b523e" />
+
+    <!-- Two quiet sage potted plants flanking the door -->
+    <g fill="#768674" fill-opacity="0.85">
+      <path d="M506 476 C494 462 492 444 506 436 C512 448 514 464 506 476 Z" />
+      <path d="M508 476 C514 460 524 446 530 442 C528 456 520 470 508 476 Z" />
+      <path d="M694 476 C686 462 688 444 696 436 C706 448 704 464 694 476 Z" />
+      <path d="M692 476 C682 460 676 450 670 444 C674 458 682 470 692 476 Z" />
+    </g>
+    <path d="M494 476 H520 L516 502 H498 Z" fill="#b47c77" fill-opacity="0.72" />
+    <path d="M680 476 H706 L702 502 H684 Z" fill="#b47c77" fill-opacity="0.72" />
+
+    <!-- Ground line -->
+    <line x1="250" y1="512" x2="950" y2="512" stroke="#ebcb91" stroke-opacity="0.32" stroke-width="1.4" />
+  </g>
+
+  <!-- Title -->
+  <text x="600" y="616" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-weight="600" font-size="64" letter-spacing="3.5" fill="#fff9ef">
+    A LITTLE HOME
+  </text>
+  <text x="600" y="676" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-weight="600" font-size="56" letter-spacing="4" fill="#ebcb91">
+    FOR US.
+  </text>
+
+  <rect x="285" y="706" width="630" height="1.4" fill="url(#olh-rule)" />
+
+  <text x="600" y="754" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-style="italic" font-size="30" letter-spacing="0.6" fill="#f5efe4">
+    Two rooms today. One little dream we are patiently growing toward.
+  </text>
+
+  <text x="600" y="808" text-anchor="middle" font-family="'Inter', 'Segoe UI', sans-serif" font-size="13" font-weight="500" letter-spacing="4.8" fill="#b47c77">
+    FOR CHICAAAA  ·  WITH LOVE, CHICOOOO
+  </text>
+</svg>

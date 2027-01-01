@@ -74,6 +74,7 @@ export const LIB = [
     { title: 'Worth Waiting For', time: '11:11', blurb: 'SOME THINGS ARE WORTH WAITING FOR. MAY MUNTING INIHANDA AKO PARA SA’YO — MABUBUKSAN SA 11:11 PM PHT.', href: '/bound-together', made: '2026-12-25', stamp: 'DEC 25', img: '/menu/img/bound-together.svg', iw: 1200, ih: 900 },
     { title: 'The Little Things I Keep', time: '11:11', blurb: 'A LITTLE PIECE OF YOU, WHEREVER I GO. ISANG DIGITAL SCRAPBOOK NG MGA MUNTING ALAALA, MGA DALA SA BIYAHE, AT ISANG PANGARAP NA TAHANAN.', href: '/little-things', made: '2026-12-27', stamp: 'DEC 27', img: '/menu/img/little-things.svg', iw: 1200, ih: 900 },
     { title: 'My Last 11:11, My First 12:00', time: '11:11', blurb: 'FROM 2026 TO 2027, WITH YOU. SAMPUNG YUGTO MULA SA HULING 11:11 HANGGANG SA UNANG UMAGA NG 2027 — MGA ALAALA, MGA LIHAM, COUNTDOWN, AT PANALANGIN PARA SA ATIN.', href: '/new-year-2027', made: '2026-12-31', stamp: 'DEC 31', img: '/menu/img/new-year-2027.svg', iw: 1200, ih: 900 },
+    { title: 'A Little Home for Us', time: '11:11', blurb: 'A LITTLE DREAM, PATIENTLY GROWING TOWARD. TWO ROOMS TODAY, FOUR IMAGINED SPACES, A PRAYER, AND TONIGHT’S LETTER — JANUARY 1, 2027.', href: '/our-little-home', made: '2027-01-01', stamp: 'JAN 1', img: '/menu/img/our-little-home.svg', iw: 1200, ih: 900 },
   ] },
 ];
 
